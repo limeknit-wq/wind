@@ -12,7 +12,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 import org.springframework.util.StringUtils;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import static com.appdoggaebi.megaliferootback.hr.domain.entity.QEmployeeHBJOOEmployee.employeeHBJOOEmployee;
@@ -69,6 +71,42 @@ public class EmployeeHBJOOEmployeeQdslRepository {
                 .fetch();
 
         return new PageImpl<>(content, pageable, total);
+    }
+
+    /**
+     * 위촉신청자 심사현황 카운트: 신청 / 사업단승인 / 본사승인
+     */
+    public Map<String, Long> countByStatus(
+            String startDate, String endDate, Set<String> directStoreCodes) {
+
+        BooleanBuilder base = new BooleanBuilder()
+                .and(checkRequestDateGoe(startDate))
+                .and(checkRequestDateLoe(endDate));
+
+        if (directStoreCodes != null && !directStoreCodes.isEmpty()) {
+            base.and(checkDirectStoreIn(directStoreCodes));
+        }
+
+        // 신청: 사업단_진행상태 = '신청'
+        long applied = queryFactory.selectFrom(employeeHBJOOEmployee)
+                .where(base, employeeHBJOOEmployee.businessUnitCode_ProgressStatus.eq("신청"))
+                .fetchCount();
+
+        // 사업단승인: 사업단_진행상태 = '사업단승인'
+        long buApproved = queryFactory.selectFrom(employeeHBJOOEmployee)
+                .where(base, employeeHBJOOEmployee.businessUnitCode_ProgressStatus.eq("사업단승인"))
+                .fetchCount();
+
+        // 본사승인: 본사_진행상태 = '본사승인'
+        long hqApproved = queryFactory.selectFrom(employeeHBJOOEmployee)
+                .where(base, employeeHBJOOEmployee.ProgressStatus.eq("본사승인"))
+                .fetchCount();
+
+        Map<String, Long> result = new LinkedHashMap<>();
+        result.put("applied", applied);
+        result.put("buApproved", buApproved);
+        result.put("hqApproved", hqApproved);
+        return result;
     }
 
     // --- private helpers ---

@@ -56,20 +56,26 @@ public class EmployeeService {
                                                  String businessUnitCode, String branchCode, String channel,
                                                  String rankCode, String positionCode, String uniqueNumber,
                                                  String dateType, String dateFrom, String dateTo,
-                                                 String closedOrgInclude, Pageable pageable) {
+                                                 String closedOrgInclude, String directOnly, Pageable pageable) {
         ResponseEmployeePage response = new ResponseEmployeePage();
         try {
-            // 조직필터: SY_마감_사원마스터 스냅샷 기반 사원코드 필터 (MegaNet 동일)
             Set<String> empCodeFilter = null;
+            Set<String> orgCodes = null;
             if (storeCode != null && !storeCode.isEmpty()) {
-                empCodeFilter = closingDataProvider.getOrgEmployeeCodes(storeCode, true); // 퇴직자 포함 전체
+                if ("true".equalsIgnoreCase(directOnly)) {
+                    // 직속 사원만 조회: directStore 또는 storeCode가 정확히 일치하는 사원
+                    orgCodes = Set.of(storeCode);
+                } else {
+                    // BFS 기반 조직필터: SY_마감_사원마스터 스냅샷 기반 사원코드 필터
+                    empCodeFilter = closingDataProvider.getOrgEmployeeCodes(storeCode, true);
+                }
             }
 
             String dateField = "resignation".equals(dateType) ? "resignDate" : "joinDate";
             List<Employee> allResults = employeeRepository.search(
                     employeeName, employeeCode, employmentType, joinType,
                     headquartersCode, businessUnitCode, branchCode, channel,
-                    rankCode, positionCode, uniqueNumber, null /*orgCodes*/,
+                    rankCode, positionCode, uniqueNumber, orgCodes,
                     empCodeFilter,
                     dateField, dateFrom, dateTo);
 
@@ -119,6 +125,42 @@ public class EmployeeService {
                 }
                 // 사원_상세2 + 사원_계좌정보 JOIN 조회
                 enrichFromSubTables(dto, employeeCode);
+
+                // 조직 계층명 채우기 (소속에 상위조직 전부 표시)
+                String directStore = entity.getDirectStore();
+                if (directStore != null && !directStore.isBlank()) {
+                    Map<String, String[]> storeMap = loadStoreHierarchyMap();
+                    getOrgHierarchy(dto, directStore, storeMap);
+                    // 소속 전체 경로 조합 (예: 메가라이프 > 씨제이N본부 > 지점명)
+                    StringBuilder fullPath = new StringBuilder();
+                    if (dto.getBusinessUnitName() != null) fullPath.append(dto.getBusinessUnitName());
+                    if (dto.getHeadquartersName() != null) {
+                        if (fullPath.length() > 0) fullPath.append(" > ");
+                        fullPath.append(dto.getHeadquartersName());
+                    }
+                    if (dto.getBranchName() != null) {
+                        if (fullPath.length() > 0) fullPath.append(" > ");
+                        fullPath.append(dto.getBranchName());
+                    }
+                    if (dto.getCenterName() != null && !dto.getCenterName().equals(dto.getBranchName())) {
+                        if (fullPath.length() > 0) fullPath.append(" > ");
+                        fullPath.append(dto.getCenterName());
+                    }
+                    if (dto.getTeamName() != null) {
+                        if (fullPath.length() > 0) fullPath.append(" > ");
+                        fullPath.append(dto.getTeamName());
+                    }
+                    dto.setStoreName(fullPath.toString());
+                }
+
+                // 휴대폰 복호화
+                try {
+                    String mobile = decryptField(employeeCode, "핸드폰2$$");
+                    if (mobile != null) dto.setMobile(mobile);
+                } catch (Exception ex) {
+                    log.debug("휴대폰 복호화 실패: {}", ex.getMessage());
+                }
+
                 response.setResult(true);
                 response.setMessage("조회 성공");
                 response.setContent(dto);
@@ -440,14 +482,18 @@ public class EmployeeService {
             // 사원_계좌정보: 계좌번호, 은행코드, 예금주 (최신 1건)
             @SuppressWarnings("unchecked")
             List<Object[]> acct = entityManager.createNativeQuery(
-                "SELECT TOP 1 계좌번호, 은행코드, 예금주 FROM 사원_계좌정보 " +
-                "WHERE 사원코드 = :code AND 종료일자 >= CONVERT(VARCHAR(8), GETDATE(), 112) " +
-                "ORDER BY 시작일자 DESC"
+                "SELECT TOP 1 a.계좌번호, a.은행코드, a.예금주, h.NM_CODE " +
+                "FROM 사원_계좌정보 a " +
+                "LEFT JOIN SY_HRCODE h ON h.CL_CODE = 'IS46' AND h.CD_CODE = a.은행코드 " +
+                "WHERE a.사원코드 = :code AND a.종료일자 >= CONVERT(VARCHAR(8), GETDATE(), 112) " +
+                "ORDER BY a.시작일자 DESC"
             ).setParameter("code", employeeCode).getResultList();
             if (!acct.isEmpty()) {
                 Object[] r = acct.get(0);
                 dto.setAccountNumber(str(r[0]));
-                dto.setBank(str(r[1]));
+                // 은행명 우선, 없으면 코드 표시
+                String bankName = str(r[3]);
+                dto.setBank(bankName != null && !bankName.isEmpty() ? bankName : str(r[1]));
                 dto.setAccountHolder(str(r[2]));
             }
             // SY_HRCODE: 직급명 (CL_CODE='IS10', CD_CODE=직책코드)
@@ -467,6 +513,52 @@ public class EmployeeService {
 
     private String str(Object o) {
         return o != null ? o.toString().trim() : null;
+    }
+
+    /**
+     * 특정 암호화 컬럼 복호화 (핸드폰2$$ 등)
+     */
+    private String decryptField(String employeeCode, String columnName) {
+        try {
+            var ds = entityManager.getEntityManagerFactory()
+                    .unwrap(org.hibernate.engine.spi.SessionFactoryImplementor.class)
+                    .getJdbcServices().getBootstrapJdbcConnectionAccess();
+            try (var conn = ds.obtainConnection()) {
+                String keyName = null;
+                String certName = null;
+                try (var stmt = conn.createStatement();
+                     var rs = stmt.executeQuery(
+                         "SELECT k.name AS key_name, c.name AS cert_name " +
+                         "FROM sys.symmetric_keys k " +
+                         "JOIN sys.key_encryptions ke ON k.symmetric_key_id = ke.key_id " +
+                         "JOIN sys.certificates c ON ke.thumbprint = c.thumbprint " +
+                         "WHERE k.name <> '##MS_DatabaseMasterKey##'")) {
+                    if (rs.next()) {
+                        keyName = rs.getString("key_name");
+                        certName = rs.getString("cert_name");
+                    }
+                }
+                if (keyName == null) return null;
+                try (var stmt = conn.createStatement()) {
+                    stmt.execute("OPEN SYMMETRIC KEY [" + keyName + "] DECRYPTION BY CERTIFICATE [" + certName + "]");
+                }
+                String decrypted = null;
+                try (var ps = conn.prepareStatement(
+                        "SELECT CONVERT(NVARCHAR(100), DecryptByKey([" + columnName + "])) FROM [사원마스터$$] WHERE 사원코드 = ?")) {
+                    ps.setString(1, employeeCode);
+                    try (var rs = ps.executeQuery()) {
+                        if (rs.next()) decrypted = rs.getString(1);
+                    }
+                }
+                try (var stmt = conn.createStatement()) {
+                    stmt.execute("CLOSE SYMMETRIC KEY [" + keyName + "]");
+                }
+                return decrypted != null ? decrypted.trim() : null;
+            }
+        } catch (Exception e) {
+            log.debug("필드 복호화 실패 ({}): {}", columnName, e.getMessage());
+            return null;
+        }
     }
 
     /**

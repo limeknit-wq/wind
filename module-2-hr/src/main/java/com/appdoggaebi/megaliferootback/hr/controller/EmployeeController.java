@@ -45,13 +45,14 @@ public class EmployeeController {
             @RequestParam(required = false) String dateFrom,
             @RequestParam(required = false) String dateTo,
             @RequestParam(required = false) String closedOrgInclude,
+            @RequestParam(required = false) String directOnly,
             @PageableDefault(size = 20) Pageable pageable) {
 
         return employeeService.findAllResponse(
                 storeCode, employeeName, employeeCode, employmentType,
                 joinType, headquartersCode, businessUnitCode, branchCode, channel,
                 rankCode, positionCode, uniqueNumber,
-                dateType, dateFrom, dateTo, closedOrgInclude, pageable);
+                dateType, dateFrom, dateTo, closedOrgInclude, directOnly, pageable);
     }
 
     /**

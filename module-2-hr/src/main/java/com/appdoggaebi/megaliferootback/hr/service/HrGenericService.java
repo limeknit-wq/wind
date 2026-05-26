@@ -60,7 +60,11 @@ public class HrGenericService {
             Pageable pageable) {
 
         // 조직필터 → DB 레벨 (registerEmployeeCode IN)
-        Set<String> orgEmpCodes = getOrgEmpCodes(storeCode);
+        // 루트 조직(0000000010)이면 필터 스킵 (전체 데이터 → IN절 파라미터 폭발 방지)
+        Set<String> orgEmpCodes = (isNotBlank(storeCode)
+                && !"0000000000".equals(storeCode)
+                && !"0000000010".equals(storeCode))
+                ? getOrgEmpCodes(storeCode) : null;
         List<EmployeeTransferManagement> allResults = transferRepository.search(employeeCode, progressStatus, startDate, endDate, orgEmpCodes);
 
         // 페이징 적용
@@ -75,6 +79,8 @@ public class HrGenericService {
         Set<String> storeCodes2 = new HashSet<>();
         for (EmployeeTransferManagement t : page.getContent()) {
             empCodes.add(t.getEmployeeCode());
+            if (isNotBlank(t.getBusinessUnitApprovalEmployeeCode())) empCodes.add(t.getBusinessUnitApprovalEmployeeCode());
+            if (isNotBlank(t.getHeadOfficeApprovalEmployeeCode())) empCodes.add(t.getHeadOfficeApprovalEmployeeCode());
             if (isNotBlank(t.getDirectStoreCodeCurrent())) storeCodes2.add(t.getDirectStoreCodeCurrent());
             if (isNotBlank(t.getDirectStoreCodeMove())) storeCodes2.add(t.getDirectStoreCodeMove());
         }
@@ -86,7 +92,7 @@ public class HrGenericService {
 
         // 코드 매핑
         java.util.Map<String, String> empCategoryMap = java.util.Map.of("001", "영업사원", "002", "임직원");
-        java.util.Map<String, String> moveTypeMap = java.util.Map.of("01", "일반", "02", "개월초과자");
+        java.util.Map<String, String> moveTypeMap = java.util.Map.of("01", "일반", "02", "6개월초과자(사업단승인)");
         java.util.Map<String, String> collectionMap = java.util.Map.of("01", "수금없음", "02", "수금이관", "03", "수금유지");
         java.util.Map<String, String> progressMap = java.util.Map.of("01", "신청", "02", "사업단승인", "03", "본사승인");
 
@@ -96,19 +102,20 @@ public class HrGenericService {
             var fromStore = storeHierarchy.get(t.getDirectStoreCodeCurrent());
             var toStore = storeHierarchy.get(t.getDirectStoreCodeMove());
 
-            row.put("requestDate", t.getRequestDate());
+            row.put("requestDate", formatDateHyphen(t.getRequestDate()));
             row.put("employeeCategory", emp != null ? empCategoryMap.getOrDefault(emp.getEmployeeType(), emp.getEmployeeType()) : "");
+            row.put("applicationCategory", empCategoryMap.getOrDefault(t.getApplicationCategory(), t.getApplicationCategory()));
             row.put("moveType", moveTypeMap.getOrDefault(t.getMoveType(), t.getMoveType()));
             row.put("collectionBU", collectionMap.getOrDefault(t.getCollectionTransferYn(), t.getCollectionTransferYn()));
             row.put("progressStatus", progressMap.getOrDefault(t.getProgressStatus(), t.getProgressStatus()));
             // 승인일자: 본사승인일 > 사업단승인일
             String approval = isNotBlank(t.getHeadOfficeProcessDate()) ? t.getHeadOfficeProcessDate() : t.getBusinessUnitProcessDate();
-            row.put("approvalDate", approval);
+            row.put("approvalDate", formatDateHyphen(approval));
             // 신청인정보
             row.put("employeeCode", t.getEmployeeCode());
             row.put("employeeName", emp != null ? emp.getEmployeeName() : "");
-            row.put("contractYn", t.getRetainedContractCount() != null && t.getRetainedContractCount() > 0 ? "유" : "무");
-            row.put("resignDate", emp != null ? emp.getResignDate() : "");
+            row.put("contractYn", t.getRetainedContractCount() != null && t.getRetainedContractCount() > 0 ? "Y" : "N");
+            row.put("resignDate", formatDateHyphen(emp != null ? emp.getResignDate() : ""));
             // 전출소속
             row.put("fromBUName", fromStore != null ? fromStore.getBusinessUnitName() : null);
             row.put("fromHQName", fromStore != null ? fromStore.getHeadquartersName() : null);
@@ -117,10 +124,22 @@ public class HrGenericService {
             row.put("toBUName", toStore != null ? toStore.getBusinessUnitName() : null);
             row.put("toHQName", toStore != null ? toStore.getHeadquartersName() : null);
             row.put("toBranchName", toStore != null ? toStore.getStoreName() : null);
-            row.put("toCenterName", null);
-            row.put("toTeamName", null);
+            row.put("toCenterName", toStore != null ? toStore.getCenterName() : null);
+            row.put("toTeamName", toStore != null ? toStore.getTeamName() : null);
             // 첨부파일명
             row.put("attachmentFileName", t.getAttachmentFileName());
+            // 요청서류확인
+            row.put("requestDocCheck", "");
+            // 사업단 승인 정보
+            row.put("buApprovalStatus", progressMap.getOrDefault(t.getProgressStatus(), t.getProgressStatus()));
+            row.put("buApprovalDate", formatDateHyphen(t.getBusinessUnitProcessDate()));
+            Employee buApprover = empMap.get(t.getBusinessUnitApprovalEmployeeCode());
+            row.put("buApprovalEmployee", buApprover != null ? buApprover.getEmployeeName() : "");
+            // 본사 승인 정보
+            row.put("hqApprovalStatus", progressMap.getOrDefault(t.getProgressStatus(), t.getProgressStatus()));
+            row.put("hqApprovalDate", formatDateHyphen(t.getHeadOfficeProcessDate()));
+            Employee hqApprover = empMap.get(t.getHeadOfficeApprovalEmployeeCode());
+            row.put("hqApprovalEmployee", hqApprover != null ? hqApprover.getEmployeeName() : "");
             return row;
         }).toList();
 
@@ -399,6 +418,14 @@ public class HrGenericService {
             // 전자서명/문자발송
             row.put("signSmsSent", c.getNameSmsYn());
             row.put("signSmsSentDate", c.getNameSms() != null ? c.getNameSms().toString().replace("T", " ") : "");
+            row.put("requiredAttachment", c.getDocument());
+            row.put("electronicSignatureYn", c.getElectronicSignatureYn());
+            row.put("electronicSignatureDatetime", c.getElectronicSignatureDatetime() != null
+                    ? c.getElectronicSignatureDatetime().toString().replace("T", " ") : "");
+            row.put("appointContractPrint", "");
+            row.put("appointContractExtra", "");
+            // 위촉서류
+            row.put("appointDocCount", 0);
             // 위촉제한
             row.put("restrictionYn", c.getCommission2_Yn());
             row.put("restrictionTransfer", c.getCommission2());
@@ -429,6 +456,13 @@ public class HrGenericService {
         }).toList();
 
         return new PageImpl<>(enriched, pageable, page.getTotalElements());
+    }
+
+    /** 위촉신청자 심사현황 카운트 */
+    public Map<String, Long> getCandidateStatusCounts(
+            String startDate, String endDate, String storeCode) {
+        Set<String> storeCodes = isNotBlank(storeCode) ? organizationService.getOrgStoreCodes(storeCode) : null;
+        return candidateRepository.countByStatus(startDate, endDate, storeCodes);
     }
 
     // ── 퇴사신청관리 ──
@@ -2366,6 +2400,14 @@ public class HrGenericService {
 
     private boolean isNotBlank(String s) {
         return s != null && !s.isBlank();
+    }
+
+    /** YYYYMMDD → YYYY-MM-DD */
+    private String formatDateHyphen(String date) {
+        if (date == null || date.length() < 8) return date != null ? date : "";
+        String d = date.replace("-", "").trim();
+        if (d.length() >= 8) return d.substring(0, 4) + "-" + d.substring(4, 6) + "-" + d.substring(6, 8);
+        return date;
     }
 
     @SuppressWarnings("unchecked")

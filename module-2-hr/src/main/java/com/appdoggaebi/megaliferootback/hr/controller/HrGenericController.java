@@ -423,6 +423,16 @@ public class HrGenericController {
         return queryPage(result);
     }
 
+    @GetMapping("/candidates/summary")
+    public GenericPageResponse getCandidatesSummary(
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate,
+            @RequestParam(required = false) String storeCode) {
+
+        Map<String, Long> counts = hrGenericService.getCandidateStatusCounts(startDate, endDate, storeCode);
+        return GenericPageResponse.success(List.of(counts), 1L, 1, 1, 0);
+    }
+
     // ── 법인서류신청 ──
 
     @GetMapping("/corp-docs")
