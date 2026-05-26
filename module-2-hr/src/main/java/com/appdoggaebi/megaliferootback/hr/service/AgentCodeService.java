@@ -30,6 +30,7 @@ public class AgentCodeService {
     private final EmployeeQdslRepository employeeRepository;
     private final StoreMasterQdslRepository storeMasterRepository;
     private final OrganizationService organizationService;
+    private final com.appdoggaebi.megaliferootback.common.service.ClosingDataProvider closingDataProvider;
 
     private <T> List<List<T>> partition(Collection<T> collection, int chunkSize) {
         List<T> list = new ArrayList<>(collection);
@@ -382,37 +383,19 @@ public class AgentCodeService {
     }
 
     /**
-     * 사용인코드(사원) 전용 조직 필터: useYn 필터 없음 + directStore, storeCode 양쪽 검색
-     * 폐점 사원도 포함해야 하므로 useYn 필터를 적용하지 않음
+     * 사용인코드(사원) 전용 조직 필터: 퇴직자 포함 (SY_마감_사원마스터 캐시 기반)
      */
     private Set<String> getOrgEmpCodesAll(String storeCode) {
         if (storeCode == null || storeCode.isBlank()) return null;
-        Set<String> descendantCodes = organizationService.getOrgStoreCodes(storeCode);
-        Set<String> codes = new HashSet<>();
-        for (List<String> chunk : partition(descendantCodes, 2000)) {
-            employeeRepository.findByDirectStoreIn(chunk).forEach(e -> codes.add(e.getEmployeeCode()));
-            employeeRepository.findByStoreCodeIn(chunk).forEach(e -> codes.add(e.getEmployeeCode()));
-        }
-        return codes;
+        return closingDataProvider.getOrgEmployeeCodes(storeCode, true);
     }
 
     /**
-     * 조직 필터 공통 로직: storeCode BFS → useYn='T' → directStore 사원코드
+     * 조직 필터: 재직자만 (SY_마감_사원마스터 캐시 기반, MegaNet F_ORG_TopDown 동일)
      */
     private Set<String> getOrgEmpCodes(String storeCode) {
         if (storeCode == null || storeCode.isBlank()) return null;
-        Set<String> descendantCodes = organizationService.getOrgStoreCodes(storeCode);
-        Set<String> activeDescendants = new HashSet<>();
-        for (List<String> chunk : partition(descendantCodes, 2000)) {
-            storeMasterRepository.findAllById(chunk).stream()
-                    .filter(s -> "T".equals(s.getUseYn()))
-                    .forEach(s -> activeDescendants.add(s.getStoreCode()));
-        }
-        Set<String> codes = new HashSet<>();
-        for (List<String> chunk : partition(activeDescendants, 2000)) {
-            employeeRepository.findByDirectStoreIn(chunk).forEach(e -> codes.add(e.getEmployeeCode()));
-        }
-        return codes;
+        return closingDataProvider.getOrgEmployeeCodes(storeCode, false);
     }
 
     /**

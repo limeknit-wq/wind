@@ -257,12 +257,6 @@ public class EmployeeHBJOOEmployee {
     @Column(name = "전자서명문자발송일시")
     private LocalDateTime NameSms;
 
-    @Column(name = "전자서명_완료여부", length = 1)
-    private String electronicSignatureYn;
-
-    @Column(name = "전자서명등록일시")
-    private LocalDateTime electronicSignatureDatetime;
-
     @Column(name = "위촉제한_보험사기", length = 1)
     private String commission2_InsuranceCompany;
 

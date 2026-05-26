@@ -20,4 +20,10 @@ public interface ClosingDataProvider {
 
     /** 점포 정보변경이력 조회 — List<Map> 형태로 반환 (순환 의존성 회피) */
     List<Map<String, String>> getStoreInfoChangeHistory(String storeCode);
+
+    /** 사원의 재직구분명 조회 (SY_마감_사원마스터 최신 월도 캐시) */
+    default String getEmploymentTypeName(String employeeCode) { return null; }
+
+    /** 사원의 권한명 조회 (SY_마감_사원마스터 최신 월도 캐시) */
+    default String getAuthorityName(String employeeCode) { return null; }
 }

@@ -151,6 +151,20 @@ public class ClosingDataCacheService implements ClosingDataProvider {
         return e != null ? e.getEmployeeName() : null;
     }
 
+    /** 사원의 재직구분명 조회 (위촉/해촉 등) */
+    @Override
+    public String getEmploymentTypeName(String employeeCode) {
+        SyClosingEmployeeMaster e = employeeMap.get(employeeCode);
+        return e != null ? e.getEmploymentTypeName() : null;
+    }
+
+    /** 사원의 권한명 조회 (FC 등) */
+    @Override
+    public String getAuthorityName(String employeeCode) {
+        SyClosingEmployeeMaster e = employeeMap.get(employeeCode);
+        return e != null ? e.getName2() : null;
+    }
+
     /** 사원의 조직 정보 (사업단명, 본부명, 지점명, 센터명, 팀명) */
     public OrgInfo getOrgInfo(String employeeCode) {
         SyClosingEmployeeMaster e = employeeMap.get(employeeCode);

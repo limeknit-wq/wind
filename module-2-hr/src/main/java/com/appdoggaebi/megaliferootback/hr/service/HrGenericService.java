@@ -50,6 +50,7 @@ public class HrGenericService {
     private final EmployeeBODocumentApplicationQdslRepository corpDocsRepository;
     private final OrganizationService organizationService;
     private final EntityManager entityManager;
+    private final com.appdoggaebi.megaliferootback.common.service.ClosingDataProvider closingDataProvider;
 
     // ── 전보/복직 ──
 
@@ -269,15 +270,12 @@ public class HrGenericService {
                 .collect(Collectors.toSet());
         Map<String, Employee> empMap = batchEmployees(allEmpCodes);
 
-        // 3) 조직필터: Java에서 필터링 (BFS + IN절 회피)
+        // 3) 조직필터: SY_마감_사원마스터 캐시 기반 (MegaNet F_ORG_TopDown 동일)
         if (isNotBlank(storeCode)) {
-            Set<String> descendantCodes = organizationService.getOrgStoreCodes(storeCode);
-            allResults = allResults.stream().filter(e -> {
-                Employee emp = empMap.get(e.getEmployeeCode());
-                if (emp == null) return false;
-                return descendantCodes.contains(emp.getStoreCode())
-                        || descendantCodes.contains(emp.getDirectStore());
-            }).collect(Collectors.toList());
+            Set<String> orgEmpCodes = closingDataProvider.getOrgEmployeeCodes(storeCode, true);
+            allResults = allResults.stream()
+                    .filter(e -> orgEmpCodes.contains(e.getEmployeeCode()))
+                    .collect(Collectors.toList());
         }
 
         // 4) 수동 페이징
@@ -382,13 +380,62 @@ public class HrGenericService {
 
         Set<String> storeCodes = new HashSet<>();
         Set<String> empCodes2 = new HashSet<>();
+        Set<String> candidateEmpCodes = new HashSet<>();
         for (EmployeeHBJOOEmployee c : page.getContent()) {
             if (isNotBlank(c.getDirectStore())) storeCodes.add(c.getDirectStore());
             if (isNotBlank(c.getEmployee())) empCodes2.add(c.getEmployee());
             if (isNotBlank(c.getApplication_EmployeeCode())) empCodes2.add(c.getApplication_EmployeeCode());
+            if (isNotBlank(c.getEmployeeCode())) candidateEmpCodes.add(c.getEmployeeCode());
         }
         Map<String, StoreMaster> storeMap = batchStores(storeCodes);
         Map<String, Employee> empMap2 = batchEmployees(empCodes2);
+
+        // 전자서명 완료 여부 조회 (전자서명 + 전자서명_동의내역 JOIN)
+        Map<String, String> signYnMap = new HashMap<>();
+        Map<String, String> signDateMap = new HashMap<>();
+        if (!candidateEmpCodes.isEmpty()) {
+            String inClause = candidateEmpCodes.stream().map(c -> "'" + c + "'").collect(Collectors.joining(","));
+            @SuppressWarnings("unchecked")
+            List<Object[]> signRows = entityManager.createNativeQuery(
+                    "SELECT a.사원코드, a.전자서명_완료여부, convert(varchar(30),a.등록일자,120) " +
+                    "FROM 전자서명 a (nolock) " +
+                    "INNER JOIN 전자서명_동의내역 b (nolock) ON a.사원코드=b.사원코드 AND a.사업단코드=b.사업단코드 AND a.TX_SEQ_NO=b.TX_SEQ_NO " +
+                    "WHERE a.전자서명_완료여부='Y' AND a.사원코드 IN (" + inClause + ")"
+            ).getResultList();
+            for (Object[] r : signRows) {
+                String empCode = r[0] != null ? r[0].toString() : "";
+                signYnMap.put(empCode, r[1] != null ? r[1].toString() : "");
+                signDateMap.put(empCode, r[2] != null ? r[2].toString() : "");
+            }
+        }
+
+        // 위촉서류건수 조회 (사원_파일업로드 + 사원_후보자_영업사원 JOIN, 구분='ENT')
+        Map<String, Long> docCountMap = new HashMap<>();
+        if (!candidateEmpCodes.isEmpty()) {
+            String inClause = candidateEmpCodes.stream().map(c -> "'" + c + "'").collect(Collectors.joining(","));
+            @SuppressWarnings("unchecked")
+            List<Object[]> docRows = entityManager.createNativeQuery(
+                    "SELECT A.사원코드, COUNT(*) " +
+                    "FROM 사원_파일업로드 A (nolock) " +
+                    "INNER JOIN 사원_후보자_영업사원 B (nolock) ON A.사원코드=B.사원코드 " +
+                    "WHERE A.구분='ENT' AND A.사원코드 IN (" + inClause + ") " +
+                    "GROUP BY A.사원코드"
+            ).getResultList();
+            for (Object[] r : docRows) {
+                String empCode = (String) r[0];
+                docCountMap.put(empCode, ((Number) r[1]).longValue());
+            }
+        }
+
+        // SY_마감_사원마스터 캐시에서 재직구분명, 권한명 조회
+        Map<String, String> empTypeMap = new HashMap<>();
+        Map<String, String> authNameMap = new HashMap<>();
+        for (String empCode : candidateEmpCodes) {
+            String typeName = closingDataProvider.getEmploymentTypeName(empCode);
+            if (typeName != null) empTypeMap.put(empCode, typeName);
+            String authName = closingDataProvider.getAuthorityName(empCode);
+            if (authName != null) authNameMap.put(empCode, authName);
+        }
 
         // 조직 계층 enrichment
         Map<String, com.appdoggaebi.megaliferootback.hr.domain.dto.Dto0_StoreMaster> storeHierarchy =
@@ -414,18 +461,18 @@ public class HrGenericService {
             }
             row.put("residentNumber", maskedRrn);
             row.put("positionGradeCode", c.getPositionGradeCode());
-            row.put("employmentType", c.getYn());
+            row.put("employmentType", empTypeMap.getOrDefault(c.getEmployeeCode(), ""));
+            row.put("authorityName", authNameMap.getOrDefault(c.getEmployeeCode(), ""));
             // 전자서명/문자발송
             row.put("signSmsSent", c.getNameSmsYn());
             row.put("signSmsSentDate", c.getNameSms() != null ? c.getNameSms().toString().replace("T", " ") : "");
             row.put("requiredAttachment", c.getDocument());
-            row.put("electronicSignatureYn", c.getElectronicSignatureYn());
-            row.put("electronicSignatureDatetime", c.getElectronicSignatureDatetime() != null
-                    ? c.getElectronicSignatureDatetime().toString().replace("T", " ") : "");
+            row.put("electronicSignatureYn", signYnMap.getOrDefault(c.getEmployeeCode(), ""));
+            row.put("electronicSignatureDatetime", signDateMap.getOrDefault(c.getEmployeeCode(), ""));
             row.put("appointContractPrint", "");
             row.put("appointContractExtra", "");
             // 위촉서류
-            row.put("appointDocCount", 0);
+            row.put("appointDocCount", docCountMap.getOrDefault(c.getEmployeeCode(), 0L));
             // 위촉제한
             row.put("restrictionYn", c.getCommission2_Yn());
             row.put("restrictionTransfer", c.getCommission2());
@@ -496,21 +543,15 @@ public class HrGenericService {
         Map<String, Employee> allEmpMap = batchEmployees(allEmpCodes);
 
         // 3) Java 레벨 필터: 조직, 사원구분, 협회고유번호
-        Set<String> descendantCodes = null;
-        if (isNotBlank(storeCode)) {
-            descendantCodes = organizationService.getOrgStoreCodes(storeCode);
-        }
-        final Set<String> finalDescendantCodes = descendantCodes;
+        Set<String> orgEmpCodes = isNotBlank(storeCode)
+                ? closingDataProvider.getOrgEmployeeCodes(storeCode, true) : null;
 
         List<EmployeeHChJManagement> filtered = allResults.stream().filter(d -> {
             Employee emp = allEmpMap.get(d.getEmployeeCode());
 
-            // 조직 필터
-            if (finalDescendantCodes != null) {
-                if (emp == null) return false;
-                boolean inOrg = (isNotBlank(emp.getStoreCode()) && finalDescendantCodes.contains(emp.getStoreCode()))
-                        || (isNotBlank(emp.getDirectStore()) && finalDescendantCodes.contains(emp.getDirectStore()));
-                if (!inOrg) return false;
+            // 조직 필터 (SY_마감_사원마스터 캐시 기반)
+            if (orgEmpCodes != null) {
+                if (!orgEmpCodes.contains(d.getEmployeeCode())) return false;
             }
 
             // 사원구분 필터
@@ -796,21 +837,14 @@ public class HrGenericService {
         }
         Map<String, Employee> empMap = batchEmployees(empCodes);
 
-        // 3) 조직 필터: Java에서 필터링
-        final Set<String> descendantCodes;
-        if (isNotBlank(storeCode)) {
-            descendantCodes = organizationService.getOrgStoreCodes(storeCode);
-        } else {
-            descendantCodes = null;
-        }
+        // 3) 조직 필터: SY_마감_사원마스터 캐시 기반 (MegaNet F_ORG_TopDown 동일)
+        final Set<String> orgEmpCodes = isNotBlank(storeCode)
+                ? closingDataProvider.getOrgEmployeeCodes(storeCode, true) : null;
         List<EmployeeHChJManagementInsuranceCompany> filtered;
-        if (descendantCodes != null) {
-            filtered = allResults.stream().filter(d -> {
-                Employee emp = empMap.get(d.getEmployeeCode());
-                if (emp == null) return false;
-                String sc = isNotBlank(emp.getStoreCode()) ? emp.getStoreCode() : emp.getDirectStore();
-                return sc != null && descendantCodes.contains(sc);
-            }).collect(Collectors.toList());
+        if (orgEmpCodes != null) {
+            filtered = allResults.stream()
+                    .filter(d -> orgEmpCodes.contains(d.getEmployeeCode()))
+                    .collect(Collectors.toList());
         } else {
             filtered = allResults;
         }
@@ -2251,15 +2285,14 @@ public class HrGenericService {
     /** 0000000010에도 조직필터 적용 (다른 회사 데이터 제외 필요한 경우) */
     // ── 조직필터 공통 헬퍼 ──
 
+    /**
+     * SY_마감_사원마스터 인메모리 캐시 기반 조직필터.
+     * MegaNet SP의 F_ORG_TopDown_과거시점조직연동과 동일 로직.
+     * HR 관리 화면은 퇴직자 데이터도 조회해야 하므로 includeRetired=true.
+     */
     private Set<String> getOrgEmpCodes(String storeCode) {
         if (!isNotBlank(storeCode) || "0000000000".equals(storeCode)) return null;
-        Set<String> descendantCodes = organizationService.getOrgStoreCodes(storeCode);
-        Set<String> codes = new HashSet<>();
-        for (List<String> chunk : partition(descendantCodes, 2000)) {
-            employeeRepository.findByStoreCodeIn(chunk).forEach(e -> codes.add(e.getEmployeeCode()));
-            employeeRepository.findByDirectStoreIn(chunk).forEach(e -> codes.add(e.getEmployeeCode()));
-        }
-        return codes;
+        return closingDataProvider.getOrgEmployeeCodes(storeCode, true);
     }
 
     private int parseTabIndex(String tabIndex) {
