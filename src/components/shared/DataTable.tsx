@@ -16,6 +16,7 @@ interface DataTableColumn {
   width?: number;
   align?: 'left' | 'center' | 'right';
   children?: DataTableColumn[];
+  render?: (value: any, row: any, rowIndex: number) => React.ReactNode;
 }
 
 /** 컬럼 트리의 최대 깊이 계산 */
@@ -36,13 +37,13 @@ function getLeafCount(col: DataTableColumn): number {
 }
 
 /** 컬럼 트리에서 모든 리프 컬럼 추출 (재귀) */
-function getLeafColumnsFromTree(cols: DataTableColumn[]): { key: string; width?: number; align?: 'left' | 'center' | 'right' }[] {
-  const result: { key: string; width?: number; align?: 'left' | 'center' | 'right' }[] = [];
+function getLeafColumnsFromTree(cols: DataTableColumn[]): { key: string; width?: number; align?: 'left' | 'center' | 'right'; render?: (value: any, row: any, rowIndex: number) => React.ReactNode }[] {
+  const result: { key: string; width?: number; align?: 'left' | 'center' | 'right'; render?: (value: any, row: any, rowIndex: number) => React.ReactNode }[] = [];
   for (const col of cols) {
     if (col.children && col.children.length > 0) {
       result.push(...getLeafColumnsFromTree(col.children));
     } else {
-      result.push({ key: col.key, width: col.width, align: col.align });
+      result.push({ key: col.key, width: col.width, align: col.align, render: col.render });
     }
   }
   return result;
@@ -380,7 +381,7 @@ export default function DataTable({
                             ...(isNeg ? { color: '#e53935' } : {}),
                           }}
                         >
-                          {formatCellValue(val)}
+                          {col.render ? col.render(val, row, globalIndex) : formatCellValue(val)}
                         </td>
                       );
                     })}

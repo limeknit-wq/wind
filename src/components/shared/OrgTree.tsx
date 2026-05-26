@@ -6,6 +6,7 @@ export interface OrgTreeEmployee {
   employeeCode: string;
   employeeName: string;
   rankCode?: string;
+  rankName?: string;
   resignedYn?: string;
 }
 
@@ -52,7 +53,7 @@ function TreeNode({
         style={{ paddingLeft: 6 + depth * 16 }}
         onClick={() => {
           onSelect?.(node);
-          if (hasChildren) onToggle(node.storeCode);
+          onToggle(node.storeCode);
         }}
       >
         {hasChildren ? (
@@ -60,7 +61,7 @@ function TreeNode({
         ) : (
           <span className="org-tree-toggle" style={{ visibility: 'hidden' }}>▶</span>
         )}
-        <span className="org-tree-icon">{hasChildren ? '📂' : '📁'}</span>
+        <span className="org-tree-icon">📁</span>
         <span className="org-tree-label">{node.storeName}</span>
       </div>
       {/* 선택된 조직 노드 바로 아래에 사원 목록 표시 */}
@@ -80,9 +81,9 @@ function TreeNode({
             <span className="org-tree-label">
               {emp.employeeName}
               <span style={{ opacity: 0.6, marginLeft: 4, fontSize: 10 }}>
-                [{emp.rankCode ?? ''}]
+                [{emp.rankName ?? emp.rankCode ?? ''}]
               </span>
-              {emp.resignedYn === 'Y' && (
+              {(emp.resignedYn === 'Y' || emp.resignedYn === 'T') && (
                 <span style={{ color: '#f66', marginLeft: 4, fontSize: 10 }}>퇴</span>
               )}
             </span>
@@ -107,19 +108,6 @@ function TreeNode({
   );
 }
 
-function collectAllCodes(nodes: OrgTreeNode[]): string[] {
-  const codes: string[] = [];
-  const walk = (list: OrgTreeNode[]) => {
-    for (const n of list) {
-      if (n.children.length > 0) {
-        codes.push(n.storeCode);
-        walk(n.children);
-      }
-    }
-  };
-  walk(nodes);
-  return codes;
-}
 
 export default function OrgTree({
   nodes,
@@ -132,8 +120,6 @@ export default function OrgTree({
   const [expandedSet, setExpandedSet] = useState<Set<string>>(() => {
     return new Set(nodes.map((n) => n.storeCode));
   });
-  const [expandMode, setExpandMode] = useState<'collapse' | 'expand'>('collapse');
-
   const handleToggle = useCallback((code: string) => {
     setExpandedSet((prev) => {
       const next = new Set(prev);
@@ -143,42 +129,12 @@ export default function OrgTree({
     });
   }, []);
 
-  const handleExpandAll = () => {
-    setExpandedSet(new Set(collectAllCodes(nodes)));
-    setExpandMode('expand');
-  };
-
-  const handleCollapseAll = () => {
-    setExpandedSet(new Set());
-    setExpandMode('collapse');
-  };
-
   return (
     <div className="org-tree-panel">
       <div className="org-tree-header">
         <label className="filter-radio">
           <input type="radio" name="orgTreeMode" value="store" defaultChecked />
-          점포
-        </label>
-        <label className="filter-radio">
-          <input
-            type="radio"
-            name="orgTreeExpand"
-            value="collapse"
-            checked={expandMode === 'collapse'}
-            onChange={() => handleCollapseAll()}
-          />
-          접기
-        </label>
-        <label className="filter-radio">
-          <input
-            type="radio"
-            name="orgTreeExpand"
-            value="expand"
-            checked={expandMode === 'expand'}
-            onChange={() => handleExpandAll()}
-          />
-          열기
+          조직
         </label>
       </div>
       <div className="org-tree-title">조직명</div>

@@ -104,6 +104,16 @@ export interface Employee {
   storeName?: string;
   /** SY_HRCODE 직급명 (대표이사, FC 등) */
   rankName?: string;
+  /** 생년월일 (실제생일 또는 주민번호 앞 6자리) */
+  birthDate?: string;
+  /** 조직 계층명 (enrichment) */
+  businessUnitName?: string;
+  headquartersName?: string;
+  branchName?: string;
+  centerName?: string;
+  teamName?: string;
+  /** 유치사원명 */
+  introducerEmployeeName?: string;
 
   // === SAZ 기반 추가 필드 ===
   officeWorkerYn?: string;

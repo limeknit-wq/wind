@@ -12,6 +12,18 @@ interface SidebarProps {
 const MIN_WIDTH = 100;
 const MAX_WIDTH = 400;
 const DEFAULT_WIDTH = 158;
+const STORAGE_KEY = 'sidebarWidth';
+
+function loadSavedWidth(): number {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved != null) {
+      const parsed = parseInt(saved, 10);
+      if (!Number.isNaN(parsed)) return Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, parsed));
+    }
+  } catch { /* ignore */ }
+  return DEFAULT_WIDTH;
+}
 
 export default function Sidebar({ activeTopMenu, activePath, onMenuClick }: SidebarProps) {
   const menuGroups: MenuItem[] = sideMenuData[activeTopMenu] || [];
@@ -19,7 +31,8 @@ export default function Sidebar({ activeTopMenu, activePath, onMenuClick }: Side
 
   // Track which groups are open/closed. Default: all open.
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
-  const [width, setWidth] = useState(DEFAULT_WIDTH);
+  const [width, setWidth] = useState(loadSavedWidth);
+  const widthRef = useRef(width);
   const isResizing = useRef(false);
 
   // When the top menu changes, collapse all groups by default
@@ -47,6 +60,7 @@ export default function Sidebar({ activeTopMenu, activePath, onMenuClick }: Side
     const handleMouseMove = (e: MouseEvent) => {
       if (!isResizing.current) return;
       const newWidth = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, e.clientX));
+      widthRef.current = newWidth;
       setWidth(newWidth);
     };
 
@@ -54,6 +68,7 @@ export default function Sidebar({ activeTopMenu, activePath, onMenuClick }: Side
       isResizing.current = false;
       document.body.style.cursor = '';
       document.body.style.userSelect = '';
+      try { localStorage.setItem(STORAGE_KEY, String(Math.round(widthRef.current))); } catch { /* ignore */ }
       document.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('mouseup', handleMouseUp);
     };

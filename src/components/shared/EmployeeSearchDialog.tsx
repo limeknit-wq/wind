@@ -157,8 +157,6 @@ export default function EmployeeSearchDialog({ open, onClose, onSelect, title = 
               <input type="text" className="filter-input" value={mobile}
                 onChange={(e) => setMobile(e.target.value)} onKeyDown={handleKeyDown}
                 placeholder="" style={{ width: 100 }} />
-            </div>
-            <div className="dialog-filter-row">
               <span className="filter-label">주민번호</span>
               <input type="text" className="filter-input" value={residentNumber}
                 onChange={(e) => setResidentNumber(e.target.value)} onKeyDown={handleKeyDown}

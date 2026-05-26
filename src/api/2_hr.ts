@@ -22,6 +22,7 @@ export const hrApi = {
     closedOrgInclude?: string;
     positionCode?: string;
     uniqueNumber?: string;
+    directOnly?: string;
     page?: number;
     size?: number;
     sort?: string;
@@ -375,6 +376,13 @@ export const hrApi = {
     page?: number;
     size?: number;
   }) => apiClient.get('/v1/hr/generic/candidates', { params }),
+
+  /** 위촉신청자 심사현황 카운트 */
+  getCandidatesSummary: (params?: {
+    storeCode?: string;
+    startDate?: string;
+    endDate?: string;
+  }) => apiClient.get('/v1/hr/generic/candidates/summary', { params }),
 
   /** 의무교육관리 조회 */
   getMandatoryEducation: (params?: { storeCode?: string; page?: number; size?: number }) =>

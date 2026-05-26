@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import BasicTable from '../../../../components/shared/BasicTable';
@@ -7,6 +7,8 @@ import { hrApi } from '../../../../api/2_hr';
 
 import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
 import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
+import CandidateRegisterModal from './CandidateRegisterModal';
+import AppointDocModal from './AppointDocModal';
 
 const BU_STATUS_OPTIONS = [
   { label: '전체', value: '' },
@@ -34,52 +36,13 @@ const EMPLOYMENT_TYPE_MAP: Record<string, string> = {
   F: '위촉', T: '해촉', Y: '해촉', N: '위촉',
 };
 
-const columns = [
-  { key: 'requestDate', label: '신청일자', width: 90 },
-  { key: 'g_basic', label: '후보자 기본정보', children: [
-    { key: 'businessUnitName', label: '사업단', width: 100 },
-    { key: 'headquartersName', label: '본부', width: 80 },
-    { key: 'branchName', label: '지점', width: 80 },
-    { key: 'centerName', label: '센터', width: 80 },
-    { key: 'teamName', label: '팀', width: 80 },
-    { key: 'name', label: '후보자명', width: 80 },
-    { key: 'employeeCode', label: '사원코드', width: 80 },
-    { key: 'residentNumber', label: '주민번호', width: 110 },
-    { key: 'positionGradeCode', label: '직급', width: 60 },
-  ]},
-  { key: 'employmentType', label: '재직구분', width: 70 },
-  { key: 'g_sign', label: '문자발송/전자서명', children: [
-    { key: 'signSmsSent', label: '발송여부', width: 70 },
-    { key: 'signSmsSentDate', label: '발송일시', width: 120 },
-  ]},
-  { key: 'g_doc', label: '위촉서류', children: [
-    { key: 'appointDocConfirm', label: '확인', width: 60 },
-    { key: 'appointDocCount', label: '건수', width: 50 },
-  ]},
-  { key: 'restrictionYn', label: '위촉제한', width: 60 },
-  { key: 'restrictionTransfer', label: '이적횟수초과', width: 80 },
-  { key: 'restrictionSanction', label: '제재이력', width: 60 },
-  { key: 'restrictionFraud', label: '보험사기', width: 60 },
-  { key: 'restrictionMisselling', label: '불완전판매', width: 70 },
-  { key: 'restrictionClawback', label: '수당환수', width: 60 },
-  { key: 'restrictionGuarantee', label: '보증보험', width: 60 },
-  { key: 'restrictionEclean', label: '이클린미제공', width: 80 },
-  { key: 'g_bu', label: '사업단 승인', children: [
-    { key: 'buApprovalDate', label: '처리일자', width: 90 },
-    { key: 'buProgressStatus', label: '승인결과', width: 80 },
-    { key: 'buRejectReason', label: '미결사유', width: 100 },
-  ]},
-  { key: 'g_hq', label: '본사 승인', children: [
-    { key: 'hqApprovalDate', label: '처리일자', width: 90 },
-    { key: 'hqProgressStatus', label: '승인결과', width: 80 },
-    { key: 'hqRejectReason', label: '미결사유', width: 100 },
-  ]},
-  { key: 'applicantName', label: '신청사원', width: 80 },
-];
-
 export default function CandidateRegister() {
   const [data, setData] = useState<any[]>([]);
   const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
+  const [registerModalOpen, setRegisterModalOpen] = useState(false);
+  const [registerModalData, setRegisterModalData] = useState<any>(null);
+  const [appointDocModalOpen, setAppointDocModalOpen] = useState(false);
+  const [appointDocModalData, setAppointDocModalData] = useState<any>(null);
   const [totalCount, setTotalCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
@@ -91,12 +54,92 @@ export default function CandidateRegister() {
   const [searchCode, setSearchCode] = useState('');
   const [searchName, setSearchName] = useState('');
   const [excludeHqApproval, setExcludeHqApproval] = useState(false);
+  const [statusCounts, setStatusCounts] = useState<{ applied: number; buApproved: number; hqApproved: number }>({ applied: 0, buApproved: 0, hqApproved: 0 });
+
+  const handleOpenAppointDoc = useCallback((row: any) => {
+    setAppointDocModalData(row);
+    setAppointDocModalOpen(true);
+  }, []);
+
+  const columns = [
+    { key: 'requestDate', label: '신청일자', width: 90 },
+    { key: 'g_basic', label: '후보자 기본정보', children: [
+      { key: 'businessUnitName', label: '사업단', width: 100 },
+      { key: 'headquartersName', label: '본부', width: 80 },
+      { key: 'branchName', label: '지점', width: 80 },
+      { key: 'centerName', label: '센터', width: 80 },
+      { key: 'teamName', label: '팀', width: 80 },
+      { key: 'name', label: '후보자명', width: 80 },
+      { key: 'employeeCode', label: '사원코드', width: 80 },
+      { key: 'residentNumber', label: '주민번호', width: 110 },
+      { key: 'positionGradeCode', label: '직급', width: 60 },
+    ]},
+    { key: 'employmentType', label: '재직구분', width: 70 },
+    { key: 'g_sign', label: '문자발송', children: [
+      { key: 'electronicSignSend', label: '전자서명', width: 60,
+        render: (_v: any, row: any) => (
+          <button type="button" className="btn btn-sm" style={{ padding: '1px 6px', fontSize: 11 }}
+            onClick={(e) => { e.stopPropagation(); alert('전자서명 발송 기능은 준비 중입니다.'); }}>
+            발송
+          </button>
+        ),
+      },
+      { key: 'signSmsSent', label: '발송여부', width: 60 },
+      { key: 'signSmsSentDate', label: '발송일시', width: 130 },
+      { key: 'requiredAttachment', label: '필수첨부파일', width: 80 },
+    ]},
+    { key: 'electronicSignatureYn', label: '전자서명여부', width: 70 },
+    { key: 'electronicSignatureDatetime', label: '전자서명완료일시', width: 130 },
+    { key: 'g_doc', label: '위촉서류', children: [
+      { key: 'appointDocConfirm', label: '확인', width: 50,
+        render: (_v: any, row: any) => (
+          <button type="button" className="btn btn-sm" style={{ padding: '1px 6px', fontSize: 11 }}
+            onClick={(e) => { e.stopPropagation(); handleOpenAppointDoc(row); }}>
+            확인
+          </button>
+        ),
+      },
+      { key: 'appointDocCount', label: '건수', width: 40 },
+    ]},
+    { key: 'appointContractPrint', label: '위촉계약서발행', width: 80,
+      render: () => (
+        <button type="button" className="btn btn-sm" style={{ padding: '1px 6px', fontSize: 11 }}
+          onClick={(e) => { e.stopPropagation(); alert('위촉계약서 발행 기능은 준비 중입니다.'); }}>
+          수기생성
+        </button>
+      ),
+    },
+    { key: 'appointContractExtra', label: '위촉계약서추가처리', width: 90 },
+    { key: 'restrictionYn', label: '위촉제한', width: 60 },
+    { key: 'restrictionTransfer', label: '이적횟수초과', width: 80 },
+    { key: 'restrictionSanction', label: '제재이력', width: 60 },
+    { key: 'restrictionFraud', label: '보험사기', width: 60 },
+    { key: 'restrictionMisselling', label: '불완전판매', width: 70 },
+    { key: 'restrictionClawback', label: '수당환수', width: 60 },
+    { key: 'restrictionGuarantee', label: '보증보험', width: 60 },
+    { key: 'restrictionEclean', label: '이클린미제공', width: 80 },
+    { key: 'g_bu', label: '사업단 승인', children: [
+      { key: 'buApprovalDate', label: '처리일자', width: 90 },
+      { key: 'buProgressStatus', label: '승인결과', width: 80 },
+      { key: 'buRejectReason', label: '미결사유', width: 100 },
+    ]},
+    { key: 'g_hq', label: '본사 승인', children: [
+      { key: 'hqApprovalDate', label: '처리일자', width: 90 },
+      { key: 'hqProgressStatus', label: '승인결과', width: 80 },
+      { key: 'hqRejectReason', label: '미결사유', width: 100 },
+    ]},
+    { key: 'applicantName', label: '신청사원', width: 80 },
+  ];
 
   const fetchData = (page = 0) => {
+    const sc = getStoreCode(orgValues);
+    const sd = startDate ? startDate.replace(/-/g, '') : undefined;
+    const ed = endDate ? endDate.replace(/-/g, '') : undefined;
+
     hrApi.getCandidates({
-      storeCode: getStoreCode(orgValues),
-      startDate: startDate ? startDate.replace(/-/g, '') : undefined,
-      endDate: endDate ? endDate.replace(/-/g, '') : undefined,
+      storeCode: sc,
+      startDate: sd,
+      endDate: ed,
       buProgressStatus: buStatus || undefined,
       hqProgressStatus: hqStatus || undefined,
       employeeCode: searchCode || undefined,
@@ -112,12 +155,29 @@ export default function CandidateRegister() {
         positionGradeCode: RANK_MAP[row.positionGradeCode] ?? row.positionGradeCode ?? '',
         employmentType: EMPLOYMENT_TYPE_MAP[row.employmentType] ?? row.employmentType ?? '',
         signSmsSentDate: row.signSmsSentDate ? String(row.signSmsSentDate).slice(0, 19) : '',
+        electronicSignatureDatetime: row.electronicSignatureDatetime ? String(row.electronicSignatureDatetime).slice(0, 19) : '',
       }));
       setData(mapped);
       setTotalCount(result.totalElements ?? (Array.isArray(items) ? items.length : 0));
       setTotalPages(result.totalPages ?? 1);
       setCurrentPage(page);
     });
+
+    // 심사현황 카운트 조회
+    hrApi.getCandidatesSummary({ storeCode: sc, startDate: sd, endDate: ed }).then((res) => {
+      const result = res.data as any;
+      const counts = result.content?.[0] ?? result[0] ?? {};
+      setStatusCounts({
+        applied: counts.applied ?? 0,
+        buApproved: counts.buApproved ?? 0,
+        hqApproved: counts.hqApproved ?? 0,
+      });
+    }).catch(() => {});
+  };
+
+  const handleRowClick = (row: any) => {
+    setRegisterModalData(row);
+    setRegisterModalOpen(true);
   };
 
   return (
@@ -138,9 +198,14 @@ export default function CandidateRegister() {
           <TextFilter label="" value={searchName} onChange={setSearchName} width={100} placeholder="사원명" />
         </FilterRow>
       </FilterArea>
-      <div style={{ display: 'flex', gap: 8, marginBottom: 4 }}>
-        <button type="button" className="btn btn-primary btn-sm">후보자등록</button>
-        <button type="button" className="btn btn-sm">위촉신청자 심사현황</button>
+      <div style={{ display: 'flex', gap: 8, marginBottom: 4, alignItems: 'center' }}>
+        <button type="button" className="btn btn-primary btn-sm" onClick={() => { setRegisterModalData(null); setRegisterModalOpen(true); }}>+ 후보자 등록</button>
+        <span style={{ fontSize: 12, fontWeight: 600 }}>
+          ▣위촉신청자 심사현황▶▶
+          {' '}신청 <strong>{statusCounts.applied}</strong>
+          {' '}사업단 승인 <strong>{statusCounts.buApproved}</strong>
+          {' '}본사 승인 <strong>{statusCounts.hqApproved}</strong>
+        </span>
       </div>
       <BasicTable
         columns={columns}
@@ -150,6 +215,7 @@ export default function CandidateRegister() {
         currentPage={currentPage}
         totalPages={totalPages}
         onPageChange={(p) => fetchData(p)}
+        onRowClick={handleRowClick}
       />
 
       <EmployeeSearchDialog
@@ -160,6 +226,18 @@ export default function CandidateRegister() {
           setSearchName(emp.employeeName);
         }}
         title="사원 선택"
+      />
+
+      <CandidateRegisterModal
+        open={registerModalOpen}
+        onClose={() => setRegisterModalOpen(false)}
+        data={registerModalData}
+      />
+
+      <AppointDocModal
+        open={appointDocModalOpen}
+        onClose={() => setAppointDocModalOpen(false)}
+        data={appointDocModalData}
       />
     </div>
   );
