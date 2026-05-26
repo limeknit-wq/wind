@@ -74,17 +74,25 @@ public class FcCustomerAiRecommendService {
                                                             boolean force) {
         if (customerIds == null || customerIds.isEmpty()) return List.of();
 
-        // 1) 본인 고객만 필터 + stale 조건 적용
+        // 1) 본인 고객만 필터 + 캐시·취소상태 처리
+        // - 진행상태='취소'면 force=false 시 호출 자체 skip (한 번만 정형 메시지 캐시)
+        // - force=false면 stale인 고객만 호출 대상에 포함
         List<FcCustomer> targets = new ArrayList<>();
         for (Long id : customerIds) {
             customerRepository.findOwnedById(id, managerCode).ifPresent(c -> {
+                if (!force && "취소".equals(c.getProgressStatus())) {
+                    if (FcCustomerService.isTodayRecommendationStale(c)) {
+                        c.applyTodayRecommendation("-", CANCELED_ACTION_MSG);
+                    }
+                    return;
+                }
                 if (force || FcCustomerService.isTodayRecommendationStale(c)) {
                     targets.add(c);
                 }
             });
         }
         if (targets.isEmpty()) {
-            log.info("[ai-recommend] 모든 대상이 캐시 hit — 호출 skip");
+            log.info("[ai-recommend] 모든 대상이 캐시 hit 또는 취소 상태 — 호출 skip");
             return List.of();
         }
 
@@ -138,7 +146,13 @@ public class FcCustomerAiRecommendService {
         return out;
     }
 
-    private static final String FAIL_ACTION_MSG = "AI 분석에 실패했습니다. '다시 분석' 버튼으로 재시도하거나 내일 다시 시도해주세요.";
+    /** AI 호출/응답 실패 시 캐시되는 정형 메시지. FcCustomerService.isTodayRecommendationStale 에서 만료 판정에 사용. */
+    public static final String FAIL_ACTION_MSG = "AI 분석에 실패했습니다. '다시 분석' 버튼으로 재시도하거나 내일 다시 시도해주세요.";
+    /** 진행상태=취소 고객 정형 메시지. */
+    private static final String CANCELED_ACTION_MSG = "이미 '취소' 상태인 고객입니다. 오늘 별도 액션은 불필요합니다.";
+
+    /** Fail-cache 만료 시간. 이 시간 지나면 stale로 인정되어 다음 자동 호출 때 재시도. */
+    public static final java.time.Duration FAIL_CACHE_TTL = java.time.Duration.ofHours(1);
 
     // ─────────── 프롬프트 빌드 ───────────
 

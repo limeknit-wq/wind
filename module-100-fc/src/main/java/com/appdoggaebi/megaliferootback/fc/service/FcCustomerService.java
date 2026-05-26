@@ -69,11 +69,14 @@ public class FcCustomerService {
     @Transactional(readOnly = true)
     public Page<FcCustomerListItem> listCustomers(String managerCode,
                                                   String progressStatus, String dbTypeCode,
-                                                  String keyword, String tag, String sort,
+                                                  String keyword, String tag, List<String> tags,
+                                                  LocalDate registeredFrom, LocalDate registeredTo,
+                                                  String sort,
                                                   Boolean favoriteOnly,
                                                   Pageable pageable) {
         Page<FcCustomer> page = customerRepository.search(
-                managerCode, progressStatus, dbTypeCode, keyword, tag, sort, favoriteOnly, pageable);
+                managerCode, progressStatus, dbTypeCode, keyword, tag, tags,
+                registeredFrom, registeredTo, sort, favoriteOnly, pageable);
         if (page.isEmpty()) {
             return page.map(c -> null);
         }
@@ -385,10 +388,20 @@ public class FcCustomerService {
         );
     }
 
-    /** 오늘추천계산일자가 오늘과 다르거나 null이면 stale. */
+    /**
+     * Stale 판정:
+     *  1) 오늘추천계산일자 != 오늘 또는 null → stale
+     *  2) 캐시는 오늘이지만 fail-cache 마커(FAIL_ACTION_MSG)이고 수정일시가 FAIL_CACHE_TTL 이전 → stale (재시도 허용)
+     */
     static boolean isTodayRecommendationStale(FcCustomer c) {
         LocalDate d = c.getTodayRecommendedComputedDate();
-        return d == null || !d.equals(LocalDate.now());
+        if (d == null || !d.equals(LocalDate.now())) return true;
+        if (FcCustomerAiRecommendService.FAIL_ACTION_MSG.equals(c.getTodayAction())) {
+            LocalDateTime modified = c.getModifiedAt();
+            return modified == null ||
+                    modified.isBefore(LocalDateTime.now().minus(FcCustomerAiRecommendService.FAIL_CACHE_TTL));
+        }
+        return false;
     }
 
     private static List<String> collectTags(FcCustomer c) {

@@ -77,14 +77,25 @@ public class FcCustomerController {
             @RequestParam(required = false) String dbTypeCode,
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String tag,
+            /** CSV — 여러 태그 OR. 예: tags=가망,VIP */
+            @RequestParam(required = false) String tags,
+            /** 등록일 범위 시작 yyyy-MM-dd (해당일 00:00 포함). */
+            @RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate registeredFrom,
+            /** 등록일 범위 끝 yyyy-MM-dd (해당일 23:59 포함). */
+            @RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate registeredTo,
             @RequestParam(required = false) String sort,
             @RequestParam(required = false) Boolean favoriteOnly,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
         Pageable pageable = PageRequest.of(page, size);
+        List<String> tagsList = (tags == null || tags.isBlank())
+                ? null
+                : java.util.Arrays.stream(tags.split("[,;]"))
+                        .map(String::trim).filter(s -> !s.isEmpty()).toList();
         Page<FcCustomerListItem> result = customerService.listCustomers(
-                fcUser.getNoEmp(), progressStatus, dbTypeCode, keyword, tag, sort, favoriteOnly, pageable);
+                fcUser.getNoEmp(), progressStatus, dbTypeCode, keyword, tag, tagsList,
+                registeredFrom, registeredTo, sort, favoriteOnly, pageable);
         Map<String, Object> body = FcApiResponse.page(result);
         body.put("statusCounts", customerService.getStatusCounts(fcUser.getNoEmp()));
         return ResponseEntity.ok(body);

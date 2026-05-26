@@ -134,7 +134,8 @@ public class FcCustomerExcelService {
                                    String progressStatus, String dbTypeCode,
                                    String keyword, String tag, String sort) {
         Page<FcCustomer> page = customerRepository.search(
-                managerCode, progressStatus, dbTypeCode, keyword, tag, sort, null,
+                managerCode, progressStatus, dbTypeCode, keyword, tag, null,
+                null, null, sort, null,
                 PageRequest.of(0, 5000));
         return buildWorkbook(page.getContent(), false);
     }
