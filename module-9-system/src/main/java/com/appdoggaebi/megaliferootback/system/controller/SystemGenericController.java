@@ -87,6 +87,31 @@ public class SystemGenericController {
     }
 
     /**
+     * 사원 트리맵 — 캐시 기반, 점포코드별 사원 목록 전체 반환.
+     * 프론트에서 한 번 로드하면 조직 클릭 시 로컬 필터링 (API 재호출 불필요).
+     * GET /api/v1/system/generic/employees/tree-map
+     */
+    @GetMapping("/employees/tree-map")
+    public Map<String, List<Map<String, String>>> getEmployeeTreeMap() {
+        Map<String, SyClosingEmployeeMaster> empMap = closingDataCacheService.getEmployeeMap();
+        Map<String, List<Map<String, String>>> result = new LinkedHashMap<>();
+
+        for (SyClosingEmployeeMaster e : empMap.values()) {
+            String storeCode = e.getDirectStoreCode();
+            if (storeCode == null || storeCode.isBlank()) continue;
+
+            Map<String, String> m = new LinkedHashMap<>();
+            m.put("employeeCode", e.getEmployeeCode());
+            m.put("employeeName", e.getEmployeeName());
+            m.put("rankName", e.getPositionGradeName());
+            m.put("resignedYn", e.getResignedYn());
+
+            result.computeIfAbsent(storeCode, k -> new ArrayList<>()).add(m);
+        }
+        return result;
+    }
+
+    /**
      * 사원 자동완성 검색 — 캐시 기반, 최대 10건
      * GET /api/v1/system/generic/employees/suggest?term=김
      */

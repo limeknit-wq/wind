@@ -5,6 +5,7 @@ import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreAssetEquipmentMana
 import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreInsuranceCompanyJSApplication;
 import com.appdoggaebi.megaliferootback.hr.domain.entity.StoreInsuranceCompanySubBranchCodeApplicationMaster;
 import com.appdoggaebi.megaliferootback.hr.repository.*;
+import com.appdoggaebi.megaliferootback.hr.service.EmployeeDetailService;
 import com.appdoggaebi.megaliferootback.hr.service.HrGenericService;
 import com.appdoggaebi.megaliferootback.hr.service.OrganizationService;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +26,7 @@ import java.util.stream.Collectors;
 public class HrGenericController {
 
     private final HrGenericService hrGenericService;
+    private final EmployeeDetailService employeeDetailService;
     private final StoreRentMasterQdslRepository rentRepository;
     private final StoreInsuranceCompanySubBranchCodeApplicationMasterQdslRepository insuranceBranchCodeHqRepository;
     private final EmployeeOMEducationManagementQdslRepository mandatoryEducationRepository;
@@ -54,7 +56,7 @@ public class HrGenericController {
         return GenericPageResponse.success(enriched, (long) enriched.size(), 1, enriched.size(), 0);
     }
 
-    // ── 전보/복직 (사원+점포 조인) ──
+    // ── 전출입 신청/승인 (SP: P_PersonnelChange_전출입승인관리_조회) ──
 
     @GetMapping("/transfers")
     public GenericPageResponse getTransfers(
@@ -65,11 +67,13 @@ public class HrGenericController {
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate,
             @RequestParam(required = false) String storeCode,
-            @RequestParam(required = false) String applicationCategory) {
+            @RequestParam(required = false) String applicationCategory,
+            @RequestParam(defaultValue = "P1") String gubun,
+            @RequestParam(defaultValue = "A") String belongBasis) {
 
         Page<Map<String, Object>> result = hrGenericService.getTransfers(
                 employeeCode, progressStatus, startDate, endDate, storeCode,
-                applicationCategory,
+                applicationCategory, gubun, belongBasis,
                 PageRequest.of(page, size));
         return queryPage(result);
     }
@@ -614,6 +618,41 @@ public class HrGenericController {
         List<Map<String, Object>> list = hrGenericService.getBusinessUnitPasswords(
                 storeCode, periodType, startMonth, endMonth, jobGroup,
                 employmentStatus, employeeCode, employeeName, formType);
+        return GenericPageResponse.success(list, (long) list.size(), 1, list.size(), 0);
+    }
+
+    // ── 사원정보(관리자) 서브탭 데이터 ──
+
+    /**
+     * 사원코드 기준 서브탭 데이터 조회.
+     * GET /api/v1/hr/generic/employee-detail?employeeCode=M40001&tab=entrust
+     *
+     * tab 값: entrust(보험사위촉이력), career(경력사항), qualification(자격사항),
+     *          family(가족사항), fp(FP정보), account(계좌정보), reward(상벌사항),
+     *          position(직책이력), lifeEdu(생보협회보수교육), nonLifeEdu(손보협회보수교육),
+     *          sanction(제재이력), imperfect(불완전판매관리), voc(VOC/민원), file(첨부파일)
+     */
+    @GetMapping("/employee-detail")
+    public GenericPageResponse getEmployeeDetail(
+            @RequestParam String employeeCode,
+            @RequestParam String tab) {
+        List<Map<String, Object>> list = switch (tab) {
+            case "entrust" -> employeeDetailService.getEntrustHistory(employeeCode);
+            case "career" -> employeeDetailService.getCareerHistory(employeeCode);
+            case "qualification" -> employeeDetailService.getQualificationHistory(employeeCode);
+            case "family" -> employeeDetailService.getFamily(employeeCode);
+            case "fp" -> employeeDetailService.getFpInfo(employeeCode);
+            case "account" -> employeeDetailService.getAccountInfo(employeeCode);
+            case "reward" -> employeeDetailService.getRewardPunishment(employeeCode);
+            case "position" -> employeeDetailService.getPositionHistory(employeeCode);
+            case "lifeEdu" -> employeeDetailService.getLifeInsuranceEducation(employeeCode);
+            case "nonLifeEdu" -> employeeDetailService.getNonLifeInsuranceEducation(employeeCode);
+            case "sanction" -> employeeDetailService.getSanctionHistory(employeeCode);
+            case "imperfect" -> employeeDetailService.getImperfectSales(employeeCode);
+            case "voc" -> employeeDetailService.getVocComplaints(employeeCode);
+            case "file" -> employeeDetailService.getAttachments(employeeCode);
+            default -> Collections.emptyList();
+        };
         return GenericPageResponse.success(list, (long) list.size(), 1, list.size(), 0);
     }
 

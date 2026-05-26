@@ -52,33 +52,59 @@ public class HrGenericService {
     private final EntityManager entityManager;
     private final com.appdoggaebi.megaliferootback.common.service.ClosingDataProvider closingDataProvider;
 
-    // ── 전보/복직 ──
+    // ── 전출입 신청/승인 (QueryDSL — SP P_PersonnelChange_전출입승인관리_조회 로직 재현) ──
 
     public Page<Map<String, Object>> getTransfers(
             String employeeCode, String progressStatus,
             String startDate, String endDate, String storeCode,
             String applicationCategory,
             Pageable pageable) {
+        return getTransfers(employeeCode, progressStatus, startDate, endDate,
+                storeCode, applicationCategory, "P1", "A", pageable);
+    }
 
-        // 조직필터 → DB 레벨 (registerEmployeeCode IN)
-        // 루트 조직(0000000010)이면 필터 스킵 (전체 데이터 → IN절 파라미터 폭발 방지)
-        Set<String> orgEmpCodes = (isNotBlank(storeCode)
-                && !"0000000000".equals(storeCode)
-                && !"0000000010".equals(storeCode))
-                ? getOrgEmpCodes(storeCode) : null;
-        List<EmployeeTransferManagement> allResults = transferRepository.search(employeeCode, progressStatus, startDate, endDate, orgEmpCodes);
+    public Page<Map<String, Object>> getTransfers(
+            String employeeCode, String progressStatus,
+            String startDate, String endDate, String storeCode,
+            String applicationCategory, String gubun, String belongBasis,
+            Pageable pageable) {
+
+        String effectiveGubun = isNotBlank(gubun) ? gubun : "P1";
+        String effectiveBelongBasis = isNotBlank(belongBasis) ? belongBasis : "A";
+
+        // SP 이동구분 필터: P1→없음, P2→"01"(일반), P3→"02"(6개월초과자)
+        String moveType = switch (effectiveGubun) {
+            case "P2" -> "01";
+            case "P3" -> "02";
+            default -> null;
+        };
+
+        // SP는 항상 F_ORG_TopDown(@점포코드) INNER JOIN 적용 (root 포함)
+        // A(전입기준): 점포마스터V.점포코드 = T.점포코드 → 직상점포코드_이동 IN (하위 점포코드)
+        // B(전출기준): 사원마스터V.점포코드 = T.점포코드 → 사원코드 IN (소속 사원코드)
+        String effectiveStoreCode = isNotBlank(storeCode) ? storeCode : "0000000010";
+        Set<String> orgStoreCodes = null;
+        Set<String> orgEmpCodes = null;
+        if ("B".equals(effectiveBelongBasis)) {
+            orgEmpCodes = getOrgEmpCodes(effectiveStoreCode);
+        } else {
+            orgStoreCodes = organizationService.getOrgStoreCodes(effectiveStoreCode);
+        }
+
+        List<EmployeeTransferManagement> allResults = transferRepository.search(
+                employeeCode, progressStatus, startDate, endDate,
+                moveType, orgEmpCodes, orgStoreCodes);
 
         // 페이징 적용
         int start = (int) pageable.getOffset();
         int end = Math.min(start + pageable.getPageSize(), allResults.size());
         List<EmployeeTransferManagement> pageContent = start < allResults.size()
                 ? allResults.subList(start, end) : List.of();
-        Page<EmployeeTransferManagement> page = new PageImpl<>(pageContent, pageable, allResults.size());
 
-        // 사원코드, 점포코드 수집
+        // 사원코드, 점포코드 수집 (enrichment)
         Set<String> empCodes = new HashSet<>();
         Set<String> storeCodes2 = new HashSet<>();
-        for (EmployeeTransferManagement t : page.getContent()) {
+        for (EmployeeTransferManagement t : pageContent) {
             empCodes.add(t.getEmployeeCode());
             if (isNotBlank(t.getBusinessUnitApprovalEmployeeCode())) empCodes.add(t.getBusinessUnitApprovalEmployeeCode());
             if (isNotBlank(t.getHeadOfficeApprovalEmployeeCode())) empCodes.add(t.getHeadOfficeApprovalEmployeeCode());
@@ -87,45 +113,32 @@ public class HrGenericService {
         }
 
         Map<String, Employee> empMap = batchEmployees(empCodes);
-        // 조직 계층 enrichment (5레벨: 사업단/본부/지점/센터/팀)
         Map<String, StoreMaster> storeAncestorMap = loadStoresWithAncestors(storeCodes2);
 
         // 코드 매핑
-        java.util.Map<String, String> empCategoryMap = java.util.Map.of("001", "영업사원", "002", "임직원");
-        java.util.Map<String, String> moveTypeMap = new java.util.HashMap<>();
+        Map<String, String> empCategoryMap = Map.of("001", "영업사원", "002", "임직원");
+        Map<String, String> moveTypeMap = new HashMap<>();
         moveTypeMap.put("01", "일반");
         moveTypeMap.put("02", "6개월초과자(사업단승인)");
         moveTypeMap.put("개월초과자", "6개월초과자(사업단승인)");
         moveTypeMap.put("6개월초과자", "6개월초과자(사업단승인)");
-        java.util.Map<String, String> collectionMap = java.util.Map.of("01", "수금없음", "02", "수금이관", "03", "수금유지");
-        java.util.Map<String, String> progressMap = java.util.Map.of("01", "신청", "02", "사업단승인", "03", "본사승인");
+        Map<String, String> collectionMap = Map.of("01", "수금없음", "02", "수금이관", "03", "수금유지");
+        Map<String, String> progressMap = Map.of("01", "신청", "02", "사업단승인", "03", "본사승인");
 
-        List<Map<String, Object>> enriched = page.getContent().stream().map(t -> {
+        List<Map<String, Object>> enriched = pageContent.stream().map(t -> {
             Map<String, Object> row = new LinkedHashMap<>();
             Employee emp = empMap.get(t.getEmployeeCode());
             String[] fromHierarchy = getStoreHierarchy(storeAncestorMap, t.getDirectStoreCodeCurrent());
             String[] toHierarchy = getStoreHierarchy(storeAncestorMap, t.getDirectStoreCodeMove());
 
+            // 공통 필드
             row.put("requestDate", formatDateHyphen(t.getRequestDate()));
-            row.put("employeeCategory", emp != null ? empCategoryMap.getOrDefault(emp.getEmployeeType(), emp.getEmployeeType()) : "");
-            row.put("applicationCategory", empCategoryMap.getOrDefault(t.getApplicationCategory(), t.getApplicationCategory()));
-            // 이동구분: 코드 → 표시명 (텍스트 값도 매핑)
-            String rawMoveType = t.getMoveType() != null ? t.getMoveType().trim() : "";
-            String mappedMoveType = moveTypeMap.get(rawMoveType);
-            if (mappedMoveType == null && rawMoveType.contains("개월초과자")) {
-                mappedMoveType = "6개월초과자(사업단승인)";
-            }
-            row.put("moveType", mappedMoveType != null ? mappedMoveType : rawMoveType);
-            row.put("collectionBU", collectionMap.getOrDefault(t.getCollectionTransferYn(), t.getCollectionTransferYn()));
-            row.put("progressStatus", progressMap.getOrDefault(t.getProgressStatus(), t.getProgressStatus()));
-            // 승인일자: 본사승인일 > 사업단승인일
-            String approval = isNotBlank(t.getHeadOfficeProcessDate()) ? t.getHeadOfficeProcessDate() : t.getBusinessUnitProcessDate();
-            row.put("approvalDate", formatDateHyphen(approval));
-            // 신청인정보
             row.put("employeeCode", t.getEmployeeCode());
             row.put("employeeName", emp != null ? emp.getEmployeeName() : "");
-            row.put("contractYn", t.getRetainedContractCount() != null && t.getRetainedContractCount() > 0 ? "Y" : "N");
             row.put("resignDate", formatDateHyphen(emp != null ? emp.getResignDate() : ""));
+            row.put("contractYn", t.getRetainedContractCount() != null && t.getRetainedContractCount() > 0 ? "Y" : "N");
+            row.put("collectionBU", collectionMap.getOrDefault(t.getCollectionTransferYn(), t.getCollectionTransferYn()));
+            row.put("progressStatus", progressMap.getOrDefault(t.getProgressStatus(), t.getProgressStatus()));
             // 전출소속
             row.put("fromBUName", fromHierarchy[0]);
             row.put("fromHQName", fromHierarchy[1]);
@@ -136,24 +149,38 @@ public class HrGenericService {
             row.put("toBranchName", toHierarchy[2]);
             row.put("toCenterName", toHierarchy[3]);
             row.put("toTeamName", toHierarchy[4]);
-            // 첨부파일명
-            row.put("attachmentFileName", t.getAttachmentFileName());
-            // 요청서류확인
-            row.put("requestDocCheck", "");
-            // 사업단 승인 정보
-            row.put("buApprovalStatus", progressMap.getOrDefault(t.getProgressStatus(), t.getProgressStatus()));
-            row.put("buApprovalDate", formatDateHyphen(t.getBusinessUnitProcessDate()));
-            Employee buApprover = empMap.get(t.getBusinessUnitApprovalEmployeeCode());
-            row.put("buApprovalEmployee", buApprover != null ? buApprover.getEmployeeName() : "");
-            // 본사 승인 정보
-            row.put("hqApprovalStatus", progressMap.getOrDefault(t.getProgressStatus(), t.getProgressStatus()));
-            row.put("hqApprovalDate", formatDateHyphen(t.getHeadOfficeProcessDate()));
-            Employee hqApprover = empMap.get(t.getHeadOfficeApprovalEmployeeCode());
-            row.put("hqApprovalEmployee", hqApprover != null ? hqApprover.getEmployeeName() : "");
+
+            if ("P1".equals(effectiveGubun)) {
+                // 탭1 전용 필드
+                row.put("employeeCategory", emp != null ? empCategoryMap.getOrDefault(emp.getEmployeeType(), emp.getEmployeeType()) : "");
+                String rawMT = t.getMoveType() != null ? t.getMoveType().trim() : "";
+                String mapped = moveTypeMap.get(rawMT);
+                if (mapped == null && rawMT.contains("개월초과자")) mapped = "6개월초과자(사업단승인)";
+                row.put("moveType", mapped != null ? mapped : rawMT);
+                String approval = isNotBlank(t.getHeadOfficeProcessDate()) ? t.getHeadOfficeProcessDate() : t.getBusinessUnitProcessDate();
+                row.put("approvalDate", formatDateHyphen(approval));
+                row.put("attachmentFileName", t.getAttachmentFileName());
+            } else if ("P2".equals(effectiveGubun)) {
+                // 탭2 전용 필드
+                row.put("applicationCategory", empCategoryMap.getOrDefault(t.getApplicationCategory(), t.getApplicationCategory()));
+                row.put("requestDocCheck", "");
+                row.put("buApprovalStatus", progressMap.getOrDefault(t.getProgressStatus(), t.getProgressStatus()));
+                row.put("buApprovalDate", formatDateHyphen(t.getBusinessUnitProcessDate()));
+                Employee buApprover = empMap.get(t.getBusinessUnitApprovalEmployeeCode());
+                row.put("buApprovalEmployee", buApprover != null ? buApprover.getEmployeeName() : "");
+            } else if ("P3".equals(effectiveGubun)) {
+                // 탭3 전용 필드
+                row.put("applicationCategory", empCategoryMap.getOrDefault(t.getApplicationCategory(), t.getApplicationCategory()));
+                row.put("requestDocCheck", "");
+                row.put("hqApprovalStatus", progressMap.getOrDefault(t.getProgressStatus(), t.getProgressStatus()));
+                row.put("hqApprovalDate", formatDateHyphen(t.getHeadOfficeProcessDate()));
+                Employee hqApprover = empMap.get(t.getHeadOfficeApprovalEmployeeCode());
+                row.put("hqApprovalEmployee", hqApprover != null ? hqApprover.getEmployeeName() : "");
+            }
             return row;
         }).toList();
 
-        return new PageImpl<>(enriched, pageable, page.getTotalElements());
+        return new PageImpl<>(enriched, pageable, allResults.size());
     }
 
     // ── 해촉관리 ──

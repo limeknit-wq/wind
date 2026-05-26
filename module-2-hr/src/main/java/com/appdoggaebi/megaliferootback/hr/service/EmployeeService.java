@@ -484,7 +484,7 @@ public class EmployeeService {
             List<Object[]> acct = entityManager.createNativeQuery(
                 "SELECT TOP 1 a.계좌번호, a.은행코드, a.예금주, h.NM_CODE " +
                 "FROM 사원_계좌정보 a " +
-                "LEFT JOIN SY_HRCODE h ON h.CL_CODE = 'IS46' AND h.CD_CODE = a.은행코드 " +
+                "LEFT JOIN SY_HRCODE h ON h.CL_CODE = 'SY24' AND h.CD_CODE = a.은행코드 " +
                 "WHERE a.사원코드 = :code AND a.종료일자 >= CONVERT(VARCHAR(8), GETDATE(), 112) " +
                 "ORDER BY a.시작일자 DESC"
             ).setParameter("code", employeeCode).getResultList();

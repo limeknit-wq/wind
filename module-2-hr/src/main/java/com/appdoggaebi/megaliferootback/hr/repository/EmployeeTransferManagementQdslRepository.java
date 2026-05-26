@@ -42,16 +42,36 @@ public class EmployeeTransferManagementQdslRepository {
             String startDate,
             String endDate,
             Collection<String> orgEmployeeCodes) {
+        return search(employeeCode, progressStatus, startDate, endDate, null, orgEmployeeCodes, null);
+    }
+
+    /**
+     * SP P_PersonnelChange_전출입승인관리_조회 대응 QueryDSL 조회
+     * @param moveType          이동구분 필터 (P2→"01", P3→"02", P1→null)
+     * @param orgEmployeeCodes  전출기준(B) org 필터: 사원코드 IN
+     * @param orgStoreCodes     전입기준(A) org 필터: 직상점포코드_이동 IN
+     */
+    public List<EmployeeTransferManagement> search(
+            String employeeCode,
+            String progressStatus,
+            String startDate,
+            String endDate,
+            String moveType,
+            Collection<String> orgEmployeeCodes,
+            Collection<String> orgStoreCodes) {
 
         BooleanBuilder conditions = new BooleanBuilder()
                 .and(checkEmployeeCode(employeeCode))
                 .and(checkProgressStatus(progressStatus))
                 .and(checkStartDate(startDate))
                 .and(checkEndDate(endDate))
-                .and(checkOrgEmployeeCodes(orgEmployeeCodes));
+                .and(checkMoveType(moveType))
+                .and(checkOrgEmployeeCodes(orgEmployeeCodes))
+                .and(checkOrgStoreCodes(orgStoreCodes));
 
         return queryFactory.selectFrom(employeeTransferManagement)
                 .where(conditions)
+                .orderBy(employeeTransferManagement.requestDate.desc())
                 .fetch();
     }
 
@@ -71,8 +91,18 @@ public class EmployeeTransferManagementQdslRepository {
         return StringUtils.hasText(value) ? employeeTransferManagement.requestDate.loe(value) : null;
     }
 
+    private BooleanExpression checkMoveType(String value) {
+        return StringUtils.hasText(value) ? employeeTransferManagement.moveType.eq(value) : null;
+    }
+
     private BooleanExpression checkOrgEmployeeCodes(Collection<String> codes) {
         return (codes != null && !codes.isEmpty())
-                ? employeeTransferManagement.registerEmployeeCode.in(codes) : null;
+                ? employeeTransferManagement.employeeCode.in(codes) : null;
+    }
+
+    /** 전입기준(A): 직상점포코드_이동 IN (org 하위 점포코드들) */
+    private BooleanExpression checkOrgStoreCodes(Collection<String> codes) {
+        return (codes != null && !codes.isEmpty())
+                ? employeeTransferManagement.directStoreCodeMove.in(codes) : null;
     }
 }
