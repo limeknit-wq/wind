@@ -14,8 +14,8 @@ interface OrgTreeProps {
   nodes: OrgTreeNode[];
   selectedCode?: string;
   onSelect?: (node: OrgTreeNode) => void;
-  /** 선택된 조직 소속 사원 목록 (해당 조직 노드 아래에 표시) */
-  employees?: OrgTreeEmployee[];
+  /** 점포코드 → 사원 목록 맵 (각 노드가 독립적으로 사원 표시) */
+  employeeMap?: Record<string, OrgTreeEmployee[]>;
   selectedEmployeeCode?: string;
   onEmployeeClick?: (emp: OrgTreeEmployee) => void;
 }
@@ -27,7 +27,7 @@ function TreeNode({
   expandedSet,
   onToggle,
   onSelect,
-  employees,
+  employeeMap,
   selectedEmployeeCode,
   onEmployeeClick,
 }: {
@@ -37,14 +37,16 @@ function TreeNode({
   expandedSet: Set<string>;
   onToggle: (code: string) => void;
   onSelect?: (node: OrgTreeNode) => void;
-  employees?: OrgTreeEmployee[];
+  employeeMap?: Record<string, OrgTreeEmployee[]>;
   selectedEmployeeCode?: string;
   onEmployeeClick?: (emp: OrgTreeEmployee) => void;
 }) {
-  const hasChildren = node.children.length > 0;
   const isExpanded = expandedSet.has(node.storeCode);
   const isSelected = node.storeCode === selectedCode;
-  const showEmployees = isSelected && employees && employees.length > 0;
+  const nodeEmployees = employeeMap?.[node.storeCode];
+  const hasChildren = node.children.length > 0;
+  const hasEmployees = nodeEmployees && nodeEmployees.length > 0;
+  const hasToggle = hasChildren || hasEmployees;
 
   return (
     <>
@@ -53,10 +55,10 @@ function TreeNode({
         style={{ paddingLeft: 6 + depth * 16 }}
         onClick={() => {
           onSelect?.(node);
-          onToggle(node.storeCode);
+          if (hasToggle) onToggle(node.storeCode);
         }}
       >
-        {hasChildren ? (
+        {hasToggle ? (
           <span className="org-tree-toggle">{isExpanded ? '▼' : '▶'}</span>
         ) : (
           <span className="org-tree-toggle" style={{ visibility: 'hidden' }}>▶</span>
@@ -64,9 +66,8 @@ function TreeNode({
         <span className="org-tree-icon">📁</span>
         <span className="org-tree-label">{node.storeName}</span>
       </div>
-      {/* 선택된 조직 노드 바로 아래에 사원 목록 표시 */}
-      {showEmployees &&
-        employees.map((emp) => (
+      {isExpanded && hasEmployees &&
+        nodeEmployees.map((emp) => (
           <div
             key={emp.employeeCode}
             className={`org-tree-node${emp.employeeCode === selectedEmployeeCode ? ' emp-selected' : ''}`}
@@ -83,9 +84,6 @@ function TreeNode({
               <span style={{ opacity: 0.6, marginLeft: 4, fontSize: 10 }}>
                 [{emp.rankName ?? emp.rankCode ?? ''}]
               </span>
-              {(emp.resignedYn === 'Y' || emp.resignedYn === 'T') && (
-                <span style={{ color: '#f66', marginLeft: 4, fontSize: 10 }}>퇴</span>
-              )}
             </span>
           </div>
         ))}
@@ -99,7 +97,7 @@ function TreeNode({
             expandedSet={expandedSet}
             onToggle={onToggle}
             onSelect={onSelect}
-            employees={employees}
+            employeeMap={employeeMap}
             selectedEmployeeCode={selectedEmployeeCode}
             onEmployeeClick={onEmployeeClick}
           />
@@ -113,7 +111,7 @@ export default function OrgTree({
   nodes,
   selectedCode,
   onSelect,
-  employees,
+  employeeMap,
   selectedEmployeeCode,
   onEmployeeClick,
 }: OrgTreeProps) {
@@ -151,7 +149,7 @@ export default function OrgTree({
               expandedSet={expandedSet}
               onToggle={handleToggle}
               onSelect={onSelect}
-              employees={employees}
+              employeeMap={employeeMap}
               selectedEmployeeCode={selectedEmployeeCode}
               onEmployeeClick={onEmployeeClick}
             />

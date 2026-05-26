@@ -141,6 +141,14 @@ export default function RejoinTransfer() {
   const [activeTab, setActiveTab] = useState<TabType>('manage');
   const [selectedRows, setSelectedRows] = useState<number[]>([]);
 
+  const getGubun = (tab: TabType) => {
+    switch (tab) {
+      case 'buApproval': return 'P2';
+      case 'hqApproval': return 'P3';
+      default: return 'P1';
+    }
+  };
+
   const fetchData = useCallback((page = 0) => {
     hrApi.getTransfers({
       storeCode: getStoreCode(orgValues),
@@ -148,6 +156,8 @@ export default function RejoinTransfer() {
       endDate: endDate ? endDate.replace(/-/g, '') : undefined,
       progressStatus: progressStatus || undefined,
       employeeCode: searchCode || undefined,
+      gubun: getGubun(activeTab),
+      belongBasis: transferDirection === 'out' ? 'B' : 'A',
       page,
       size: 100,
     }).then((res) => {
@@ -162,12 +172,13 @@ export default function RejoinTransfer() {
       setTotalPages(result.totalPages ?? 1);
       setCurrentPage(page);
       setSelectedRows([]);
-    }).catch(() => {
+    }).catch((err) => {
+      console.error('전보/복직 조회 실패:', err);
       setData([]);
       setTotalCount(0);
       setTotalPages(0);
     });
-  }, [orgValues, startDate, endDate, progressStatus, searchCode]);
+  }, [orgValues, startDate, endDate, progressStatus, searchCode, activeTab, transferDirection]);
 
   const handleAddRow = () => {
     alert('행추가 기능은 준비 중입니다.');
@@ -184,6 +195,7 @@ export default function RejoinTransfer() {
   const handleTabChange = (tab: TabType) => {
     setActiveTab(tab);
     setSelectedRows([]);
+    // fetchData will re-trigger due to activeTab in deps
   };
 
   const getColumns = () => {

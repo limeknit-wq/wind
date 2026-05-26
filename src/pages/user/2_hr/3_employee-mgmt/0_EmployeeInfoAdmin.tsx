@@ -1,12 +1,14 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import FormTable from '../../../../components/shared/FormTable';
 import BasicTable from '../../../../components/shared/BasicTable';
 import OrgTree from '../../../../components/shared/OrgTree';
+import type { OrgTreeEmployee } from '../../../../components/shared/OrgTree';
 import { OrgFilter, SelectFilter, TextFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
 import { FormInput, FormSelect, FormCheckbox, FormRadio, FormDate } from '../../../../components/shared/FormField';
 import { hrApi } from '../../../../api/2_hr';
+import apiClient from '../../../../api/client';
 import { useOrgTree } from '../../../../store/orgStore';
 import type { OrgTreeNode } from '../../../../store/orgStore';
 import type { Employee } from '../../../../types';
@@ -194,47 +196,52 @@ export default function EmployeeInfoAdmin() {
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(false);
   const [agentCodes, setAgentCodes] = useState<any[]>([]);
+  const [subTabData, setSubTabData] = useState<any[]>([]);
   const orgTree = useOrgTree();
 
-  // 조직트리 클릭 시 해당 조직 직속 사원만 조회 (directStore 기준, BFS 없이 빠름)
-  const fetchEmployeesDirect = useCallback(async (directStoreCode: string) => {
-    setLoading(true);
-    try {
-      const res = await hrApi.getEmployees({
-        storeCode: directStoreCode,
-        directOnly: 'true',
-        page: 0,
-        size: 200,
-        sort: 'positionCode,asc',
-      });
-      const data = res.data as any;
-      const list = data?.content ?? [];
-      setEmployees(list);
-      setTotalCount(data?.totalElements ?? list.length);
-    } catch (e) {
-      console.error('사원 목록 조회 실패', e);
-      setEmployees([]);
-      setTotalCount(0);
-    } finally {
-      setLoading(false);
-    }
+  // 캐시 기반 사원 트리맵: storeCode → OrgTreeEmployee[] (퇴직자 제외)
+  const [filteredEmpMap, setFilteredEmpMap] = useState<Record<string, OrgTreeEmployee[]>>({});
+
+  // 페이지 진입 시 한 번만 로드 (SY_마감_사원마스터 캐시 기반)
+  useEffect(() => {
+    apiClient.get('/v1/system/generic/employees/tree-map', { skipLoading: true } as any)
+      .then((res) => {
+        const data = res.data as Record<string, OrgTreeEmployee[]>;
+        // 퇴직자 제외한 맵 생성
+        const filtered: Record<string, OrgTreeEmployee[]> = {};
+        for (const [code, list] of Object.entries(data)) {
+          const active = list.filter((e) => e.resignedYn !== 'Y' && e.resignedYn !== 'T');
+          if (active.length > 0) filtered[code] = active;
+        }
+        setFilteredEmpMap(filtered);
+      })
+      .catch((e) => console.error('사원 트리맵 로드 실패', e));
   }, []);
 
-  // 조회 버튼: 필터 조건 적용 (BFS 포함)
+  // 조직트리 클릭 시 캐시에서 즉시 조회 (API 호출 없음)
+  const selectOrgEmployees = useCallback((storeCode: string) => {
+    const list = filteredEmpMap[storeCode] ?? [];
+    setTotalCount(list.length);
+  }, [filteredEmpMap]);
+
+  // 조회 버튼: 필터 조건 적용 (BFS 포함, 기존 API 사용)
   const fetchEmployeesFiltered = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await hrApi.getEmployees({
-        storeCode: getStoreCode(orgValues),
-        employeeName: filterName || undefined,
-        employeeCode: filterCode || undefined,
-        rankCode: filterRank || undefined,
-        positionCode: filterPosition || undefined,
-        uniqueNumber: filterUniqueNumber || undefined,
-        page: 0,
-        size: 200,
-        sort: 'positionCode,asc',
-      });
+      const res = await apiClient.get('/v1/hr/employees', {
+        params: {
+          storeCode: getStoreCode(orgValues),
+          employeeName: filterName || undefined,
+          employeeCode: filterCode || undefined,
+          rankCode: filterRank || undefined,
+          positionCode: filterPosition || undefined,
+          uniqueNumber: filterUniqueNumber || undefined,
+          page: 0,
+          size: 200,
+          sort: 'positionCode,asc',
+        },
+        skipLoading: true,
+      } as any);
       const data = res.data as any;
       const list = data?.content ?? [];
       setEmployees(list);
@@ -251,7 +258,7 @@ export default function EmployeeInfoAdmin() {
   // 사원 상세 조회
   const fetchEmployeeDetail = useCallback(async (employeeCode: string) => {
     try {
-      const res = await hrApi.getEmployee(employeeCode);
+      const res = await apiClient.get(`/v1/hr/employees/${employeeCode}`, { skipLoading: true } as any);
       const data = res.data as any;
       if (data?.content) setSelectedEmployee(data.content);
       else if (data?.employeeCode) setSelectedEmployee(data);
@@ -263,7 +270,7 @@ export default function EmployeeInfoAdmin() {
   // 사용인코드 조회
   const fetchAgentCodes = useCallback(async (employeeCode: string) => {
     try {
-      const res = await hrApi.getAgentCodes({ employeeCode, page: 0, size: 100 });
+      const res = await apiClient.get('/v1/hr/agent-codes', { params: { employeeCode, page: 0, size: 100 }, skipLoading: true } as any);
       const data = res.data as any;
       setAgentCodes(data?.content ?? (Array.isArray(data) ? data : []));
     } catch {
@@ -271,17 +278,63 @@ export default function EmployeeInfoAdmin() {
     }
   }, []);
 
+  // 서브탭 ↔ API tab 파라미터 매핑
+  const SUB_TAB_API_MAP: Record<string, string> = {
+    '보험사위촉이력': 'entrust',
+    '경력사항': 'career',
+    '자격사항': 'qualification',
+    '가족사항': 'family',
+    'FP정보': 'fp',
+    '계좌정보': 'account',
+    '상벌사항': 'reward',
+    '직책이력': 'position',
+    '생보협회보수교육': 'lifeEdu',
+    '손보협회보수교육': 'nonLifeEdu',
+    '제재이력': 'sanction',
+    '불완전판매관리': 'imperfect',
+    'VOC/민원': 'voc',
+    '첨부파일': 'file',
+  };
+
+  // 서브탭 데이터 조회
+  const fetchSubTabData = useCallback(async (employeeCode: string, tabName: string) => {
+    const apiTab = SUB_TAB_API_MAP[tabName];
+    if (!apiTab) return; // 사용인코드 탭은 기존 API 사용
+    try {
+      const res = await apiClient.get('/v1/hr/generic/employee-detail', { params: { employeeCode, tab: apiTab }, skipLoading: true } as any);
+      const data = res.data as any;
+      setSubTabData(data?.content ?? (Array.isArray(data) ? data : []));
+    } catch {
+      setSubTabData([]);
+    }
+  }, []);
+
   const handleSearch = () => fetchEmployeesFiltered();
 
   const handleOrgSelect = (node: OrgTreeNode) => {
     setSelectedOrg(node);
-    fetchEmployeesDirect(node.storeCode);
+    selectOrgEmployees(node.storeCode);
   };
 
   const handleEmployeeClick = (emp: Employee) => {
     if (emp.employeeCode) {
+      // 선택 표시 먼저
+      setSelectedEmployee({ employeeCode: emp.employeeCode } as Employee);
+      // API는 백그라운드로
       fetchEmployeeDetail(emp.employeeCode);
       fetchAgentCodes(emp.employeeCode);
+      if (activeSubTab !== '사용인코드(사업단)') {
+        fetchSubTabData(emp.employeeCode, activeSubTab);
+      }
+    }
+  };
+
+  // 서브탭 변경 시 데이터 로드
+  const handleSubTabChange = (tab: string) => {
+    setActiveSubTab(tab);
+    setSubTabData([]);
+    if (selectedEmployee?.employeeCode && tab !== '사용인코드(사업단)') {
+      fetchSubTabData(selectedEmployee.employeeCode, tab);
     }
   };
 
@@ -389,7 +442,7 @@ export default function EmployeeInfoAdmin() {
     ],
     // Row 12: 은행 | 계좌번호 | 예금주
     [
-      { label: '은행', value: <FormInput value={emp?.bank ?? ''} readOnly width={80} /> },
+      { label: '은행', value: <FormInput value={emp?.bank ?? ''} readOnly width={120} /> },
       { label: '계좌번호', value: <FormInput value={emp?.accountNumber ?? ''} readOnly width={140} /> },
       { label: '예금주', value: <FormInput value={emp?.accountHolder ?? ''} readOnly width={80} /> },
     ],
@@ -434,13 +487,7 @@ export default function EmployeeInfoAdmin() {
             nodes={orgTree ?? []}
             selectedCode={selectedOrg?.storeCode}
             onSelect={handleOrgSelect}
-            employees={employees.map((e) => ({
-              employeeCode: e.employeeCode ?? '',
-              employeeName: e.employeeName ?? '',
-              rankCode: e.rankCode,
-              rankName: e.rankName,
-              resignedYn: e.resignedYn,
-            }))}
+            employeeMap={filteredEmpMap}
             selectedEmployeeCode={selectedEmployee?.employeeCode}
             onEmployeeClick={(emp) => handleEmployeeClick({ employeeCode: emp.employeeCode } as Employee)}
           />
@@ -456,7 +503,7 @@ export default function EmployeeInfoAdmin() {
                   key={tab}
                   type="button"
                   className={`sub-tab${activeSubTab === tab ? ' active' : ''}`}
-                  onClick={() => setActiveSubTab(tab)}
+                  onClick={() => handleSubTabChange(tab)}
                 >
                   {tab}
                 </button>
@@ -472,179 +519,224 @@ export default function EmployeeInfoAdmin() {
             {activeSubTab === '보험사위촉이력' && (
               <BasicTable
                 columns={[
-                  { key: 'insuranceCompanyCode', label: '보험사코드', width: 80 },
-                  { key: 'commissionDate', label: '위촉일자', width: 100 },
-                  { key: 'dismissalDate', label: '해촉일자', width: 100 },
-                  { key: 'statusName', label: '상태', width: 80 },
-                  { key: 'remarks', label: '비고', width: 200 },
+                  { key: '보험사명', label: '보험사', width: 100 },
+                  { key: 'FP코드', label: 'FP코드(사용인코드)', width: 120 },
+                  { key: '위촉일자', label: '위촉일자', width: 100 },
+                  { key: '해촉일자', label: '해촉일자', width: 100 },
+                  { key: '위촉상태', label: '상태', width: 60 },
+                  { key: '대표코드여부', label: '대표', width: 40 },
+                  { key: '비고', label: '비고', width: 200 },
                 ]}
-                data={[]}
-                totalCount={0}
+                data={subTabData}
+                totalCount={subTabData.length}
               />
             )}
             {activeSubTab === '경력사항' && (
               <BasicTable
                 columns={[
-                  { key: 'companyName', label: '회사명', width: 120 },
-                  { key: 'startDate', label: '시작일', width: 100 },
-                  { key: 'endDate', label: '종료일', width: 100 },
-                  { key: 'department', label: '부서', width: 100 },
-                  { key: 'position', label: '직위', width: 80 },
-                  { key: 'duty', label: '담당업무', width: 150 },
+                  { key: '시작년월', label: '시작년월', width: 80 },
+                  { key: '종료년월', label: '종료년월', width: 80 },
+                  { key: '변경일자', label: '변경일자', width: 80 },
+                  { key: '변경구분', label: '변경구분', width: 80 },
+                  { key: '채널', label: '채널', width: 80 },
+                  { key: '본부', label: '본부', width: 80 },
+                  { key: '사업단', label: '사업단', width: 80 },
+                  { key: '지사', label: '지사', width: 80 },
+                  { key: '지점', label: '지점', width: 80 },
+                  { key: '팀', label: '팀', width: 80 },
+                  { key: '직급코드', label: '직급', width: 60 },
+                  { key: '직책코드', label: '직책', width: 60 },
+                  { key: '변경사유', label: '변경사유', width: 150 },
                 ]}
-                data={[]}
-                totalCount={0}
+                data={subTabData}
+                totalCount={subTabData.length}
               />
             )}
             {activeSubTab === '자격사항' && (
               <BasicTable
                 columns={[
-                  { key: 'certName', label: '자격증명', width: 150 },
-                  { key: 'issueDate', label: '취득일', width: 100 },
-                  { key: 'issuer', label: '발급기관', width: 120 },
-                  { key: 'certNumber', label: '자격증번호', width: 120 },
+                  { key: '구분', label: '구분', width: 100 },
+                  { key: '시작년월', label: '시작년월', width: 100 },
+                  { key: '종료년월', label: '종료년월', width: 100 },
+                  { key: '비고', label: '비고', width: 300 },
                 ]}
-                data={[]}
-                totalCount={0}
+                data={subTabData}
+                totalCount={subTabData.length}
               />
             )}
             {activeSubTab === '가족사항' && (
               <BasicTable
                 columns={[
-                  { key: 'relation', label: '관계', width: 60 },
-                  { key: 'name', label: '성명', width: 80 },
-                  { key: 'residentNumber', label: '주민번호', width: 120 },
-                  { key: 'birthDate', label: '생년월일', width: 100 },
-                  { key: 'remarks', label: '비고', width: 200 },
+                  { key: '가족관계', label: '관계', width: 60 },
+                  { key: '가족명', label: '성명', width: 80 },
+                  { key: '생년월일', label: '생년월일', width: 100 },
+                  { key: '성별', label: '성별', width: 40 },
+                  { key: '동거여부', label: '동거', width: 40 },
+                  { key: '학력', label: '학력', width: 60 },
+                  { key: '직업', label: '직업', width: 100 },
                 ]}
-                data={[]}
-                totalCount={0}
+                data={subTabData}
+                totalCount={subTabData.length}
               />
             )}
             {activeSubTab === 'FP정보' && (
               <BasicTable
                 columns={[
-                  { key: 'fpCode', label: 'FP코드', width: 100 },
-                  { key: 'fpName', label: 'FP명', width: 100 },
-                  { key: 'startDate', label: '시작일', width: 100 },
-                  { key: 'endDate', label: '종료일', width: 100 },
-                  { key: 'status', label: '상태', width: 80 },
+                  { key: '보험사명', label: '보험사', width: 100 },
+                  { key: 'FP코드', label: 'FP코드', width: 120 },
+                  { key: '위촉일자', label: '위촉일자', width: 100 },
+                  { key: '해촉일자', label: '해촉일자', width: 100 },
+                  { key: '대표코드여부', label: '대표', width: 40 },
+                  { key: '정산점포코드', label: '정산점포', width: 100 },
+                  { key: '시작일자', label: '시작일', width: 80 },
+                  { key: '종료일자', label: '종료일', width: 80 },
+                  { key: '비고', label: '비고', width: 150 },
                 ]}
-                data={[]}
-                totalCount={0}
+                data={subTabData}
+                totalCount={subTabData.length}
               />
             )}
             {activeSubTab === '계좌정보' && (
               <BasicTable
                 columns={[
-                  { key: 'bankName', label: '은행', width: 100 },
-                  { key: 'accountNumber', label: '계좌번호', width: 150 },
-                  { key: 'accountHolder', label: '예금주', width: 80 },
-                  { key: 'startDate', label: '시작일', width: 100 },
-                  { key: 'endDate', label: '종료일', width: 100 },
-                  { key: 'remarks', label: '비고', width: 150 },
+                  { key: '계좌구분', label: '구분', width: 60 },
+                  { key: '은행명', label: '은행', width: 100 },
+                  { key: '계좌번호', label: '계좌번호', width: 150 },
+                  { key: '예금주', label: '예금주', width: 80 },
+                  { key: '관계', label: '관계', width: 60 },
+                  { key: '시작일자', label: '시작일', width: 80 },
+                  { key: '종료일자', label: '종료일', width: 80 },
+                  { key: '비고', label: '비고', width: 150 },
                 ]}
-                data={[]}
-                totalCount={0}
+                data={subTabData}
+                totalCount={subTabData.length}
               />
             )}
             {activeSubTab === '상벌사항' && (
               <BasicTable
                 columns={[
-                  { key: 'date', label: '일자', width: 100 },
-                  { key: 'type', label: '구분', width: 60 },
-                  { key: 'content', label: '내용', width: 250 },
-                  { key: 'remarks', label: '비고', width: 200 },
+                  { key: '사고명', label: '사고명', width: 200 },
+                  { key: '사고시작일', label: '시작일', width: 100 },
+                  { key: '사고종료일', label: '종료일', width: 100 },
+                  { key: '제재사항', label: '제재사항', width: 100 },
+                  { key: '제재일자', label: '제재일자', width: 100 },
+                  { key: '비고', label: '비고', width: 200 },
                 ]}
-                data={[]}
-                totalCount={0}
+                data={subTabData}
+                totalCount={subTabData.length}
               />
             )}
             {activeSubTab === '직책이력' && (
               <BasicTable
                 columns={[
-                  { key: 'changeDate', label: '변경일자', width: 100 },
-                  { key: 'positionBefore', label: '변경전 직책', width: 100 },
-                  { key: 'positionAfter', label: '변경후 직책', width: 100 },
-                  { key: 'reason', label: '사유', width: 200 },
+                  { key: '시작년월', label: '시작년월', width: 80 },
+                  { key: '종료년월', label: '종료년월', width: 80 },
+                  { key: '변경일자', label: '변경일자', width: 80 },
+                  { key: '변경구분', label: '변경구분', width: 80 },
+                  { key: '직급코드', label: '직급', width: 60 },
+                  { key: '직책코드', label: '직책', width: 60 },
+                  { key: '직책위임월', label: '위임월', width: 70 },
+                  { key: '변경사유', label: '변경사유', width: 150 },
+                  { key: '멘토사원코드', label: '멘토', width: 80 },
+                  { key: 'MP사원코드', label: 'MP', width: 80 },
+                  { key: 'EP사원코드', label: 'EP', width: 80 },
                 ]}
-                data={[]}
-                totalCount={0}
+                data={subTabData}
+                totalCount={subTabData.length}
               />
             )}
             {activeSubTab === '생보협회보수교육' && (
               <BasicTable
                 columns={[
-                  { key: 'educationYear', label: '교육년도', width: 80 },
-                  { key: 'educationName', label: '교육명', width: 200 },
-                  { key: 'completedYn', label: '이수여부', width: 60 },
-                  { key: 'startDate', label: '시작일', width: 100 },
-                  { key: 'endDate', label: '종료일', width: 100 },
+                  { key: '교육구분', label: '교육구분', width: 80 },
+                  { key: '교육년월', label: '교육년월', width: 80 },
+                  { key: '신청일자', label: '신청일자', width: 100 },
+                  { key: '입과일', label: '입과일', width: 100 },
+                  { key: '수료일', label: '수료일', width: 100 },
+                  { key: '수료여부', label: '수료', width: 50 },
+                  { key: '교육취소', label: '취소', width: 50 },
+                  { key: '취소사유', label: '취소사유', width: 200 },
                 ]}
-                data={[]}
-                totalCount={0}
+                data={subTabData}
+                totalCount={subTabData.length}
               />
             )}
             {activeSubTab === '손보협회보수교육' && (
               <BasicTable
                 columns={[
-                  { key: 'educationYear', label: '교육년도', width: 80 },
-                  { key: 'educationName', label: '교육명', width: 200 },
-                  { key: 'completedYn', label: '이수여부', width: 60 },
-                  { key: 'startDate', label: '시작일', width: 100 },
-                  { key: 'endDate', label: '종료일', width: 100 },
+                  { key: '교육구분', label: '교육구분', width: 80 },
+                  { key: '교육년월', label: '교육년월', width: 80 },
+                  { key: '신청일자', label: '신청일자', width: 100 },
+                  { key: '입과일', label: '입과일', width: 100 },
+                  { key: '수료일', label: '수료일', width: 100 },
+                  { key: '수료여부', label: '수료', width: 50 },
+                  { key: '교육취소', label: '취소', width: 50 },
+                  { key: '취소사유', label: '취소사유', width: 200 },
                 ]}
-                data={[]}
-                totalCount={0}
+                data={subTabData}
+                totalCount={subTabData.length}
               />
             )}
             {activeSubTab === '제재이력' && (
               <BasicTable
                 columns={[
-                  { key: 'sanctionDate', label: '제재일자', width: 100 },
-                  { key: 'sanctionType', label: '제재유형', width: 100 },
-                  { key: 'content', label: '내용', width: 250 },
-                  { key: 'period', label: '기간', width: 100 },
+                  { key: '접수일자', label: '접수일자', width: 80 },
+                  { key: '제재기관구분', label: '제재기관', width: 80 },
+                  { key: '구분', label: '구분', width: 60 },
+                  { key: '제재양정항목', label: '제재양정', width: 80 },
+                  { key: '영윤위제재양정항목', label: '영윤위양정', width: 80 },
+                  { key: '정지시작일', label: '정지시작', width: 80 },
+                  { key: '정지종료일', label: '정지종료', width: 80 },
+                  { key: '위반세부', label: '위반세부', width: 150 },
+                  { key: '증권번호', label: '증권번호', width: 100 },
+                  { key: '비고', label: '비고', width: 150 },
                 ]}
-                data={[]}
-                totalCount={0}
+                data={subTabData}
+                totalCount={subTabData.length}
               />
             )}
             {activeSubTab === '불완전판매관리' && (
               <BasicTable
                 columns={[
-                  { key: 'registDate', label: '등록일자', width: 100 },
-                  { key: 'insurerName', label: '보험사', width: 100 },
-                  { key: 'policyNumber', label: '증권번호', width: 120 },
-                  { key: 'content', label: '내용', width: 250 },
+                  { key: '접수번호', label: '접수번호', width: 60 },
+                  { key: '처리일자', label: '처리일자', width: 80 },
+                  { key: '보험사명', label: '보험사', width: 80 },
+                  { key: '증권번호', label: '증권번호', width: 120 },
+                  { key: '불판사유코드', label: '불판사유', width: 80 },
+                  { key: '비매칭확정', label: '비매칭확정', width: 70 },
+                  { key: '비고', label: '비고', width: 200 },
                 ]}
-                data={[]}
-                totalCount={0}
+                data={subTabData}
+                totalCount={subTabData.length}
               />
             )}
             {activeSubTab === 'VOC/민원' && (
               <BasicTable
                 columns={[
-                  { key: 'receiveDate', label: '접수일자', width: 100 },
-                  { key: 'vocType', label: '구분', width: 80 },
-                  { key: 'insurerName', label: '보험사', width: 100 },
-                  { key: 'content', label: '내용', width: 250 },
-                  { key: 'status', label: '처리상태', width: 80 },
+                  { key: '접수일', label: '접수일', width: 80 },
+                  { key: '민원구분', label: '구분', width: 60 },
+                  { key: '민원유형_대분류', label: '대분류', width: 80 },
+                  { key: '민원유형_소분류', label: '소분류', width: 80 },
+                  { key: '보험사명', label: '보험사', width: 80 },
+                  { key: '민원인', label: '민원인', width: 60 },
+                  { key: '요청내용', label: '요청내용', width: 200 },
+                  { key: '처리결과', label: '처리결과', width: 60 },
+                  { key: '종결일자', label: '종결일자', width: 80 },
                 ]}
-                data={[]}
-                totalCount={0}
+                data={subTabData}
+                totalCount={subTabData.length}
               />
             )}
             {activeSubTab === '첨부파일' && (
               <BasicTable
                 columns={[
-                  { key: 'fileName', label: '파일명', width: 200 },
-                  { key: 'fileSize', label: '크기', width: 80 },
-                  { key: 'uploadDate', label: '등록일', width: 100 },
-                  { key: 'remarks', label: '비고', width: 200 },
+                  { key: '파일명', label: '파일명', width: 250 },
+                  { key: '파일사이즈', label: '크기(bytes)', width: 100 },
+                  { key: '파일경로', label: '파일경로', width: 200 },
+                  { key: '구분', label: '구분', width: 80 },
                 ]}
-                data={[]}
-                totalCount={0}
+                data={subTabData}
+                totalCount={subTabData.length}
               />
             )}
           </div>

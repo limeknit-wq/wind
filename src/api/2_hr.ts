@@ -95,6 +95,8 @@ export const hrApi = {
     startDate?: string;
     endDate?: string;
     storeCode?: string;
+    gubun?: string;
+    belongBasis?: string;
   }) => apiClient.get('/v1/hr/generic/transfers', { params }),
 
   /** 해촉관리 조회 */
@@ -467,6 +469,12 @@ export const hrApi = {
     employeeName?: string;
     formType?: string;
   }) => apiClient.get('/v1/hr/generic/bu-passwords', { params }),
+
+  /** 사원정보(관리자) 서브탭 데이터 조회 */
+  getEmployeeDetail: (params: {
+    employeeCode: string;
+    tab: string;
+  }) => apiClient.get('/v1/hr/generic/employee-detail', { params }),
 
   // ── Insurance Management endpoints (/api/v1/hr/insurance-management) ──
 
