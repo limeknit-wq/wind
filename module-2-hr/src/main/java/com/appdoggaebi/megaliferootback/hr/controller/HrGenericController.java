@@ -433,6 +433,13 @@ public class HrGenericController {
         return GenericPageResponse.success(List.of(counts), 1L, 1, 1, 0);
     }
 
+    @GetMapping("/candidates/files")
+    public GenericPageResponse getCandidateFiles(
+            @RequestParam String employeeCode) {
+        List<Map<String, Object>> files = hrGenericService.getCandidateFiles(employeeCode);
+        return GenericPageResponse.success(files, (long) files.size(), 1, files.size(), 0);
+    }
+
     // ── 법인서류신청 ──
 
     @GetMapping("/corp-docs")

@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 @RestController
 @RequiredArgsConstructor
@@ -23,100 +22,6 @@ public class EmployeeController {
 
     private final EmployeeService employeeService;
     private final BranchEnrollmentService branchEnrollmentService;
-    private final com.appdoggaebi.megaliferootback.hr.service.OrganizationService organizationService;
-    private final com.appdoggaebi.megaliferootback.hr.repository.EmployeeQdslRepository employeeRepository;
-    private final com.appdoggaebi.megaliferootback.common.service.ClosingDataProvider closingDataProvider;
-
-    /**
-     * [임시 진단] old(Employee 테이블) vs new(closingDataProvider) 조직필터 사원코드 비교
-     */
-    @GetMapping("/diag/org-compare")
-    public Map<String, Object> diagOrgCompare(@RequestParam String storeCode) {
-        long t0 = System.currentTimeMillis();
-
-        // OLD: organizationService.getOrgStoreCodes → Employee.storeCodeIn + directStoreIn
-        Set<String> descendantCodes = organizationService.getOrgStoreCodes(storeCode);
-        Set<String> oldCodes = new java.util.HashSet<>();
-        java.util.List<String> descList = new java.util.ArrayList<>(descendantCodes);
-        for (int i = 0; i < descList.size(); i += 2000) {
-            java.util.List<String> chunk = descList.subList(i, Math.min(i + 2000, descList.size()));
-            employeeRepository.findByStoreCodeIn(chunk).forEach(e -> oldCodes.add(e.getEmployeeCode()));
-            employeeRepository.findByDirectStoreIn(chunk).forEach(e -> oldCodes.add(e.getEmployeeCode()));
-        }
-        long oldMs = System.currentTimeMillis() - t0;
-
-        // NEW: closingDataProvider (인메모리 캐시)
-        long t1 = System.currentTimeMillis();
-        Set<String> newCodes = closingDataProvider.getOrgEmployeeCodes(storeCode, true);
-        long newMs = System.currentTimeMillis() - t1;
-
-        // 비교
-        Set<String> onlyOld = new java.util.TreeSet<>(oldCodes);
-        onlyOld.removeAll(newCodes);
-        Set<String> onlyNew = new java.util.TreeSet<>(newCodes);
-        onlyNew.removeAll(oldCodes);
-        Set<String> common = new java.util.HashSet<>(oldCodes);
-        common.retainAll(newCodes);
-
-        Map<String, Object> result = new java.util.LinkedHashMap<>();
-        result.put("storeCode", storeCode);
-        result.put("oldCount", oldCodes.size());
-        result.put("newCount", newCodes.size());
-        result.put("commonCount", common.size());
-        result.put("onlyOldCount", onlyOld.size());
-        result.put("onlyNewCount", onlyNew.size());
-        result.put("oldMs", oldMs);
-        result.put("newMs", newMs);
-        result.put("onlyOld_first20", onlyOld.stream().limit(20).toList());
-        result.put("onlyNew_first20", onlyNew.stream().limit(20).toList());
-        return result;
-    }
-
-    /**
-     * [임시 진단] AgentCodeService old getOrgEmpCodes (directStore만, storeCode+directStore 양쪽) vs new
-     */
-    @GetMapping("/diag/agent-org-compare")
-    public Map<String, Object> diagAgentOrgCompare(@RequestParam String storeCode,
-                                                     @RequestParam(defaultValue = "false") boolean includeRetired) {
-        long t0 = System.currentTimeMillis();
-
-        // OLD: BFS → Employee.directStoreIn + storeCodeIn (getOrgEmpCodesAll 방식)
-        Set<String> descendantCodes = organizationService.getOrgStoreCodes(storeCode);
-        Set<String> oldCodes = new java.util.HashSet<>();
-        java.util.List<String> descList = new java.util.ArrayList<>(descendantCodes);
-        for (int i = 0; i < descList.size(); i += 2000) {
-            java.util.List<String> chunk = descList.subList(i, Math.min(i + 2000, descList.size()));
-            employeeRepository.findByDirectStoreIn(chunk).forEach(e -> oldCodes.add(e.getEmployeeCode()));
-            employeeRepository.findByStoreCodeIn(chunk).forEach(e -> oldCodes.add(e.getEmployeeCode()));
-        }
-        long oldMs = System.currentTimeMillis() - t0;
-
-        // NEW: closingDataProvider
-        long t1 = System.currentTimeMillis();
-        Set<String> newCodes = closingDataProvider.getOrgEmployeeCodes(storeCode, includeRetired);
-        long newMs = System.currentTimeMillis() - t1;
-
-        Set<String> onlyOld = new java.util.TreeSet<>(oldCodes);
-        onlyOld.removeAll(newCodes);
-        Set<String> onlyNew = new java.util.TreeSet<>(newCodes);
-        onlyNew.removeAll(oldCodes);
-        Set<String> common = new java.util.HashSet<>(oldCodes);
-        common.retainAll(newCodes);
-
-        Map<String, Object> result = new java.util.LinkedHashMap<>();
-        result.put("storeCode", storeCode);
-        result.put("includeRetired", includeRetired);
-        result.put("oldCount", oldCodes.size());
-        result.put("newCount", newCodes.size());
-        result.put("commonCount", common.size());
-        result.put("onlyOldCount", onlyOld.size());
-        result.put("onlyNewCount", onlyNew.size());
-        result.put("oldMs", oldMs);
-        result.put("newMs", newMs);
-        result.put("onlyOld_first20", onlyOld.stream().limit(20).toList());
-        result.put("onlyNew_first20", onlyNew.stream().limit(20).toList());
-        return result;
-    }
 
     /**
      * 사원 목록 조회 (필터 조건 적용)

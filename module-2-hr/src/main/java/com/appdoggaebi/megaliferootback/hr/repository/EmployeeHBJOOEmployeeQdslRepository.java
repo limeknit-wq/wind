@@ -87,19 +87,19 @@ public class EmployeeHBJOOEmployeeQdslRepository {
             base.and(checkDirectStoreIn(directStoreCodes));
         }
 
-        // 신청: 사업단_진행상태 = '신청'
+        // 신청: 사업단_진행상태 = '01'
         long applied = queryFactory.selectFrom(employeeHBJOOEmployee)
-                .where(base, employeeHBJOOEmployee.businessUnitCode_ProgressStatus.eq("신청"))
+                .where(base, employeeHBJOOEmployee.businessUnitCode_ProgressStatus.eq("01"))
                 .fetchCount();
 
-        // 사업단승인: 사업단_진행상태 = '사업단승인'
+        // 사업단승인: 사업단_진행상태 = '02'
         long buApproved = queryFactory.selectFrom(employeeHBJOOEmployee)
-                .where(base, employeeHBJOOEmployee.businessUnitCode_ProgressStatus.eq("사업단승인"))
+                .where(base, employeeHBJOOEmployee.businessUnitCode_ProgressStatus.eq("02"))
                 .fetchCount();
 
-        // 본사승인: 본사_진행상태 = '본사승인'
+        // 본사승인: 본사_진행상태 = '02'
         long hqApproved = queryFactory.selectFrom(employeeHBJOOEmployee)
-                .where(base, employeeHBJOOEmployee.ProgressStatus.eq("본사승인"))
+                .where(base, employeeHBJOOEmployee.ProgressStatus.eq("02"))
                 .fetchCount();
 
         Map<String, Long> result = new LinkedHashMap<>();
