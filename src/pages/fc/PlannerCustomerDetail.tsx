@@ -308,6 +308,27 @@ export default function PlannerCustomerDetail() {
     setNewMemo(customer?.memo ?? '');
   }, [customer?.memo]);
 
+  // 메모 자동 저장 — 1초 trailing throttle
+  // 디바운스(입력 멈춰야 호출)와 달리, 사용자가 계속 타이핑해도 1초마다 1회 저장.
+  // 이미 예약된 timer가 있으면 새 timer 안 만듦 → 1초 안 다중 호출 차단.
+  const memoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    if (!customer) return;
+    const current = customer.memo ?? '';
+    if (newMemo === current) return;
+    if (memoSaveTimerRef.current != null) return;
+    memoSaveTimerRef.current = setTimeout(() => {
+      memoSaveTimerRef.current = null;
+      void handleMemoSave();
+    }, 1000);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [newMemo]);
+
+  // unmount 시 pending timer 정리
+  useEffect(() => () => {
+    if (memoSaveTimerRef.current) clearTimeout(memoSaveTimerRef.current);
+  }, []);
+
   const handleStatusChange = async (next: PlannerCustomerProgressStatus) => {
     if (!customer || statusSaving) return;
     try {
@@ -375,7 +396,8 @@ export default function PlannerCustomerDetail() {
     try {
       setMemoSaving(true);
       await plannerApi.customer.update(customer.id, body);
-      await fetchCustomer();
+      // 깜빡임 방지: 전체 refetch 대신 customer 로컬 state의 memo만 갱신
+      setCustomer((prev) => prev ? { ...prev, memo: newMemo.trim() || null } : prev);
     } catch (err) {
       alert('메모 저장 실패: ' + (err instanceof Error ? err.message : '알 수 없는 오류'));
     } finally {
@@ -402,7 +424,8 @@ export default function PlannerCustomerDetail() {
     }
   };
 
-  if (customerLoading) {
+  // 첫 로드(customer 없음 + loading)일 때만 loading 화면. refetch 중에는 기존 화면 유지 → 깜빡임 방지
+  if (customerLoading && !customer) {
     return (
       <div className="fcc-page">
         <div className="fcc-content" style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}>
@@ -918,14 +941,6 @@ export default function PlannerCustomerDetail() {
               <div className="fcid-status-card">
                 <div className="fcid-memo-head">
                   <div className="fcid-memo-head-title">메모</div>
-                  <button
-                    type="button"
-                    className="fcid-memo-save"
-                    onClick={() => void handleMemoSave()}
-                    disabled={memoSaving}
-                  >
-                    {memoSaving ? '저장 중...' : '저장'}
-                  </button>
                 </div>
                 <textarea
                   className="fcid-memo-textarea"

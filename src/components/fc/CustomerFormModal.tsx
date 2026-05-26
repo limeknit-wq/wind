@@ -263,6 +263,7 @@ export default function CustomerFormModal({
       <FcModal
         open={open}
         onClose={onClose}
+        closeOnBackdrop={false}
         title={isEdit ? '고객 정보 수정' : '신규 고객 등록'}
         footer={
           <>

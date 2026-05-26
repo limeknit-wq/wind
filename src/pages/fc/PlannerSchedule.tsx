@@ -110,7 +110,7 @@ export default function PlannerSchedule() {
   const [modalMode, setModalMode] = useState<'create' | 'edit'>('create');
   const [editingScheduleId, setEditingScheduleId] = useState<number | null>(null);
   type EventType = 'personal' | 'meeting' | 'education' | 'internal' | 'other';
-  const [eventType, setEventType] = useState<EventType>('meeting');
+  const [eventType, setEventType] = useState<EventType>('personal');
   const [scheduleTitle, setScheduleTitle] = useState('');
   const [scheduleMemo, setScheduleMemo] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -285,7 +285,7 @@ export default function PlannerSchedule() {
     if (!showModal) return;
     if (modalMode === 'create') {
       setScheduleTitle('');
-      setEventType('meeting');
+      setEventType('personal');
       setCustomerKeyword('');
       setSelectedCustomerId(null);
       setCustomerDropdownOpen(false);
@@ -885,6 +885,7 @@ export default function PlannerSchedule() {
       <FcModal
         open={showModal}
         onClose={() => setShowModal(false)}
+        closeOnBackdrop={false}
         title={modalMode === 'edit' ? '일정 수정' : '일정 추가'}
         className="fcs-add-modal"
         footer={
