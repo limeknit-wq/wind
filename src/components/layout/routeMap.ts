@@ -151,6 +151,10 @@ import MonthlyPerformanceBu from '../../pages/user/4_stats/1_closing-bu/4_Monthl
 import DeptRankBu from '../../pages/user/4_stats/1_closing-bu/5_DeptRank';
 
 // ── 5. 수수료 ──
+// 규정관리
+import EmployeePayRate from '../../pages/user/5_commission/5_rule/0_EmployeePayRate';
+import CommissionContractUpload from '../../pages/user/5_commission/5_rule/1_CommissionContractUpload';
+import CommissionRuleMCB from '../../pages/user/5_commission/5_rule/2_CommissionRuleMCB';
 // 수입수수료 등록
 import TransferFundStatement from '../../pages/user/5_commission/0_income/0_TransferFundStatement';
 // 지급수수료정산
@@ -423,6 +427,9 @@ export const routeMap: Record<string, ComponentType> = {
   '/stats/closing-bu/dept-rank': DeptRankBu,
 
   // ── 5. 수수료 ──
+  '/commission/rule/employee-pay-rate': EmployeePayRate,
+  '/commission/rule/contract-upload': CommissionContractUpload,
+  '/commission/rule/mcb': CommissionRuleMCB,
   '/commission/income/transfer-fund-statement': TransferFundStatement,
   '/commission/payment/by-policy': PaymentByPolicy,
   '/commission/payment/by-agent': PaymentByAgent,
