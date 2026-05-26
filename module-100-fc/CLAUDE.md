@@ -98,6 +98,7 @@ fc/
 - multipart/S3/권한 함정 메모: `~/.claude/.../memory/reference_fc_multipart_s3.md` 필독
 - **운영 시크릿은 SSM Parameter Store(`/megalife/beta/*`)에 일원화** — CODEF/Gemini/Maps/Toss/Datasource 모두 SSM. 로컬은 `secrets-fc.yml`(gitignored)
   - **JDBC URL 필수**: `sendStringParametersAsUnicode=false` (varchar 컬럼 인덱스·해시 매칭). 베타 SSM에도 적용 완료
+  - **한글 NVARCHAR 컬럼 → 모든 entity 필드에 `@Nationalized` 적용** (sendStringParametersAsUnicode=false 환경에서 한글 ??? 변환 차단). 신규 엔티티 작성 시 잊지 말 것
   - **JVM 옵션 필수** (베타 deploy.sh): `-Duser.timezone=Asia/Seoul` (EC2 OS는 UTC, JVM은 KST 강제)
   - Gemini는 Tier 1 유료 키 사용 중 (Free tier 429 회피)
 
