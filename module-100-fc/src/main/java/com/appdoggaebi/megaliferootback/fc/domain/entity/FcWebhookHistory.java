@@ -9,6 +9,7 @@ import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.Nationalized;
 
 import java.time.LocalDateTime;
 
@@ -38,6 +39,7 @@ public class FcWebhookHistory {
     @Column(name = "주문번호", length = 64)
     private String orderId;
 
+    @Nationalized
     @Column(name = "바디", columnDefinition = "NVARCHAR(MAX)")
     private String body;
 

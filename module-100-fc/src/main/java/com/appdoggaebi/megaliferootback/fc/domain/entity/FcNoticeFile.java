@@ -9,6 +9,7 @@ import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.Nationalized;
 
 import java.time.LocalDateTime;
 
@@ -34,6 +35,7 @@ public class FcNoticeFile {
     private Long noticeId;
 
     /** 원본 파일명 (UI 표시용) */
+    @Nationalized
     @Column(name = "파일명", nullable = false, length = 500)
     private String fileName;
 

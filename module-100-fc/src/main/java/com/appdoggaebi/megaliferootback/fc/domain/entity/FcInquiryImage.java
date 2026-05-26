@@ -9,6 +9,7 @@ import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.Nationalized;
 
 import java.time.LocalDateTime;
 
@@ -32,6 +33,7 @@ public class FcInquiryImage {
     @Column(name = "문의일련번호", nullable = false)
     private Long inquiryId;
 
+    @Nationalized
     @Column(name = "파일명", nullable = false, length = 500)
     private String fileName;
 

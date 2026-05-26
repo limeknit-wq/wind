@@ -11,6 +11,7 @@ import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.Nationalized;
 
 import java.time.LocalDateTime;
 
@@ -49,6 +50,7 @@ public class FcPointLedger {
     @Column(name = "결제일련번호")
     private Long paymentId;
 
+    @Nationalized
     @Column(name = "메모", length = 200)
     private String memo;
 
