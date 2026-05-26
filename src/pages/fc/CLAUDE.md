@@ -110,39 +110,48 @@ useEffect(() => {
 
 ### 4-4. 드롭다운 표준 (확정)
 
-FC 영역 모든 드롭다운/select는 `.fcdd-select` 스타일을 따른다 (`PlannerDbProductDetail`의 선호 지역 선택 드롭다운이 표준).
+**FC 영역의 모든 드롭다운은 `FcSelect` 컴포넌트를 사용한다.** (`src/components/fc/FcSelect.tsx`)
 
-**스펙:**
-- height 42, border-radius 10, padding `0 14px`
-- font: 14px / weight 500
-- 라이트: bg `#FFFFFF`, border `#DBDBDE`, text `#404040`
-- 다크: bg `#1A1C23`, border `#626468`, text `#e2e8f0`
-- 우측에 chevron-down 아이콘, 열렸을 때 180도 회전
-- 메뉴: 부모와 같은 bg/border, 4px gap below trigger, `box-shadow: 0 12px 32px rgba(0,0,0,0.35)`
-- 메뉴 옵션: 14/500, hover bg 살짝, active = `var(--accent-light)` bg + `var(--accent)` text + weight 600
+- native `<select>` 금지 (브라우저 기본 UI 일관성 안 맞음 + 다크모드 스타일 한계)
+- 페이지 안에서 `useState(open)` + 자체 메뉴 div를 새로 만드는 패턴 금지 — 항상 `FcSelect` 사용
 
 ```tsx
-// ✅ FC 드롭다운 사용 패턴
-<button className={`fcdd-select${open ? ' open' : ''}`} onClick={() => setOpen(v => !v)}>
-  <span>{value}</span>
-  <span className="material-symbols-rounded">expand_more</span>
-</button>
-{open && (
-  <div className="fcdd-select-menu">
-    {options.map(opt => (
-      <button
-        key={opt}
-        className={`fcdd-select-opt${opt === value ? ' active' : ''}`}
-        onClick={() => { setValue(opt); setOpen(false); }}
-      >
-        {opt}
-      </button>
-    ))}
-  </div>
-)}
+import { FcSelect } from '../../components/fc';
+
+const OPTIONS = ['전체', '대기', '진행', '계약', '취소'] as const;
+
+<FcSelect
+  value={status}
+  onChange={setStatus}
+  options={[...OPTIONS]}             // string[] 또는 { value, label }[]
+  placeholder="상태 선택"             // value 가 옵션에 없을 때 표시
+  width={200}                         // 선택 — 미지정 시 컨테이너 100%
+  className="my-custom-wrap"          // wrap에 추가
+  dropUp                              // 메뉴 위로 펼치기 (드물게만 사용)
+  disabled={submitting}               // 비활성화
+/>
 ```
 
-기존에 native `<select>` 또는 다른 커스텀 드롭다운을 쓰는 FC 화면은 점진적으로 이 패턴으로 교체할 것.
+**핵심 동작 — 모달 안에서도 안전:**
+- `FcSelect`의 메뉴는 **`position: fixed` + `z-index: 10001`** 로 렌더링됨
+- 이유: `.fc-modal-body`가 `overflow-y: auto`라 절대 위치 메뉴가 모달 footer/외부에 가려졌었음 (실제 발생 사례)
+- 트리거 버튼의 `getBoundingClientRect()`로 좌표 계산, 외부 스크롤·리사이즈 시 자동으로 닫힘
+- 메뉴 내부 스크롤(긴 옵션 리스트)은 `setOpen(false)` 안 되도록 예외 처리됨
+
+**스타일 스펙 (`.fcdd-select` 유지):**
+- height 42, border-radius 10, padding `0 14px`, font 14/500
+- 라이트: bg `#FFFFFF`, border `#DBDBDE`, text `#404040`
+- 다크: bg `#1A1C23`, border `#626468`, text `#e2e8f0`
+- 우측 chevron-down (열림 시 180도 회전)
+- 메뉴: 부모와 동일 bg/border + `box-shadow: 0 12px 32px rgba(0,0,0,0.35)` + 최대 240px 내부 스크롤
+
+**dropUp이 필요한 시점:**
+- 트리거가 화면 하단에 너무 가까워 아래로 펼치면 viewport 밖으로 나가는 경우만 한정
+- 일반 모달에서는 fixed 포지셔닝으로 footer 위에 자연스럽게 떠 있으니 `dropUp` 불필요 (기본 false)
+
+**커스텀 자동완성 (`fcba-dropdown` 등) 예외:**
+- 키워드 입력 + hover index 기반 자동완성은 별 패턴 — `FcSelect` 강제 대상 아님
+- 다만 모달 내부에 띄울 때는 동일하게 `position: fixed` 적용해서 클립 회피할 것
 
 ### 4-5. 거대 페이지 분리
 한 파일이 ~500줄을 넘으면 모달/패널/카드를 별도 파일로 추출하세요. 권장 위치:

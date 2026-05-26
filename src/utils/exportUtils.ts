@@ -27,6 +27,28 @@ export function flattenColumns(columns: any[]): ExportColumn[] {
   return result;
 }
 
+/** 한글/한자/일본어 CJK 통합 영역은 영문 대비 ~2배 폭 차지. */
+function isWideChar(ch: string): boolean {
+  const code = ch.charCodeAt(0);
+  return (
+    (code >= 0x1100 && code <= 0x115F) ||      // Hangul Jamo
+    (code >= 0x2E80 && code <= 0x9FFF) ||      // CJK Unified
+    (code >= 0xAC00 && code <= 0xD7A3) ||      // Hangul Syllables
+    (code >= 0xF900 && code <= 0xFAFF) ||      // CJK Compatibility
+    (code >= 0xFE30 && code <= 0xFE4F) ||      // CJK Compatibility Forms
+    (code >= 0xFF00 && code <= 0xFF60) ||      // Fullwidth Forms
+    (code >= 0xFFE0 && code <= 0xFFE6)
+  );
+}
+
+/** Excel `wch` 단위 폭 계산. 한글은 영문 2배로 가산. */
+function displayWidth(s: string | number | null | undefined): number {
+  const str = String(s ?? '');
+  let w = 0;
+  for (const ch of str) w += isWideChar(ch) ? 2 : 1;
+  return w;
+}
+
 export function exportToExcel(
   data: Record<string, any>[],
   columns: ExportColumn[],
@@ -38,10 +60,23 @@ export function exportToExcel(
   );
   const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
 
-  // Auto-fit column widths
-  ws['!cols'] = columns.map((c) => ({
-    wch: Math.max(c.label.length * 2, 10),
-  }));
+  // 컬럼 너비: max(header, 데이터 셀들) + 여유 2. 최소 10, 최대 50.
+  ws['!cols'] = columns.map((c, idx) => {
+    const headerW = displayWidth(c.label);
+    let dataW = 0;
+    for (const r of rows) {
+      const w = displayWidth(r[idx]);
+      if (w > dataW) dataW = w;
+    }
+    const wch = Math.min(50, Math.max(10, Math.max(headerW, dataW) + 2));
+    return { wch };
+  });
+
+  // 행 높이: 헤더 22pt, 데이터 20pt (한글 가독성)
+  ws['!rows'] = [
+    { hpt: 22 },
+    ...rows.map(() => ({ hpt: 20 })),
+  ];
 
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');

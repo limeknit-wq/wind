@@ -1,169 +1,157 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
-  BrainIcon,
-  CalendarIcon,
-  ChatBubbleIcon,
-  ChevronDownIcon as SharedChevronDownIcon,
-  ChevronRightIcon,
-  CopyIcon,
-  HistoryIcon,
-  LightbulbIcon,
   PersonIcon,
-  PhoneCallIcon,
-  RecommendScriptIcon,
-  SearchIcon,
-  SparklesIcon,
-  AutoScheduleIcon,
   TrashIcon,
-  UploadIcon,
-  XIcon,
 } from '../../components/shared/icons';
-import { PlannerTopBar, FcSelect } from '../../components/fc';
-import { CUSTOMERS, type CustomerDetailTab, type MemoItem } from './_customersData';
+import { PlannerTopBar, FcSelect, CustomerFormModal } from '../../components/fc';
+import { plannerApi } from '../../api/100_planner';
+import type {
+  PlannerCustomerContactItem,
+  PlannerCustomerDetail as PlannerCustomerDetailDto,
+  PlannerCustomerProgressStatus,
+  PlannerCustomerWriteRequest,
+} from '../../types';
+import type { CustomerDetailTab } from './_customersData';
 import editIconUrl from '../../assets/edit.svg';
 import phoneIconUrl from '../../assets/phone.svg';
 import mailIconUrl from '../../assets/mail.svg';
 import aiInsightIconUrl from '../../assets/ai_insight.png';
+import starFillIconUrl from '../../assets/star_fill.svg';
+import starEmptyIconUrl from '../../assets/star_empty.svg';
+import refreshIconUrl from '../../assets/refresh.svg';
 import cloudUploadIconUrl from '../../assets/cloud_upload.svg';
 import trashIconUrl from '../../assets/trash.svg';
 import sendIconUrl from '../../assets/send.svg';
 import voiceIconUrl from '../../assets/voice.svg';
 
-interface ContactTimelineItem { id: string; date: string; content: string }
-const INITIAL_TIMELINE: ContactTimelineItem[] = [
-  { id: 't1', date: '2025-12-01 11:43', content: '계약 갱신 안내 통화 — 다음 주 방문 일정 협의' },
-  { id: 't2', date: '2025-11-28 09:15', content: '청구서류 작성 가이드 발송' },
-  { id: 't3', date: '2025-11-22 14:20', content: '자택 방문 상담 — 종신보험 리뉴얼 제안' },
-  { id: 't4', date: '2025-11-15 10:08', content: '해피콜 부재중 → 콜백 예약' },
-  { id: 't5', date: '2025-11-10 16:32', content: '맞춤 보장 분석 리포트 PDF 전송' },
-  { id: 't6', date: '2025-11-05 09:50', content: '간 수치 검진 결과 공유 — 암보험 특약 관심 표명' },
-  { id: 't7', date: '2025-10-30 13:05', content: '사무실 내방 상담 — 자녀 어린이보험 견적 안내' },
-  { id: 't8', date: '2025-10-22 11:12', content: '생일 축하 메시지 + 쿠폰 발송' },
-  { id: 't9', date: '2025-10-15 15:48', content: '갱신형 vs 비갱신형 차이 설명 — 자료 추가 요청' },
-  { id: 't10', date: '2025-10-08 10:25', content: '보험료 자동이체 등록 안내' },
-];
-function formatTimelineNow(): string {
-  const d = new Date();
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
+const DB_TYPE_OPTION_LIST = [
+  { code: '지문적성db', label: '지문적성' },
+  { code: '환급금db', label: '환급금' },
+  { code: '차금차금db', label: '차금차금' },
+  { code: '메가케어db', label: '메가케어' },
+  { code: '다큐상조db', label: '다큐상조' },
+  { code: '기타db', label: '기타' },
+] as const;
+const DB_TYPE_LABELS = DB_TYPE_OPTION_LIST.map((d) => d.label);
+const DB_TYPE_LABEL_TO_CODE: Record<string, string> = Object.fromEntries(
+  DB_TYPE_OPTION_LIST.map((d) => [d.label, d.code])
+);
+const DB_TYPE_CODE_TO_LABEL: Record<string, string> = Object.fromEntries(
+  DB_TYPE_OPTION_LIST.map((d) => [d.code, d.label])
+);
 
-/* ── 메모 슬라이드 패널 ── */
-function MemoPanel({
-  open,
-  onClose,
-  memos,
-  onAddMemo,
-  onDeleteMemo,
-}: {
-  open: boolean;
-  onClose: () => void;
-  memos: MemoItem[];
-  onAddMemo: (text: string) => void;
-  onDeleteMemo: (id: string) => void;
-}) {
-  const [newMemo, setNewMemo] = useState('');
-  const [memoSearch, setMemoSearch] = useState('');
-
-  if (!open) return null;
-
-  const filtered = memoSearch.trim()
-    ? memos.filter((m) => m.text.toLowerCase().includes(memoSearch.trim().toLowerCase()))
-    : memos;
-
-  return (
-    <div
-      className="fcc-memo-panel-overlay"
-      onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
-    >
-      <div className="fcc-memo-panel">
-        <div className="fcc-memo-panel-header">
-          <h3 className="fcc-memo-panel-title">메모 관리</h3>
-          <button className="fcc-memo-panel-close" onClick={onClose} aria-label="닫기">
-            <XIcon size={18} />
-          </button>
-        </div>
-
-        <div className="fcc-memo-panel-search">
-          <SearchIcon />
-          <input
-            className="fcc-memo-panel-search-input"
-            placeholder="메모 검색..."
-            value={memoSearch}
-            onChange={(e) => setMemoSearch(e.target.value)}
-          />
-        </div>
-
-        <div className="fcc-memo-list">
-          {filtered.length === 0 ? (
-            <div className="fcc-memo-empty">메모가 없습니다.</div>
-          ) : (
-            filtered.map((m) => (
-              <div key={m.id} className="fcc-modal-memo-row">
-                <div className="fcc-modal-memo-text">{m.text}</div>
-                <div className="fcc-modal-memo-bottom">
-                  <div className="fcc-modal-memo-date">{m.date}</div>
-                  <button className="fcc-modal-trash" type="button" aria-label="삭제" onClick={() => onDeleteMemo(m.id)}>
-                    <TrashIcon size={18} />
-                  </button>
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-
-        <div className="fcc-memo-panel-input">
-          <textarea
-            className="fcc-memo-panel-textarea"
-            placeholder="새 메모를 작성하세요..."
-            rows={3}
-            value={newMemo}
-            onChange={(e) => setNewMemo(e.target.value)}
-          />
-          <button
-            type="button"
-            className="fcc-modal-btn fcc-modal-btn--primary"
-            onClick={() => {
-              if (newMemo.trim()) {
-                onAddMemo(newMemo.trim());
-                setNewMemo('');
-              }
-            }}
-          >
-            저장
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
+const PROGRESS_OPTIONS: PlannerCustomerProgressStatus[] = ['대기', '진행', '계약', '취소'];
 
 export default function PlannerCustomerDetail() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
-  const customer = CUSTOMERS.find((c) => c.id === Number(id));
+  const customerId = Number(id);
+
+  const [customer, setCustomer] = useState<PlannerCustomerDetailDto | null>(null);
+  const [customerLoading, setCustomerLoading] = useState(true);
+  const [customerError, setCustomerError] = useState(false);
 
   const [activeTab, setActiveTab] = useState<CustomerDetailTab>('consult');
   const [timelineTab, setTimelineTab] = useState<'contact' | 'voice'>('contact');
   const [contactInput, setContactInput] = useState('');
-  const [contactAttachment, setContactAttachment] = useState<string | null>(null);
+  const [contactAttachment, setContactAttachment] = useState<File | null>(null);
+  const [submittingContact, setSubmittingContact] = useState(false);
   const contactFileRef = useRef<HTMLInputElement | null>(null);
   const contactTimelineRef = useRef<HTMLDivElement | null>(null);
-  const [timeline, setTimeline] = useState<ContactTimelineItem[]>(INITIAL_TIMELINE);
-  const sortedTimeline = [...timeline].sort((a, b) => a.date.localeCompare(b.date));
-  const submitContact = () => {
-    const v = contactInput.trim();
-    if (!v) return;
-    setTimeline((prev) => [
-      ...prev,
-      { id: `t-${Date.now()}`, date: formatTimelineNow(), content: v },
-    ]);
-    setContactInput('');
-    setContactAttachment(null);
+  const [timeline, setTimeline] = useState<PlannerCustomerContactItem[]>([]);
+
+  const fetchCustomer = useCallback(async () => {
+    if (!customerId || Number.isNaN(customerId)) {
+      setCustomerError(true);
+      setCustomerLoading(false);
+      return;
+    }
+    try {
+      setCustomerLoading(true);
+      const res = await plannerApi.customer.getDetail(customerId);
+      setCustomer(res.data);
+      setCustomerError(false);
+    } catch (err) {
+      console.error(err);
+      setCustomerError(true);
+    } finally {
+      setCustomerLoading(false);
+    }
+  }, [customerId]);
+
+  const fetchTimeline = useCallback(async () => {
+    if (!customerId || Number.isNaN(customerId)) return;
+    try {
+      const res = await plannerApi.customer.contact.getList(customerId);
+      setTimeline(res.data as unknown as PlannerCustomerContactItem[]);
+    } catch (err) {
+      console.error(err);
+    }
+  }, [customerId]);
+
+  useEffect(() => {
+    void fetchCustomer();
+    void fetchTimeline();
+  }, [fetchCustomer, fetchTimeline]);
+
+  const [editOpen, setEditOpen] = useState(false);
+  const [aiLoading, setAiLoading] = useState(false);
+
+  /** AI 추천 호출 (1명) — 접촉이력 변경/새로고침 버튼 트리거. */
+  const triggerAi = useCallback(async (force: boolean) => {
+    if (!customer || aiLoading) return;
+    try {
+      setAiLoading(true);
+      await plannerApi.customer.recommendAi([customer.id], force);
+      await fetchCustomer();
+    } catch (err) {
+      console.warn('AI 추천 호출 실패:', err);
+    } finally {
+      setAiLoading(false);
+    }
+  }, [customer, aiLoading, fetchCustomer]);
+
+  /** 즐겨찾기 토글. */
+  const handleToggleFavorite = async () => {
+    if (!customer) return;
+    try {
+      await plannerApi.customer.toggleFavorite(customer.id);
+      await fetchCustomer();
+    } catch (err) {
+      alert('즐겨찾기 변경 실패: ' + (err instanceof Error ? err.message : '알 수 없는 오류'));
+    }
   };
+
+  /** 접촉유형 — 기본 '기타'. 입력창 왼쪽 드롭다운에서 변경. */
+  type ContactType = '전화' | '문자' | '방문' | '기타';
+  const [contactType, setContactType] = useState<ContactType>('기타');
+
+  const submitContact = async () => {
+    const v = contactInput.trim();
+    if (!v || submittingContact) return;
+    try {
+      setSubmittingContact(true);
+      await plannerApi.customer.contact.create(
+        customerId,
+        { content: v, contactedAt: new Date().toISOString(), contactType },
+        contactAttachment
+      );
+      setContactInput('');
+      setContactAttachment(null);
+      setContactType('기타');
+      await fetchTimeline();
+      // 접촉이력 추가 → AI 재계산 (백그라운드)
+      void triggerAi(true);
+    } catch (err) {
+      alert('접촉이력 등록 실패: ' + (err instanceof Error ? err.message : '알 수 없는 오류'));
+    } finally {
+      setSubmittingContact(false);
+    }
+  };
+
   useEffect(() => {
     if (timelineTab !== 'contact') return;
     const el = contactTimelineRef.current;
@@ -237,14 +225,120 @@ export default function PlannerCustomerDetail() {
         '5분만 시간을 내주시면 핵심 포인트만 빠르게 안내드리겠습니다.',
     );
   };
-  const [memoPanelOpen, setMemoPanelOpen] = useState(false);
-  const [filterProgress, setFilterProgress] = useState<string>('대기');
-  const [filterDetailStatus, setFilterDetailStatus] = useState<string>('취소');
-  const [filterDbType, setFilterDbType] = useState<string>('지문적성 DB');
-  const [memos, setMemos] = useState<MemoItem[]>([]);
   const [newMemo, setNewMemo] = useState('');
+  const [memoSaving, setMemoSaving] = useState(false);
+  const [statusSaving, setStatusSaving] = useState(false);
 
-  if (!customer) {
+  // customer.memo 가 바뀌면 textarea도 동기화 (서버 fetch 결과 반영)
+  useEffect(() => {
+    setNewMemo(customer?.memo ?? '');
+  }, [customer?.memo]);
+
+  const handleStatusChange = async (next: PlannerCustomerProgressStatus) => {
+    if (!customer || statusSaving) return;
+    try {
+      setStatusSaving(true);
+      await plannerApi.customer.changeStatus(customer.id, { progressStatus: next });
+      await fetchCustomer();
+    } catch (err) {
+      alert('상태 변경 실패: ' + (err instanceof Error ? err.message : '알 수 없는 오류'));
+    } finally {
+      setStatusSaving(false);
+    }
+  };
+
+  // 단일 필드(DB유형) 변경 — PUT은 모든 필드를 보내야 하므로 현재 customer를 base로 patch한 후 전송
+  const handleDbTypeChange = async (label: string) => {
+    if (!customer) return;
+    const code = DB_TYPE_LABEL_TO_CODE[label];
+    if (!code) return;
+    const body: PlannerCustomerWriteRequest = {
+      name: customer.name,
+      phone: customer.phone,
+      birthDate: customer.birthDate ?? '',
+      gender: customer.gender === '모름' ? null : customer.gender,
+      occupation: customer.occupation,
+      email: customer.email,
+      region: customer.region,
+      addressMain: customer.addressMain,
+      addressDetail: customer.addressDetail,
+      dbTypeCode: code,
+      progressStatus: customer.progressStatus,
+      consultAt: customer.consultAt
+        ? customer.consultAt.replace(' ', 'T') + ':00'
+        : null,
+      tags: customer.tags,
+      memo: customer.memo,
+    };
+    try {
+      await plannerApi.customer.update(customer.id, body);
+      await fetchCustomer();
+    } catch (err) {
+      alert('DB유형 변경 실패: ' + (err instanceof Error ? err.message : '알 수 없는 오류'));
+    }
+  };
+
+  const handleMemoSave = async () => {
+    if (!customer || memoSaving) return;
+    const body: PlannerCustomerWriteRequest = {
+      name: customer.name,
+      phone: customer.phone,
+      birthDate: customer.birthDate ?? '',
+      gender: customer.gender === '모름' ? null : customer.gender,
+      occupation: customer.occupation,
+      email: customer.email,
+      region: customer.region,
+      addressMain: customer.addressMain,
+      addressDetail: customer.addressDetail,
+      dbTypeCode: customer.dbTypeCode,
+      progressStatus: customer.progressStatus,
+      consultAt: customer.consultAt
+        ? customer.consultAt.replace(' ', 'T') + ':00'
+        : null,
+      tags: customer.tags,
+      memo: newMemo.trim() || null,
+    };
+    try {
+      setMemoSaving(true);
+      await plannerApi.customer.update(customer.id, body);
+      await fetchCustomer();
+    } catch (err) {
+      alert('메모 저장 실패: ' + (err instanceof Error ? err.message : '알 수 없는 오류'));
+    } finally {
+      setMemoSaving(false);
+    }
+  };
+
+  /** 상세 진입 시 stale이면 자동 AI 호출 */
+  useEffect(() => {
+    if (customer && customer.todayActionStale && !aiLoading) {
+      void triggerAi(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [customer?.id, customer?.todayActionStale]);
+
+  const handleDeleteContact = async (contactId: number) => {
+    if (!confirm('이 접촉이력을 삭제하시겠습니까?')) return;
+    try {
+      await plannerApi.customer.contact.remove(customerId, contactId);
+      await fetchTimeline();
+      void triggerAi(true);
+    } catch (err) {
+      alert('삭제 실패: ' + (err instanceof Error ? err.message : '알 수 없는 오류'));
+    }
+  };
+
+  if (customerLoading) {
+    return (
+      <div className="fcc-page">
+        <div className="fcc-content" style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}>
+          불러오는 중...
+        </div>
+      </div>
+    );
+  }
+
+  if (customerError || !customer) {
     return (
       <div className="fcc-page">
         <div className="fcc-content" style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}>
@@ -256,29 +350,15 @@ export default function PlannerCustomerDetail() {
 
   const tabBtnClass = (tab: CustomerDetailTab) => `fcc-modal-tab${activeTab === tab ? ' fcc-modal-tab--active' : ''}`;
 
-  const addMemo = (text: string) => {
-    setMemos((prev) => [
-      {
-        id: `${Date.now()}`,
-        text,
-        date: new Date().toLocaleString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(/\./g, '.'),
-      },
-      ...prev,
-    ]);
-  };
-
-  const deleteMemo = (id: string) => {
-    setMemos((prev) => prev.filter((m) => m.id !== id));
-  };
-
   return (
     <div className="fcc-page">
-      <MemoPanel
-        open={memoPanelOpen}
-        onClose={() => setMemoPanelOpen(false)}
-        memos={memos}
-        onAddMemo={addMemo}
-        onDeleteMemo={deleteMemo}
+      <CustomerFormModal
+        open={editOpen}
+        onClose={() => setEditOpen(false)}
+        mode="edit"
+        customerId={customer.id}
+        initial={customer}
+        onSaved={() => void fetchCustomer()}
       />
 
       <PlannerTopBar
@@ -300,8 +380,31 @@ export default function PlannerCustomerDetail() {
         <div className="fcc-modal-body">
           <aside className="fcc-modal-aside">
             <div className="fcid-aside-head">
-              <h2 className="fcid-aside-title">기본 정보</h2>
-              <button type="button" className="fcid-aside-edit">
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                <h2 className="fcid-aside-title" style={{ margin: 0 }}>기본 정보</h2>
+                <button
+                  type="button"
+                  aria-label={customer.favorite ? '즐겨찾기 해제' : '즐겨찾기 추가'}
+                  onClick={() => void handleToggleFavorite()}
+                  style={{
+                    background: 'transparent',
+                    border: 'none',
+                    cursor: 'pointer',
+                    padding: 0,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    transform: 'translateY(1px)',
+                  }}
+                >
+                  <img
+                    src={customer.favorite ? starFillIconUrl : starEmptyIconUrl}
+                    alt=""
+                    width={22}
+                    height={22}
+                  />
+                </button>
+              </div>
+              <button type="button" className="fcid-aside-edit" onClick={() => setEditOpen(true)}>
                 <img src={editIconUrl} alt="" className="fcid-aside-edit-icon" />
                 수정
               </button>
@@ -312,7 +415,7 @@ export default function PlannerCustomerDetail() {
               </div>
               <div className="fcc-modal-profile-text">
                 <div className="fcc-modal-name">{customer.name}</div>
-                <div className="fcc-modal-sub">{customer.age}세 ({customer.gender})</div>
+                <div className="fcc-modal-sub">{customer.age ?? '-'}세 ({customer.gender})</div>
               </div>
             </div>
 
@@ -333,15 +436,17 @@ export default function PlannerCustomerDetail() {
               </div>
               <div className="fcc-modal-kv-row">
                 <div className="fcc-modal-kv-label">이메일</div>
-                <div className="fcc-modal-kv-input fcc-modal-kv-input--filled">kim.cs@example.com</div>
+                <div className="fcc-modal-kv-input fcc-modal-kv-input--filled">{customer.email ?? '-'}</div>
               </div>
               <div className="fcc-modal-kv-row">
                 <div className="fcc-modal-kv-label">직업</div>
-                <div className="fcc-modal-kv-input fcc-modal-kv-input--filled">{customer.occupation}</div>
+                <div className="fcc-modal-kv-input fcc-modal-kv-input--filled">{customer.occupation ?? '-'}</div>
               </div>
               <div className="fcc-modal-kv-row">
                 <div className="fcc-modal-kv-label">주소</div>
-                <div className="fcc-modal-kv-input fcc-modal-kv-input--filled">{customer.address}</div>
+                <div className="fcc-modal-kv-input fcc-modal-kv-input--filled">
+                  {[customer.addressMain, customer.addressDetail].filter(Boolean).join(' ') || customer.region || '-'}
+                </div>
               </div>
             </div>
 
@@ -368,18 +473,18 @@ export default function PlannerCustomerDetail() {
                   <div className="fcc-modal-filter-label">진행 상태</div>
                   <FcSelect
                     className="fcc-modal-select-wrap"
-                    value={filterProgress}
-                    onChange={setFilterProgress}
-                    options={['대기', '진행', '계약', '취소']}
+                    value={customer.progressStatus}
+                    onChange={(v) => void handleStatusChange(v as PlannerCustomerProgressStatus)}
+                    options={[...PROGRESS_OPTIONS]}
                   />
                 </div>
                 <div className="fcc-modal-filter">
                   <div className="fcc-modal-filter-label">DB 유형</div>
                   <FcSelect
                     className="fcc-modal-select-wrap"
-                    value={filterDbType}
-                    onChange={setFilterDbType}
-                    options={['지문적성 DB', '환급금 DB', '차금차금 DB']}
+                    value={DB_TYPE_CODE_TO_LABEL[customer.dbTypeCode] ?? customer.dbTypeLabel}
+                    onChange={(v) => void handleDbTypeChange(v)}
+                    options={[...DB_TYPE_LABELS]}
                   />
                 </div>
               </div>
@@ -395,13 +500,68 @@ export default function PlannerCustomerDetail() {
                     </span>
                     <div className="fcc-modal-card-title">AI 인사이트</div>
                   </div>
+                  <button
+                    type="button"
+                    aria-label="AI 다시 분석"
+                    onClick={() => void triggerAi(true)}
+                    disabled={aiLoading}
+                    style={{
+                      background: 'var(--accent)',
+                      border: 'none',
+                      borderRadius: 8,
+                      padding: '6px 14px',
+                      fontSize: 13,
+                      fontWeight: 600,
+                      cursor: aiLoading ? 'wait' : 'pointer',
+                      color: '#FFFFFF',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 6,
+                      opacity: aiLoading ? 0.7 : 1,
+                    }}
+                  >
+                    <img
+                      src={refreshIconUrl}
+                      alt=""
+                      width={18}
+                      height={18}
+                      style={{ filter: 'brightness(0) invert(1)' }}
+                    />
+                    <span>{aiLoading ? '분석 중...' : '다시 분석'}</span>
+                  </button>
                 </div>
 
                 <div className="fcc-modal-coach-list">
                   <div className="fcc-modal-coach-item">
                     <div>
-                      <div className="fcc-modal-coach-title">오늘의 액션</div>
-                      <div className="fcc-modal-coach-desc">최근 건강검진 결과에서 <strong>간 수치 상승</strong>이 확인되었습니다. 이를 언급하며 관련 보장을 제안하세요.</div>
+                      <div
+                        className="fcc-modal-coach-title"
+                        style={{ fontSize: 16, display: 'inline-flex', alignItems: 'center', gap: 8 }}
+                      >
+                        오늘의 액션
+                        {customer.todayRecommendedContact &&
+                          customer.todayRecommendedContact !== '-' && (
+                            <span
+                              style={{
+                                padding: '3px 10px',
+                                borderRadius: 12,
+                                fontSize: 12,
+                                fontWeight: 600,
+                                ...contactTypeBadgeStyle(
+                                  customer.todayRecommendedContact as
+                                    | '전화' | '문자' | '방문' | '일정' | '기타'
+                                ),
+                              }}
+                            >
+                              {customer.todayRecommendedContact}
+                            </span>
+                          )}
+                      </div>
+                      <div className="fcc-modal-coach-desc" style={{ fontSize: 14, lineHeight: 1.6, marginTop: 6 }}>
+                        {aiLoading
+                          ? 'AI 분석 중입니다...'
+                          : (customer.todayAction || '아직 추천이 없습니다. 다시 분석을 눌러 분석을 시작하세요.')}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -426,14 +586,73 @@ export default function PlannerCustomerDetail() {
                 {timelineTab === 'contact' && (
                   <div className="fcid-contact">
                     <div className="fcid-contact-timeline" ref={contactTimelineRef}>
-                      {sortedTimeline.map((it) => (
-                        <div key={it.id} className="fcid-contact-item">
-                          <div className="fcid-contact-date">{it.date}</div>
-                          <div className="fcid-contact-content">{it.content}</div>
+                      {timeline.length === 0 && (
+                        <div style={{ padding: 16, color: 'var(--text-muted)', textAlign: 'center' }}>
+                          접촉 이력이 없습니다.
+                        </div>
+                      )}
+                      {timeline.map((it) => (
+                        <div
+                          key={it.id}
+                          className="fcid-contact-item"
+                          style={{ position: 'relative', paddingRight: 36 }}
+                        >
+                          <button
+                            type="button"
+                            aria-label="삭제"
+                            onClick={() => void handleDeleteContact(it.id)}
+                            style={{
+                              position: 'absolute',
+                              top: 10,
+                              right: 10,
+                              background: 'transparent',
+                              border: 'none',
+                              cursor: 'pointer',
+                              padding: 4,
+                              color: 'var(--text-muted)',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                            }}
+                          >
+                            <TrashIcon size={18} />
+                          </button>
+                          <div className="fcid-contact-date">
+                            {it.contactedAt}
+                            {it.contactType && (
+                              <span
+                                style={{
+                                  marginLeft: 10,
+                                  padding: '3px 12px',
+                                  borderRadius: 12,
+                                  fontSize: 13,
+                                  fontWeight: 600,
+                                  ...contactTypeBadgeStyle(it.contactType),
+                                }}
+                              >
+                                {it.contactType}
+                              </span>
+                            )}
+                          </div>
+                          <div className="fcid-contact-content">
+                            {it.content}
+                            {it.attachment && (
+                              <span style={{ marginLeft: 8, color: 'var(--text-muted)', fontSize: 13 }}>
+                                · 첨부: {it.attachment.fileName}
+                              </span>
+                            )}
+                          </div>
                         </div>
                       ))}
                     </div>
                     <div className="fcid-contact-input">
+                      <FcSelect
+                        value={contactType}
+                        onChange={(v) => setContactType(v as ContactType)}
+                        options={['전화', '문자', '방문', '기타']}
+                        width={90}
+                        dropUp
+                      />
                       <input
                         type="text"
                         className="fcid-contact-text"
@@ -442,10 +661,11 @@ export default function PlannerCustomerDetail() {
                         onKeyDown={(e) => {
                           if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
                             e.preventDefault();
-                            submitContact();
+                            void submitContact();
                           }
                         }}
                         placeholder="내용을 입력하세요"
+                        disabled={submittingContact}
                       />
                       <input
                         ref={contactFileRef}
@@ -453,7 +673,7 @@ export default function PlannerCustomerDetail() {
                         hidden
                         onChange={(e) => {
                           const f = e.target.files?.[0];
-                          if (f) setContactAttachment(f.name);
+                          if (f) setContactAttachment(f);
                           e.target.value = '';
                         }}
                       />
@@ -465,12 +685,18 @@ export default function PlannerCustomerDetail() {
                       >
                         <img src={voiceIconUrl} alt="" width={18} height={18} />
                       </button>
-                      <button type="button" className="fcid-contact-send" aria-label="보내기" onClick={submitContact}>
+                      <button
+                        type="button"
+                        className="fcid-contact-send"
+                        aria-label="보내기"
+                        onClick={() => void submitContact()}
+                        disabled={submittingContact}
+                      >
                         <img src={sendIconUrl} alt="" width={16} height={16} />
                       </button>
                     </div>
                     {contactAttachment && (
-                      <div className="fcid-contact-attached">첨부: {contactAttachment}</div>
+                      <div className="fcid-contact-attached">첨부: {contactAttachment.name}</div>
                     )}
                   </div>
                 )}
@@ -548,14 +774,10 @@ export default function PlannerCustomerDetail() {
                   <button
                     type="button"
                     className="fcid-memo-save"
-                    onClick={() => {
-                      const v = newMemo.trim();
-                      if (!v) return;
-                      addMemo(v);
-                      setNewMemo('');
-                    }}
+                    onClick={() => void handleMemoSave()}
+                    disabled={memoSaving}
                   >
-                    저장
+                    {memoSaving ? '저장 중...' : '저장'}
                   </button>
                 </div>
                 <textarea
@@ -573,3 +795,17 @@ export default function PlannerCustomerDetail() {
     </div>
   );
 }
+
+/** 접촉유형 뱃지 색상 — '일정' 포함 (일정 모듈 연동 시 자동 사용). */
+function contactTypeBadgeStyle(
+  t: '전화' | '문자' | '방문' | '일정' | '기타'
+): React.CSSProperties {
+  switch (t) {
+    case '전화': return { background: '#dbeafe', color: '#1d4ed8', borderColor: '#bfdbfe' };
+    case '문자': return { background: '#dcfce7', color: '#15803d', borderColor: '#bbf7d0' };
+    case '방문': return { background: '#fef3c7', color: '#a16207', borderColor: '#fde68a' };
+    case '일정': return { background: '#fce7f3', color: '#be185d', borderColor: '#fbcfe8' };
+    case '기타': return { background: '#f3e8ff', color: '#7e22ce', borderColor: '#e9d5ff' };
+  }
+}
+

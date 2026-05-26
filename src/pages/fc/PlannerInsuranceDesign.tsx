@@ -2,6 +2,12 @@ import { useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { PlannerTopBar, PlannerPageHeader, FcSelect, FcModal } from '../../components/fc';
 import { TrashIcon, PaperclipIcon } from '../../components/shared/icons';
+import {
+  processNhisBundle,
+  type NhisBundleAuthInput,
+  type SimpleAuthProvider,
+  type Telecom,
+} from '../../api/codef';
 
 const BIRTH_MONTHS = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'));
 const BIRTH_YEARS = Array.from({ length: 90 }, (_, i) => String(new Date().getFullYear() - i));
@@ -41,6 +47,91 @@ export default function PlannerInsuranceDesign() {
   const [birthOpen, setBirthOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [authMethod, setAuthMethod] = useState<string>('');
+
+  /* NHIS 다건요청 흐름 state.
+   *
+   * 새 흐름 (가이드 sequential 처리):
+   * 1. 모달에서 본인정보+인증사 선택 → "인증 요청" 클릭
+   * 2. 모달 즉시 닫고 카드에 "데이터 가져오는 중" + "휴대폰 인증 진행하세요" 안내
+   * 3. 백엔드 process endpoint 호출 (30~120초 대기, 백엔드가 사이클 전체 처리)
+   * 4. 사용자는 그 사이 휴대폰 PASS 인증 진행 + 보험계약 카드 입력
+   * 5. 응답 도착 → 카드 결과 표시 (성공/미인증/실패 분기)
+   */
+  type HealthStatus = 'idle' | 'success' | 'fetching' | 'error';
+  const [healthStatus, setHealthStatus] = useState<HealthStatus>('idle');
+  const [healthError, setHealthError] = useState<string | null>(null);
+  const [healthSummary, setHealthSummary] = useState<string | null>(null);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [authBusy, setAuthBusy] = useState(false);
+
+  const openAuthModal = () => {
+    setAuthError(null);
+    setAuthOpen(true);
+  };
+
+  // 폰 번호 → 숫자만
+  const phoneDigits = () => phone.replace(/\D/g, '');
+  // 생년월일 YYYY-MM-DD → YYYYMMDD
+  const birthDigits = () => birth.replace(/\D/g, '');
+
+  // 사용자 입력 → bundle API input 변환
+  const buildAuthInput = (): NhisBundleAuthInput => ({
+    userName: name,
+    birthDate: birthDigits(),
+    phoneNo: phoneDigits(),
+    telecom: ({ SKT: '0', KT: '1', 'LG U+': '2', '알뜰폰': '0' } as Record<string, Telecom>)[carrier] ?? '0',
+    loginTypeLevel: authMethod as SimpleAuthProvider,
+  });
+
+  // 모달 [인증 요청] — 검증 후 즉시 모달 닫고 백엔드 process 호출. 카드 fetching 상태로.
+  // 사용자가 휴대폰 PASS 인증 완료하면 백엔드가 자동 감지해서 결과 반환.
+  const handleAuthRequest = () => {
+    setAuthError(null);
+    if (!name || !birth || !gender || !carrier || !phone || !authMethod) {
+      setAuthError('모든 항목을 입력해주세요.');
+      return;
+    }
+    // 즉시 모달 닫고 카드 fetching
+    setAuthOpen(false);
+    setHealthError(null);
+    setHealthSummary(null);
+    setHealthStatus('fetching');
+    setAuthBusy(true);
+
+    processNhisBundle(buildAuthInput()).then((res) => {
+      const tCode = res.treatment?.result?.code;
+      const hCode = res.healthCheckup?.result?.code;
+      const tOk = tCode === 'CF-00000';
+      const hOk = hCode === 'CF-00000';
+
+      if (!tOk && !hOk) {
+        const codes = [tCode, hCode].filter(Boolean);
+        const isNotVerified =
+          codes.some((c) => c && /CF-(12872|03002|12100)/.test(c)) ||
+          (res.treatment?.data as { continue2Way?: boolean } | undefined)?.continue2Way === true ||
+          (res.healthCheckup?.data as { continue2Way?: boolean } | undefined)?.continue2Way === true;
+        const msg = isNotVerified
+          ? '인증이 완료되지 않았습니다. 다시 시도해 주세요.'
+          : (res.errors
+              ? Object.values(res.errors).join(' / ')
+              : `${res.treatment?.result?.message ?? ''} ${res.healthCheckup?.result?.message ?? ''}`.trim()
+              || '조회에 실패했습니다.');
+        setHealthError(msg);
+        setHealthStatus('error');
+        return;
+      }
+
+      const tList = Array.isArray(res.treatment?.data) ? res.treatment!.data as unknown[] : [];
+      const hList = (res.healthCheckup?.data as { resResultList?: unknown[] } | undefined)?.resResultList ?? [];
+      setHealthSummary(`건강검진 ${hList.length}건 · 진료/투약 ${tList.length}건`);
+      setHealthStatus('success');
+    }).catch((e: any) => {
+      setHealthError(e?.response?.data?.message || e?.message || '조회 중 오류가 발생했습니다.');
+      setHealthStatus('error');
+    }).finally(() => {
+      setAuthBusy(false);
+    });
+  };
   const [bdYear, setBdYear] = useState(() => String(new Date().getFullYear() - 30));
   const [bdMonth, setBdMonth] = useState('01');
   const [bdDay, setBdDay] = useState('01');
@@ -153,6 +244,27 @@ export default function PlannerInsuranceDesign() {
           <div className="fcid-right-col">
           <div className="fcid-card fcid-card--health">
             <h2 className="fcid-card-title">건강검진 데이터 연결</h2>
+
+            {/* 인증 후 진행/완료/실패 상태 배너 */}
+            {healthStatus === 'fetching' && (
+              <div className="fcid-status-banner fcid-status-banner--loading">
+                <span className="fcid-status-spinner" />
+                <span>휴대폰에서 인증을 완료해 주세요. 인증 후 자동으로 데이터를 가져옵니다. (최대 2분 소요)</span>
+              </div>
+            )}
+            {healthStatus === 'success' && (
+              <div className="fcid-status-banner fcid-status-banner--success">
+                <span>✓ 건강검진 + 진료/투약 데이터를 가져왔습니다.</span>
+                {healthSummary && <span className="fcid-status-summary">{healthSummary}</span>}
+              </div>
+            )}
+            {healthStatus === 'error' && (
+              <div className="fcid-status-banner fcid-status-banner--error">
+                <span>조회에 실패했어요{healthError ? ` — ${healthError}` : ''}</span>
+                <button type="button" className="fcid-status-retry" onClick={openAuthModal}>다시 시도</button>
+              </div>
+            )}
+
             <div className="fcid-health-list">
               <button type="button" className="fcid-health-item" onClick={openFilePicker}>
                 <img src="/insurance-analysis/file.png" alt="" className="fcid-health-item-icon" />
@@ -170,7 +282,7 @@ export default function PlannerInsuranceDesign() {
                 style={{ display: 'none' }}
                 onChange={onFilesPicked}
               />
-              <button type="button" className="fcid-health-item" onClick={() => setAuthOpen(true)}>
+              <button type="button" className="fcid-health-item" onClick={openAuthModal}>
                 <img src="/insurance-analysis/gookmin.png" alt="" className="fcid-health-item-icon" />
                 <div className="fcid-health-item-text">
                   <div className="fcid-health-item-title">국민건강공단 본인인증</div>
@@ -204,31 +316,34 @@ export default function PlannerInsuranceDesign() {
                 </div>
               </div>
             )}
+          </div>
 
-            <div className="fcid-credit-card">
-              <div className="fcid-credit-left">
-                <span className="fcid-credit-badge">선택</span>
-                <h3 className="fcid-credit-title">보험계약 - 크레딧 포유</h3>
-                <p className="fcid-credit-desc">크레딧포유(한국신용정보원) 자체 ID/비밀번호가 필요합니다.<br />비워두면 건강검진만 조회됩니다.</p>
+          {/* 보험계약 데이터 연결 (선택) */}
+          <div className="fcid-card fcid-card--contract">
+            <div className="fcid-card-header">
+              <h2 className="fcid-card-title">보험계약 데이터 연결</h2>
+              <span className="fcid-credit-badge">선택</span>
+            </div>
+            <p className="fcid-credit-desc">
+              크레딧포유(한국신용정보원) 자체 ID/비밀번호가 필요합니다. 비워두면 건강검진만 조회됩니다.
+            </p>
+            <div className="fcid-contract-form">
+              <div className="fcid-form-field">
+                <label className="fcid-form-label">크레딧포유 ID</label>
+                <input type="text" className="fcid-form-input" placeholder="아이디" />
               </div>
-              <div className="fcid-credit-right">
-                <div className="fcid-form-field">
-                  <label className="fcid-form-label">크레딧포유 ID</label>
-                  <input type="text" className="fcid-form-input" placeholder="아이디" />
-                </div>
-                <div className="fcid-form-field">
-                  <label className="fcid-form-label">비밀번호</label>
-                  <input type="password" className="fcid-form-input" placeholder="비밀번호" />
-                </div>
-                <div className="fcid-form-field">
-                  <label className="fcid-form-label">본인인증 방식</label>
-                  <FcSelect
-                    value=""
-                    onChange={() => {}}
-                    options={['카카오', '네이버', '토스', 'PASS']}
-                    placeholder="선택"
-                  />
-                </div>
+              <div className="fcid-form-field">
+                <label className="fcid-form-label">비밀번호</label>
+                <input type="password" className="fcid-form-input" placeholder="비밀번호" />
+              </div>
+              <div className="fcid-form-field fcid-form-field--full">
+                <label className="fcid-form-label">본인인증 방식</label>
+                <FcSelect
+                  value=""
+                  onChange={() => {}}
+                  options={['카카오', '네이버', '토스', 'PASS']}
+                  placeholder="선택"
+                />
               </div>
             </div>
           </div>
@@ -293,8 +408,8 @@ export default function PlannerInsuranceDesign() {
             <button
               type="button"
               className="fcia-modal-confirm"
-              onClick={() => setAuthOpen(false)}
-              disabled={!authMethod}
+              onClick={handleAuthRequest}
+              disabled={!authMethod || authBusy}
             >
               인증 요청
             </button>
@@ -329,24 +444,31 @@ export default function PlannerInsuranceDesign() {
 
         <div className="fcid-auth-section">
           <h4 className="fcid-auth-section-title">본인인증 방법</h4>
-          <div className="fcid-auth-methods">
-            {[
-              { key: 'kakao', label: '카카오' },
-              { key: 'naver', label: '네이버' },
-              { key: 'toss', label: '토스' },
-              { key: 'pass', label: 'PASS' },
-            ].map((m) => (
-              <button
-                key={m.key}
-                type="button"
-                className={`fcid-auth-method${authMethod === m.key ? ' is-active' : ''}`}
-                onClick={() => setAuthMethod(m.key)}
-              >
-                {m.label}
-              </button>
-            ))}
-          </div>
+          {/* CODEF loginTypeLevel 코드값 그대로 state 에 저장. FcSelect 가 오버레이로 stack 리스트 표시. */}
+          <FcSelect
+            value={authMethod}
+            onChange={setAuthMethod}
+            options={[
+              { value: '1', label: '카카오톡' },
+              { value: '3', label: '삼성패스' },
+              { value: '4', label: 'KB모바일' },
+              { value: '5', label: '통신사(PASS)' },
+              { value: '6', label: '네이버' },
+              { value: '7', label: '신한인증서' },
+              { value: '8', label: 'toss' },
+              { value: '10', label: 'NH인증서' },
+            ]}
+            placeholder="인증사 선택"
+          />
         </div>
+
+        <div className="fcid-auth-notice fcid-auth-notice--info">
+          [인증 요청] 버튼을 누르면 모달이 닫히고 선택한 인증사 앱(또는 PASS)으로 인증 요청이 전송됩니다.<br />
+          휴대폰에서 인증을 완료하면 자동으로 데이터 조회가 시작됩니다. (그동안 보험계약 정보를 입력해 주세요)
+        </div>
+        {authError && (
+          <div className="fcid-auth-notice fcid-auth-notice--error">{authError}</div>
+        )}
       </FcModal>
     </div>
   );

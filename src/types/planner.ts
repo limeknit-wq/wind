@@ -256,3 +256,138 @@ export interface PlannerProfileUpdateRequest {
   phone: string;
   birthDate?: string;      // 비워서 지우기 허용
 }
+
+// ── 고객 관리 ──
+
+export type PlannerCustomerProgressStatus = '대기' | '진행' | '계약' | '취소';
+export type PlannerCustomerGenderDisplay = '남성' | '여성' | '모름';
+export type PlannerCustomerSourceType = '수동' | 'DB스토어';
+export type PlannerCustomerTodayContact = '전화' | '문자' | '방문' | '일정' | '-';
+
+/** 목록 1행 응답 (백엔드 FcCustomerListItem에 1:1). */
+export interface PlannerCustomerListItem {
+  id: number;
+  name: string;
+  age: number | null;
+  gender: PlannerCustomerGenderDisplay;
+  tags: string[];
+  registeredAt: string;            // yyyy-MM-dd HH:mm
+  phone: string;
+  address: string;                 // 기본주소 + 상세주소 합본 (없으면 지역 fallback)
+  dbTypeCode: string;
+  dbTypeLabel: string;
+  progressStatus: PlannerCustomerProgressStatus;
+  todayContact: PlannerCustomerTodayContact;
+  recentContactAt: string | null;  // 'yyyy-MM-dd HH:mm' or null
+  /** 오늘추천계산일자 ≠ 오늘 → 프론트가 ai-recommend batch 호출 대상 */
+  todayActionStale: boolean;
+  favorite: boolean;
+}
+
+/** 탭별 카운트. */
+export interface PlannerCustomerStatusCounts {
+  '전체': number;
+  '즐겨찾기': number;
+  '대기': number;
+  '진행': number;
+  '계약': number;
+  '취소': number;
+}
+
+/** AI 추천 1건. */
+export interface PlannerCustomerAiRecommendation {
+  id: number;
+  recommendedContact: '전화' | '문자' | '방문' | '-';
+  todayAction: string | null;
+}
+
+/** 상세 응답. */
+export interface PlannerCustomerDetail {
+  id: number;
+  sourceType: PlannerCustomerSourceType;
+  dbStoreItemId: number | null;
+  campaignName: string | null;
+  name: string;
+  age: number | null;
+  gender: PlannerCustomerGenderDisplay;
+  phone: string;
+  birthDate: string | null;        // yyyy-MM-dd
+  occupation: string | null;
+  email: string | null;
+  region: string | null;
+  addressMain: string | null;
+  addressDetail: string | null;
+  dbTypeCode: string;
+  dbTypeLabel: string;
+  progressStatus: PlannerCustomerProgressStatus;
+  consultAt: string | null;        // yyyy-MM-dd HH:mm
+  tags: string[];
+  memo: string | null;
+  todayRecommendedContact: string | null;   // '전화'/'문자'/'방문'/'-' or null
+  todayAction: string | null;
+  todayActionStale: boolean;
+  favorite: boolean;
+  registeredAt: string;
+  modifiedAt: string;
+}
+
+/** 등록/수정 요청 (수동 등록). */
+export interface PlannerCustomerWriteRequest {
+  name: string;
+  phone: string;
+  birthDate: string;               // yyyy-MM-dd
+  gender?: '남성' | '여성' | null;
+  occupation?: string | null;
+  email?: string | null;
+  region?: string | null;
+  addressMain?: string | null;
+  addressDetail?: string | null;
+  dbTypeCode: string;
+  progressStatus?: PlannerCustomerProgressStatus;
+  consultAt?: string | null;       // ISO datetime
+  tags?: string[];                 // 최대 3개, 초과분은 서버에서 잘림
+  memo?: string | null;
+  /** 주소 검색에서 받은 위도/경도. 있으면 백엔드는 재geocode 안 함. */
+  latitude?: number | null;
+  longitude?: number | null;
+}
+
+export interface PlannerCustomerStatusRequest {
+  progressStatus: PlannerCustomerProgressStatus;
+}
+
+// ── 고객 접촉이력 ──
+
+export type PlannerContactType = '전화' | '문자' | '방문' | '일정' | '기타';
+
+export interface PlannerCustomerContactAttachment {
+  fileName: string;
+  fileSize: number | null;
+}
+
+export interface PlannerCustomerContactItem {
+  id: number;
+  contactType: PlannerContactType | null;
+  content: string;
+  contactedAt: string;             // yyyy-MM-dd HH:mm
+  attachment: PlannerCustomerContactAttachment | null;
+}
+
+/** multipart 'metadata' part. 첨부는 'file' part로 별도 전송. */
+export interface PlannerCustomerContactWriteRequest {
+  contactType?: PlannerContactType | null;
+  content: string;
+  contactedAt?: string | null;     // ISO datetime, null이면 서버 now()
+}
+
+// ── 고객 엑셀 업로드 결과 ──
+export interface PlannerCustomerExcelRowError {
+  rowNumber: number;
+  reason: string;
+}
+
+export interface PlannerCustomerExcelUploadResult {
+  successCount: number;
+  failedCount: number;
+  errors: PlannerCustomerExcelRowError[];
+}

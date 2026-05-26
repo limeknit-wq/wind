@@ -22,6 +22,16 @@ import type {
   PlannerNewsListItem,
   PlannerProfile,
   PlannerProfileUpdateRequest,
+  PlannerCustomerListItem,
+  PlannerCustomerDetail,
+  PlannerCustomerWriteRequest,
+  PlannerCustomerStatusRequest,
+  PlannerCustomerProgressStatus,
+  PlannerCustomerContactItem,
+  PlannerCustomerContactWriteRequest,
+  PlannerCustomerExcelUploadResult,
+  PlannerCustomerAiRecommendation,
+  PlannerCustomerStatusCounts,
 } from '../types';
 
 /** metadata(JSON) + files(File[])를 multipart FormData로 묶음. */
@@ -41,6 +51,14 @@ function buildInquiryFormData(metadata: PlannerInquiryWriteRequest, newImages: F
   for (const f of newImages) {
     fd.append('images', f);
   }
+  return fd;
+}
+
+/** 접촉이력 multipart 빌더. file part는 단일 첨부 (선택). */
+function buildContactFormData(metadata: PlannerCustomerContactWriteRequest, file: File | null): FormData {
+  const fd = new FormData();
+  fd.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+  if (file) fd.append('file', file);
   return fd;
 }
 
@@ -192,5 +210,104 @@ export const plannerApi = {
     /** 본인 프로필 수정 — 이름/이메일/휴대폰/생년월일. 응답에 업데이트된 프로필 동봉. */
     update: (body: PlannerProfileUpdateRequest) =>
       apiClient.put<PlannerProfile>('/v1/fc/me/profile', body),
+  },
+
+  // ── 고객 관리 (Phase 1 + 2) ──
+  customer: {
+    /** 본인 담당 고객 목록 (페이지네이션 + statusCounts 포함). */
+    getList: (params?: {
+      progressStatus?: PlannerCustomerProgressStatus | '전체';
+      dbTypeCode?: string;
+      keyword?: string;
+      tag?: string;
+      sort?: '등록일순' | '이름순' | '최근 접촉일순';
+      favoriteOnly?: boolean;
+      page?: number;
+      size?: number;
+    }) => apiClient.get<PageResponse<PlannerCustomerListItem> & { statusCounts: PlannerCustomerStatusCounts }>(
+      '/v1/fc/customers', { params }
+    ),
+
+    /** AI 추천 batch. force=false 기본 (stale만). */
+    recommendAi: (customerIds: number[], force = false) =>
+      apiClient.post<PlannerCustomerAiRecommendation[]>('/v1/fc/customers/ai-recommend', {
+        customerIds, force,
+      }),
+
+    /** 즐겨찾기 토글 (body 없으면 toggle, {favorite:true|false}면 명시). */
+    toggleFavorite: (id: number, explicit?: boolean) =>
+      apiClient.patch<{ favorite: boolean }>(
+        `/v1/fc/customers/${id}/favorite`,
+        explicit === undefined ? undefined : { favorite: explicit }
+      ),
+
+    /** 고객 상세 (본인 소유 아니면 404). */
+    getDetail: (id: number) =>
+      apiClient.get<PlannerCustomerDetail>(`/v1/fc/customers/${id}`),
+
+    /** 고객 신규 등록 (수동). 응답: { id }. */
+    create: (body: PlannerCustomerWriteRequest) =>
+      apiClient.post<{ id: number }>('/v1/fc/customers', body),
+
+    /** 고객 기본정보 + 태그 + 메모 일괄 수정. */
+    update: (id: number, body: PlannerCustomerWriteRequest) =>
+      apiClient.put<null>(`/v1/fc/customers/${id}`, body),
+
+    /** 진행상태만 부분 변경. */
+    changeStatus: (id: number, body: PlannerCustomerStatusRequest) =>
+      apiClient.patch<null>(`/v1/fc/customers/${id}/status`, body),
+
+    /** 고객 소프트 삭제. */
+    remove: (id: number) =>
+      apiClient.delete<null>(`/v1/fc/customers/${id}`),
+
+    // ── 접촉이력 (1:N, 타임라인) ──
+    contact: {
+      /** 고객의 접촉이력 전체 (오래된 → 최신 ASC). */
+      getList: (customerId: number) =>
+        apiClient.get<PlannerCustomerContactItem[]>(`/v1/fc/customers/${customerId}/contacts`),
+
+      /** 접촉이력 등록 (multipart). file 은 선택. 응답: { id }. */
+      create: (
+        customerId: number,
+        metadata: PlannerCustomerContactWriteRequest,
+        file: File | null
+      ) =>
+        apiClient.post<{ id: number }>(
+          `/v1/fc/customers/${customerId}/contacts`,
+          buildContactFormData(metadata, file)
+        ),
+
+      /** 접촉이력 삭제. 첨부도 S3에서 정리. */
+      remove: (customerId: number, contactId: number) =>
+        apiClient.delete<null>(`/v1/fc/customers/${customerId}/contacts/${contactId}`),
+
+      /** 첨부파일 다운로드 URL 발급. */
+      fileDownload: (customerId: number, contactId: number) =>
+        apiClient.get<{ url: string }>(`/v1/fc/customers/${customerId}/contacts/${contactId}/file/download`),
+    },
+
+    // ── 엑셀 (다운로드 / 양식 / 업로드) ──
+    excel: {
+      /** 현재 필터 결과 다운로드 (xlsx blob). 필터 파라미터는 목록 조회와 동일. */
+      downloadList: (params?: {
+        progressStatus?: PlannerCustomerProgressStatus | '전체';
+        dbTypeCode?: string;
+        keyword?: string;
+        tag?: string;
+        sort?: '등록일순' | '이름순' | '최근 접촉일순';
+      }) => apiClient.get<Blob>('/v1/fc/customers/excel', { params, responseType: 'blob' }),
+
+      /** 빈 양식 다운로드 (헤더만). */
+      downloadTemplate: () =>
+        apiClient.get<Blob>('/v1/fc/customers/excel/template', { responseType: 'blob' }),
+
+      /** 일괄 업로드 (multipart 'file'). 응답: 성공/실패 리포트. */
+      upload: (file: File) => {
+        const fd = new FormData();
+        fd.append('file', file);
+        return apiClient.post<PlannerCustomerExcelUploadResult>('/v1/fc/customers/excel', fd);
+      },
+    },
   },
 };

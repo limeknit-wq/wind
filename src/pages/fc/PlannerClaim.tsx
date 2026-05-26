@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { PlannerTopBar } from '../../components/fc';
+import { PlannerTopBar, FcSelect } from '../../components/fc';
 
 /* ── Types ── */
 type ClaimStatus = '접수 완료' | '추가 서류 필요' | '심사 중' | '지급 완료';
@@ -223,7 +223,7 @@ export default function PlannerClaim() {
   );
 }
 
-/* ── Toolbar Select (native select styled as dropdown) ── */
+/* ── Toolbar Select — FcSelect 래퍼 (모달 등 overflow 환경에서 클립되지 않도록 fixed 메뉴 사용). */
 function ToolbarSelect({
   value,
   options,
@@ -234,17 +234,11 @@ function ToolbarSelect({
   onChange: (v: string) => void;
 }) {
   return (
-    <div className="fcclm-select-wrap">
-      <select
-        className="fcclm-select"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-      >
-        {options.map((o) => (
-          <option key={o} value={o}>{o}</option>
-        ))}
-      </select>
-      <span className="material-symbols-rounded fcclm-select-caret">expand_more</span>
-    </div>
+    <FcSelect
+      className="fcclm-select-wrap"
+      value={value}
+      onChange={onChange}
+      options={options}
+    />
   );
 }

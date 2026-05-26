@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeftIcon, PenIcon, TrashIcon } from '../../components/shared/icons';
-import { PlannerTopBar, FcModal } from '../../components/fc';
+import { PlannerTopBar, FcModal, FcSelect } from '../../components/fc';
 import { useAuth } from '../../contexts/AuthContext';
 import { plannerApi } from '../../api/100_planner';
 import type { PlannerInquiryDetail as InquiryDetailDto } from '../../types';
@@ -137,9 +137,12 @@ function EditInquiryModal({
     >
       <div className="fci-modal-field">
         <label className="fci-modal-label">문의 유형</label>
-        <select className="fci-modal-select" value={category} onChange={(e) => setCategory(e.target.value)}>
-          {INQUIRY_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-        </select>
+        <FcSelect
+          className="fci-modal-select"
+          value={category}
+          onChange={setCategory}
+          options={[...INQUIRY_CATEGORIES]}
+        />
       </div>
       <div className="fci-modal-field">
         <label className="fci-modal-label">제목</label>

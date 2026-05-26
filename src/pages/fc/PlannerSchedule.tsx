@@ -7,7 +7,7 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
 } from '../../components/shared/icons';
-import { FcModal, PlannerTopBar } from '../../components/fc';
+import { FcModal, FcSelect, PlannerTopBar } from '../../components/fc';
 
 /* ─── Types ─── */
 type EventColor = 'blue' | 'green' | 'purple' | 'orange' | 'gray';
@@ -213,6 +213,9 @@ export default function PlannerSchedule() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [calendarFilterOpen, setCalendarFilterOpen] = useState(true);
   const [todayScheduleOpen, setTodayScheduleOpen] = useState(true);
+  // 알림 설정 모달 셀렉트 상태 (mock 단계)
+  const [alarmChannel, setAlarmChannel] = useState('앱 알림');
+  const [alarmUnit, setAlarmUnit] = useState('분');
 
   /* 캘린더 표시 내용 체크박스 */
   const [filters, setFilters] = useState({
@@ -713,17 +716,19 @@ export default function PlannerSchedule() {
           <div className="fcs-modal-field">
             <label className="fcs-modal-label">알림 설정</label>
             <div className="fcs-modal-alarm-row">
-              <select className="fcs-modal-select fcs-modal-select--accent">
-                <option>앱 알림</option>
-                <option>이메일</option>
-                <option>SMS</option>
-              </select>
+              <FcSelect
+                className="fcs-modal-select fcs-modal-select--accent"
+                value={alarmChannel}
+                onChange={setAlarmChannel}
+                options={['앱 알림', '이메일', 'SMS']}
+              />
               <input type="text" className="fcs-modal-input fcs-modal-input--num" defaultValue="30" />
-              <select className="fcs-modal-select">
-                <option>분</option>
-                <option>시간</option>
-                <option>일</option>
-              </select>
+              <FcSelect
+                className="fcs-modal-select"
+                value={alarmUnit}
+                onChange={setAlarmUnit}
+                options={['분', '시간', '일']}
+              />
             </div>
           </div>
 
