@@ -9,6 +9,7 @@ import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.Nationalized;
 
 import java.time.LocalDateTime;
 
@@ -32,6 +33,7 @@ public class FcCustomerVoice {
     @Column(name = "고객일련번호", nullable = false)
     private Long customerId;
 
+    @Nationalized
     @Column(name = "파일명", nullable = false, length = 500)
     private String fileName;
 
@@ -48,6 +50,7 @@ public class FcCustomerVoice {
     @Column(name = "재생시간초")
     private Integer durationSeconds;
 
+    @Nationalized
     @Column(name = "AI분석결과")
     private String aiAnalysisResult;
 

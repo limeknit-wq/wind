@@ -56,6 +56,20 @@ public class FcCustomerContactController {
         return ResponseEntity.ok(FcApiResponse.ok(Map.of("id", id)));
     }
 
+    /**
+     * 음성 1회성 분석 → 통화 요약을 접촉이력에 자동 1줄 추가.
+     * 음성 파일 자체는 보관 X (S3/DB 모두).
+     */
+    @PostMapping(value = "/voice-transcribe", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> voiceTranscribe(
+            @CurrentFcUser FcUserContext fcUser,
+            @PathVariable Long customerId,
+            @RequestPart("file") MultipartFile file
+    ) {
+        FcCustomerContactItem item = contactService.transcribeVoice(customerId, fcUser.getNoEmp(), file);
+        return ResponseEntity.ok(FcApiResponse.ok(item));
+    }
+
     @DeleteMapping("/{contactId}")
     public ResponseEntity<?> delete(
             @CurrentFcUser FcUserContext fcUser,

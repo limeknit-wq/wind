@@ -77,11 +77,13 @@ fc/
   - 보안: amount 변조 방지(prepare vs confirm 비교), orderId UNIQUE+비관적 락, Idempotency-Key=orderId
   - 라이브 전환: 운영은 SSM `/megalife/beta/toss/*` 값만 교체, 로컬은 `secrets-fc.yml` + `.env.local` 의 `VITE_TOSS_CLIENT_KEY` (코드 변경 0건)
   - 자세한 흐름/체크리스트: 메모리 `reference_fc_payment_pattern.md`
-- **고객관리** (`FcCustomer*`): CRUD + 접촉이력(multipart) + 즐겨찾기 + 엑셀(다운/업/양식) + AI 추천(Gemini batch)
+- **고객관리** (`FcCustomer*`): CRUD + 접촉이력(multipart) + 즐겨찾기 + 엑셀(다운/업/양식) + AI 추천(Gemini batch) + 음성 분석(Gemini multimodal)
   - 격리키: 담당자코드 = JWT noEmp. 권한 없는 ID는 모두 404로 은닉
   - 주소 등록 시 자동 geocode (위도/경도 + 지역 자동 추출). 엑셀 업로드 시 백엔드가 자체 호출, 실패 시 주소 자체 wipe
   - AI 추천: 통합 엔드포인트 `POST /customers/ai-recommend` (force=false면 stale만, true면 강제). fail-cache로 무한 재호출 차단
   - 엑셀 13컬럼 (상담예정일시 제외), DB유형 매칭 실패 → 기타db 폴백, 샘플 5건 자동 skip
+  - 음성 분석: 두 가지 진입점 — (1) `FcCustomerVoice*` 음성탭의 영구 보관 + 분석(추천 스크립트 생성, S3 저장, 첫 분석 시 transcript를 접촉이력 자동 1줄로 추가, 재분석은 스크립트만 갱신) (2) 접촉 입력 옆 voice 버튼 `POST /contacts/voice-transcribe` 일회성 분석 — 음성 보관 X, transcript만 접촉이력 1줄로 INSERT
+  - 음성 정책: 최대 20MB, mp3/wav/m4a/aac/mp4 MIME, Gemini multimodal(inlineData base64)
   - 자세한 컨벤션/엔드포인트/스키마: 메모리 `reference_fc_customer_domain.md`
 - **공통 인프라**:
   - `security/` — `@CurrentFcUser` 파라미터 어노테이션 + `FcUserContext`(noEmp, authority, isAdmin) + Resolver

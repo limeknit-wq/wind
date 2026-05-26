@@ -12,6 +12,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 import reactor.netty.http.client.HttpClient;
 
 import java.time.Duration;
+import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 
@@ -49,33 +50,56 @@ public class GeminiClient {
      * 폴백 전부 실패 시 null.
      */
     public Result generate(String prompt) {
+        return generateInternal(prompt, null, null);
+    }
+
+    /**
+     * 음성·이미지 등 멀티모달 입력과 함께 호출.
+     * Gemini inlineData (base64) 사용 — 파일 크기 ~20MB 권장.
+     *
+     * @param prompt    텍스트 지시문
+     * @param data      바이너리 (예: mp3 raw bytes)
+     * @param mimeType  audio/mpeg / audio/wav / audio/mp4 등
+     */
+    public Result generateWithMedia(String prompt, byte[] data, String mimeType) {
+        if (data == null || data.length == 0) return generateInternal(prompt, null, null);
+        String base64 = Base64.getEncoder().encodeToString(data);
+        return generateInternal(prompt, base64, mimeType);
+    }
+
+    private Result generateInternal(String prompt, String base64Data, String mimeType) {
         if (props.getApiKey() == null || props.getApiKey().isBlank()) {
-            log.warn("[saju] fc.gemini.api-key 미설정 — 사주풀이 스킵");
+            log.warn("[gemini] fc.gemini.api-key 미설정");
             return null;
         }
 
-        String r1 = call(props.getFlashModel(), prompt);
+        String r1 = call(props.getFlashModel(), prompt, base64Data, mimeType);
         if (r1 != null) return new Result(r1, props.getFlashModel());
 
         try { Thread.sleep(props.getRetryDelayMs()); }
         catch (InterruptedException e) { Thread.currentThread().interrupt(); return null; }
 
-        String r2 = call(props.getFlashModel(), prompt);
+        String r2 = call(props.getFlashModel(), prompt, base64Data, mimeType);
         if (r2 != null) return new Result(r2, props.getFlashModel());
 
-        String r3 = call(props.getProModel(), prompt);
+        String r3 = call(props.getProModel(), prompt, base64Data, mimeType);
         if (r3 != null) return new Result(r3, props.getProModel());
 
-        log.error("[saju] 모든 시도 실패");
+        log.error("[gemini] 모든 시도 실패");
         return null;
     }
 
-    private String call(String model, String prompt) {
+    private String call(String model, String prompt, String base64Data, String mimeType) {
         try {
+            List<Map<String, Object>> parts = new java.util.ArrayList<>();
+            parts.add(Map.of("text", prompt));
+            if (base64Data != null && mimeType != null) {
+                parts.add(Map.of("inlineData", Map.of("mimeType", mimeType, "data", base64Data)));
+            }
             Map<String, Object> body = Map.of(
                     "contents", List.of(Map.of(
                             "role", "user",
-                            "parts", List.of(Map.of("text", prompt))
+                            "parts", parts
                     )),
                     "generationConfig", Map.of(
                             "responseMimeType", "application/json",
@@ -103,8 +127,8 @@ public class GeminiClient {
             if (!(first instanceof Map<?, ?> firstMap)) return null;
             Object content = firstMap.get("content");
             if (!(content instanceof Map<?, ?> contentMap)) return null;
-            Object parts = contentMap.get("parts");
-            if (!(parts instanceof List<?> partsList) || partsList.isEmpty()) return null;
+            Object respParts = contentMap.get("parts");
+            if (!(respParts instanceof List<?> partsList) || partsList.isEmpty()) return null;
             Object firstPart = partsList.get(0);
             if (!(firstPart instanceof Map<?, ?> partMap)) return null;
             Object text = partMap.get("text");
