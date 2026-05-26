@@ -33,6 +33,7 @@ public class CommissionController {
     private final PayExceptionProcessingPaymentQdslRepository paymentRepository;
     private final PayCommissionException2QdslRepository commissionException2Repository;
     private final ClosingDataCacheService closingDataCacheService;
+    private final CommissionRegulationService commissionRegulationService;
 
     // ── 0_income: 수입수수료 등록 ──
 
@@ -436,5 +437,122 @@ public class CommissionController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         return payBusinessSDDeclarationService.findResponse(payment, page, size);
+    }
+
+    // ── 5_rule: 규정관리 ──
+
+    // 사원지급율등록(A) → 5_rule/0_EmployeePayRate
+    @GetMapping("/regulation/employee-pay-rate")
+    public Map<String, Object> getEmployeePayRate(
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String headquartersCode,
+            @RequestParam(required = false) String branchCode,
+            @RequestParam(required = false) String subBranchCode,
+            @RequestParam(required = false) String teamCode,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false, defaultValue = "false") boolean viewAll) {
+        String effectiveHq = (storeCode != null && !storeCode.isBlank() && (headquartersCode == null || headquartersCode.isBlank()))
+                ? storeCode : headquartersCode;
+        return commissionRegulationService.searchEmployeePayRates(
+                effectiveHq, branchCode, subBranchCode, teamCode, employeeCode, viewAll);
+    }
+
+    // 수수료계약업로드_수입 → 5_rule/1_CommissionContractUpload
+    @GetMapping("/regulation/contract-upload")
+    public Map<String, Object> getContractUpload(
+            @RequestParam(required = false) String applyMonth,
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String insuranceCompanyCode,
+            @RequestParam(required = false) String policyNumber,
+            @RequestParam(required = false) String insuranceType) {
+        return commissionRegulationService.searchContractUpload(
+                applyMonth, storeCode, employeeCode, insuranceCompanyCode, policyNumber, insuranceType);
+    }
+
+    // 수수료규정등록(MCB) 지급규정등록 → 5_rule/2_CommissionRuleMCB
+    @GetMapping("/regulation/mcb")
+    public Map<String, Object> getMaintenanceRegulation(
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String headquartersCode,
+            @RequestParam(required = false) String branchCode,
+            @RequestParam(required = false) String subBranchCode,
+            @RequestParam(required = false) String insuranceCompanyCode,
+            @RequestParam(required = false) String commissionPosition,
+            @RequestParam(required = false, defaultValue = "false") boolean includeEnded) {
+        String effectiveHq = (storeCode != null && !storeCode.isBlank() && (headquartersCode == null || headquartersCode.isBlank()))
+                ? storeCode : headquartersCode;
+        return commissionRegulationService.searchMaintenanceRegulation(
+                effectiveHq, branchCode, subBranchCode, insuranceCompanyCode, commissionPosition, includeEnded);
+    }
+
+    // 수수료규정(수입기준) 환산탭
+    @GetMapping("/regulation/income/conversion")
+    public Map<String, Object> getConversionRegulation(
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String branchCode,
+            @RequestParam(required = false) String subBranchCode,
+            @RequestParam(required = false) String insuranceCompanyCode) {
+        return commissionRegulationService.searchConversionRegulation(storeCode, branchCode, subBranchCode, insuranceCompanyCode);
+    }
+
+    // 수수료규정(수입기준) 환수탭
+    @GetMapping("/regulation/income/refund")
+    public Map<String, Object> getRefundRegulation(
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String branchCode,
+            @RequestParam(required = false) String subBranchCode,
+            @RequestParam(required = false) String insuranceCompanyCode) {
+        return commissionRegulationService.searchRefundRegulation(storeCode, branchCode, subBranchCode, insuranceCompanyCode);
+    }
+
+    // 수수료규정(수입기준) 성과탭
+    @GetMapping("/regulation/income/performance")
+    public Map<String, Object> getPerformanceRegulation(
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String branchCode,
+            @RequestParam(required = false) String subBranchCode) {
+        return commissionRegulationService.searchPerformanceRegulation(storeCode, branchCode, subBranchCode);
+    }
+
+    // 수수료규정(표준) → 유지수수료규정2
+    @GetMapping("/regulation/standard")
+    public Map<String, Object> getStandardRegulation(
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String branchCode,
+            @RequestParam(required = false) String subBranchCode,
+            @RequestParam(required = false) String insuranceCompanyCode,
+            @RequestParam(required = false) String commissionPosition) {
+        return commissionRegulationService.searchStandardRegulation(storeCode, branchCode, subBranchCode, insuranceCompanyCode, commissionPosition);
+    }
+
+    // 사원지급율등록(표준) → 지급_유지규정_표준_사원
+    @GetMapping("/regulation/employee-pay-rate-std")
+    public Map<String, Object> getEmployeePayRateStandard(
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String branchCode,
+            @RequestParam(required = false) String subBranchCode,
+            @RequestParam(required = false) String teamCode,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String insuranceCompanyType,
+            @RequestParam(required = false) String productType) {
+        return commissionRegulationService.searchEmployeePayRateStandard(
+                storeCode, branchCode, subBranchCode, teamCode, employeeCode, insuranceCompanyType, productType);
+    }
+
+    // OV조직등록(표준)
+    @GetMapping("/regulation/ov-org")
+    public Map<String, Object> getOvPayRate(@RequestParam(required = false) String storeCode) {
+        return commissionRegulationService.searchOvPayRate(storeCode);
+    }
+
+    // 환수규정등록(표준)
+    @GetMapping("/regulation/refund-std")
+    public Map<String, Object> getRefundStandardRegulation(
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String branchCode,
+            @RequestParam(required = false) String subBranchCode,
+            @RequestParam(required = false) String insuranceCompanyCode) {
+        return commissionRegulationService.searchRefundStandardRegulation(storeCode, branchCode, subBranchCode, insuranceCompanyCode);
     }
 }
