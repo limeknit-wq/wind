@@ -12,6 +12,7 @@ import type {
   PlannerCustomerContactItem,
   PlannerCustomerDetail as PlannerCustomerDetailDto,
   PlannerCustomerProgressStatus,
+  PlannerCustomerVoiceItem,
   PlannerCustomerWriteRequest,
 } from '../../types';
 import type { CustomerDetailTab } from './_customersData';
@@ -57,8 +58,8 @@ export default function PlannerCustomerDetail() {
   const [activeTab, setActiveTab] = useState<CustomerDetailTab>('consult');
   const [timelineTab, setTimelineTab] = useState<'contact' | 'voice'>('contact');
   const [contactInput, setContactInput] = useState('');
-  const [contactAttachment, setContactAttachment] = useState<File | null>(null);
   const [submittingContact, setSubmittingContact] = useState(false);
+  const [contactTranscribing, setContactTranscribing] = useState(false);
   const contactFileRef = useRef<HTMLInputElement | null>(null);
   const contactTimelineRef = useRef<HTMLDivElement | null>(null);
   const [timeline, setTimeline] = useState<PlannerCustomerContactItem[]>([]);
@@ -129,6 +130,21 @@ export default function PlannerCustomerDetail() {
   type ContactType = '전화' | '문자' | '방문' | '기타';
   const [contactType, setContactType] = useState<ContactType>('기타');
 
+  const handleContactVoiceTranscribe = async (file: File) => {
+    if (contactTranscribing) return;
+    try {
+      setContactTranscribing(true);
+      await plannerApi.customer.contact.voiceTranscribe(customerId, file);
+      await fetchTimeline();
+      // 접촉이력 추가 → AI 재계산 (백그라운드)
+      void triggerAi(true);
+    } catch (err) {
+      alert('음성 분석 실패: ' + (err instanceof Error ? err.message : '알 수 없는 오류'));
+    } finally {
+      setContactTranscribing(false);
+    }
+  };
+
   const submitContact = async () => {
     const v = contactInput.trim();
     if (!v || submittingContact) return;
@@ -137,10 +153,9 @@ export default function PlannerCustomerDetail() {
       await plannerApi.customer.contact.create(
         customerId,
         { content: v, contactedAt: new Date().toISOString(), contactType },
-        contactAttachment
+        null
       );
       setContactInput('');
-      setContactAttachment(null);
       setContactType('기타');
       await fetchTimeline();
       // 접촉이력 추가 → AI 재계산 (백그라운드)
@@ -158,72 +173,131 @@ export default function PlannerCustomerDetail() {
     if (!el) return;
     el.scrollTop = el.scrollHeight;
   }, [timelineTab, timeline.length]);
-  const [mp3Files, setMp3Files] = useState<{ id: string; name: string; size: number; duration?: number }[]>([]);
-  const [aiScript, setAiScript] = useState('');
+  const [voiceFiles, setVoiceFiles] = useState<PlannerCustomerVoiceItem[]>([]);
+  const [voiceUploading, setVoiceUploading] = useState(false);
+  const [voiceAnalyzing, setVoiceAnalyzing] = useState(false);
+  const [selectedVoiceId, setSelectedVoiceId] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const handleMp3Upload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files ?? []);
-    if (files.length === 0) return;
-    const items = files.map((f) => ({
-      id: `${Date.now()}-${f.name}-${Math.random().toString(36).slice(2, 8)}`,
-      name: f.name,
-      size: f.size,
-    }));
-    setMp3Files((prev) => [...prev, ...items]);
-    items.forEach((item, idx) => {
-      const file = files[idx];
+
+  const fetchVoiceList = useCallback(async () => {
+    if (!customerId || Number.isNaN(customerId)) return;
+    try {
+      const res = await plannerApi.customer.voice.getList(customerId);
+      const list = (res.data as unknown as PlannerCustomerVoiceItem[]) ?? [];
+      setVoiceFiles(list);
+      setSelectedVoiceId((prev) =>
+        prev != null && list.some((v) => v.id === prev) ? prev : list[0]?.id ?? null,
+      );
+    } catch (err) {
+      console.error(err);
+    }
+  }, [customerId]);
+
+  // 음성분석 탭 진입 시 목록 로드 (탭 전환 시점에 lazy fetch)
+  useEffect(() => {
+    if (timelineTab === 'voice') void fetchVoiceList();
+  }, [timelineTab, fetchVoiceList]);
+
+  const probeAudioDuration = (file: File): Promise<number | undefined> =>
+    new Promise((resolve) => {
       const url = URL.createObjectURL(file);
       const audio = new Audio();
       audio.preload = 'metadata';
       let settled = false;
-      const finish = (duration: number | undefined) => {
+      const finish = (d?: number) => {
         if (settled) return;
         settled = true;
-        setMp3Files((prev) => prev.map((f) => (f.id === item.id ? { ...f, duration } : f)));
         URL.revokeObjectURL(url);
+        resolve(d != null && isFinite(d) && d > 0 ? d : undefined);
       };
       audio.addEventListener('loadedmetadata', () => {
-        if (isFinite(audio.duration) && audio.duration > 0) {
-          finish(audio.duration);
-        } else {
-          // m4a 등 streaming container 워크어라운드: 끝까지 seek → durationchange 후 진짜 값 획득
+        if (isFinite(audio.duration) && audio.duration > 0) finish(audio.duration);
+        else {
           audio.currentTime = 1e10;
           audio.addEventListener('durationchange', () => {
-            if (isFinite(audio.duration) && audio.duration > 0) {
-              finish(audio.duration);
-              audio.currentTime = 0;
-            }
+            if (isFinite(audio.duration) && audio.duration > 0) finish(audio.duration);
           });
         }
       });
       audio.addEventListener('error', () => finish(undefined));
       audio.src = url;
+      setTimeout(() => finish(undefined), 5000);
     });
+
+  const handleMp3Upload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []);
     e.target.value = '';
+    if (files.length === 0 || !customerId) return;
+    setVoiceUploading(true);
+    try {
+      let lastId: number | null = null;
+      for (const file of files) {
+        const duration = await probeAudioDuration(file);
+        const res = await plannerApi.customer.voice.upload(customerId, file, duration ?? null);
+        const newId = (res.data as unknown as { id: number } | null)?.id;
+        if (typeof newId === 'number') lastId = newId;
+      }
+      // 마지막 업로드한 파일로 포커싱 이동 → 추천 스크립트 자동으로 빈 상태 (아직 미분석)
+      if (lastId != null) setSelectedVoiceId(lastId);
+      await fetchVoiceList();
+    } catch (err) {
+      alert('업로드 실패: ' + (err instanceof Error ? err.message : '알 수 없는 오류'));
+    } finally {
+      setVoiceUploading(false);
+    }
   };
-  const removeMp3 = (id: string) => setMp3Files((prev) => prev.filter((f) => f.id !== id));
-  const formatFileSize = (bytes: number) => {
+
+  const removeVoice = async (voiceId: number) => {
+    if (!confirm('이 음성 파일을 삭제하시겠습니까?')) return;
+    try {
+      await plannerApi.customer.voice.remove(customerId, voiceId);
+      await fetchVoiceList();
+    } catch (err) {
+      alert('삭제 실패: ' + (err instanceof Error ? err.message : '알 수 없는 오류'));
+    }
+  };
+
+  const formatFileSize = (bytes: number | null) => {
+    if (bytes == null) return '--';
     const mb = bytes / (1024 * 1024);
     if (mb >= 1) return `${mb.toFixed(1)} MB`;
     const kb = bytes / 1024;
     return `${kb.toFixed(0)} KB`;
   };
-  const formatDuration = (seconds?: number) => {
+  const formatDuration = (seconds: number | null | undefined) => {
     if (seconds == null || !isFinite(seconds)) return '--';
     const m = Math.floor(seconds / 60);
     const s = Math.floor(seconds % 60);
     return `${m}분 ${s}초`;
   };
-  const handleAnalyze = () => {
-    if (mp3Files.length === 0) {
+
+  const selectedVoice =
+    voiceFiles.find((v) => v.id === selectedVoiceId) ?? voiceFiles[0] ?? null;
+  const aiScript = selectedVoice?.aiAnalysisResult ?? '';
+
+  const handleAnalyze = async () => {
+    const target = selectedVoice;
+    if (!target) {
       alert('분석할 음성 파일을 업로드해주세요.');
       return;
     }
-    setAiScript(
-      '고객님, 지난 통화에서 자녀 교육비 부담에 대해 말씀하신 부분이 인상 깊었습니다. ' +
-        '말씀해주신 상황을 토대로 어린이 교육·의료비 보장을 함께 준비할 수 있는 플랜을 정리해두었는데요, ' +
-        '5분만 시간을 내주시면 핵심 포인트만 빠르게 안내드리겠습니다.',
-    );
+    if (voiceAnalyzing) return;
+    try {
+      setVoiceAnalyzing(true);
+      const wasFirstAnalysis = target.analyzedAt == null;
+      const res = await plannerApi.customer.voice.analyze(customerId, target.id);
+      const updated = res.data as unknown as PlannerCustomerVoiceItem;
+      setVoiceFiles((prev) => prev.map((v) => (v.id === updated.id ? updated : v)));
+      setSelectedVoiceId(updated.id);
+      // 첫 분석이면 서버가 통화 요약을 접촉이력에 자동 1줄 추가했으므로 타임라인도 새로고침
+      if (wasFirstAnalysis) {
+        void fetchTimeline();
+      }
+    } catch (err) {
+      alert('분석 실패: ' + (err instanceof Error ? err.message : '알 수 없는 오류'));
+    } finally {
+      setVoiceAnalyzing(false);
+    }
   };
   const [newMemo, setNewMemo] = useState('');
   const [memoSaving, setMemoSaving] = useState(false);
@@ -499,48 +573,66 @@ export default function PlannerCustomerDetail() {
                       <img src={aiInsightIconUrl} alt="" width={22} height={22} />
                     </span>
                     <div className="fcc-modal-card-title">AI 인사이트</div>
+                    {customer.progressStatus === '취소' && (
+                      <span
+                        style={{
+                          marginLeft: 8,
+                          padding: '3px 10px',
+                          borderRadius: 12,
+                          fontSize: 11,
+                          fontWeight: 600,
+                          background: 'rgba(148,163,184,0.18)',
+                          color: '#94a3b8',
+                          border: '1px solid rgba(148,163,184,0.30)',
+                        }}
+                      >
+                        취소 상태
+                      </span>
+                    )}
                   </div>
-                  <button
-                    type="button"
-                    aria-label="AI 다시 분석"
-                    onClick={() => void triggerAi(true)}
-                    disabled={aiLoading}
-                    style={{
-                      background: 'var(--accent)',
-                      border: 'none',
-                      borderRadius: 8,
-                      padding: '6px 14px',
-                      fontSize: 13,
-                      fontWeight: 600,
-                      cursor: aiLoading ? 'wait' : 'pointer',
-                      color: '#FFFFFF',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 6,
-                      opacity: aiLoading ? 0.7 : 1,
-                    }}
-                  >
-                    <img
-                      src={refreshIconUrl}
-                      alt=""
-                      width={18}
-                      height={18}
-                      style={{ filter: 'brightness(0) invert(1)' }}
-                    />
-                    <span>{aiLoading ? '분석 중...' : '다시 분석'}</span>
-                  </button>
+                  {customer.progressStatus !== '취소' && (
+                    <button
+                      type="button"
+                      aria-label="AI 다시 분석"
+                      onClick={() => void triggerAi(true)}
+                      disabled={aiLoading}
+                      style={{
+                        background: 'var(--accent)',
+                        border: 'none',
+                        borderRadius: 8,
+                        padding: '6px 14px',
+                        fontSize: 13,
+                        fontWeight: 600,
+                        cursor: aiLoading ? 'wait' : 'pointer',
+                        color: '#FFFFFF',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 6,
+                        opacity: aiLoading ? 0.7 : 1,
+                      }}
+                    >
+                      <img
+                        src={refreshIconUrl}
+                        alt=""
+                        width={18}
+                        height={18}
+                        style={{ filter: 'brightness(0) invert(1)' }}
+                      />
+                      <span>{aiLoading ? '분석 중...' : '다시 분석'}</span>
+                    </button>
+                  )}
                 </div>
 
                 <div className="fcc-modal-coach-list">
                   <div className="fcc-modal-coach-item">
-                    <div>
+                    <div style={{ width: '100%' }}>
                       <div
                         className="fcc-modal-coach-title"
                         style={{ fontSize: 16, display: 'inline-flex', alignItems: 'center', gap: 8 }}
                       >
                         오늘의 액션
                         {customer.todayRecommendedContact &&
-                          customer.todayRecommendedContact !== '-' && (
+                          customer.todayRecommendedContact !== '-' && !aiLoading && (
                             <span
                               style={{
                                 padding: '3px 10px',
@@ -557,11 +649,44 @@ export default function PlannerCustomerDetail() {
                             </span>
                           )}
                       </div>
-                      <div className="fcc-modal-coach-desc" style={{ fontSize: 14, lineHeight: 1.6, marginTop: 6 }}>
-                        {aiLoading
-                          ? 'AI 분석 중입니다...'
-                          : (customer.todayAction || '아직 추천이 없습니다. 다시 분석을 눌러 분석을 시작하세요.')}
-                      </div>
+
+                      {aiLoading ? (
+                        <div
+                          style={{
+                            marginTop: 12,
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 10,
+                            padding: '14px 16px',
+                            background: 'rgba(105,89,244,0.06)',
+                            border: '1px dashed rgba(105,89,244,0.30)',
+                            borderRadius: 8,
+                            color: 'var(--accent)',
+                            fontSize: 14,
+                          }}
+                        >
+                          <span
+                            aria-hidden="true"
+                            style={{
+                              display: 'inline-block',
+                              width: 16,
+                              height: 16,
+                              border: '2px solid rgba(105,89,244,0.30)',
+                              borderTopColor: 'var(--accent)',
+                              borderRadius: '50%',
+                              animation: 'spin 0.9s linear infinite',
+                            }}
+                          />
+                          <span>AI 분석 중입니다... (보통 3~5초)</span>
+                        </div>
+                      ) : (
+                        <div className="fcc-modal-coach-desc" style={{ fontSize: 14, lineHeight: 1.6, marginTop: 6 }}>
+                          {customer.todayAction ||
+                            (customer.progressStatus === '취소'
+                              ? "이미 '취소' 상태인 고객입니다. 오늘 별도 액션은 불필요합니다."
+                              : '아직 추천이 없습니다. 잠시만 기다리시면 자동으로 분석됩니다.')}
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -670,18 +795,21 @@ export default function PlannerCustomerDetail() {
                       <input
                         ref={contactFileRef}
                         type="file"
+                        accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/mp4,audio/x-m4a,audio/m4a,.mp3,.wav,.m4a"
                         hidden
                         onChange={(e) => {
                           const f = e.target.files?.[0];
-                          if (f) setContactAttachment(f);
                           e.target.value = '';
+                          if (f) void handleContactVoiceTranscribe(f);
                         }}
                       />
                       <button
                         type="button"
                         className="fcid-contact-attach"
-                        aria-label="파일 첨부"
+                        aria-label="음성 분석"
+                        title="음성 파일을 분석해 통화 요약을 접촉이력에 추가합니다"
                         onClick={() => contactFileRef.current?.click()}
+                        disabled={contactTranscribing}
                       >
                         <img src={voiceIconUrl} alt="" width={18} height={18} />
                       </button>
@@ -695,8 +823,8 @@ export default function PlannerCustomerDetail() {
                         <img src={sendIconUrl} alt="" width={16} height={16} />
                       </button>
                     </div>
-                    {contactAttachment && (
-                      <div className="fcid-contact-attached">첨부: {contactAttachment.name}</div>
+                    {contactTranscribing && (
+                      <div className="fcid-contact-transcribing">음성 분석 중...</div>
                     )}
                   </div>
                 )}
@@ -717,38 +845,55 @@ export default function PlannerCustomerDetail() {
                           type="button"
                           className="fcid-voice-upload"
                           onClick={() => fileInputRef.current?.click()}
+                          disabled={voiceUploading}
                         >
                           <img src={cloudUploadIconUrl} alt="" className="fcid-voice-upload-icon" />
-                          직접 업로드
+                          {voiceUploading ? '업로드 중...' : '직접 업로드'}
                         </button>
-                        <span className="fcid-voice-upload-hint">MP3, WAV, M4A 확장자, 최대 10MB</span>
+                        <span className="fcid-voice-upload-hint">MP3, WAV, M4A 확장자, 최대 20MB</span>
                       </div>
                       <div className="fcid-voice-files">
-                        {mp3Files.length === 0 ? (
+                        {voiceFiles.length === 0 ? (
                           <div className="fcid-voice-files-empty">업로드된 파일이 없습니다.</div>
                         ) : (
-                          mp3Files.map((f) => (
-                            <div key={f.id} className="fcid-voice-file">
-                              <div className="fcid-voice-file-info">
-                                <div className="fcid-voice-file-name" title={f.name}>{f.name}</div>
-                                <div className="fcid-voice-file-meta">
-                                  {formatFileSize(f.size)} • {formatDuration(f.duration)}
-                                </div>
-                              </div>
-                              <button
-                                type="button"
-                                className="fcid-voice-file-remove"
-                                aria-label="삭제"
-                                onClick={() => removeMp3(f.id)}
+                          voiceFiles.map((f) => {
+                            const active = selectedVoice?.id === f.id;
+                            return (
+                              <div
+                                key={f.id}
+                                className={`fcid-voice-file${active ? ' is-active' : ''}`}
+                                onClick={() => setSelectedVoiceId(f.id)}
                               >
-                                <img src={trashIconUrl} alt="" width={32} height={32} />
-                              </button>
-                            </div>
-                          ))
+                                <div className="fcid-voice-file-info">
+                                  <div className="fcid-voice-file-name" title={f.fileName}>{f.fileName}</div>
+                                  <div className="fcid-voice-file-meta">
+                                    {formatFileSize(f.fileSize)} • {formatDuration(f.durationSeconds)}
+                                    {f.analyzedAt ? ` • 분석 ${f.analyzedAt}` : ''}
+                                  </div>
+                                </div>
+                                <button
+                                  type="button"
+                                  className="fcid-voice-file-remove"
+                                  aria-label="삭제"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    void removeVoice(f.id);
+                                  }}
+                                >
+                                  <img src={trashIconUrl} alt="" width={32} height={32} />
+                                </button>
+                              </div>
+                            );
+                          })
                         )}
                       </div>
-                      <button type="button" className="fcid-voice-analyze" onClick={handleAnalyze}>
-                        <span>음성 분석하기</span>
+                      <button
+                        type="button"
+                        className="fcid-voice-analyze"
+                        onClick={() => void handleAnalyze()}
+                        disabled={voiceAnalyzing || !selectedVoice}
+                      >
+                        <span>{voiceAnalyzing ? '분석 중...' : '음성 분석하기'}</span>
                         <ArrowRightIcon size={16} />
                       </button>
                     </div>
@@ -759,7 +904,9 @@ export default function PlannerCustomerDetail() {
                           추천 스크립트
                         </div>
                         <div className="fcid-voice-script-body">
-                          {aiScript || '음성분석을 시작하면 추천 스크립트가 표시됩니다.'}
+                          {voiceAnalyzing
+                            ? 'AI가 음성을 분석하고 있습니다...'
+                            : aiScript || '음성분석을 시작하면 추천 스크립트가 표시됩니다.'}
                         </div>
                       </div>
                     </div>

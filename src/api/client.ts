@@ -82,6 +82,15 @@ apiClient.interceptors.response.use((response) => {
   const ctrl = (error.config as any)?._abortController;
   if (ctrl) loadingStore.unregisterController(ctrl);
   if (!(error.config as any)?.skipLoading) loadingStore.decrement();
+  // 서버가 표준 래퍼({result:false, message})로 보낸 에러는 사용자용 메시지를 우선 노출
+  const body = error?.response?.data;
+  const serverMessage =
+    body && typeof body === 'object' && typeof body.message === 'string' && body.message
+      ? body.message
+      : null;
+  if (serverMessage) {
+    return Promise.reject(new Error(serverMessage));
+  }
   return Promise.reject(error);
 });
 

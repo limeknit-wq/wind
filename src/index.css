@@ -9663,6 +9663,13 @@ input.has-value {
   font-size: 12px;
   color: #696969;
 }
+.fcid-contact-transcribing {
+  text-align: center;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 600;
+  padding: 8px 0;
+}
 
 /* 음성분석 탭 컨텐츠 */
 .fcid-voice {
@@ -9745,6 +9752,12 @@ input.has-value {
   font-size: 13px;
   text-align: center;
 }
+.fcid-voice-files {
+  --voice-focus-border: #E55F25; /* light: orange */
+}
+[data-theme="dark"] .fcid-voice-files {
+  --voice-focus-border: var(--accent); /* dark: 테마 accent (다시 분석 버튼과 동일) */
+}
 .fcid-voice-file {
   display: flex;
   align-items: center;
@@ -9754,6 +9767,11 @@ input.has-value {
   background: #FFFFFF;
   border: 1px solid #F1F1F1;
   border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 120ms;
+}
+.fcid-voice-file.is-active {
+  border-color: var(--voice-focus-border);
 }
 .fcid-voice-file-info {
   flex: 1;
@@ -20408,6 +20426,10 @@ input.has-value {
 @keyframes fcpay-spin {
   to { transform: rotate(360deg); }
 }
+/* 공용 spin (AI 분석 로딩 등) */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
 .fcpay-status-title {
   font-size: 24px;
   font-weight: 700;
@@ -28960,6 +28982,9 @@ input.has-value {
 [data-theme="dark"] .fcid-voice-file {
   background: rgba(255, 255, 255, 0.06);
   border-color: rgba(255, 255, 255, 0.08);
+}
+[data-theme="dark"] .fcid-voice-file.is-active {
+  border-color: var(--voice-focus-border);
 }
 [data-theme="dark"] .fcid-voice-file-name {
   color: #e2e8f0;
