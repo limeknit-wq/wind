@@ -29,23 +29,17 @@ public class CommissionRegulationService {
 
     public Map<String, Object> searchEmployeePayRates(
             String headquartersCode, String branchCode, String subBranchCode, String teamCode,
-            String employeeCode, boolean viewAll) {
+            String employeeCode, String resignedStatus) {
+        return wrapResponse("사원지급율", () ->
+                payIncomeEmployeePayRateRepository.search(
+                        headquartersCode, branchCode, subBranchCode, teamCode, employeeCode, resignedStatus));
+    }
 
-        Map<String, Object> response = new LinkedHashMap<>();
-        try {
-            List<Map<String, Object>> rows = payIncomeEmployeePayRateRepository.search(
-                    headquartersCode, branchCode, subBranchCode, teamCode, employeeCode, viewAll);
-            response.put("result", true);
-            response.put("message", "조회 성공");
-            response.put("content", rows);
-            response.put("totalElements", rows.size());
-        } catch (Exception e) {
-            log.error("사원지급율 조회 실패", e);
-            response.put("result", false);
-            response.put("message", e.getMessage());
-            response.put("content", List.of());
-        }
-        return response;
+    // ── 1-1. 사원지급율등록(A) 등급 조회 ──
+
+    public Map<String, Object> searchGrades(String gradeTable) {
+        return wrapResponse("등급조회(" + gradeTable + ")", () ->
+                payIncomeEmployeePayRateRepository.searchGrades(gradeTable));
     }
 
     // ── 3. 수수료계약업로드_수입 ──

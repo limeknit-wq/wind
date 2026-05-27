@@ -450,11 +450,18 @@ public class CommissionController {
             @RequestParam(required = false) String subBranchCode,
             @RequestParam(required = false) String teamCode,
             @RequestParam(required = false) String employeeCode,
-            @RequestParam(required = false, defaultValue = "false") boolean viewAll) {
+            @RequestParam(required = false, defaultValue = "재직") String resignedStatus) {
         String effectiveHq = (storeCode != null && !storeCode.isBlank() && (headquartersCode == null || headquartersCode.isBlank()))
                 ? storeCode : headquartersCode;
         return commissionRegulationService.searchEmployeePayRates(
-                effectiveHq, branchCode, subBranchCode, teamCode, employeeCode, viewAll);
+                effectiveHq, branchCode, subBranchCode, teamCode, employeeCode, resignedStatus);
+    }
+
+    // 사원지급율등록(A) 등급 조회
+    @GetMapping("/regulation/employee-pay-rate/grades")
+    public Map<String, Object> getEmployeePayRateGrades(
+            @RequestParam String gradeTable) {
+        return commissionRegulationService.searchGrades(gradeTable);
     }
 
     // 수수료계약업로드_수입 → 5_rule/1_CommissionContractUpload

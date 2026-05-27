@@ -6,6 +6,7 @@ import com.appdoggaebi.megaliferootback.fc.domain.response.FcCustomerAiRecommend
 import com.appdoggaebi.megaliferootback.fc.external.GeminiClient;
 import com.appdoggaebi.megaliferootback.fc.repository.FcCustomerContactQdslRepository;
 import com.appdoggaebi.megaliferootback.fc.repository.FcCustomerQdslRepository;
+import com.appdoggaebi.megaliferootback.fc.repository.FcScheduleQdslRepository;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -57,6 +58,7 @@ public class FcCustomerAiRecommendService {
 
     private final FcCustomerQdslRepository customerRepository;
     private final FcCustomerContactQdslRepository contactRepository;
+    private final FcScheduleQdslRepository scheduleRepository;
     private final GeminiClient geminiClient;
     private final ObjectMapper mapper = new ObjectMapper();
 
@@ -106,8 +108,12 @@ public class FcCustomerAiRecommendService {
             contactsByCustomer.put(id, rows.subList(from, rows.size()));
         }
 
+        // 오늘 일정 있는 고객 ID set — 프롬프트 컨텍스트 보강
+        java.util.Set<Long> withTodaySchedule = new java.util.HashSet<>(
+                scheduleRepository.findCustomerIdsWithTodaySchedule(managerCode, LocalDate.now()));
+
         // 3) 프롬프트 빌드
-        String prompt = buildPrompt(targets, contactsByCustomer);
+        String prompt = buildPrompt(targets, contactsByCustomer, withTodaySchedule);
         log.info("[ai-recommend] batch={} chars, customers={}", prompt.length(), targets.size());
 
         // 4) Gemini 호출 — 실패 시 fail-cache (오늘 재시도 안 함, 새로고침 버튼으로만 강제 재시도)
@@ -157,7 +163,8 @@ public class FcCustomerAiRecommendService {
     // ─────────── 프롬프트 빌드 ───────────
 
     private String buildPrompt(List<FcCustomer> customers,
-                               Map<Long, List<FcCustomerContact>> contactsByCustomer) {
+                               Map<Long, List<FcCustomerContact>> contactsByCustomer,
+                               java.util.Set<Long> customersWithTodaySchedule) {
         StringBuilder sb = new StringBuilder();
         sb.append("당신은 보험 설계사를 돕는 어시스턴트입니다.\n");
         sb.append("각 고객의 신상·DB유형·태그·메모·접촉이력을 보고 오늘 어떤 액션이 좋을지 추천하세요.\n\n");
@@ -196,6 +203,8 @@ public class FcCustomerAiRecommendService {
             sb.append("  등록일: ").append(DATE_FMT.format(c.getRegisteredAt().toLocalDate())).append("\n");
             if (c.getConsultAt() != null)
                 sb.append("  상담예정: ").append(DATETIME_FMT.format(c.getConsultAt())).append("\n");
+            if (customersWithTodaySchedule != null && customersWithTodaySchedule.contains(c.getId()))
+                sb.append("  오늘 일정: 예정됨 (캘린더에 기록됨 — 별도 추천 대신 일정 환기/사전 준비를 안내)\n");
 
             List<FcCustomerContact> contacts = contactsByCustomer.get(c.getId());
             if (contacts == null || contacts.isEmpty()) {

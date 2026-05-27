@@ -17,6 +17,7 @@ public record FcCustomerListItem(
         Long id,
         String name,
         Integer age,
+        String birthDate,       // yyyy-MM-dd (자동완성·일정 등 정확 식별용)
         String gender,
         List<String> tags,
         String registeredAt,    // yyyy-MM-dd HH:mm
