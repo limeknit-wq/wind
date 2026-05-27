@@ -12,6 +12,7 @@ public enum FcPaymentMethod {
     MOBILE_PHONE,        // 휴대폰
     GIFT_CERTIFICATE,    // 상품권
     FOREIGN_EASY_PAY,    // 해외 간편결제
+    POINT_ONLY,          // 100% 포인트 결제 (토스 우회 — 잔액으로만 구매)
     UNKNOWN;
 
     /** 토스 한글 method 문자열을 enum으로 변환 (영문 코드도 같이 지원). */

@@ -74,6 +74,7 @@ fc/
   - 공용 풀(`root-common-back db스토어상품`) 연동 — `module-200-rc-proxy.RootCommonDbStoreClient` 경유
   - 흐름: `prepare`(풀 N건 reserve, 자회사명 스냅샷) → `confirm`(R→T 확정 + FC_고객 자동 INSERT + 포인트 차감) → `abandon`(풀 release)
   - 가상계좌: confirm 시 토스 입금기한으로 예약 만료 연장. 입금 안 되면 스케줄러가 만료시각 후 풀 복귀
+  - **100% 포인트 결제**: 잔액 ≥ 총액일 때 토스 우회 — `POST /api/v1/fc/payments/point-only` 단일 트랜잭션 (`FcPaymentMethod.POINT_ONLY`)
   - **DB_PURCHASE는 결제 취소 불가** (구매 즉시 고객 데이터 노출). cancel() 진입 시 거절
   - 자회사명 추출은 `EmployeeCompanyResolver` (점포마스터 BFS upward, "무소속" 폴백). 사원마스터.회사코드는 신뢰 X
   - 잔여 카운트: `GET /api/v1/fc/dbstore/stock-count?productSlug=&regionGroup=` — 프론트 페이지 진입/지역 변경/결제 직전 호출 (폴링 X)

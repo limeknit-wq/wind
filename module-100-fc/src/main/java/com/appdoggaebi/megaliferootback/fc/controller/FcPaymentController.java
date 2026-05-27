@@ -5,6 +5,7 @@ import com.appdoggaebi.megaliferootback.fc.domain.entity.FcPaymentPurpose;
 import com.appdoggaebi.megaliferootback.fc.domain.entity.FcPaymentStatus;
 import com.appdoggaebi.megaliferootback.fc.domain.dto.FcPaymentCancelRequest;
 import com.appdoggaebi.megaliferootback.fc.domain.dto.FcPaymentConfirmRequest;
+import com.appdoggaebi.megaliferootback.fc.domain.dto.FcPaymentPointOnlyRequest;
 import com.appdoggaebi.megaliferootback.fc.domain.response.FcPaymentDetail;
 import com.appdoggaebi.megaliferootback.fc.domain.response.FcPaymentListItem;
 import com.appdoggaebi.megaliferootback.fc.domain.dto.FcPaymentPrepareRequest;
@@ -46,6 +47,17 @@ public class FcPaymentController {
                                        @RequestBody FcPaymentPrepareRequest req) {
         FcPaymentPrepareResponse res = paymentService.prepare(user.getNoEmp(), req);
         return FcApiResponse.ok(res);
+    }
+
+    /**
+     * 100% 포인트 결제 — 토스 우회. 잔액 ≥ totalPoints 일 때만.
+     * DB_PURCHASE 만 허용 (POINT_CHARGE 는 불가).
+     */
+    @PostMapping("/point-only")
+    public Map<String, Object> payPointOnly(@CurrentFcUser FcUserContext user,
+                                            @RequestBody FcPaymentPointOnlyRequest req) {
+        FcPaymentDetail detail = paymentService.payPointOnly(user.getNoEmp(), req);
+        return FcApiResponse.ok(detail);
     }
 
     /** 결제 승인 — 프론트 PaymentSuccess 페이지에서 호출. */

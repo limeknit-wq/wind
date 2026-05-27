@@ -10,6 +10,7 @@ import com.appdoggaebi.megaliferootback.fc.domain.dto.FcPaymentCancelRequest;
 import com.appdoggaebi.megaliferootback.fc.domain.dto.FcPaymentConfirmRequest;
 import com.appdoggaebi.megaliferootback.fc.domain.response.FcPaymentDetail;
 import com.appdoggaebi.megaliferootback.fc.domain.response.FcPaymentListItem;
+import com.appdoggaebi.megaliferootback.fc.domain.dto.FcPaymentPointOnlyRequest;
 import com.appdoggaebi.megaliferootback.fc.domain.dto.FcPaymentPrepareRequest;
 import com.appdoggaebi.megaliferootback.fc.domain.response.FcPaymentPrepareResponse;
 import com.appdoggaebi.megaliferootback.fc.domain.entity.FcCustomer;
@@ -334,6 +335,90 @@ public class FcPaymentService {
         if ("MALE".equalsIgnoreCase(code)) return "남성";
         if ("FEMALE".equalsIgnoreCase(code)) return "여성";
         return null;
+    }
+
+    // ── point-only (100% 포인트 결제, 토스 우회) ──────────────────────────
+
+    /**
+     * 잔액 ≥ totalPoints 일 때만 호출 가능한 즉시 결제.
+     * 토스 호출 없이: prepare 단계와 confirm 단계를 한 트랜잭션으로 합쳐서 처리.
+     * - DB_PURCHASE: 풀 reserve + purchase 까지 즉시
+     * - POINT_CHARGE 는 허용 안 함 (의미 없음)
+     */
+    @Transactional
+    public FcPaymentDetail payPointOnly(String employeeCode, FcPaymentPointOnlyRequest req) {
+        if (req.purpose() == null || req.purpose() == FcPaymentPurpose.POINT_CHARGE) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "100% 포인트 결제는 상품 구매에서만 가능합니다 (purpose=" + req.purpose() + ")");
+        }
+        if (req.totalPoints() == null || req.totalPoints() <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "totalPoints 필수(>0)");
+        }
+        if (req.orderName() == null || req.orderName().isBlank() || req.orderName().length() > 100) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "orderName 필수(≤100자)");
+        }
+        long balance = pointService.getBalance(employeeCode).balance();
+        if (balance < req.totalPoints()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "포인트 잔액 부족 (보유: " + balance + ", 사용 요청: " + req.totalPoints() + ")");
+        }
+
+        // DB_PURCHASE 풀 예약 + JSON 저장 (prepare 와 동일 로직)
+        String productSlug = req.productSlug();
+        Integer quantity = req.quantity();
+        String reservedItemsJson = null;
+        String companyName = null;
+        if (req.purpose() == FcPaymentPurpose.DB_PURCHASE) {
+            if (productSlug == null || productSlug.isBlank()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "DB 구매는 productSlug 필수");
+            }
+            if (quantity == null || quantity <= 0) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "DB 구매는 quantity 필수(>0)");
+            }
+            companyName = companyResolver.resolveCompanyName(employeeCode);
+            String dbTypeCode = slugToDbTypeCode(productSlug);
+            LocalDateTime expiry = LocalDateTime.now().plusMinutes(RESERVATION_PREPARE_MINUTES);
+            RcDbStoreReserveResponse res = dbStoreClient.reserve(
+                    dbTypeCode, req.regionGroup(), quantity, companyName, employeeCode, expiry);
+            int reservedCount = res == null ? 0 : res.reservedCount();
+            if (reservedCount < quantity) {
+                if (res != null && res.items() != null && !res.items().isEmpty()) {
+                    List<Long> ids = res.items().stream().map(RcDbStoreItem::id).toList();
+                    try { dbStoreClient.releaseReservation(ids, companyName, employeeCode); } catch (Exception ignore) {}
+                }
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "DB 재고 부족 (요청: " + quantity + ", 예약 가능: " + reservedCount + ")");
+            }
+            try {
+                reservedItemsJson = mapper.writeValueAsString(res.items());
+            } catch (Exception e) {
+                try {
+                    List<Long> ids = res.items().stream().map(RcDbStoreItem::id).toList();
+                    dbStoreClient.releaseReservation(ids, companyName, employeeCode);
+                } catch (Exception ignore) {}
+                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                        "예약 결과 직렬화 실패: " + e.getMessage());
+            }
+        }
+
+        // FcPayment record — requestedAmount/approvedAmount = 0 (현금 결제 없음), pointsToUse = totalPoints
+        String orderId = orderIdGenerator.generate();
+        FcPayment payment = FcPayment.prepare(
+                orderId, employeeCode, req.purpose(),
+                req.orderName().trim(), 0L, req.totalPoints(),
+                productSlug, quantity, req.regionGroup());
+        if (reservedItemsJson != null) payment.attachReservedItems(reservedItemsJson);
+        // 토스 우회 — 즉시 DONE + POINT_ONLY method
+        payment.markPaid("POINT_ONLY:" + orderId, FcPaymentMethod.POINT_ONLY,
+                0L, 0L, null, LocalDateTime.now(), null);
+        paymentRepository.save(payment);
+
+        // 후처리 — pointService.use + 풀 purchase + FC_고객 INSERT
+        applyPostPaid(payment);
+
+        log.info("[Payment.payPointOnly] orderId={} employee={} points={} purpose={} slug={} qty={}",
+                orderId, employeeCode, req.totalPoints(), req.purpose(), productSlug, quantity);
+        return toDetail(payment);
     }
 
     // ── abandon (사용자가 결제창을 진입 전/중에 닫음 — 토스에 결제 기록 없음) ──────────
