@@ -1,33 +1,36 @@
 package com.appdoggaebi.megaliferootback.commission.repository;
 
+import com.appdoggaebi.megaliferootback.commission.domain.entity.*;
+import com.querydsl.core.types.Projections;
+import com.querydsl.core.types.dsl.NumberExpression;
+import com.querydsl.core.types.dsl.StringExpression;
+import com.querydsl.jpa.impl.JPAQueryFactory;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
 import java.util.*;
 
 /**
  * 사원지급율등록(A) Repository
  * SP: P_사원지급율등록A_조회 — 사원마스터V 직접 조회 (33개 등급 컬럼)
- * SP: P_사원지급율등록A_등급_조회 — 등급 테이블 조회
+ * SP: P_사원지급율등록A_등급_조회 — 등급 테이블 조회 (QueryDSL)
  */
 @Slf4j
 @Repository
 public class PayIncomeEmployeePayRateQdslRepository {
 
     private final JdbcTemplate jdbcTemplate;
+    private final JPAQueryFactory queryFactory;
 
-    /** 등급 테이블 화이트리스트 — 동적 SQL 인젝션 방지 */
-    private static final Map<String, String> GRADE_TABLE_MAP = Map.of(
-            "수수료등급", "지급율",
-            "유지등급", "지급율",
-            "일반등급", "지급율",
-            "자동차등급", "지급율",
-            "적립등급", "적립율"
+    private static final Set<String> VALID_GRADE_TABLES = Set.of(
+            "수수료등급", "유지등급", "일반등급", "자동차등급", "적립등급"
     );
 
-    public PayIncomeEmployeePayRateQdslRepository(JdbcTemplate jdbcTemplate) {
+    public PayIncomeEmployeePayRateQdslRepository(JdbcTemplate jdbcTemplate, JPAQueryFactory queryFactory) {
         this.jdbcTemplate = jdbcTemplate;
+        this.queryFactory = queryFactory;
     }
 
     /**
@@ -103,33 +106,63 @@ public class PayIncomeEmployeePayRateQdslRepository {
     }
 
     /**
-     * SP P_사원지급율등록A_등급_조회 재현 — 등급 테이블 조회
-     * 화이트리스트로 테이블명/지급율컬럼 검증
+     * SP P_사원지급율등록A_등급_조회 재현 — QueryDSL로 등급 테이블 조회
      */
     public List<Map<String, Object>> searchGrades(String gradeTable) {
-        String rateField = GRADE_TABLE_MAP.get(gradeTable);
-        if (rateField == null) {
+        if (!VALID_GRADE_TABLES.contains(gradeTable)) {
             throw new IllegalArgumentException("유효하지 않은 등급 테이블: " + gradeTable
-                    + ". 허용: " + GRADE_TABLE_MAP.keySet());
+                    + ". 허용: " + VALID_GRADE_TABLES);
         }
 
-        String sql = "SELECT " + gradeTable + " AS 등급, 등급명, 등급구분, 지급기준, "
-                + rateField + " AS 지급율"
-                + " FROM " + gradeTable
-                + " ORDER BY " + rateField;
+        long t0 = System.currentTimeMillis();
+        List<Map<String, Object>> result;
 
-        List<Map<String, Object>> result = new ArrayList<>();
-        jdbcTemplate.query(sql, rs -> {
-            var meta = rs.getMetaData();
-            int colCount = meta.getColumnCount();
-            Map<String, Object> row = new LinkedHashMap<>();
-            for (int i = 1; i <= colCount; i++) {
-                row.put(meta.getColumnLabel(i), rs.getObject(i));
+        switch (gradeTable) {
+            case "수수료등급" -> {
+                var q = QCommissionDG.commissionDG;
+                result = queryFactory.selectFrom(q).orderBy(q.paymentRate.asc()).fetch().stream()
+                        .map(e -> toGradeMap(e.getCommissionGrade(), e.getGradeName(), e.getGradeType(), e.getPaymentBasis(), e.getPaymentRate()))
+                        .toList();
             }
-            result.add(row);
-        });
+            case "유지등급" -> {
+                var q = QMaintenanceGrade.maintenanceGrade1;
+                result = queryFactory.selectFrom(q).orderBy(q.paymentRate.asc()).fetch().stream()
+                        .map(e -> toGradeMap(e.getMaintenanceGrade(), e.getGradeName(), e.getGradeType(), e.getPaymentBasis(), e.getPaymentRate()))
+                        .toList();
+            }
+            case "일반등급" -> {
+                var q = QGeneralGrade.generalGrade1;
+                result = queryFactory.selectFrom(q).orderBy(q.paymentRate.asc()).fetch().stream()
+                        .map(e -> toGradeMap(e.getGeneralGrade(), e.getGradeName(), e.getGradeType(), e.getPaymentBasis(), e.getPaymentRate()))
+                        .toList();
+            }
+            case "자동차등급" -> {
+                var q = QAutoGrade.autoGrade1;
+                result = queryFactory.selectFrom(q).orderBy(q.paymentRate.asc()).fetch().stream()
+                        .map(e -> toGradeMap(e.getAutoGrade(), e.getGradeName(), e.getGradeType(), e.getPaymentBasis(), e.getPaymentRate()))
+                        .toList();
+            }
+            case "적립등급" -> {
+                var q = QReserveGrade.reserveGrade1;
+                result = queryFactory.selectFrom(q).orderBy(q.reserveRate.asc()).fetch().stream()
+                        .map(e -> toGradeMap(e.getReserveGrade(), e.getGradeName(), e.getGradeType(), e.getPaymentBasis(), e.getReserveRate()))
+                        .toList();
+            }
+            default -> result = List.of();
+        }
 
-        log.info("[PERF] PayIncomeEmployeePayRate searchGrades({}): {}건", gradeTable, result.size());
+        log.info("[PERF] PayIncomeEmployeePayRate searchGrades({}): {}ms, {}건",
+                gradeTable, System.currentTimeMillis() - t0, result.size());
         return result;
+    }
+
+    private Map<String, Object> toGradeMap(Integer grade, String gradeName, String gradeType, String paymentBasis, BigDecimal rate) {
+        Map<String, Object> row = new LinkedHashMap<>();
+        row.put("등급", grade);
+        row.put("등급명", gradeName);
+        row.put("등급구분", gradeType);
+        row.put("지급기준", paymentBasis);
+        row.put("지급율", rate);
+        return row;
     }
 }
