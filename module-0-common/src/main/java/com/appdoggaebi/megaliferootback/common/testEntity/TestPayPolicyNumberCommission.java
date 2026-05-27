@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
  * SP: P_Pay_증권번호별수수료집계 (DELETE+INSERT L1301-L1422)
  */
 @Entity
-@Table(name = "Pay_증권번호별수수료_TEST")
+@Table(name = "TEST_Pay_증권번호별수수료")
 @Getter
 @Setter
 @NoArgsConstructor

@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
  *     P_지급수수료계산_통합 (UPDATE L482,L499,L514)
  */
 @Entity
-@Table(name = "수수료상세_사원_TEST")
+@Table(name = "TEST_수수료상세_사원")
 @Getter
 @Setter
 @NoArgsConstructor

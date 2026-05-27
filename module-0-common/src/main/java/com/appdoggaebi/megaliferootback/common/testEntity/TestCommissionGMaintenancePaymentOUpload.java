@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
  * SP: P_수수료상세_기유지지급액업로드_MCB (UPDATE L22,L28)
  */
 @Entity
-@Table(name = "수수료기유지지급액업로드_TEST")
+@Table(name = "TEST_수수료기유지지급액업로드")
 @Getter
 @Setter
 @NoArgsConstructor
