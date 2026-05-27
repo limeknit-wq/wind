@@ -1,0 +1,26 @@
+
+-- =============================================
+CREATE PROCEDURE [dbo].[P_FPWithholdingTaxPgm_FP원천징수용수수료_조회]
+@CD_DEPT		AS	VARCHAR(10)
+,@ACCYYMM		AS	VARCHAR(6)
+
+AS
+BEGIN
+SET QUOTED_IDENTIFIER ON
+SET NOCOUNT ON
+
+		SELECT	WH.ACCYYMM
+		,		WH.CD_COMPANY
+		,		CD.점포명
+		,		WH.WTHOLD_AMOUNT
+		,		WH.TAX_AMOUNT
+
+		FROM	IS_WITHHOLDINGTAX_VER2										 WH
+				INNER JOIN F_ORG_TopDown_과거시점조직연동(@CD_DEPT,@ACCYYMM) CD ON WH.CD_COMPANY = CD.점포코드
+
+		WHERE	WH.ACCYYMM		= @ACCYYMM
+		AND		WH.CD_COMPANY		<> '0000000001'
+
+		ORDER BY CD.순서2
+END
+

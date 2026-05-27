@@ -1,0 +1,293 @@
+
+
+ -- 신전산 MegaNet 반영 완료
+-- =============================================
+-- Author:		오종민
+-- Create date: 2016.01.25
+-- Description:	수수료명세서(사원) - 당월업적,신계약수수료,유지수수료,OV (파워인슈넷, 메가라펫, 메가솔로몬)
+
+-- exec P_수수료명세서_업적2 '20151231', 'M050001', '당월업적'
+-- =============================================
+CREATE PROCEDURE [dbo].[P_수수료명세서_업적2_백업_20200618](
+    @조회구분   VARCHAR(20)	= ''
+    ,@업적년월  VARCHAR(8)	= ''
+    ,@사원코드  VARCHAR(10)	= ''
+    ,@본부코드  VARCHAR(10) = ''
+)
+AS
+BEGIN
+	SET NOCOUNT ON;
+
+    DECLARE
+        @N마감일자      VARCHAR(10)
+        ,@N마감시작일자 VARCHAR(10)
+        ,@N수수료총계   NUMERIC(18, 0)
+
+    SET @N마감시작일자 = LEFT(@업적년월, 6) + '01'
+    SET @N마감일자 = CONVERT(VARCHAR(8), DATEADD(DD, -1, DATEADD(MM, 1, @N마감시작일자)), 112)
+    SET @N수수료총계 = 0
+
+    -- 결과테이블
+    CREATE TABLE #당월업적(
+        수수료명    VARCHAR(30) NULL
+        ,보험사코드 VARCHAR(10) NULL
+        ,보험사명   VARCHAR(30) NULL
+
+        ,장기_건수            INT DEFAULT 0
+        ,장기_보험료          NUMERIC(13,0) DEFAULT 0
+        ,장기_환산보험료      NUMERIC(13,0) DEFAULT 0
+        ,장기_수수료          NUMERIC(13,0) DEFAULT 0
+        ,일반_건수            INT DEFAULT 0
+        ,일반_보험료          NUMERIC(13,0) DEFAULT 0
+        ,일반_수수료          NUMERIC(13,0) DEFAULT 0
+        ,자동차_건수          INT DEFAULT 0
+        ,자동차_보험료        NUMERIC(13,0) DEFAULT 0
+        ,자동차_수수료        NUMERIC(13,0) DEFAULT 0
+        ,신계약_장기_건수     INT DEFAULT 0
+        ,신계약_장기_수수료   NUMERIC(13,0) DEFAULT 0
+        ,유지계약_장기_건수   INT DEFAULT 0
+        ,유지계약_장기_수수료 NUMERIC(13,0) DEFAULT 0
+        ,건수                 INT DEFAULT 0
+        ,수수료               NUMERIC(13,0) DEFAULT 0
+    )
+
+    IF @조회구분 = '당월업적'  -- ds_month
+    BEGIN
+        -- 당월업적
+        SELECT  제휴사명 AS 보험사명
+                ,상품종류,COUNT(*) AS 건수
+                ,SUM(ISNULL(납입보험료,0)) AS 보험료
+                ,SUM(ISNULL(환산보험료,0)) AS 환산보험료
+                ,SUM(ISNULL(지급액,0)) AS 수수료 
+        INTO    #TMP 
+        FROM    수수료상세_사원V (NOLOCK)
+        WHERE   업적년월 = @업적년월
+        AND     사원코드 = @사원코드 
+        AND     수수료명 = '초회수수료'
+        GROUP BY 제휴사명,상품종류
+
+        INSERT INTO #당월업적(수수료명,장기_건수,장기_보험료,장기_환산보험료)
+        SELECT '신계약',건수,보험료,환산보험료 FROM #TMP WHERE (ISNULL(상품종류,'') NOT IN ('일반','자동차'))
+
+        INSERT INTO #당월업적(수수료명,일반_건수,일반_보험료)
+        SELECT '신계약',건수,보험료 FROM #TMP WHERE 상품종류 ='일반'
+
+        INSERT INTO #당월업적(수수료명,자동차_건수,자동차_보험료)
+        SELECT '신계약',건수,보험료 FROM #TMP WHERE 상품종류 ='자동차'
+
+        -- 환수...
+        SELECT  제휴사명 AS 보험사명
+                ,상품종류,COUNT(*) 건수
+                ,SUM(ISNULL(납입보험료,0)) 보험료
+                ,SUM(ISNULL(환산보험료,0)) 환산보험료
+                ,SUM(ISNULL(지급액,0)) 수수료 
+        INTO    #TMP_환수
+        FROM    수수료상세_사원V (NOLOCK)
+        WHERE   업적년월 = @업적년월
+        AND     사원코드 = @사원코드 
+        AND     수수료명 = '환수수수료'
+        GROUP BY 제휴사명,상품종류
+
+        INSERT INTO #당월업적(수수료명,장기_건수,장기_보험료,장기_환산보험료)
+        SELECT '환수',건수,보험료,환산보험료 FROM #TMP_환수 WHERE (ISNULL(상품종류,'') NOT IN ('일반','자동차'))
+
+        INSERT INTO #당월업적(수수료명,일반_건수,일반_보험료)
+        SELECT '환수',건수,보험료 FROM #TMP_환수 WHERE 상품종류 ='일반'
+
+        INSERT INTO #당월업적(수수료명,자동차_건수,자동차_보험료)
+        SELECT '환수',건수,보험료 FROM #TMP_환수 WHERE 상품종류 ='자동차'
+
+        SELECT  수수료명
+                ,ISNULL(SUM(장기_건수),0)       AS 장기_건수
+                ,ISNULL(SUM(장기_보험료),0)     AS 장기_보험료
+                ,ISNULL(SUM(장기_환산보험료),0) AS 장기_환산보험료
+                ,ISNULL(SUM(일반_건수),0)       AS 일반_건수
+                ,ISNULL(SUM(일반_보험료),0)     AS 일반_보험료
+                ,ISNULL(SUM(자동차_건수),0)     AS 자동차_건수
+                ,ISNULL(SUM(자동차_보험료),0)   AS 자동차_보험료
+        FROM    #당월업적
+        GROUP BY 수수료명
+    END -- END OF IF : 당월업적
+
+    /*
+    IF @조회구분  IN('수수료합계','신계약')  -- ds_newCon
+    BEGIN
+        SELECT  제휴사 AS 보험사코드
+                ,제휴사명 AS 보험사명
+                ,상품종류
+                ,COUNT(*) 건수 
+                ,SUM(ISNULL(납입보험료,0)) 보험료
+                ,SUM(ISNULL(환산보험료,0)) 환산보험료 
+                ,SUM(ISNULL(지급액,0)) 수수료 
+        INTO    #TMP2
+        FROM    수수료상세_사원V  (NOLOCK)
+        WHERE   업적년월 = @업적년월
+        AND     사원코드 = @사원코드 
+        AND     수수료구분 = 'FC'
+        AND     수수료명 like '초회%'
+        GROUP BY 제휴사,제휴사명,상품종류
+
+        INSERT INTO #당월업적(보험사코드,보험사명,장기_건수,장기_수수료)
+        SELECT 보험사코드,보험사명,건수,수수료 FROM #TMP2 WHERE (ISNULL(상품종류,'') NOT IN ('일반','자동차'))
+        
+        INSERT INTO #당월업적(보험사코드,보험사명,일반_건수,일반_수수료)
+        SELECT 보험사코드,보험사명,건수,수수료 FROM #TMP2 WHERE 상품종류 ='일반'
+        
+        INSERT INTO #당월업적(보험사코드,보험사명,자동차_건수,자동차_수수료)
+        SELECT 보험사코드,보험사명,건수,수수료 FROM #TMP2 WHERE 상품종류 ='자동차'
+
+        IF @조회구분 <> '수수료합계'
+        BEGIN
+            SELECT  보험사코드,보험사명
+                    ,SUM(ISNULL(장기_건수,0))       AS 장기_건수
+                    ,SUM(ISNULL(장기_수수료,0))     AS 장기_수수료
+                    ,SUM(ISNULL(일반_건수,0))       AS 일반_건수
+                    ,SUM(ISNULL(일반_수수료,0))     AS 일반_수수료
+                    ,SUM(ISNULL(자동차_건수,0))     AS 자동차_건수
+                    ,SUM(ISNULL(자동차_수수료,0))   AS 자동차_수수료
+                    ,SUM(ISNULL(장기_수수료,0)+ISNULL(일반_수수료,0)+ISNULL(자동차_수수료,0)) AS 수수료합계
+            FROM    #당월업적 
+            GROUP BY 보험사코드,보험사명
+        END -- END OF IF
+    END -- END OF IF : 신계약
+
+    IF @조회구분 IN('수수료합계','유지계약')  -- ds_con
+    BEGIN
+        SELECT  제휴사 AS 보험사코드
+                ,제휴사명 AS 보험사명
+                ,상품종류
+                ,COUNT(*) 건수 
+                ,SUM(ISNULL(납입보험료,0)) 보험료
+                ,SUM(ISNULL(환산보험료,0)) 환산보험료
+                ,SUM(ISNULL(지급액,0)) 수수료 
+        INTO     #TMP3
+        FROM    수수료상세_사원V (NOLOCK)
+        WHERE   업적년월 = @업적년월
+        AND     사원코드 = @사원코드 
+        AND     수수료구분 = 'FC'
+        AND     (수수료명 like '유지%' or 수수료명 like '환수%')
+        AND     지급액 <> 0
+        GROUP BY 제휴사,제휴사명,상품종류
+
+        INSERT INTO #당월업적(보험사코드,보험사명,장기_건수,장기_수수료)
+        SELECT 보험사코드,보험사명,건수,수수료 FROM #TMP3 WHERE (ISNULL(상품종류,'') NOT IN ('일반','자동차'))
+
+        INSERT INTO #당월업적(보험사코드,보험사명,일반_건수,일반_수수료)
+        SELECT 보험사코드,보험사명,건수,수수료 FROM #TMP3 WHERE 상품종류 ='일반'
+        
+        INSERT INTO #당월업적(보험사코드,보험사명,자동차_건수,자동차_수수료)
+        SELECT 보험사코드,보험사명,건수,수수료 FROM #TMP3 WHERE 상품종류 ='자동차'
+    
+        IF @조회구분 <> '수수료합계'
+        BEGIN
+            SELECT  보험사코드,보험사명
+                    ,SUM(ISNULL(장기_건수,0))       AS 장기_건수
+                    ,SUM(ISNULL(장기_수수료,0))     AS 장기_수수료
+                    ,SUM(ISNULL(일반_건수,0))       AS 일반_건수
+                    ,SUM(ISNULL(일반_수수료,0))     AS 일반_수수료
+                    ,SUM(ISNULL(자동차_건수,0))     AS 자동차_건수
+                    ,SUM(ISNULL(자동차_수수료,0))   AS 자동차_수수료
+                    ,SUM(ISNULL(장기_수수료,0)+ISNULL(일반_수수료,0)+ISNULL(자동차_수수료,0)) AS 수수료합계
+            FROM    #당월업적 
+            GROUP BY 보험사코드,보험사명 
+        END -- END OF IF
+    END -- END OF IF : 유지계약
+    */
+    -- 2020-06-09, 레포트 레이아웃 변경
+    IF @조회구분 IN('수수료합계','유지계약')  -- ds_con2
+    BEGIN
+        SELECT  제휴사 AS 보험사코드
+                ,제휴사명 AS 보험사명
+                ,상품종류
+                ,수수료명
+                ,COUNT(*) 건수 
+                ,SUM(ISNULL(납입보험료,0)) 보험료
+                ,SUM(ISNULL(환산보험료,0)) 환산보험료
+                ,SUM(ISNULL(지급액,0)) 수수료
+        INTO     #TMP_유지2
+        FROM    수수료상세_사원V (NOLOCK)
+        WHERE   업적년월 = @업적년월
+        AND     사원코드 = @사원코드 
+        AND     수수료구분 = 'FC'
+        AND     (수수료명 like '초회%' or 수수료명 like '유지%' or 수수료명 like '환수%')
+        AND     지급액 <> 0
+        GROUP BY 제휴사,제휴사명,상품종류,수수료명
+
+        INSERT INTO #당월업적(보험사코드,보험사명,신계약_장기_건수, 신계약_장기_수수료)
+        SELECT 보험사코드,보험사명,건수,수수료 FROM #TMP_유지2 WHERE (ISNULL(상품종류,'') NOT IN ('일반','자동차')) AND 수수료명 like '초회%'
+
+        INSERT INTO #당월업적(보험사코드,보험사명,유지계약_장기_건수, 유지계약_장기_수수료)
+        SELECT 보험사코드,보험사명,건수,수수료 FROM #TMP_유지2 WHERE (ISNULL(상품종류,'') NOT IN ('일반','자동차')) AND (수수료명 like '유지%' or 수수료명 like '환수%')
+
+        INSERT INTO #당월업적(보험사코드,보험사명,일반_건수,일반_수수료)
+        SELECT 보험사코드,보험사명,건수,수수료 FROM #TMP_유지2 WHERE 상품종류 ='일반'
+
+        INSERT INTO #당월업적(보험사코드,보험사명,자동차_건수,자동차_수수료)
+        SELECT 보험사코드,보험사명,건수,수수료 FROM #TMP_유지2 WHERE 상품종류 ='자동차'
+
+        IF @조회구분 <> '수수료합계'
+        BEGIN
+            SELECT  보험사코드,보험사명
+                    ,SUM(ISNULL(신계약_장기_건수,0))       AS 신계약_장기_건수
+                    ,SUM(ISNULL(신계약_장기_수수료,0))       AS 신계약_장기_수수료
+                    ,SUM(ISNULL(유지계약_장기_건수,0))       AS 유지계약_장기_건수
+                    ,SUM(ISNULL(유지계약_장기_수수료,0))       AS 유지계약_장기_수수료
+                    ,SUM(ISNULL(일반_건수,0))       AS 일반_건수
+                    ,SUM(ISNULL(일반_수수료,0))     AS 일반_수수료
+                    ,SUM(ISNULL(자동차_건수,0))     AS 자동차_건수
+                    ,SUM(ISNULL(자동차_수수료,0))   AS 자동차_수수료
+                    ,SUM(ISNULL(신계약_장기_수수료,0)+ISNULL(유지계약_장기_수수료,0)+ISNULL(일반_수수료,0)+ISNULL(자동차_수수료,0)) AS 수수료합계
+            FROM    #당월업적 
+            GROUP BY 보험사코드,보험사명
+        END -- END OF IF
+    END -- END OF IF : 유지계약
+
+
+    IF @조회구분 IN('수수료합계','OV') -- ds_ov
+    BEGIN
+        INSERT INTO #당월업적(수수료명,건수,수수료)
+        -- SELECT 수수료명+'('+수수료구분+')',COUNT(*) 건수, SUM(ISNULL(지급액,0)) 수수료  
+        SELECT  수수료명,COUNT(*) 건수, SUM(ISNULL(지급액,0)) 수수료  
+        FROM    수수료상세_사원V (NOLOCK) 
+        WHERE   업적년월 = @업적년월
+        AND     사원코드 = @사원코드 
+        AND     수수료명 in ('팀장수수료','지점장수수료','본부장수수료')
+        GROUP BY 수수료명,수수료구분
+
+        IF @조회구분 <> '수수료합계'
+        BEGIN
+            SELECT 수수료명, 건수,수수료 FROM #당월업적
+        END -- END OF IF
+    END -- END OF IF : OV
+
+    IF @조회구분 IN('수수료합계','기타') -- ds_etc
+    BEGIN
+        INSERT INTO #당월업적(수수료명,건수,수수료)
+        SELECT  수수료명,COUNT(*) 건수, SUM(ISNULL(지급액,0)) 수수료  
+        FROM    수수료상세_사원V (NOLOCK) 
+        WHERE   업적년월 = @업적년월
+        AND     사원코드 = @사원코드 
+        AND     수수료구분 IN ('FC')  -- IN ('초회수수료','유지수수료') 
+        AND     지급구분 IN ('지급','환수')
+        and     수수료명 in ('기타','성과수수료','장기근속수수료','교육수수료','DC지원금','증원수수료','증원유치자')
+        group by 수수료명,수수료구분
+
+        IF @조회구분 <> '수수료합계'
+        BEGIN
+            SELECT 수수료명, 건수,수수료 FROM #당월업적
+        END -- END OF IF
+    END -- END OF IF : 기타
+
+
+    IF @조회구분 ='수수료합계' -- ds_paySum
+    BEGIN
+        -- SELECT @N수수료총계 = @N수수료총계 + SUM(ISNULL(장기_수수료,0)+ISNULL(일반_수수료,0)+ISNULL(자동차_수수료,0)) FROM #당월업적
+        SELECT @N수수료총계 = @N수수료총계 + SUM(ISNULL(신계약_장기_수수료,0)+ISNULL(유지계약_장기_수수료,0)+ISNULL(일반_수수료,0)+ISNULL(자동차_수수료,0)) FROM #당월업적
+        SELECT @N수수료총계 = @N수수료총계 + SUM(수수료) FROM #당월업적
+
+        SELECT  @업적년월 AS 업적년월
+                ,@사원코드 AS 사원코드
+                , @본부코드 AS 본부코드
+                ,@N수수료총계 AS 수수료합계
+    END
+END

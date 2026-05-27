@@ -1,0 +1,1 @@
+CREATE procedure  P_PAY_처브손보_기초자료   @gbn char(1)='',@업적년월     varchar(10)='' ,@구분     varchar(20)=''  as  if @gbn='d' delete from PAY_처브손보_기초자료 where 업적년월 = @업적년월 and 구분 = @구분  else begin delete from PAY_처브손보_기초자료 where 업적년월 = @업적년월 and 구분 = @구분  insert PAY_처브손보_기초자료([업적년월],[구분]) Values (@업적년월,@구분) end

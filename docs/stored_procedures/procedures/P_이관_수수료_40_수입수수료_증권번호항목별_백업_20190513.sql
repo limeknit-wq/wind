@@ -1,0 +1,343 @@
+
+
+
+/***********************************************************************
+             수입수수료(증번별/수수료항목별) 자료 이관
+
+ 1.내용 : 제오스페이스 DB --> MFS 이관 (수입수수료)
+ 2.기준/타켓 테이블 : 
+     1.증권번호별 : Met_JEO..FP_Commission_INSURE_Stock           -> Pay_수입수수료_증권번호별_제오
+     2.인명별     : Met_JEO..FP_Commission_INSURE_StockAmountNew  -> Pay_수입수수료_수수료항목_제오
+	 2.인명별     : Met_JEO..FP_Commission_INSURE_StockPersonSaveAmount  -> Pay_수입수수료_수수료적립_제오
+ 
+
+ 9.작업일자/자 : 2019.04.10 백성흠
+
+ 10.기타 참고사항
+
+ -- select * from SY_HRCODE  where CL_CODE = 'IS900' AND STR_RELATION1 = 'MET'  --공용코드에서 지급수수료내용
+ -- select * from Pay_수입수수료_증권번호별_제오
+ -- select * from Pay_수입수수료_수수료항목_제오
+ -- select * from Pay_수입수수료_수수료적립_제오
+
+ -- EXEC P_이관_수수료_40_수입수수료_증권번호항목별_백업_20190513
+************************************************************************/
+CREATE PROC [dbo].[P_이관_수수료_40_수입수수료_증권번호항목별_백업_20190513]
+AS
+SET NOCOUNT ON;
+
+BEGIN
+   --0. 속도때문에 이관후 작업...(제오 : 검증용 자료 저장)
+   TRUNCATE TABLE Pay_수입수수료_증권번호별_제오;
+   TRUNCATE TABLE Pay_수입수수료_수수료항목_제오;
+   TRUNCATE TABLE Pay_수입수수료_수수료적립_제오;
+   
+   /***************************************************************************************
+                             1.증권번호별 수수료 자료 이관 (시작)
+   Met_JEO..FP_Commission_INSURE_Stock  -> Pay_수입수수료_증권번호별_제오
+   ****************************************************************************************/
+   --1.자료 이관 저장
+   INSERT INTO Pay_수입수수료_증권번호별_제오
+              (증번ID, 지급년월, 보험사코드, 증권번호, 사용인코드, 상품코드, 계약자명, 보험료, 환산보험료, 상품명, 상품구분, 계약일자, 납입회차, 납입방법, 납입상태, 
+               시스템납입상태, 지급액, 성적, 환수율, BC, 손보구분코드, Factor1, Factor2, Factor3, Factor4, Factor5, Factor6, Factor7, Factor8, Factor9, Factor10, Factor11, Factor12, Factor13, Factor14, 
+               Factor15, Factor16, Factor17, Factor18, Factor19, Factor20, Factor21, Factor22, Factor23, Factor24, Factor25, Factor26, Factor27, Factor28, Factor29, Factor30, 
+			   구분, 엑셀파일명, 성적2차, 보험사지급액, 납기, 상품그룹, 보험사성적, 
+			   비고, 등록자, 등록일자)
+   SELECT StockID 
+		  ,(CONVERT(VARCHAR(4), ApplyYear) + RIGHT('00' + CONVERT(VARCHAR(2), ApplyMonth), 2)) AS 지급년월
+		  , B.CD_CODE AS 보험사코드
+		  , StockNumber
+		  , InsureEmpNo
+		  , ProductCode
+		  , Contractor
+		  , Premium
+		  , CMIP     AS 환산보험료
+		  , ProductName
+		  , ProductType
+		  , LEFT(ContractDate,10)  AS 계약일자
+		  , LastPaymentTime
+		  , PaymentMethod
+		  , PaymentStatus
+		  , PaymentProcess
+		  , Amount     AS 지급액
+		  , Score      AS 성적
+		  , CancelRate AS 환수율
+		  , BC
+		  , DamageGubun
+		  , Factor1, Factor2, Factor3, Factor4, Factor5, Factor6, Factor7, Factor8, Factor9, Factor10
+		  , Factor11, Factor12, Factor13, Factor14, Factor15, Factor16, Factor17, Factor18, Factor19, Factor20
+		  , Factor21, Factor22, Factor23, Factor24, Factor25, Factor26, Factor27, Factor28, Factor29, Factor30
+		  , Gubun     AS 구분
+		  , ExcelFileName
+		  , Score1
+		  , OriginalAmount AS 보험사지급액
+		  , Period
+		  , ProductGroup
+		  , OriginalScore  AS 보험사성적
+		     		  
+		  ,'DATA이관'  AS 비고
+	      ,'ADMIN'     AS 등록자
+		  ,GETDATE()   AS 등록일자
+		
+     FROM Met_JEO..FP_Commission_INSURE_Stock A
+	      INNER JOIN SY_HRCODE B ON CONVERT(VARCHAR, A.InsureID) = ISNULL(B.STR_RELATION7, '') AND	B.CL_CODE = 'IS01'
+   /***************************************************************************************
+                             1.증권번호별 수수료 자료 이관 (끝)
+   ****************************************************************************************/
+   
+   /***************************************************************************************
+                             2.수수료항목별합계 자료 이관 (시작)
+   Met_JEO..FP_Commission_INSURE_StockAmountNew  -> Pay_수입수수료_수수료항목_제오
+   ****************************************************************************************/
+   --1.자료 이관 저장
+   INSERT INTO Pay_수입수수료_수수료항목_제오(증번ID,지급년월,보험사코드,증권번호,수수료코드,수수료명,지급구분,보험사지급액,실지급액,비고,등록자,등록일자)
+   SELECT A.StockID
+         , ISNULL(B.지급년월,'')   AS 지급년월
+		 , ISNULL(B.보험사코드,'') AS 보험사코드
+		 , ISNULL(B.증권번호,'')   AS 증권번호
+		 , ''                      AS 수수료코드
+         , A.AmountName            AS 수수료명
+		 , A.PaymentType           AS 지급구분
+		 , A.AmountOriginalValue   AS 보험사지급액
+		 , A.AmountValue           AS 실지급액
+
+		 ,'DATA이관'  AS 비고
+	     ,'ADMIN'     AS 등록자
+		 ,GETDATE()   AS 등록일자
+    FROM Met_JEO..FP_Commission_INSURE_StockAmountNew A
+         LEFT OUTER JOIN Pay_수입수수료_증권번호별_제오 B ON A.StockID = B.증번ID
+
+   --업적년월 UPDATE
+   UPDATE A
+      SET A.업적년월 = (CONVERT(VARCHAR(6),DATEADD(MM,-1,A.지급년월+'01'),112))
+     FROM Pay_수입수수료_수수료항목_제오 A
+	 WHERE 지급년월 <> ''
+   /***************************************************************************************
+                             2.수수료항목별합계 자료 이관 (끝)
+   ****************************************************************************************/
+
+   /***************************************************************************************
+                             3.Pay_수입수수료_수수료적립 자료 이관 (시작)
+   Met_JEO..FP_Commission_INSURE_StockPersonSaveAmount  -> Pay_수입수수료_수수료적립_제오
+   ****************************************************************************************/
+   --1.자료 이관 저장
+   INSERT INTO Pay_수입수수료_수수료적립_제오(증번ID,지급년월,사원코드,보험사코드,증권번호,수수료코드,수수료명,지급구분,적립액,비고,등록자,등록일자)
+   SELECT A.StockID
+         , (CONVERT(VARCHAR(4), A.ApplyYear) + RIGHT('00' + CONVERT(VARCHAR(2), A.ApplyMonth), 2)) AS 지급년월
+		 , A.EmpNo                 AS 사원코드
+		 , ISNULL(B.보험사코드,'') AS 보험사코드
+		 , ISNULL(B.증권번호,'')   AS 증권번호
+		 , ''                      AS 수수료코드
+
+         , A.AmountName            AS 수수료명   --장기비례수수료,..
+		 , A.Gubun                 AS 지급구분   --타원수사적립/타원수사적립지급
+		 , A.SaveAmount            AS 적립액
+
+		 ,'DATA이관'  AS 비고
+	     ,'ADMIN'     AS 등록자
+		 ,GETDATE()   AS 등록일자
+    FROM Met_JEO..FP_Commission_INSURE_StockPersonSaveAmount A
+         LEFT OUTER JOIN Pay_수입수수료_증권번호별_제오 B ON A.StockID = B.증번ID
+   /***************************************************************************************
+                             2.수수료항목별합계 자료 이관 (끝)
+   ****************************************************************************************/
+
+   /*************************************************************
+             수입수수료 수수료코드 매칭자료 (시작)
+   **************************************************************/
+   /*
+   --1.한화생명(ISR107)
+   UPDATE Pay_수입수수료_수수료항목_제오 SET 수수료코드 = 'C02105' WHERE 수수료코드 = '' AND 보험사코드 = 'ISR107' AND 수수료명 = '생산성';
+   UPDATE Pay_수입수수료_수수료항목_제오 SET 수수료코드 = 'C02101' WHERE 수수료코드 = '' AND 보험사코드 = 'ISR107' AND 수수료명 = '초년도FYC(모집)';
+   UPDATE Pay_수입수수료_수수료항목_제오 SET 수수료코드 = 'C02102' WHERE 수수료코드 = '' AND 보험사코드 = 'ISR107' AND 수수료명 = '초년도FYC(초년도고객)';
+   UPDATE Pay_수입수수료_수수료항목_제오 SET 수수료코드 = 'C02104' WHERE 수수료코드 = '' AND 보험사코드 = 'ISR107' AND 수수료명 = 'RC(2차년도수수료)';
+   UPDATE Pay_수입수수료_수수료항목_제오 SET 수수료코드 = 'C02130' WHERE 수수료코드 = '' AND 보험사코드 = 'ISR107' AND 수수료명 = '판매전략수수료';
+   UPDATE Pay_수입수수료_수수료항목_제오 SET 수수료코드 = 'C04112' WHERE 수수료코드 = '' AND 보험사코드 = 'ISR107' AND 수수료명 = '생산성 환수';
+   */
+   /*************************************************************
+             수입수수료 수수료코드 매칭자료 (끝)
+   **************************************************************/
+
+
+   /***************************************************************************************
+                             5.Pay_수입수수료_보험사지급율 자료 이관 (시작)
+   Met_JEO..FP_Commission_INSURE_Factor  -> Pay_수입수수료_보험사지급율
+   ****************************************************************************************/
+   TRUNCATE TABLE Pay_수입수수료_보험사지급율;
+
+   --1.자료 이관 저장 : (업적년월 = 지급년월 - 1달)
+   INSERT INTO Pay_수입수수료_보험사지급율
+              (지급년월,업적년월,보험사코드,팩터코드,팩터명,원수사지급율,지급율,FC지급율,OA여부,사용여부,비고,등록자,등록일자)
+   SELECT  (CONVERT(VARCHAR(4), A.ApplyYear) + RIGHT('00' + CONVERT(VARCHAR(2), A.ApplyMonth), 2)) AS 지급년월
+		  ,(CONVERT(VARCHAR(6),DATEADD(MM,-1,(CONVERT(VARCHAR(4), A.ApplyYear) + RIGHT('00' + CONVERT(VARCHAR(2), A.ApplyMonth), 2))+'01'),112)) AS 업적년월
+		  , B.CD_CODE AS 보험사코드
+		  , A.FactorCode AS 팩터코드
+		  , LTRIM(RTRIM(A.FactorName)) AS 팩터이름 
+		  , A.FactorOriginalValue  AS 원수사지급율
+		  , A.FactorValue          AS 지급율
+		  , A.FCFactorValue        AS FC지급율
+		  , A.OfficeYN             AS OA여부
+		  , A.EnableUse            AS 사용여부
+		     		  
+		  , A.Remark  AS 비고
+	      ,'ADMIN'     AS 등록자
+		  ,GETDATE()   AS 등록일자
+     FROM Met_JEO..FP_Commission_INSURE_Factor A
+	      INNER JOIN SY_HRCODE B ON CONVERT(VARCHAR, A.InsureID) = ISNULL(B.STR_RELATION7, '') AND	B.CL_CODE = 'IS01'
+
+   --교보생명(신계약성과지급율) 이관처리(성과환수시 지급당월업적의 성과지급율 참고함)
+   -----------------------------------------------------------------------------//시작
+   --1.기존 자료 삭제
+   DELETE FROM IS_INCOMERESULT WHERE CD_COMPANY = '0000000001' AND ISRCORPCD = 'ISR101' AND INITEMGBCD = 'C01' AND INITEMCD = '145';  --신계약지급율
+
+   --2.신계약성과지급율 자료 저장
+   INSERT IS_INCOMERESULT(ACCYYMM,CD_COMPANY,ISRCORPCD,INITEMGBCD,INITEMCD,CONTACTAMT,NO_REGIST,DT_REGIST,NO_MODIFY,DT_MODIFY)
+   SELECT 업적년월      AS ACCYYMM
+          ,'0000000001' AS CD_COMPANY
+		  ,'ISR101' AS ISRCORPCD
+		  ,'C01'    AS INITEMGBCD
+		  ,'145'    AS INITEMCD
+		  ,(원수사지급율/100.0) AS CONTACTAMT
+		  ,'ADMIN' AS NO_REGIST
+		  ,GETDATE()
+		  ,'ADMIN' AS NO_MODIFY
+		  ,GETDATE()
+     FROM Pay_수입수수료_보험사지급율 
+	WHERE 보험사코드 = 'ISR101' 
+	  AND 팩터코드 = 'F03'
+   -----------------------------------------------------------------------------//끝
+   /***************************************************************************************
+                             5.Pay_수입수수료_보험사지급율 자료 이관 (끝)
+   ****************************************************************************************/
+
+   /***************************************************************************************
+                             8.증권번호별 수수료 자료 이관 (시작)
+   ****************************************************************************************/
+   --0. 속도때문에 이관후 작업...
+   TRUNCATE TABLE Pay_수입수수료_수수료항목;
+   TRUNCATE TABLE Pay_수입수수료_증권번호별;
+   TRUNCATE TABLE Pay_수입수수료_수수료적립;
+
+   --1.Pay_수입수수료_수수료항목 저장
+   INSERT INTO Pay_수입수수료_수수료항목(증번ID,지급년월,업적년월,보험사코드,증권번호,수수료코드,수수료명,지급구분,보험사지급액,실지급액,비고,등록자,등록일자)
+   SELECT 증번ID,지급년월,업적년월,보험사코드,증권번호,수수료코드,수수료명,지급구분,보험사지급액,실지급액,비고,등록자,등록일자
+    FROM Pay_수입수수료_수수료항목_제오
+	
+   --2.Pay_수입수수료_증권번호별 저장
+   INSERT INTO Pay_수입수수료_증권번호별
+              (증번ID, 지급년월, 보험사코드, 증권번호, 사용인코드, 상품코드, 계약자명, 보험료, 환산보험료, 상품명, 상품구분, 계약일자, 납입회차, 납입방법, 납입상태, 
+               시스템납입상태, 지급액, 성적, 환수율, BC, 손보구분코드, Factor1, Factor2, Factor3, Factor4, Factor5, Factor6, Factor7, Factor8, Factor9, Factor10, Factor11, Factor12, Factor13, Factor14, 
+               Factor15, Factor16, Factor17, Factor18, Factor19, Factor20, Factor21, Factor22, Factor23, Factor24, Factor25, Factor26, Factor27, Factor28, Factor29, Factor30, 
+			   구분, 엑셀파일명, 성적2차, 보험사지급액, 납기, 상품그룹, 보험사성적, 
+			   비고, 등록자, 등록일자)
+   SELECT 증번ID, 지급년월, 보험사코드, 증권번호, 사용인코드, 상품코드, 계약자명, 보험료, 환산보험료, 상품명, 상품구분, 계약일자, 납입회차, 납입방법, 납입상태, 
+          시스템납입상태, 지급액, 성적, 환수율, BC, 손보구분코드, Factor1, Factor2, Factor3, Factor4, Factor5, Factor6, Factor7, Factor8, Factor9, Factor10, Factor11, Factor12, Factor13, Factor14, 
+          Factor15, Factor16, Factor17, Factor18, Factor19, Factor20, Factor21, Factor22, Factor23, Factor24, Factor25, Factor26, Factor27, Factor28, Factor29, Factor30, 
+		  구분, 엑셀파일명, 성적2차, 보험사지급액, 납기, 상품그룹, 보험사성적, 
+		  비고, 등록자, 등록일자
+    FROM Pay_수입수수료_증권번호별_제오
+
+   --3.Pay_수입수수료_수수료적립 저장
+   INSERT INTO Pay_수입수수료_수수료적립(지급년월, 사원코드, 보험사코드, 증권번호, 수수료코드, 수수료명, 지급구분, 적립액, 증번ID, 비고, 등록자, 등록일자)
+   SELECT 지급년월, 사원코드, 보험사코드, 증권번호, 수수료코드, 수수료명, 지급구분, 적립액, 증번ID, 비고, 등록자, 등록일자
+    FROM Pay_수입수수료_수수료적립_제오
+   /***************************************************************************************
+                             8.증권번호별 수수료 자료 이관 (끝)
+   ****************************************************************************************/
+
+   /***************************************************************************************
+                             9.증권번호별 수수료 자료 이관 (시작)
+   
+   --※[Pay_증권번호별수수료] 현재 사용하는 테이블에 최대한 이전 자료 저장함.
+   ****************************************************************************************/
+   --0. 속도때문에 이관후 작업...
+   TRUNCATE TABLE Pay_증권번호별수수료;
+   
+   --SET IDENTITY_INSERT Pay_증권번호별수수료 ON;
+
+   --1.Pay_증권번호별수수료 저장
+   INSERT INTO Pay_증권번호별수수료
+              (지급년월, 업적년월, 점포코드, 보험사코드, 증권번호, 납입회차, FP코드, 
+			   납입방법, 보종코드, 상품명, 계약일자, 계약자명,
+			   보험료, 초회환산보험료, 환산성적,
+			   계약구분정보, 계약상세정보, 			   
+		       원수사계약정보, 원수사계약상세정보,
+			   수수료합계, FP금액, 
+               원증권번호, 증번ID, 비고, 등록자, 등록일자)
+   SELECT 지급년월
+          ,CONVERT(VARCHAR(6),DATEADD(MM,-1,지급년월+'01'),112) AS 업적년월
+		  ,'' AS 점포코드
+          ,보험사코드
+		  ,증권번호
+		  ,납입회차
+		  ,'' AS FP코드
+		  ,납입방법
+		  ,(CASE WHEN (보험사코드 = 'ISR207' AND DATALENGTH(상품명) < 7) THEN 상품명   ELSE 상품코드 END) AS 보종코드
+		  ,(CASE WHEN (보험사코드 = 'ISR207' AND DATALENGTH(상품명) < 7) THEN 상품코드 ELSE 상품명   END) AS 상품명		  
+		  ,REPLACE(REPLACE(계약일자,'-',''),'/','') AS 계약일자
+		  ,계약자명
+		  ,보험료
+		  ,환산보험료  AS 초회환산보험료
+		  ,보험사성적  AS 환산성적
+		 
+		  ,(CASE WHEN 납입상태 = '자동차'     THEN 'CAR'
+		         WHEN 납입상태 = '일반'       THEN 'C13'
+				 WHEN 납입상태 IN ('신규','신계약')  THEN 'C01'
+				 WHEN 납입상태 LIKE '%해약%'  THEN 'C08'
+				 WHEN 납입상태 LIKE '%실효%'  THEN 'C08'
+				 WHEN 납입상태 = '부활'       THEN 'C09'
+				 WHEN 납입상태 LIKE '감액%'   THEN 'C10'
+				 WHEN 납입상태 LIKE '승환%'   THEN 'C11'
+				 WHEN 납입상태 LIKE '%증액%'  THEN 'C12'
+				 WHEN 납입상태 LIKE '%해지%'  THEN 'C15'
+				 WHEN 납입상태 LIKE '%취소%'  THEN 'C15'
+				 WHEN 납입상태 LIKE '%철회%'  THEN 'C15'
+				 ELSE (CASE WHEN 보험사지급액 >=0 
+				            THEN 'C02'  --유지
+							ELSE 'C08'  --환수
+							END)
+				 END )     AS 계약구분정보 
+		  ,납입상태        AS 계약상세정보
+
+		  ,납입상태        AS 원수사계약정보
+		  ,시스템납입상태  AS 원수사계약상세정보
+		 
+		  ,보험사지급액 AS 수수료합계
+		  ,지급액       AS FP금액
+		  
+		  ,증권번호    AS 원증권번호
+		  ,증번ID
+		  ,엑셀파일명  AS 비고
+	      ,'ADMIN'     AS 등록자
+		  ,GETDATE()   AS 등록일자
+     FROM Pay_수입수수료_증권번호별_제오
+
+	--SET IDENTITY_INSERT Pay_증권번호별수수료 OFF;
+	
+   /***************************************************************************************
+                             9.증권번호별 수수료 자료 이관 (끝)
+   ****************************************************************************************/
+
+   /***************************************************************************************
+                             99.검증쿼리 (시작)
+   ****************************************************************************************/
+   /*
+   select '1_원본',count(*) cnt, sum(Amount) 지급액 , sum(OriginalAmount) 보험사지급액 from met_jeo..FP_Commission_INSURE_Stock   
+   select '1_검증',count(*) cnt, sum(지급액) 지급액 , sum(보험사지급액) 보험사지급액    from Pay_수입수수료_증권번호별_제오
+   select '1_이관',count(*) cnt, sum(지급액) 지급액 , sum(보험사지급액) 보험사지급액    from Pay_수입수수료_증권번호별
+
+   
+   select '2_원본',count(*) cnt, sum(AmountOriginalValue) 지급액 , sum(AmountValue) 실지급액 from met_jeo..FP_Commission_INSURE_StockAmountNew
+   select '2_검증',count(*) cnt, sum(보험사지급액) 보험사지급액 , sum(실지급액) 실지급액     from Pay_수입수수료_수수료항목_제오
+   select '2_이관',count(*) cnt, sum(보험사지급액) 보험사지급액 , sum(실지급액) 실지급액     from Pay_수입수수료_수수료항목
+
+   select '3_원본',count(*) cnt, sum(SaveAmount) 적립액 from met_jeo..FP_Commission_INSURE_StockPersonSaveAmount
+   select '3_검증',count(*) cnt, sum(적립액) 적립액     from Pay_수입수수료_수수료적립_제오
+   select '3_이관',count(*) cnt, sum(적립액) 적립액     from Pay_수입수수료_수수료적립
+   */
+   /***************************************************************************************
+                             99.검증쿼리 (끝)
+   ****************************************************************************************/
+END
+
+

@@ -1,0 +1,58 @@
+-- Type: SQL_SCALAR_FUNCTION
+
+
+CREATE FUNCTION [dbo].[FN_GET_STOREGRAD]
+/*========================================================*/ 
+-- 작성일자	:	2016.05.30
+-- 작성자	:	
+-- 설명		:	점포등급 검색
+-- 변경내용	:	
+-- SELECT DBO.FN_GET_STOREGRAD('U',10)
+-- SELECT DBO.FN_GET_STOREGRAD('M',5000000)
+-- SELECT DBO.FN_GET_STOREGRAD('S',500000000)
+/*========================================================*/ 
+(
+ @GB_AMOUNT		AS	NVARCHAR(10)
+,@AMOUNT		AS	NUMERIC(18,0)
+)
+RETURNS NVARCHAR(10)
+
+AS
+
+BEGIN
+
+DECLARE	@RETURN_VALUE		AS	NVARCHAR(10)	--점포등급
+;
+	
+	IF @GB_AMOUNT = 'U'	--유실적
+	BEGIN
+		SELECT	@RETURN_VALUE = MAX(CD_CODE)
+		FROM	SY_HRCODE
+		WHERE	CL_CODE = 'IS65'
+		AND		CD_CODE <> '*'
+		AND		CAST(STR_RELATION1 AS INT) <= @AMOUNT
+		;
+	END
+	ELSE IF @GB_AMOUNT = 'M'	--월P
+	BEGIN
+		SELECT	@RETURN_VALUE = MAX(CD_CODE)
+		FROM	SY_HRCODE
+		WHERE	CL_CODE = 'IS65'
+		AND		CD_CODE <> '*'
+		AND		CAST(STR_RELATION2 AS INT) <= @AMOUNT
+		;
+	END
+	ELSE IF @GB_AMOUNT = 'S'	--총수수료
+	BEGIN
+		SELECT	@RETURN_VALUE = MAX(CD_CODE)
+		FROM	SY_HRCODE
+		WHERE	CL_CODE = 'IS65'
+		AND		CD_CODE <> '*'
+		AND		CAST(STR_RELATION3 AS INT) <= @AMOUNT
+		;
+	END
+
+    RETURN ISNULL(@RETURN_VALUE, 'K3');
+
+END
+

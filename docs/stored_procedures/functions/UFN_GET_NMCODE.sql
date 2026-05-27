@@ -1,0 +1,34 @@
+-- Type: SQL_SCALAR_FUNCTION
+
+
+
+CREATE FUNCTION [dbo].[UFN_GET_NMCODE]
+/*========================================================
+-- 작성일		: 2009-03-23
+-- 작성자		: OH.J.S
+-- 최종수정일   : 
+-- 최종수정자   : 
+-- 설명			: 
+==================================================== */ 
+(
+ @IN_CL_CODE				AS      VARCHAR(10)
+,@IN_CD_CODE				AS      VARCHAR(10)
+)
+RETURNS VARCHAR(100)
+
+AS
+
+BEGIN
+
+DECLARE @RTN_VAL		VARCHAR(100);
+
+    SELECT	@RTN_VAL = NM_CODE 
+    FROM	SY_HRCODE (NOLOCK)
+    WHERE	CL_CODE = @IN_CL_CODE
+    AND		CD_CODE = @IN_CD_CODE
+	;
+
+    RETURN @RTN_VAL;
+
+END
+
