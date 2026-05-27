@@ -63,11 +63,17 @@ export default function CommissionContractUpload() {
   const [searchMonth, setSearchMonth] = useState('');
   const [employeeCode, setEmployeeCode] = useState('');
   const [employeeName, setEmployeeName] = useState('');
+  const [registrar, setRegistrar] = useState('');
   const [insurerType, setInsurerType] = useState('');
   const [insurerSubType, setInsurerSubType] = useState('');
   const [policyNumber, setPolicyNumber] = useState('');
   const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
+  const [registrarDialogOpen, setRegistrarDialogOpen] = useState(false);
   const [isTestView, setIsTestView] = useState(false);
+  /* 페이지네이션 */
+  const PAGE_SIZE = 100;
+  const [currentPage, setCurrentPage] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
 
   /* 테스트 업로드 (조회 탭에서도 사용) */
   const testFileInputRef = useRef<HTMLInputElement>(null);
@@ -214,7 +220,7 @@ export default function CommissionContractUpload() {
       incomeCommission: r.refundCommission,
     }));
 
-  const fetchSearch = useCallback(async () => {
+  const fetchSearch = useCallback(async (page = 0) => {
     try {
       const month = searchMonth ? searchMonth.replace('-', '') : undefined;
       const res = await commissionApi.getContractUploadSearch({
@@ -222,21 +228,21 @@ export default function CommissionContractUpload() {
         employeeCode: employeeCode || undefined,
         policyNumber: policyNumber || undefined,
         insuranceType: insurerType || undefined,
+        registrar: registrar || undefined,
+        page,
+        size: PAGE_SIZE,
       });
       const d = res.data;
       const items = Array.isArray(d) ? d : d.content ?? [];
-      if (items.length > 0) {
-        setSearchData(mapSearchItems(items));
-        setSearchTotalCount(d.totalElements ?? items.length);
-      } else {
-        setSearchData([]);
-        setSearchTotalCount(0);
-      }
+      setSearchData(mapSearchItems(items));
+      setSearchTotalCount(d.totalElements ?? items.length);
+      setTotalPages(d.totalPages ?? Math.ceil((d.totalElements ?? items.length) / PAGE_SIZE));
+      setCurrentPage(page);
       setIsTestView(false);
     } catch (e) { console.error('수수료계약업로드 조회 실패', e); }
-  }, [searchMonth, employeeCode, policyNumber, insurerType]);
+  }, [searchMonth, employeeCode, policyNumber, insurerType, registrar]);
 
-  const fetchTestSearch = useCallback(async () => {
+  const fetchTestSearch = useCallback(async (page = 0) => {
     try {
       const month = searchMonth ? searchMonth.replace('-', '') : undefined;
       const res = await commissionApi.getContractUploadTest({
@@ -244,19 +250,19 @@ export default function CommissionContractUpload() {
         employeeCode: employeeCode || undefined,
         policyNumber: policyNumber || undefined,
         insuranceType: insurerType || undefined,
+        registrar: registrar || undefined,
+        page,
+        size: PAGE_SIZE,
       });
       const d = res.data;
       const items = Array.isArray(d) ? d : d.content ?? [];
-      if (items.length > 0) {
-        setSearchData(mapSearchItems(items));
-        setSearchTotalCount(d.totalElements ?? items.length);
-      } else {
-        setSearchData([]);
-        setSearchTotalCount(0);
-      }
+      setSearchData(mapSearchItems(items));
+      setSearchTotalCount(d.totalElements ?? items.length);
+      setTotalPages(d.totalPages ?? Math.ceil((d.totalElements ?? items.length) / PAGE_SIZE));
+      setCurrentPage(page);
       setIsTestView(true);
     } catch (e) { console.error('수수료계약업로드 테스트 조회 실패', e); }
-  }, [searchMonth, employeeCode, policyNumber, insurerType]);
+  }, [searchMonth, employeeCode, policyNumber, insurerType, registrar]);
 
   return (
     <div className="page-content">
@@ -349,9 +355,9 @@ export default function CommissionContractUpload() {
       {/* 조회 탭 */}
       {activeTab === 'search' && (
         <>
-          <FilterArea onSearch={fetchSearch}
+          <FilterArea onSearch={() => { setCurrentPage(0); fetchSearch(0); }}
             extraButtons={
-              <button type="button" className="btn" onClick={fetchTestSearch}
+              <button type="button" className="btn" onClick={() => { setCurrentPage(0); fetchTestSearch(0); }}
                 style={{ backgroundColor: '#16a34a', color: '#fff', border: 'none', padding: '4px 14px', borderRadius: 3, fontSize: 13, cursor: 'pointer' }}>
                 테스트 조회
               </button>
@@ -361,6 +367,8 @@ export default function CommissionContractUpload() {
               <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('당월', setSearchMonth)}>당월</button>
               <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('전월', setSearchMonth)}>전월</button>
               <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('전전월', setSearchMonth)}>전전월</button>
+              <span className="filter-label">·등록자</span>
+              <SearchInput value={registrar} onChange={setRegistrar} placeholder="사원코드" onSearch={() => setRegistrarDialogOpen(true)} />
               <span className="filter-label">·사원</span>
               <SearchInput value={employeeCode} onChange={setEmployeeCode} placeholder="" onSearch={() => setEmployeeDialogOpen(true)} />
               <span className="filter-label">·증권번호</span>
@@ -401,7 +409,13 @@ export default function CommissionContractUpload() {
             data={searchData}
             totalCount={searchTotalCount}
             title={isTestView ? "TEST_수수료계약업로드_수입" : "수수료계약업로드_수입 조회"}
-            pageSize={10000}
+            pageSize={PAGE_SIZE}
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={(page) => {
+              if (isTestView) fetchTestSearch(page);
+              else fetchSearch(page);
+            }}
           />
 
           <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -422,6 +436,12 @@ export default function CommissionContractUpload() {
           setEmployeeName(emp.employeeName);
         }}
         title="사원 선택"
+      />
+      <EmployeeSearchDialog
+        open={registrarDialogOpen}
+        onClose={() => setRegistrarDialogOpen(false)}
+        onSelect={(emp: EmployeeSearchResult) => setRegistrar(emp.employeeCode)}
+        title="등록자 선택"
       />
     </div>
   );
