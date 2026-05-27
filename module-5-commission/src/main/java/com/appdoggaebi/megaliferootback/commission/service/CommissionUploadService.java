@@ -25,7 +25,7 @@ public class CommissionUploadService {
     private final TestCommissionContractUploadSORepository repository;
     private final JdbcTemplate jdbcTemplate;
 
-    private static final int BATCH_SIZE = 1000;
+    private static final int BATCH_SIZE = 5000;
     private static final DataFormatter DATA_FORMATTER = new DataFormatter();
 
     private static final String INSERT_SQL_EXCEPTION =
@@ -78,6 +78,10 @@ public class CommissionUploadService {
 
             log.info("[CommissionUpload] 시작: applyMonth={}, uploadType={}, totalRows={}", applyMonth, uploadType, lastRow);
 
+            // SY_HRCODE에서 보험사명→코드 매핑 로드 (엑셀 보험사명을 코드로 변환)
+            Map<String, String> insurerNameToCode = loadInsurerNameToCodeMap();
+            log.info("[CommissionUpload] 보험사 매핑 로드: {}건", insurerNameToCode.size());
+
             // 신규 모드: 기존 데이터 삭제
             if ("신규".equals(uploadType)) {
                 jdbcTemplate.update("DELETE FROM TEST_수수료계약업로드_수입 WHERE 적용월 = ?", applyMonth);
@@ -98,7 +102,7 @@ public class CommissionUploadService {
                 }
 
                 try {
-                    Object[] params = parseRowToParams(row, applyMonth, registrar, ts);
+                    Object[] params = parseRowToParams(row, applyMonth, registrar, ts, insurerNameToCode);
                     batch.add(params);
                     successCount++;
 
@@ -180,9 +184,8 @@ public class CommissionUploadService {
                                              String registrar) {
         Map<String, Object> response = new LinkedHashMap<>();
         try {
-            // JOIN 절 (SP와 동일: INNER JOIN 보험사코드 + LEFT JOIN 사원마스터)
-            String joinClause =
-                    " INNER JOIN SY_HRCODE AS C WITH (NOLOCK) ON A.보험사 = C.CD_CODE AND C.CL_CODE = 'IS01' AND C.CD_CODE <> '*'" +
+            // JOIN 절: SY_HRCODE INNER JOIN (보험사코드 유효성 + 보험사명) + 사원마스터 LEFT JOIN (사원명)
+            String joinClause = " INNER JOIN SY_HRCODE AS C WITH (NOLOCK) ON A.보험사 = C.CD_CODE AND C.CL_CODE = 'IS01' AND C.CD_CODE <> '*'" +
                     " LEFT OUTER JOIN 사원마스터 AS B WITH (NOLOCK) ON A.수금사원 = B.사원코드 COLLATE Korean_Wansung_CI_AS";
 
             // WHERE 절 구성
@@ -213,14 +216,14 @@ public class CommissionUploadService {
 
             String fromClause = " FROM " + tableName + " AS A WITH (NOLOCK)" + joinClause;
 
-            // 데이터 쿼리 (전체 반환 — 프론트에서 클라이언트 페이지네이션)
-            String dataSql = "SELECT A.적용월, A.수금사원, B.사원명, A.수수료직급, A.계약일자, " +
+            // SELECT 절
+            String selectCols = "SELECT A.적용월, A.수금사원, B.사원명, A.수수료직급, A.계약일자, " +
                     "A.보험사 AS 보험사코드, C.NM_CODE AS 보험사명, A.증권번호, A.상품종류, " +
                     "A.보험료, A.환산보험료, A.환산2차, A.환산3차, A.효율성적, " +
                     "A.상품명, A.납입방법, A.납입기간, A.계약상태, A.상태변경일자, " +
-                    "A.종납회차, A.지급구분, A.분급회차, A.수입수수료, A.등록자" +
-                    fromClause + where +
-                    " ORDER BY A.수금사원, A.증권번호";
+                    "A.종납회차, A.지급구분, A.분급회차, A.수입수수료, A.등록자";
+
+            String dataSql = selectCols + fromClause + where + " ORDER BY A.수금사원, A.증권번호";
 
             List<Map<String, Object>> rows = jdbcTemplate.queryForList(dataSql, filterParams.toArray());
 
@@ -723,17 +726,47 @@ public class CommissionUploadService {
     }
 
     /**
+     * SY_HRCODE에서 보험사명→코드 매핑 로드.
+     * 엑셀에 "메리츠화재" → "ISR205" 변환용.
+     */
+    private Map<String, String> loadInsurerNameToCodeMap() {
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+                "SELECT CD_CODE, NM_CODE FROM SY_HRCODE WHERE CL_CODE = 'IS01' AND CD_CODE <> '*' AND CD_CODE LIKE 'ISR%'");
+        Map<String, String> map = new HashMap<>();
+        for (Map<String, Object> r : rows) {
+            String code = (String) r.get("CD_CODE");
+            String name = (String) r.get("NM_CODE");
+            if (name != null && code != null) {
+                map.put(name.trim(), code.trim());
+            }
+        }
+        return map;
+    }
+
+    /**
      * Excel Row → Object[] 파라미터 배열 (INSERT_SQL 순서에 매핑).
      * Col 0~20 = DB 대응 (Col 1=사원명은 무시), Col 21~24 = 무시
+     * 보험사: 엑셀 값이 한글 이름이면 SY_HRCODE 매핑으로 코드 변환
      */
     private Object[] parseRowToParams(Row row, String applyMonth,
-                                       String registrar, Timestamp ts) {
+                                       String registrar, Timestamp ts,
+                                       Map<String, String> insurerNameToCode) {
+        String rawInsurer = getCellString(row, 4);
+        // 이미 코드(ISR로 시작)면 그대로, 한글 이름이면 코드로 변환
+        String insurerCode = rawInsurer;
+        if (rawInsurer != null && !rawInsurer.startsWith("ISR")) {
+            String mapped = insurerNameToCode.get(rawInsurer.trim());
+            if (mapped != null) {
+                insurerCode = mapped;
+            }
+        }
+
         return new Object[]{
                 applyMonth,                       // 적용월
                 getCellString(row, 0),            // 수금사원 (사원코드)
                 getCellString(row, 2),            // 수수료직급
                 getCellString(row, 3),            // 계약일자
-                getCellString(row, 4),            // 보험사
+                insurerCode,                      // 보험사 (코드로 변환)
                 getCellString(row, 5),            // 증권번호
                 getCellString(row, 6),            // 상품종류
                 getCellLong(row, 7),              // 보험료
