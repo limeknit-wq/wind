@@ -149,26 +149,24 @@ public class CommissionUploadService {
 
     /**
      * 수수료계약업로드_수입 원본 테이블 조회 (SP: P_수수료계약업로드_수입_조회 동일 로직).
-     * - 등록자 필터 필수 (SP와 동일)
+     * - 등록자 필터 (SP 필수 조건)
      * - SY_HRCODE INNER JOIN (보험사코드 유효성 + 보험사명)
      * - 사원마스터 LEFT JOIN (사원명)
-     * - OFFSET/FETCH 페이지네이션
+     * - 전체 결과 반환 (프론트에서 클라이언트 페이지네이션)
      */
     public Map<String, Object> searchProduction(String applyMonth, String employeeCode,
                                                  String policyNumber, String insuranceType,
-                                                 String registrar,
-                                                 int page, int size) {
-        return searchTable("수수료계약업로드_수입", applyMonth, employeeCode, policyNumber, insuranceType, registrar, page, size);
+                                                 String registrar) {
+        return searchTable("수수료계약업로드_수입", applyMonth, employeeCode, policyNumber, insuranceType, registrar);
     }
 
     /**
-     * TEST_수수료계약업로드_수입 테이블 조회 (페이지네이션).
+     * TEST_수수료계약업로드_수입 테이블 조회.
      */
     public Map<String, Object> searchTest(String applyMonth, String employeeCode,
                                            String policyNumber, String insuranceType,
-                                           String registrar,
-                                           int page, int size) {
-        return searchTable("TEST_수수료계약업로드_수입", applyMonth, employeeCode, policyNumber, insuranceType, registrar, page, size);
+                                           String registrar) {
+        return searchTable("TEST_수수료계약업로드_수입", applyMonth, employeeCode, policyNumber, insuranceType, registrar);
     }
 
     /**
@@ -179,8 +177,7 @@ public class CommissionUploadService {
      */
     private Map<String, Object> searchTable(String tableName, String applyMonth, String employeeCode,
                                              String policyNumber, String insuranceType,
-                                             String registrar,
-                                             int page, int size) {
+                                             String registrar) {
         Map<String, Object> response = new LinkedHashMap<>();
         try {
             // JOIN 절 (SP와 동일: INNER JOIN 보험사코드 + LEFT JOIN 사원마스터)
@@ -216,23 +213,16 @@ public class CommissionUploadService {
 
             String fromClause = " FROM " + tableName + " AS A WITH (NOLOCK)" + joinClause;
 
-            // 1. COUNT 쿼리
-            String countSql = "SELECT COUNT(*)" + fromClause + where;
-            int totalCount = jdbcTemplate.queryForObject(countSql, Integer.class, filterParams.toArray());
-
-            // 2. 데이터 쿼리 (OFFSET/FETCH 페이지네이션)
+            // 데이터 쿼리 (전체 반환 — 프론트에서 클라이언트 페이지네이션)
             String dataSql = "SELECT A.적용월, A.수금사원, B.사원명, A.수수료직급, A.계약일자, " +
                     "A.보험사 AS 보험사코드, C.NM_CODE AS 보험사명, A.증권번호, A.상품종류, " +
                     "A.보험료, A.환산보험료, A.환산2차, A.환산3차, A.효율성적, " +
                     "A.상품명, A.납입방법, A.납입기간, A.계약상태, A.상태변경일자, " +
                     "A.종납회차, A.지급구분, A.분급회차, A.수입수수료, A.등록자" +
                     fromClause + where +
-                    " ORDER BY A.수금사원, A.증권번호 OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
-            List<Object> dataParams = new ArrayList<>(filterParams);
-            dataParams.add(page * size);
-            dataParams.add(size);
+                    " ORDER BY A.수금사원, A.증권번호";
 
-            List<Map<String, Object>> rows = jdbcTemplate.queryForList(dataSql, dataParams.toArray());
+            List<Map<String, Object>> rows = jdbcTemplate.queryForList(dataSql, filterParams.toArray());
 
             List<Map<String, Object>> result = new ArrayList<>();
             for (Map<String, Object> r : rows) {
@@ -264,14 +254,10 @@ public class CommissionUploadService {
                 result.add(row);
             }
 
-            int totalPages = (int) Math.ceil((double) totalCount / size);
             response.put("result", true);
             response.put("message", "조회 성공");
             response.put("content", result);
-            response.put("totalElements", totalCount);
-            response.put("page", page);
-            response.put("size", size);
-            response.put("totalPages", totalPages);
+            response.put("totalElements", result.size());
         } catch (Exception e) {
             log.error("[CommissionUpload] {} 조회 실패", tableName, e);
             response.put("result", false);

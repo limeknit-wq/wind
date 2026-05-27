@@ -608,30 +608,26 @@ public class CommissionController {
         return commissionUploadService.uploadExcel(file, applyMonth, uploadType, registrar);
     }
 
-    // 수수료계약업로드_수입 원본 조회 (SP: P_수수료계약업로드_수입_조회 동일 로직 + 페이지네이션)
+    // 수수료계약업로드_수입 원본 조회 (SP: P_수수료계약업로드_수입_조회 동일 로직)
     @GetMapping("/regulation/contract-upload/search")
     public Map<String, Object> getContractUploadSearch(
             @RequestParam(required = false) String applyMonth,
             @RequestParam(required = false) String employeeCode,
             @RequestParam(required = false) String policyNumber,
             @RequestParam(required = false) String insuranceType,
-            @RequestParam(required = false) String registrar,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "100") int size) {
-        return commissionUploadService.searchProduction(applyMonth, employeeCode, policyNumber, insuranceType, registrar, page, size);
+            @RequestParam(required = false) String registrar) {
+        return commissionUploadService.searchProduction(applyMonth, employeeCode, policyNumber, insuranceType, registrar);
     }
 
-    // TEST_수수료계약업로드_수입 조회 (테스트용 + 페이지네이션)
+    // TEST_수수료계약업로드_수입 조회 (테스트용)
     @GetMapping("/regulation/contract-upload/test")
     public Map<String, Object> getContractUploadTest(
             @RequestParam(required = false) String applyMonth,
             @RequestParam(required = false) String employeeCode,
             @RequestParam(required = false) String policyNumber,
             @RequestParam(required = false) String insuranceType,
-            @RequestParam(required = false) String registrar,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "100") int size) {
-        return commissionUploadService.searchTest(applyMonth, employeeCode, policyNumber, insuranceType, registrar, page, size);
+            @RequestParam(required = false) String registrar) {
+        return commissionUploadService.searchTest(applyMonth, employeeCode, policyNumber, insuranceType, registrar);
     }
 
     // 예외처리 엑셀 업로드 → 3_exception/0_IncomePayment
