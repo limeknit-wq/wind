@@ -2,6 +2,13 @@
 -- module-100-fc 결제·포인트 도메인 DDL
 -- 대상 DB: beta-mssql-web (mega2014)
 -- 적용: SSMS 또는 sqlcmd 로 수동 실행 (ddl-auto: none)
+--
+-- ※ 운영중 컬럼 추가 시 (이미 FC_결제 존재 시) — 신규 컬럼만 ALTER 로 추가:
+--   ALTER TABLE FC_결제 ADD 사용포인트 BIGINT NULL;
+--   ALTER TABLE FC_결제 ADD 상품슬러그 NVARCHAR(50) NULL;
+--   ALTER TABLE FC_결제 ADD 수량 INT NULL;
+--   ALTER TABLE FC_결제 ADD 예약상품데이터 NVARCHAR(MAX) NULL;
+--   ALTER TABLE FC_결제 ADD 지역그룹 NVARCHAR(20) NULL;
 -- ============================================================================
 
 -- 1) FC_결제 ---------------------------------------------------------------
@@ -10,10 +17,15 @@ CREATE TABLE FC_결제 (
     주문번호                NVARCHAR(64)         NOT NULL,           -- toss orderId, 6~64자, UNIQUE
     결제키                  NVARCHAR(200)        NULL,               -- toss paymentKey (prepare 시 NULL)
     사원코드                NVARCHAR(10)         NOT NULL,
-    목적                    NVARCHAR(20)         NOT NULL,           -- POINT_CHARGE / PURCHASE
+    목적                    NVARCHAR(20)         NOT NULL,           -- POINT_CHARGE / DB_PURCHASE / EDU_PURCHASE
     결제방식                NVARCHAR(30)         NULL,               -- CARD/VIRTUAL_ACCOUNT/TRANSFER/EASY_PAY/MOBILE_PHONE/...
     주문명                  NVARCHAR(100)        NOT NULL,
-    요청금액                BIGINT               NOT NULL,           -- prepare 시 사용자 요청 금액 (변조 방지 비교용)
+    요청금액                BIGINT               NOT NULL,           -- prepare 시 토스 결제 요청 금액 (변조 방지 비교용)
+    사용포인트              BIGINT               NULL,               -- 결제 시 사용한 포인트(prepare 시 예약, confirm 후 실제 차감). PURCHASE 계열에서만 사용
+    상품슬러그              NVARCHAR(50)         NULL,               -- DB 스토어 상품 식별자 (charge/megacare/daiku/refund/fingerprint). PURCHASE 계열에서만 사용
+    수량                    INT                  NULL,               -- 구매 수량 (DB 건수). PURCHASE 계열에서만 사용
+    예약상품데이터          NVARCHAR(MAX)        NULL,               -- DB_PURCHASE 예약된 풀 lead 데이터 JSON (confirm 시 FC_고객 INSERT 에 사용)
+    지역그룹                NVARCHAR(20)         NULL,               -- DB_PURCHASE 광역 지역 그룹 (SUDOGWON/CHUNGCHEONG/...). 예약 만료 시 동일 그룹 재예약 등에 사용
     승인금액                BIGINT               NULL,               -- confirm 응답 totalAmount
     잔액                    BIGINT               NULL,               -- confirm 응답 balanceAmount (취소 가능 잔액)
     상태                    NVARCHAR(30)         NOT NULL,           -- READY/IN_PROGRESS/WAITING_FOR_DEPOSIT/DONE/CANCELED/PARTIAL_CANCELED/FAILED/EXPIRED

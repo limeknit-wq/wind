@@ -1,12 +1,19 @@
 package com.appdoggaebi.megaliferootback.fc.domain.entity;
 
 /**
- * 결제 목적 — 동일 결제 인프라를 충전 / 상품구매에 공통 사용.
+ * 결제 목적.
  *
- * - POINT_CHARGE: 포인트 충전 (현재 구현). 승인 시 포인트 잔액 증가
- * - PURCHASE: 상품 구매 (향후 — Cart 결제). 승인 시 주문 활성화, 포인트 잔액 무관
+ * - POINT_CHARGE: 포인트 충전. 승인 시 포인트 잔액 증가. 취소 가능(잔액 충분 시)
+ * - DB_PURCHASE: DB 스토어 구매. 승인 시 FC_고객 자동 적재 + 포인트 차감. 취소 불가
+ * - EDU_PURCHASE: 교육·특강 구매. 승인 시 (TODO) 수강권 발급 + 포인트 차감. 취소 불가
  */
 public enum FcPaymentPurpose {
     POINT_CHARGE,
-    PURCHASE
+    DB_PURCHASE,
+    EDU_PURCHASE;
+
+    /** 상품 구매 계열(포인트 사용/주문 후처리 대상) 여부. */
+    public boolean isPurchase() {
+        return this == DB_PURCHASE || this == EDU_PURCHASE;
+    }
 }

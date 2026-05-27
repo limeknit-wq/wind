@@ -12,8 +12,15 @@ import com.appdoggaebi.megaliferootback.fc.domain.response.FcPaymentDetail;
 import com.appdoggaebi.megaliferootback.fc.domain.response.FcPaymentListItem;
 import com.appdoggaebi.megaliferootback.fc.domain.dto.FcPaymentPrepareRequest;
 import com.appdoggaebi.megaliferootback.fc.domain.response.FcPaymentPrepareResponse;
+import com.appdoggaebi.megaliferootback.fc.domain.entity.FcCustomer;
+import com.appdoggaebi.megaliferootback.fc.repository.FcCustomerQdslRepository;
 import com.appdoggaebi.megaliferootback.fc.repository.FcPaymentQdslRepository;
 import com.appdoggaebi.megaliferootback.fc.service.FcPointService;
+import com.appdoggaebi.megaliferootback.fc.service.EmployeeCompanyResolver;
+import com.appdoggaebi.megaliferootback.rcproxy.dbstore.external.RootCommonDbStoreClient;
+import com.appdoggaebi.megaliferootback.rcproxy.dbstore.external.dto.RcDbStoreItem;
+import com.appdoggaebi.megaliferootback.rcproxy.dbstore.external.dto.RcDbStoreReserveResponse;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -31,6 +38,7 @@ import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -58,21 +66,101 @@ public class FcPaymentService {
     private final TossPaymentClient tossClient;
     private final OrderIdGenerator orderIdGenerator;
     private final FcPointService pointService;
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final FcCustomerQdslRepository customerRepository;
+    private final RootCommonDbStoreClient dbStoreClient;
+    private final EmployeeCompanyResolver companyResolver;
+    // JSR-310: LocalDate/LocalDateTime 직렬화 위해 시간 모듈 등록 (예약 데이터의 birthDate 등)
+    private final ObjectMapper mapper = new ObjectMapper().findAndRegisterModules();
+
+    /** prepare 시점 풀 예약 만료 (5분). 가상계좌면 confirm 시점에 입금기한으로 연장. */
+    private static final int RESERVATION_PREPARE_MINUTES = 5;
 
     // ── prepare ────────────────────────────────────────────────────────────
 
     @Transactional
     public FcPaymentPrepareResponse prepare(String employeeCode, FcPaymentPrepareRequest req) {
         validatePrepare(req);
+
+        // 포인트 사용 검증 — PURCHASE 계열에서만 허용, 잔액 확인
+        Long pointsToUse = req.pointsToUse();
+        if (pointsToUse != null && pointsToUse > 0) {
+            if (!req.purpose().isPurchase()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "포인트 사용은 상품 구매 결제에서만 가능합니다 (purpose=" + req.purpose() + ")");
+            }
+            long balance = pointService.getBalance(employeeCode).balance();
+            if (balance < pointsToUse) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "포인트 잔액 부족 (보유: " + balance + ", 사용 요청: " + pointsToUse + ")");
+            }
+        } else {
+            pointsToUse = null;
+        }
+
+        // DB_PURCHASE — 상품슬러그 + 수량 필수 + 풀 예약
+        String productSlug = req.productSlug();
+        Integer quantity = req.quantity();
+        String regionGroup = req.regionGroup();
+        String reservedItemsJson = null;
+        String companyName = null;
+        if (req.purpose() == FcPaymentPurpose.DB_PURCHASE) {
+            if (productSlug == null || productSlug.isBlank()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "DB 구매는 productSlug 필수");
+            }
+            if (quantity == null || quantity <= 0) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "DB 구매는 quantity 필수(>0)");
+            }
+            // 자회사명 — 결제 시점 스냅샷
+            companyName = companyResolver.resolveCompanyName(employeeCode);
+            // 풀 N건 예약 (FIFO + 지역 prefix). 부족하면 reservedCount < quantity 로 거절.
+            String dbTypeCode = slugToDbTypeCode(productSlug);
+            LocalDateTime expiry = LocalDateTime.now().plusMinutes(RESERVATION_PREPARE_MINUTES);
+            RcDbStoreReserveResponse res = dbStoreClient.reserve(
+                    dbTypeCode, regionGroup, quantity, companyName, employeeCode, expiry);
+            int reservedCount = res == null ? 0 : res.reservedCount();
+            if (reservedCount < quantity) {
+                // 부분 예약된 분은 풀에 그대로 두지 않고 즉시 해제
+                if (res != null && res.items() != null && !res.items().isEmpty()) {
+                    List<Long> ids = res.items().stream().map(RcDbStoreItem::id).toList();
+                    try { dbStoreClient.releaseReservation(ids, companyName, employeeCode); } catch (Exception ignore) {}
+                }
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "DB 재고 부족 (요청: " + quantity + ", 예약 가능: " + reservedCount + ")");
+            }
+            try {
+                reservedItemsJson = mapper.writeValueAsString(res.items());
+            } catch (Exception e) {
+                // 직렬화 실패 — 예약 해제 후 거절
+                try {
+                    List<Long> ids = res.items().stream().map(RcDbStoreItem::id).toList();
+                    dbStoreClient.releaseReservation(ids, companyName, employeeCode);
+                } catch (Exception ignore) {}
+                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                        "예약 결과 직렬화 실패: " + e.getMessage());
+            }
+        }
+
         String orderId = orderIdGenerator.generate();
         FcPayment payment = FcPayment.prepare(
                 orderId, employeeCode, req.purpose(),
-                req.orderName().trim(), req.amount());
+                req.orderName().trim(), req.amount(), pointsToUse, productSlug, quantity, regionGroup);
+        if (reservedItemsJson != null) payment.attachReservedItems(reservedItemsJson);
         paymentRepository.save(payment);
-        log.info("[Payment.prepare] orderId={} employee={} amount={} purpose={}",
-                orderId, employeeCode, req.amount(), req.purpose());
+        log.info("[Payment.prepare] orderId={} employee={} amount={} pointsToUse={} purpose={} product={} qty={} region={} company={}",
+                orderId, employeeCode, req.amount(), pointsToUse, req.purpose(), productSlug, quantity, regionGroup, companyName);
         return new FcPaymentPrepareResponse(orderId, employeeCode, req.amount(), req.orderName().trim());
+    }
+
+    /** 상품 슬러그 → root-common-back DB유형코드 (한글). */
+    private static String slugToDbTypeCode(String slug) {
+        return switch (slug) {
+            case "charge" -> "차금차금db";
+            case "megacare" -> "메가케어db";
+            case "daiku" -> "다큐상조db";
+            case "refund" -> "환급금db";
+            case "fingerprint" -> "지문적성db";
+            default -> "기타db";
+        };
     }
 
     // ── confirm ────────────────────────────────────────────────────────────
@@ -135,6 +223,10 @@ public class FcPaymentService {
             LocalDateTime dueDate = parseDateTime(va.path("dueDate").asText(null));
             p.markWaitingDeposit(req.paymentKey(), approvedAmount, secret,
                     bankCode, accountNumber, depositorName, dueDate, rawJson);
+            // 가상계좌 — DB_PURCHASE 예약 만료를 입금기한까지 연장 (입금 안 되면 만료되어 풀 복귀)
+            if (p.getPurpose() == FcPaymentPurpose.DB_PURCHASE && dueDate != null) {
+                extendDbReservation(p, dueDate);
+            }
         } else {
             // 예외 상태 (ABORTED 등) — 실패 처리
             p.markFailed(tossStatus == null ? "UNKNOWN_STATUS" : tossStatus,
@@ -148,14 +240,182 @@ public class FcPaymentService {
         return toDetail(p);
     }
 
-    /** confirm 후 후처리 — 포인트 충전 등 목적별 분기. */
+    /** confirm 후 후처리 — 포인트 충전·사용 등 목적별 분기. */
     private void applyPostPaid(FcPayment p) {
         if (p.getPurpose() == FcPaymentPurpose.POINT_CHARGE) {
             pointService.charge(p.getEmployeeCode(), p.getApprovedAmount(), p.getId(),
                     "포인트 충전 (" + p.getOrderId() + ")");
+            return;
         }
-        // PURCHASE 는 추후 — 주문 활성화 로직
+        if (p.getPurpose() != null && p.getPurpose().isPurchase()) {
+            // PURCHASE 계열 — 사용 포인트 차감 (잔액 부족 시 IllegalStateException → 토스는 이미 승인된 상태이므로 트랜잭션 롤백)
+            Long pointsToUse = p.getPointsToUse();
+            if (pointsToUse != null && pointsToUse > 0) {
+                pointService.use(p.getEmployeeCode(), pointsToUse, p.getId(),
+                        "상품 결제 포인트 사용 (" + p.getOrderId() + ")");
+            }
+            // DB 스토어 구매 — 예약된 풀 lead 데이터로 root-common-back 구매 확정 + FC_고객 INSERT
+            if (p.getPurpose() == FcPaymentPurpose.DB_PURCHASE
+                    && p.getReservedItemsJson() != null && !p.getReservedItemsJson().isBlank()) {
+                applyDbPurchase(p);
+            }
+            // EDU_PURCHASE 후처리(수강권 발급)는 향후 작업
+        }
     }
+
+    /** DB_PURCHASE 후처리 — 풀 확정(purchase) + FC_고객 INSERT. */
+    private void applyDbPurchase(FcPayment p) {
+        List<RcDbStoreItem> reservedItems;
+        try {
+            reservedItems = mapper.readValue(p.getReservedItemsJson(), new TypeReference<List<RcDbStoreItem>>(){});
+        } catch (Exception e) {
+            log.error("[Payment.applyDbPurchase] reservedItems 파싱 실패 orderId={} : {}", p.getOrderId(), e.toString());
+            return;
+        }
+        if (reservedItems == null || reservedItems.isEmpty()) return;
+
+        // 회사명은 prepare 시점 스냅샷 — 재추출하지 않고 예약 응답에 들어있는 buyerCompanyCode 가 비어있을 수 있으니
+        // 결제 시점에 다시 한 번 resolve (스냅샷 안정성). prepare 와 같은 사원이라 결과 동일해야 함.
+        String companyName = companyResolver.resolveCompanyName(p.getEmployeeCode());
+
+        // 건당 가격 = 총액(현금 + 포인트) / 수량. 정수 나머지는 첫 행에 +1 (오차 방지)
+        long totalSpent = p.getApprovedAmount() + (p.getPointsToUse() == null ? 0L : p.getPointsToUse());
+        int n = reservedItems.size();
+        long perUnit = totalSpent / n;
+        long remainder = totalSpent - perUnit * n;
+
+        String campaignName = orderNameToCampaignName(p.getProductSlug());
+        String dbTypeCode = slugToDbTypeCode(p.getProductSlug());
+
+        int success = 0, conflict = 0;
+        for (int i = 0; i < n; i++) {
+            RcDbStoreItem leadInfo = reservedItems.get(i);
+            long price = perUnit + (i == 0 ? remainder : 0L);
+            // root-common-back 확정 (R→T). 이미 팔린 경우(예약 만료 후 다른 회사가 가져감 등) 건너뜀.
+            boolean ok = false;
+            try {
+                ok = dbStoreClient.purchase(leadInfo.id(), companyName, p.getEmployeeCode(), price);
+            } catch (Exception e) {
+                log.warn("[Payment.applyDbPurchase] purchase 실패 orderId={} itemId={} : {}",
+                        p.getOrderId(), leadInfo.id(), e.toString());
+            }
+            if (!ok) { conflict++; continue; }
+            success++;
+            // FC_고객 INSERT — 풀의 실제 lead 데이터 사용
+            FcCustomer c = FcCustomer.createFromDbStore(
+                    p.getEmployeeCode(),
+                    leadInfo.id(),
+                    campaignName,
+                    leadInfo.name(),
+                    leadInfo.phone(),
+                    leadInfo.birthDate(),
+                    genderToKor(leadInfo.gender()),
+                    leadInfo.region(),
+                    dbTypeCode);
+            customerRepository.save(c);
+        }
+        log.info("[Payment.applyDbPurchase] orderId={} slug={} reserved={} purchased={} conflict={}",
+                p.getOrderId(), p.getProductSlug(), n, success, conflict);
+    }
+
+    private static String orderNameToCampaignName(String slug) {
+        return switch (slug == null ? "" : slug) {
+            case "charge" -> "차금차금 DB";
+            case "megacare" -> "메가케어 DB";
+            case "daiku" -> "다큐상조 DB";
+            case "refund" -> "환급금 DB";
+            case "fingerprint" -> "지문적성 DB";
+            default -> "DB 스토어 상품";
+        };
+    }
+
+    /** root-common-back 성별 코드(MALE/FEMALE/null) → FC_고객 성별(남성/여성/null). */
+    private static String genderToKor(String code) {
+        if ("MALE".equalsIgnoreCase(code)) return "남성";
+        if ("FEMALE".equalsIgnoreCase(code)) return "여성";
+        return null;
+    }
+
+    // ── abandon (사용자가 결제창을 진입 전/중에 닫음 — 토스에 결제 기록 없음) ──────────
+
+    /**
+     * 결제 흔적 삭제. paymentKey NULL + READY 인 경우만 허용.
+     * 토스 측에 기록이 없으므로 우리 DB 만 정리하면 끝.
+     * 호출 케이스: 프론트 {@code requestPayment()} catch 에서 사용자 결제창 닫음 감지 시.
+     */
+    @Transactional
+    public void abandon(String employeeCode, String orderId) {
+        FcPayment p = paymentRepository.findWithLockByOrderId(orderId).orElse(null);
+        if (p == null) return; // 멱등 — 이미 없으면 정상
+        if (!p.isOwnedBy(employeeCode)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "본인 결제만 삭제할 수 있습니다");
+        }
+        if (p.getStatus() != FcPaymentStatus.READY || p.getPaymentKey() != null) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "삭제 가능한 상태가 아닙니다 (status=" + p.getStatus() + ", paymentKey=" + (p.getPaymentKey() != null) + ")");
+        }
+        // DB_PURCHASE 예약 해제 (best-effort — 실패해도 결제 삭제는 진행, 스케줄러가 만료 시 해제)
+        releaseDbReservation(p);
+        paymentRepository.delete(p);
+        log.info("[Payment.abandon] deleted orderId={} employee={}", orderId, employeeCode);
+    }
+
+    private void extendDbReservation(FcPayment p, LocalDateTime newExpiry) {
+        if (p.getReservedItemsJson() == null || p.getReservedItemsJson().isBlank()) return;
+        try {
+            List<RcDbStoreItem> items = mapper.readValue(p.getReservedItemsJson(), new TypeReference<List<RcDbStoreItem>>(){});
+            List<Long> ids = items.stream().map(RcDbStoreItem::id).toList();
+            String company = companyResolver.resolveCompanyName(p.getEmployeeCode());
+            int extended = dbStoreClient.extendReservation(ids, company, p.getEmployeeCode(), newExpiry);
+            log.info("[Payment.extendDbReservation] orderId={} requested={} extended={} until={}",
+                    p.getOrderId(), ids.size(), extended, newExpiry);
+        } catch (Exception e) {
+            log.warn("[Payment.extendDbReservation] failed orderId={} : {}", p.getOrderId(), e.toString());
+        }
+    }
+
+    private void releaseDbReservation(FcPayment p) {
+        if (p.getPurpose() != FcPaymentPurpose.DB_PURCHASE) return;
+        if (p.getReservedItemsJson() == null || p.getReservedItemsJson().isBlank()) return;
+        try {
+            List<RcDbStoreItem> items = mapper.readValue(p.getReservedItemsJson(), new TypeReference<List<RcDbStoreItem>>(){});
+            List<Long> ids = items.stream().map(RcDbStoreItem::id).toList();
+            String company = companyResolver.resolveCompanyName(p.getEmployeeCode());
+            int released = dbStoreClient.releaseReservation(ids, company, p.getEmployeeCode());
+            log.info("[Payment.releaseDbReservation] orderId={} requested={} released={}",
+                    p.getOrderId(), ids.size(), released);
+        } catch (Exception e) {
+            log.warn("[Payment.releaseDbReservation] failed orderId={} : {}", p.getOrderId(), e.toString());
+        }
+    }
+
+    // ── cleanup (스케줄러용) ────────────────────────────────────────────────
+
+    /**
+     * 정기 청소:
+     * 1) READY + paymentKey NULL + 등록일시 {@code stalenessMinutes}분 이상 경과 → DELETE
+     *    (사용자가 결제창 닫는 즉시 abandon 호출하지만, 탭 닫기·새로고침으로 누락된 케이스 보험)
+     * 2) WAITING_FOR_DEPOSIT + 가상계좌 입금기한 지남 → EXPIRED 전환
+     *    (토스 PAYMENT_STATUS_CHANGED 웹훅 누락 보험)
+     */
+    @Transactional
+    public CleanupResult cleanupAbandoned(int stalenessMinutes) {
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime threshold = now.minusMinutes(stalenessMinutes);
+
+        List<FcPayment> abandoned = paymentRepository.findAbandonedReady(threshold);
+        for (FcPayment p : abandoned) paymentRepository.delete(p);
+
+        List<FcPayment> expired = paymentRepository.findExpiredWaiting(now);
+        for (FcPayment p : expired) p.markExpired();
+
+        if (!abandoned.isEmpty() || !expired.isEmpty()) {
+            log.info("[Payment.cleanup] abandoned deleted={} waiting expired={}", abandoned.size(), expired.size());
+        }
+        return new CleanupResult(abandoned.size(), expired.size());
+    }
+
+    public record CleanupResult(int abandonedDeleted, int waitingExpired) {}
 
     // ── fail (사용자가 결제창에서 실패/취소했을 때 프론트가 호출) ──────────
 
@@ -184,6 +444,19 @@ public class FcPaymentService {
         if (p.getStatus() == FcPaymentStatus.CANCELED || p.getStatus() == FcPaymentStatus.EXPIRED) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "이미 취소되었거나 만료된 결제입니다");
         }
+        // 정책: 포인트 충전 결제만 취소 가능. DB/교육 구매는 구매 즉시 고객 데이터·수강권이 노출되므로 환불 금지.
+        if (p.getPurpose() != FcPaymentPurpose.POINT_CHARGE) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "포인트 충전 결제만 취소할 수 있습니다 (목적=" + p.getPurpose() + ")");
+        }
+        // 잔액 검증 — 충전된 포인트 회수 가능해야 취소 허용.
+        // (예: 10만 충전 → 5만 사용 → 잔액 5만, 회수 필요 10만 → 불가)
+        Long refundCandidate = p.getBalanceAmount() == null ? p.getApprovedAmount() : p.getBalanceAmount();
+        long currentBalance = pointService.getBalance(employeeCode).balance();
+        if (refundCandidate != null && currentBalance < refundCandidate) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "사용한 포인트가 있어 취소할 수 없습니다 (보유: " + currentBalance + " P, 회수 필요: " + refundCandidate + " P)");
+        }
 
         Map<String, String> refundAccount = null;
         if (req.refundReceiveAccount() != null) {
@@ -205,17 +478,26 @@ public class FcPaymentService {
         }
 
         long newBalance = resp.path("balanceAmount").asLong(0L);
+        long cashCanceled = (beforeBalance == null ? p.getApprovedAmount() : beforeBalance) - newBalance;
+        boolean fullCancel = newBalance <= 0;
         p.markCanceled(newBalance);
 
-        // 포인트 충전 결제는 환불 — 충전된 금액만큼 회수
         if (p.getPurpose() == FcPaymentPurpose.POINT_CHARGE) {
-            long refundAmount = (beforeBalance == null ? p.getApprovedAmount() : beforeBalance) - newBalance;
-            if (refundAmount > 0) {
-                pointService.refund(p.getEmployeeCode(), refundAmount, p.getId(),
+            // 포인트 충전 결제 — 충전된 금액만큼 잔액에서 회수
+            if (cashCanceled > 0) {
+                pointService.refund(p.getEmployeeCode(), cashCanceled, p.getId(),
                         "결제 취소 환불 (" + p.getOrderId() + ")");
             }
+        } else if (p.getPurpose() != null && p.getPurpose().isPurchase()) {
+            // 상품 구매 결제 — 사용했던 포인트 복원 (전체 취소일 때만; 부분 취소는 정책 정해질 때까지 보류)
+            Long pointsUsed = p.getPointsToUse();
+            if (fullCancel && pointsUsed != null && pointsUsed > 0) {
+                pointService.restore(p.getEmployeeCode(), pointsUsed, p.getId(),
+                        "상품 결제 취소 포인트 복원 (" + p.getOrderId() + ")");
+            }
         }
-        log.info("[Payment.cancel] OK orderId={} balanceAfter={}", orderId, newBalance);
+        log.info("[Payment.cancel] OK orderId={} balanceAfter={} cashCanceled={} fullCancel={}",
+                orderId, newBalance, cashCanceled, fullCancel);
         return toDetail(p);
     }
 
@@ -252,6 +534,8 @@ public class FcPaymentService {
                 p.getPurpose() == null ? null : p.getPurpose().name(),
                 p.getMethod() == null ? null : p.getMethod().name(),
                 p.getOrderName(), p.getRequestedAmount(), p.getApprovedAmount(), p.getBalanceAmount(),
+                p.getPointsToUse(),
+                p.getProductSlug(), p.getQuantity(),
                 p.getStatus().name(),
                 formatDt(p.getRequestedAt()), formatDt(p.getApprovedAt()),
                 p.getFailureCode(), p.getFailureMessage(), va);
@@ -263,6 +547,7 @@ public class FcPaymentService {
                 p.getPurpose() == null ? null : p.getPurpose().name(),
                 p.getMethod() == null ? null : p.getMethod().name(),
                 p.getOrderName(), p.getRequestedAmount(), p.getApprovedAmount(),
+                p.getPointsToUse(),
                 p.getStatus().name(), formatDt(p.getRequestedAt()), formatDt(p.getApprovedAt()));
     }
 

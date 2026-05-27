@@ -24,20 +24,27 @@ com.appdoggaebi.megaliferootback.rcproxy/
 ├── common/
 │   ├── RootCommonProperties      — @ConfigurationProperties("root.common")
 │   └── RcProxyConfig             — @EnableConfigurationProperties
-└── news/
-    ├── external/
-    │   ├── RootCommonNewsClient  — WebClient, root-common /api/v1/news 호출
-    │   └── dto/
-    │       ├── RcNewsListItem    — root-common NewsListItem 매핑 (1:1 필드)
-    │       └── RcNewsPage        — Spring Page<NewsListItem> JSON 매핑
-    ├── service/NewsService       — passthrough
-    └── controller/NewsController — GET /api/v1/news?keyword=&page=&size=
+├── news/                          ← 패스스루 (회사 백엔드 controller가 노출)
+│   ├── external/RootCommonNewsClient + dto/
+│   ├── service/NewsService
+│   └── controller/NewsController — GET /api/v1/news?keyword=&page=&size=
+└── dbstore/                       ← 내부용 (FC payment 서비스가 호출, 자체 controller 없음)
+    └── external/
+        ├── RootCommonDbStoreClient — stock-count / reserve / release / extend / purchase
+        └── dto/
+            ├── RcDbStoreItem        — db스토어상품 1행 (이름·전화·생년월일·지역 등 풀 데이터)
+            ├── RcDbStoreReserveResponse — { items, reservedCount }
+            └── RcDbStoreStockCount  — { count }
 ```
+
+`dbstore` 클라이언트는 module-100-fc의 `FcPaymentService` / `FcDbStoreController` 만 사용한다 — 프론트 직접 노출 X (FC payment 흐름 안에서만 호출).
 
 신규 도메인 추가 (예: 약관) 시:
 1. `terms/external/RootCommonTermsClient.java` + DTOs 추가
-2. `terms/service/TermsService.java` (passthrough)
+2. `terms/service/TermsService.java` (passthrough — 단순 위임 도메인일 때만)
 3. `terms/controller/TermsController.java` — `/api/v1/terms` 같은 endpoint
+
+내부용(예: dbstore — payment 흐름의 일부)이면 controller 생략, `RootCommonXxxClient`만 두고 다른 모듈 service에서 호출. 한 dbstore 호출이 결제 트랜잭션의 한 단계처럼 묶이는 게 자연스러우면 패스스루 비추천.
 
 ## 환경 설정
 

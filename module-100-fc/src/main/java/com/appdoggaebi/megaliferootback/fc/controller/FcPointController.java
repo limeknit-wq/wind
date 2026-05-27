@@ -1,6 +1,7 @@
 package com.appdoggaebi.megaliferootback.fc.controller;
 
 import com.appdoggaebi.megaliferootback.fc.common.FcApiResponse;
+import com.appdoggaebi.megaliferootback.fc.domain.entity.FcPointLedgerType;
 import com.appdoggaebi.megaliferootback.fc.domain.response.FcPointLedgerItem;
 import com.appdoggaebi.megaliferootback.fc.service.FcPointService;
 import com.appdoggaebi.megaliferootback.fc.security.CurrentFcUser;
@@ -31,13 +32,14 @@ public class FcPointController {
         return FcApiResponse.ok(pointService.getBalance(user.getNoEmp()));
     }
 
-    /** 거래 이력 (최신순). */
+    /** 거래 이력 (최신순). type 옵션: CHARGE/USE/REFUND/EXPIRE/ADJUST. */
     @GetMapping("/ledger")
     public Map<String, Object> ledger(@CurrentFcUser FcUserContext user,
+                                      @RequestParam(required = false) FcPointLedgerType type,
                                       @RequestParam(defaultValue = "0") int page,
                                       @RequestParam(defaultValue = "20") int size) {
         PageRequest pageable = PageRequest.of(page, Math.min(Math.max(size, 1), 100));
-        Page<FcPointLedgerItem> result = pointService.getLedger(user.getNoEmp(), pageable);
+        Page<FcPointLedgerItem> result = pointService.getLedger(user.getNoEmp(), type, pageable);
         return FcApiResponse.page(result);
     }
 }

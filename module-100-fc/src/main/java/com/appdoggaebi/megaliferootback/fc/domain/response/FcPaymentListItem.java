@@ -9,6 +9,7 @@ public record FcPaymentListItem(
         String orderName,
         Long requestedAmount,
         Long approvedAmount,
+        Long pointsToUse,
         String status,
         String requestedAt,
         String approvedAt

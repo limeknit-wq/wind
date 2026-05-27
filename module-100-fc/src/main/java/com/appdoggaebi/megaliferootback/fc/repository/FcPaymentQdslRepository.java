@@ -13,6 +13,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -37,11 +38,53 @@ public class FcPaymentQdslRepository {
         return em.merge(payment);
     }
 
+    /** 결제 영구 삭제 (사용자 결제창 닫음 등 토스에 흔적 없는 케이스 전용). */
+    public void delete(FcPayment payment) {
+        em.remove(em.contains(payment) ? payment : em.merge(payment));
+    }
+
+    /** 청소용: paymentKey NULL + READY + 등록일시 < threshold. */
+    public List<FcPayment> findAbandonedReady(LocalDateTime threshold) {
+        return queryFactory
+                .selectFrom(fcPayment)
+                .where(
+                        fcPayment.paymentKey.isNull(),
+                        fcPayment.status.eq(FcPaymentStatus.READY),
+                        fcPayment.registeredAt.lt(threshold)
+                )
+                .fetch();
+    }
+
+    /** 청소용: WAITING_FOR_DEPOSIT + 가상계좌 입금기한 < now (토스 EXPIRED 웹훅 누락 보험). */
+    public List<FcPayment> findExpiredWaiting(LocalDateTime now) {
+        return queryFactory
+                .selectFrom(fcPayment)
+                .where(
+                        fcPayment.status.eq(FcPaymentStatus.WAITING_FOR_DEPOSIT),
+                        fcPayment.virtualDueDate.isNotNull(),
+                        fcPayment.virtualDueDate.lt(now)
+                )
+                .fetch();
+    }
+
     public Optional<FcPayment> findByOrderId(String orderId) {
         return Optional.ofNullable(queryFactory
                 .selectFrom(fcPayment)
                 .where(fcPayment.orderId.eq(orderId))
                 .fetchOne());
+    }
+
+    /** 결제 일련번호 집합에 대한 {id → orderId} 매핑 (포인트 원장에서 연결). */
+    public java.util.Map<Long, String> findOrderIdsByIds(java.util.Collection<Long> ids) {
+        if (ids == null || ids.isEmpty()) return java.util.Collections.emptyMap();
+        return queryFactory
+                .select(fcPayment.id, fcPayment.orderId)
+                .from(fcPayment)
+                .where(fcPayment.id.in(ids))
+                .fetch().stream()
+                .collect(java.util.stream.Collectors.toMap(
+                        t -> t.get(fcPayment.id),
+                        t -> t.get(fcPayment.orderId)));
     }
 
     public Optional<FcPayment> findByPaymentKey(String paymentKey) {

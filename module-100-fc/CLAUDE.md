@@ -70,6 +70,14 @@ fc/
   - CRUD: `EntityManager.persist/merge/find/remove` 직접 호출 (save 메서드는 ID null이면 persist, else merge)
 
 ## 구현 현황
+- **DB 스토어 구매** (`FcPayment*` + `FcDbStoreController` + `EmployeeCompanyResolver`):
+  - 공용 풀(`root-common-back db스토어상품`) 연동 — `module-200-rc-proxy.RootCommonDbStoreClient` 경유
+  - 흐름: `prepare`(풀 N건 reserve, 자회사명 스냅샷) → `confirm`(R→T 확정 + FC_고객 자동 INSERT + 포인트 차감) → `abandon`(풀 release)
+  - 가상계좌: confirm 시 토스 입금기한으로 예약 만료 연장. 입금 안 되면 스케줄러가 만료시각 후 풀 복귀
+  - **DB_PURCHASE는 결제 취소 불가** (구매 즉시 고객 데이터 노출). cancel() 진입 시 거절
+  - 자회사명 추출은 `EmployeeCompanyResolver` (점포마스터 BFS upward, "무소속" 폴백). 사원마스터.회사코드는 신뢰 X
+  - 잔여 카운트: `GET /api/v1/fc/dbstore/stock-count?productSlug=&regionGroup=` — 프론트 페이지 진입/지역 변경/결제 직전 호출 (폴링 X)
+  - 자세한 흐름: 메모리 `reference_fc_db_purchase_pool.md`
 - **공지사항** (`FcNotice*`): CRUD + multipart 첨부 (S3) + 개별/zip 다운로드, fc-admin만 쓰기
 - **1:1 문의** (`FcInquiry*`): CRUD + multipart 이미지 + admin 답변 (POST/PUT/DELETE) + 다운로드. 일반 FC는 본인 글만, 권한 없을 땐 **404로 존재 자체 은닉**
 - **결제·포인트** (`FcPayment*`, `FcPoint*`): 토스페이먼츠 결제위젯 v2 + Core API v1

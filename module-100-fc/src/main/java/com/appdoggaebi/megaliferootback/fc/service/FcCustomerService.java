@@ -353,7 +353,8 @@ public class FcCustomerService {
                 collectTags(c),
                 DATETIME_FMT.format(c.getRegisteredAt()),
                 c.getPhone(),
-                joinAddress(c.getAddressMain(), c.getAddressDetail(), c.getRegion()),
+                c.getRegion(),
+                joinAddress(c.getAddressMain(), c.getAddressDetail()),
                 c.getDbTypeCode(),
                 DB_TYPE_LABELS.getOrDefault(c.getDbTypeCode(), c.getDbTypeCode()),
                 c.getProgressStatus(),
@@ -428,9 +429,10 @@ public class FcCustomerService {
         return (g == null) ? "모름" : g;
     }
 
-    private static String joinAddress(String main, String detail, String region) {
+    /** 주소 합본 — 기본주소 + 상세주소만. region 폴백 없음(주소 컬럼은 정확한 주소만 표시). */
+    private static String joinAddress(String main, String detail) {
         if ((main == null || main.isBlank()) && (detail == null || detail.isBlank())) {
-            return region == null ? "" : region;
+            return "";
         }
         StringBuilder sb = new StringBuilder();
         if (main != null && !main.isBlank()) sb.append(main);

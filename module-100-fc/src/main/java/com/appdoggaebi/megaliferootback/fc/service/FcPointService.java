@@ -5,6 +5,7 @@ import com.appdoggaebi.megaliferootback.fc.domain.entity.FcPointLedger;
 import com.appdoggaebi.megaliferootback.fc.domain.entity.FcPointLedgerType;
 import com.appdoggaebi.megaliferootback.fc.domain.response.FcPointBalanceResponse;
 import com.appdoggaebi.megaliferootback.fc.domain.response.FcPointLedgerItem;
+import com.appdoggaebi.megaliferootback.fc.repository.FcPaymentQdslRepository;
 import com.appdoggaebi.megaliferootback.fc.repository.FcPointBalanceQdslRepository;
 import com.appdoggaebi.megaliferootback.fc.repository.FcPointLedgerQdslRepository;
 import lombok.RequiredArgsConstructor;
@@ -14,6 +15,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.format.DateTimeFormatter;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 /**
  * 포인트 잔액·원장 서비스.
@@ -29,6 +33,7 @@ public class FcPointService {
 
     private final FcPointBalanceQdslRepository balanceRepository;
     private final FcPointLedgerQdslRepository ledgerRepository;
+    private final FcPaymentQdslRepository paymentRepository;
 
     /** 충전 (결제 승인 성공 시). */
     @Transactional
@@ -50,7 +55,7 @@ public class FcPointService {
         return after;
     }
 
-    /** 환불 (결제 취소 시). */
+    /** 충전 결제 취소에 따른 환불 — 이전에 충전된 포인트 회수 (잔액 차감). */
     @Transactional
     public long refund(String employeeCode, long amount, Long paymentId, String memo) {
         FcPointBalance b = balanceRepository.findWithLockByEmployeeCode(employeeCode)
@@ -61,6 +66,17 @@ public class FcPointService {
         return after;
     }
 
+    /** 상품 결제 취소에 따른 포인트 복원 — 사용됐던 포인트를 잔액으로 되돌림 (잔액 증가). */
+    @Transactional
+    public long restore(String employeeCode, long amount, Long paymentId, String memo) {
+        FcPointBalance b = balanceRepository.findWithLockByEmployeeCode(employeeCode)
+                .orElseGet(() -> balanceRepository.save(FcPointBalance.zeroFor(employeeCode)));
+        long after = b.increase(amount);
+        // ledger type=REFUND, amount=+amount → 부호로 "사용 환불(+)" vs "충전 환불(-)" 구분
+        ledgerRepository.save(FcPointLedger.of(employeeCode, FcPointLedgerType.REFUND, amount, after, paymentId, memo));
+        return after;
+    }
+
     @Transactional(readOnly = true)
     public FcPointBalanceResponse getBalance(String employeeCode) {
         long balance = balanceRepository.findById(employeeCode).map(FcPointBalance::getBalance).orElse(0L);
@@ -68,10 +84,17 @@ public class FcPointService {
     }
 
     @Transactional(readOnly = true)
-    public Page<FcPointLedgerItem> getLedger(String employeeCode, Pageable pageable) {
-        return ledgerRepository.findByEmployeeCodeOrderByIdDesc(employeeCode, pageable)
-                .map(l -> new FcPointLedgerItem(
-                        l.getId(), l.getType().name(), l.getAmount(), l.getBalanceAfter(),
-                        l.getPaymentId(), l.getMemo(), DATETIME_FMT.format(l.getRegisteredAt())));
+    public Page<FcPointLedgerItem> getLedger(String employeeCode, FcPointLedgerType type, Pageable pageable) {
+        Page<com.appdoggaebi.megaliferootback.fc.domain.entity.FcPointLedger> page =
+                ledgerRepository.search(employeeCode, type, pageable);
+        // 결제일련번호 → 주문번호 매핑 (현재 페이지 한정, in 절 일괄 조회)
+        Map<Long, String> orderIdByPaymentId = paymentRepository.findOrderIdsByIds(
+                page.getContent().stream().map(l -> l.getPaymentId()).filter(Objects::nonNull)
+                        .collect(Collectors.toSet()));
+        return page.map(l -> new FcPointLedgerItem(
+                l.getId(), l.getType().name(), l.getAmount(), l.getBalanceAfter(),
+                l.getPaymentId(),
+                l.getPaymentId() == null ? null : orderIdByPaymentId.get(l.getPaymentId()),
+                l.getMemo(), DATETIME_FMT.format(l.getRegisteredAt())));
     }
 }

@@ -16,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -62,6 +63,17 @@ public class FcPaymentController {
                                           @RequestParam(required = false) String code,
                                           @RequestParam(required = false) String message) {
         paymentService.recordFail(user.getNoEmp(), orderId, code, message);
+        return FcApiResponse.ok(null);
+    }
+
+    /**
+     * 결제 흔적 삭제. 프론트 토스 위젯 catch 에서 사용자가 결제창 닫음을 감지했을 때 호출.
+     * READY + paymentKey NULL 일 때만 허용 (토스에 기록 없음 보장).
+     */
+    @DeleteMapping("/{orderId}/abandon")
+    public Map<String, Object> abandon(@CurrentFcUser FcUserContext user,
+                                       @PathVariable String orderId) {
+        paymentService.abandon(user.getNoEmp(), orderId);
         return FcApiResponse.ok(null);
     }
 

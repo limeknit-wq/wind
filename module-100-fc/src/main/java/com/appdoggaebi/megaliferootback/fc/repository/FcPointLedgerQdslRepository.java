@@ -33,16 +33,25 @@ public class FcPointLedgerQdslRepository {
     }
 
     public Page<FcPointLedger> findByEmployeeCodeOrderByIdDesc(String employeeCode, Pageable pageable) {
+        return search(employeeCode, null, pageable);
+    }
+
+    /** 사원코드 + (옵션) 구분 필터 + 최신순. */
+    public Page<FcPointLedger> search(String employeeCode, FcPointLedgerType type, Pageable pageable) {
+        com.querydsl.core.BooleanBuilder where = new com.querydsl.core.BooleanBuilder()
+                .and(fcPointLedger.employeeCode.eq(employeeCode));
+        if (type != null) where.and(fcPointLedger.type.eq(type));
+
         Long total = queryFactory.select(fcPointLedger.count())
                 .from(fcPointLedger)
-                .where(fcPointLedger.employeeCode.eq(employeeCode))
+                .where(where)
                 .fetchOne();
         if (total == null || total == 0L) {
             return new PageImpl<>(List.of(), pageable, 0);
         }
         List<FcPointLedger> content = queryFactory
                 .selectFrom(fcPointLedger)
-                .where(fcPointLedger.employeeCode.eq(employeeCode))
+                .where(where)
                 .orderBy(fcPointLedger.id.desc())
                 .offset(pageable.getOffset())
                 .limit(pageable.getPageSize())

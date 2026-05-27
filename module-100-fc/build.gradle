@@ -4,6 +4,8 @@ plugins {
 
 dependencies {
     api project(':module-0-common')
+    // DB 스토어 공용 풀 호출 (root-common-back 프록시)
+    api project(':module-200-rc-proxy')
 
     // Spring Web
     implementation 'org.springframework.boot:spring-boot-starter-web'
