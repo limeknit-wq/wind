@@ -895,7 +895,7 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
             <div className="fcdd-field">
               <label className="fcdd-field-label">
                 포인트 사용
-                <span className="fcdd-point-balance">보유 {formatPrice(pointBalance)} P</span>
+                <span className="fcdd-point-balance">(보유 {formatPrice(pointBalance)}P)</span>
               </label>
               <div className="fcdd-point-input-row">
                 <input
@@ -932,7 +932,6 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
                 * 토스 결제 최소 금액은 100원입니다. 포인트 사용 금액을 줄여주세요.
               </div>
             )}
-            <div className="fcdd-member-note">멤버십 5% 추가 적립 예정</div>
           </div>
 
           {/* 토스 결제위젯 — 결제수단 + 약관 (충전하기 패턴) */}
@@ -957,10 +956,21 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
           </button>
           <button
             className="fcdd-cart-btn"
-            onClick={() => {
+            onClick={async () => {
               if (isSoldOut) { alert('현재 품절된 상품입니다.'); return; }
-              alert('장바구니에 담았습니다.');
-              navigate('/planner/cart');
+              try {
+                await plannerApi.cart.add({
+                  productType: 'DB_PURCHASE',
+                  productKey: data.slug,
+                  quantity,
+                  regionGroup: region.code,
+                });
+                if (window.confirm('장바구니에 담았습니다. 장바구니로 이동할까요?')) {
+                  navigate('/planner/cart');
+                }
+              } catch (e) {
+                alert(e instanceof Error ? e.message : '장바구니 담기 실패');
+              }
             }}
           >
             장바구니 담기

@@ -7439,7 +7439,8 @@ input.has-value {
 }
 
 .fcdd-field { position: relative; display: flex; flex-direction: column; gap: 8px; }
-.fcdd-field-label { font-size: 13px; color: #989898; font-weight: 500; }
+.fcdd-field-label { font-size: 14px; font-weight: 400; line-height: 20px; color: #b2b5bd; }
+[data-theme="light"] .fcdd-field-label { color: #696969; }
 
 .fcdd-select {
   display: flex;
@@ -7587,11 +7588,11 @@ input.has-value {
 /* 포인트 사용 */
 .fcdd-point-balance {
   margin-left: 10px;
-  font-size: 12px;
-  color: #989898;
+  font-size: 14px;
   font-weight: 400;
+  line-height: 20px;
+  color: var(--accent);
 }
-[data-theme="light"] .fcdd-point-balance { color: #696969; }
 .fcdd-point-input-row {
   display: flex;
   align-items: center;
@@ -7611,14 +7612,15 @@ input.has-value {
   background: transparent;
   color: #ffffff;
   font-family: inherit;
-  font-size: 14px;
+  font-size: 16px;
+  font-weight: 500;
   text-align: right;
   outline: none;
 }
 [data-theme="light"] .fcdd-point-input { color: #1C1C1C; }
 .fcdd-point-input::placeholder { color: #7e8189; }
 .fcdd-point-input:disabled { opacity: 0.5; cursor: not-allowed; }
-.fcdd-point-unit { font-size: 13px; color: #b2b5bd; flex-shrink: 0; }
+.fcdd-point-unit { font-size: 15px; color: #b2b5bd; flex-shrink: 0; }
 [data-theme="light"] .fcdd-point-unit { color: #696969; }
 .fcdd-point-max-btn {
   flex-shrink: 0;
@@ -18487,7 +18489,7 @@ input.has-value {
 }
 .fced-layout {
   display: grid;
-  grid-template-columns: 1fr 340px;
+  grid-template-columns: 1fr 540px;
   gap: 36px;
   padding: 28px 32px 96px;
   align-items: start;
@@ -18506,10 +18508,6 @@ input.has-value {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  width: 340px;
-  flex-shrink: 0;
-  position: sticky;
-  top: 28px;
   align-self: start;
 }
 
@@ -18645,9 +18643,10 @@ input.has-value {
 .fced-desc-note {
   font-size: 14px;
   font-weight: 400;
-  color: #b2b5bd;
+  color: #989898;
   line-height: 22.4px;
   margin: 0 0 20px;
+  text-align: center;
 }
 .fced-desc-highlight {
   font-size: 18px;
@@ -18660,14 +18659,16 @@ input.has-value {
 
 /* 강의 소개 - Feature card */
 .fced-feature-card {
-  border: 1px solid #51585c;
-  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid #E3E3E3;
+  border-radius: 12px;
   padding: 24px;
+  text-align: center;
 }
 .fced-feature-title {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
-  color: #ffffff;
+  color: #1C1C1C;
   margin: 0 0 16px;
 }
 .fced-feature-list {
@@ -18679,13 +18680,14 @@ input.has-value {
   gap: 10px;
 }
 .fced-feature-item {
-  font-size: 14px;
-  color: #b2b5bd;
+  font-size: 16px;
+  font-weight: 400;
+  color: #1C1C1C;
   line-height: 22.4px;
 }
 .fced-feature-key {
-  font-weight: 700;
-  color: #ffffff;
+  font-weight: 400;
+  color: #1C1C1C;
 }
 
 /* 강의 목차 */
@@ -18704,63 +18706,49 @@ input.has-value {
   color: #ffffff;
 }
 .fced-curriculum {
-  background: #191c23;
-  border: 1px solid #2d2d44;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid #E3E3E3;
   border-radius: 12px;
   overflow: hidden;
 }
 .fced-curr-wrap {
-  border-bottom: 1px solid #2d2d44;
+  border-bottom: 1px solid #E3E3E3;
 }
 .fced-curr-wrap:last-child { border-bottom: none; }
 .fced-curr-item {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 17px 20px;
-  cursor: pointer;
-  transition: background 0.12s;
-}
-.fced-curr-item:hover { background: rgba(255, 255, 255, 0.03); }
-.fced-curr-item--open { background: rgba(255, 255, 255, 0.05); }
-.fced-curr-item--preview {}
-.fced-curr-toggle {
-  display: flex;
-  align-items: center;
-  color: #b2b5bd;
+  padding: 17px 32px;
 }
 .fced-curr-title {
   flex: 1;
   font-size: 16px;
   font-weight: 500;
-  color: #ffffff;
+  color: #1C1C1C;
   line-height: 22.4px;
 }
 .fced-curr-preview-tag {
   font-size: 13px;
-  color: #b2b5bd;
-  border: 1px solid #464651;
+  color: #FF7033;
+  border: 1px solid #FFA448;
+  background: rgba(255, 175, 64, 0.12);
   border-radius: 4px;
   padding: 2px 8px;
 }
 .fced-curr-dur {
   font-size: 14px;
   font-weight: 500;
-  color: #ffffff;
+  color: #1C1C1C;
   min-width: 42px;
   text-align: right;
-}
-.fced-curr-desc {
-  padding: 0 20px 17px 48px;
-  font-size: 14px;
-  color: #b2b5bd;
-  line-height: 22.4px;
 }
 
 /* 추천 대상 */
 .fced-target-card {
-  background: #191f23;
-  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid #E3E3E3;
+  border-radius: 12px;
   padding: 24px;
   display: flex;
   flex-direction: column;
@@ -18772,14 +18760,15 @@ input.has-value {
   gap: 12px;
 }
 .fced-target-icon {
-  color: #ffffff;
+  width: 20px;
+  height: 20px;
   flex-shrink: 0;
   margin-top: 1px;
 }
 .fced-target-text {
   font-size: 16px;
   font-weight: 400;
-  color: #ffffff;
+  color: #1C1C1C;
   line-height: 22.4px;
 }
 
@@ -18950,8 +18939,8 @@ input.has-value {
 
 /* 취소 · 환불 정책 */
 .fced-policy-card {
-  background: #191c23;
-  border: 1px solid #2d2d44;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid #E3E3E3;
   border-radius: 12px;
   padding: 24px;
   display: flex;
@@ -18962,14 +18951,33 @@ input.has-value {
 .fced-policy-label {
   font-size: 16px;
   font-weight: 600;
-  color: #ffffff;
+  color: #1C1C1C;
   margin: 0 0 6px;
 }
 .fced-policy-text {
   font-size: 14px;
-  color: #b2b5bd;
+  color: #1C1C1C;
   line-height: 22.4px;
   margin: 0;
+}
+
+/* 섹션 디바이더 — 자체 margin 0 (위/아래 여백은 섹션 padding 으로 통일) */
+.fced-page .fcdd-section-divider,
+.fced-page .fcdd-section-divider--reviews {
+  margin: 0;
+}
+/* 최종 결제 금액 border-top 기준 위·아래 24px 대칭 */
+.fced-page .fcdd-total-row--final {
+  margin-top: 24px;
+  padding-top: 24px;
+}
+/* 섹션 위/아래 padding 36 — 디바이더 기준 양쪽 동일 36px */
+.fced-page .fced-section,
+.fced-page .fcdd-section {
+  padding: 36px 0;
+}
+.fced-page .fced-main {
+  gap: 0;
 }
 
 /* ── Right Sidebar ── */
@@ -18977,7 +18985,7 @@ input.has-value {
   background: #191c23;
   border: 1px solid #2d2d44;
   border-radius: 16px;
-  padding: 19px 25px 24px;
+  padding: 24px;
 }
 .fced-price-row {
   margin-bottom: 24px;
@@ -19090,6 +19098,7 @@ input.has-value {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  margin-bottom: 24px;
 }
 .fced-info-row {
   display: flex;
@@ -19163,113 +19172,6 @@ input.has-value {
   text-align: left;
 }
 .fced-enterprise-cta:hover { text-decoration: underline; }
-
-/* ── 비슷한 강의 ── */
-.fced-similar {
-  max-width: 1098px;
-  margin-top: 40px;
-  padding-bottom: 40px;
-}
-.fced-similar-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  margin-bottom: 24px;
-}
-.fced-similar-title-area {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.fced-similar-title {
-  font-size: 20px;
-  font-weight: 700;
-  color: #ffffff;
-  line-height: 28px;
-  margin: 0;
-}
-.fced-similar-subtitle {
-  font-size: 14px;
-  font-weight: 400;
-  color: #b2b5bd;
-  line-height: 20px;
-  margin: 0;
-}
-.fced-similar-nav {
-  display: flex;
-  gap: 16px;
-}
-.fced-similar-arrow {
-  width: 32px;
-  height: 32px;
-  border-radius: 99px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background 0.15s;
-}
-.fced-similar-arrow:hover { background: rgba(255, 255, 255, 0.15); }
-.fced-similar-scroll {
-  display: flex;
-  gap: 16px;
-  overflow-x: auto;
-}
-.fced-similar-scroll::-webkit-scrollbar { display: none; }
-.fced-similar-card {
-  flex-shrink: 0;
-  width: 258px;
-  background: #191c23;
-  border: 1px solid #2d2d44;
-  border-radius: 12px;
-  overflow: hidden;
-  cursor: pointer;
-  transition: transform 0.15s, box-shadow 0.15s;
-}
-.fced-similar-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-}
-.fced-similar-thumb {
-  width: 100%;
-  aspect-ratio: 258 / 160;
-  background: #5e5e5e;
-  overflow: hidden;
-}
-.fced-similar-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.fced-similar-body {
-  padding: 16px;
-}
-.fced-similar-card-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #ffffff;
-  line-height: 22.4px;
-  margin: 0 0 6px;
-}
-.fced-similar-meta {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 14px;
-  color: #b2b5bd;
-  line-height: 19.6px;
-  margin-bottom: 12px;
-}
-.fced-similar-sep { color: #b2b5bd; font-size: 13px; }
-.fced-similar-price {
-  font-size: 14px;
-  font-weight: 600;
-  color: #ffffff;
-  line-height: 20px;
-}
 
 /* Education Player */
 .fcep-page {
@@ -25221,41 +25123,10 @@ input.has-value {
   background: rgba(22, 131, 255, 0.06);
 }
 [data-theme="light"] .fced-quote-text { color: #1683FF; }
-[data-theme="light"] .fced-desc-note { color: #696969; }
+[data-theme="light"] .fced-desc-note { color: #989898; }
 [data-theme="light"] .fced-desc-highlight { color: #1C1C1C; }
-[data-theme="light"] .fced-feature-card {
-  background: #FFFFFF;
-  border-color: #E3E3E3;
-}
-[data-theme="light"] .fced-feature-title { color: #1C1C1C; }
-[data-theme="light"] .fced-feature-item { color: #696969; }
-[data-theme="light"] .fced-feature-key { color: #1C1C1C; }
 
 /* 강의 목차 */
-[data-theme="light"] .fced-curriculum {
-  background: #FFFFFF;
-  border-color: #E3E3E3;
-}
-[data-theme="light"] .fced-curr-wrap { border-bottom-color: #E3E3E3; }
-[data-theme="light"] .fced-curr-item:hover { background: #F8F9FA; }
-[data-theme="light"] .fced-curr-item--open { background: rgba(255, 112, 51, 0.04); }
-[data-theme="light"] .fced-curr-toggle { color: #696969; }
-[data-theme="light"] .fced-curr-title { color: #1C1C1C; }
-[data-theme="light"] .fced-curr-preview-tag {
-  color: #FF7033;
-  border-color: #FFA448;
-  background: rgba(255, 175, 64, 0.12);
-}
-[data-theme="light"] .fced-curr-dur { color: #1C1C1C; }
-[data-theme="light"] .fced-curr-desc { color: #696969; }
-
-/* 추천 대상 */
-[data-theme="light"] .fced-target-card {
-  background: #FFFFFF;
-  border: 1px solid #E3E3E3;
-}
-[data-theme="light"] .fced-target-icon { color: #FF7033; }
-[data-theme="light"] .fced-target-text { color: #1C1C1C; }
 
 /* 수강자 후기 */
 [data-theme="light"] .fced-rating-card {
@@ -25283,14 +25154,6 @@ input.has-value {
   color: #696969;
   border-color: #E3E3E3;
 }
-
-/* 취소 · 환불 정책 */
-[data-theme="light"] .fced-policy-card {
-  background: #FFFFFF;
-  border-color: #E3E3E3;
-}
-[data-theme="light"] .fced-policy-label { color: #1C1C1C; }
-[data-theme="light"] .fced-policy-text { color: #696969; }
 
 /* 사이드바 가격 카드 */
 [data-theme="light"] .fced-price-card {
@@ -25371,27 +25234,6 @@ input.has-value {
 [data-theme="light"] .fced-enterprise-desc { color: #989898; }
 [data-theme="light"] .fced-enterprise-cta { color: #989898; }
 [data-theme="light"] .fced-enterprise-cta:hover { color: #1C1C1C; text-decoration: underline; }
-
-/* 비슷한 강의 */
-[data-theme="light"] .fced-similar-title { color: #1C1C1C; }
-[data-theme="light"] .fced-similar-subtitle { color: #696969; }
-[data-theme="light"] .fced-similar-arrow {
-  background: #FFFFFF;
-  border-color: #E3E3E3;
-  color: #696969;
-}
-[data-theme="light"] .fced-similar-arrow:hover { background: #F5F5F5; }
-[data-theme="light"] .fced-similar-card {
-  background: #FFFFFF;
-  border-color: #E3E3E3;
-}
-[data-theme="light"] .fced-similar-card:hover {
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
-}
-[data-theme="light"] .fced-similar-card-title { color: #1C1C1C; }
-[data-theme="light"] .fced-similar-meta { color: #696969; }
-[data-theme="light"] .fced-similar-sep { color: #989898; }
-[data-theme="light"] .fced-similar-price { color: #1C1C1C; }
 
 /* ============================================================
  * 설계 진행 (.fcid-) — AI 보험 분석 > 분석 시작 진입 페이지

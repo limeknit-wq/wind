@@ -11,6 +11,10 @@ import type {
   PlannerInquiryReplyWriteRequest,
   PlannerPaymentPrepareRequest,
   PlannerPaymentPrepareResponse,
+  PlannerCartAddRequest,
+  PlannerCartLineItem,
+  PlannerCartUpdateRequest,
+  PlannerPaymentCartPrepareRequest,
   PlannerPaymentConfirmRequest,
   PlannerPaymentPointOnlyRequest,
   PlannerPaymentCancelRequest,
@@ -163,6 +167,10 @@ export const plannerApi = {
     prepare: (body: PlannerPaymentPrepareRequest) =>
       apiClient.post<PlannerPaymentPrepareResponse>('/v1/fc/payments/prepare', body),
 
+    /** 카트 결제 준비 — 본인 카트 라인 묶음 결제. 부족 라인 시 409 + message JSON. */
+    prepareCart: (body: PlannerPaymentCartPrepareRequest) =>
+      apiClient.post<PlannerPaymentPrepareResponse>('/v1/fc/payments/prepare-cart', body),
+
     /** 결제 승인 — successUrl 도달 후 호출. paymentKey/orderId/amount 그대로 전달. */
     confirm: (body: PlannerPaymentConfirmRequest) =>
       apiClient.post<PlannerPaymentDetail>('/v1/fc/payments/confirm', body),
@@ -202,6 +210,27 @@ export const plannerApi = {
       page?: number;
       size?: number;
     }) => apiClient.get<PageResponse<PlannerPaymentListItem>>('/v1/fc/payments', { params }),
+  },
+
+  // ── 장바구니 ──
+  cart: {
+    /** 본인 카트 라인 전체 (라인별 잔여 카운트 동봉). */
+    list: () => apiClient.get<PlannerCartLineItem[]>('/v1/fc/cart'),
+
+    /** 라인 추가 — UNIQUE(담당자, 상품유형, 상품키, 지역그룹) 충돌 시 자동 수량 합산. */
+    add: (body: PlannerCartAddRequest) =>
+      apiClient.post<PlannerCartLineItem>('/v1/fc/cart', body),
+
+    /** 라인 수량 변경. */
+    updateQuantity: (id: number, body: PlannerCartUpdateRequest) =>
+      apiClient.patch<PlannerCartLineItem>(`/v1/fc/cart/${id}`, body),
+
+    /** 라인 단건 삭제 (멱등). */
+    remove: (id: number) => apiClient.delete<null>(`/v1/fc/cart/${id}`),
+
+    /** 라인 다중 삭제. */
+    removeMultiple: (ids: number[]) =>
+      apiClient.delete<{ deleted: number }>('/v1/fc/cart', { params: { ids: ids.join(',') } }),
   },
 
   // ── DB 스토어 (root-common-back 풀 프록시) ──

@@ -1,19 +1,15 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import type { TossPaymentsWidgets } from '@tosspayments/tosspayments-sdk';
 import {
-  BuildingIcon,
-  CheckSquareIcon,
-  ChevronDownIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
-  ChevronUpIcon,
   ClockIcon,
-  HeartIcon,
-  PlayCircleIcon,
-  ShareIcon,
   ShieldIcon,
-  ThumbUpIcon,
 } from '../../components/shared/icons';
+import { useAuth } from '../../contexts/AuthContext';
+import { plannerApi } from '../../api/100_planner';
+import { mountPaymentWidgets, requestPayment, ANONYMOUS } from '../../utils/tossPaymentsWidget';
 
 /* ── Types ── */
 type DetailTab = '강의 소개' | '강의 목차' | '추천 대상' | '수강자 후기' | '취소 · 환불 정책';
@@ -23,8 +19,6 @@ interface CurriculumItem {
   title: string;
   duration: string;
   preview?: boolean;
-  expanded?: boolean;
-  description?: string;
 }
 
 interface Review {
@@ -33,25 +27,20 @@ interface Review {
   date: string;
   rating: number;
   content: string;
-  likes: number;
-  expanded?: boolean;
-}
-
-interface SimilarCourse {
-  id: number;
-  img: string;
-  title: string;
-  instructor: string;
-  level: string;
-  price: string;
 }
 
 /* ── Static Data ── */
 const TABS: DetailTab[] = ['강의 소개', '강의 목차', '추천 대상', '수강자 후기', '취소 · 환불 정책'];
 
+const COURSE_TITLE = '2024년 실손보험 개정 약관 완벽 분석';
+const COURSE_PRICE = 77000;
+const REVIEW_AVERAGE = 4.8;
+const REVIEW_COUNT = 24;
+const REVIEW_PAGE_SIZE = 6;
+
 const CURRICULUM: CurriculumItem[] = [
   { id: 1, title: '1강. 2024 실손 지각변동', duration: '05:24', preview: true },
-  { id: 2, title: '2강. 4세대 약관 완벽 해부', duration: '25:32', description: '급여/비급여 분리, 자기부담금 체계, 재가입 주기를 분석합니다.' },
+  { id: 2, title: '2강. 4세대 약관 완벽 해부', duration: '25:32' },
   { id: 3, title: '3강. 비급여 차등제 심층 탐구', duration: '12:45' },
   { id: 4, title: '4강. 세대별 장단점 비교', duration: '36:12' },
   { id: 5, title: '5강. 마음을 움직이는 화법', duration: '35:16' },
@@ -59,19 +48,12 @@ const CURRICULUM: CurriculumItem[] = [
 ];
 
 const REVIEWS: Review[] = [
-  { id: 1, author: '이OO', date: '2025.12.24', rating: 5, content: '막연하게 \'싸니까 좋다\'고만 해왔는데, 이번 강의를 통해 비급여 차등제의 구조와 고객별 유리한 지점을 수치로 설명할 수 있게 되었습니다. 교육 ...', likes: 8 },
-  { id: 2, author: '김OO', date: '2025.07.13', rating: 4, content: '할증된다는 말에 거부감을 느끼는 고객들에게 어떻게 접근해야 할지 막막했는데, 강사님이 알려주신 \'보험료 저축형 화법\'이 신의 한 수였습니다. 자신감이 생겼어요.', likes: 12 },
-  { id: 3, author: '박OO', date: '2025.04.07', rating: 5, content: '팀원들 교육 자료 만들기가 막막했는데, 강의에서 제공된 비교 표와 시나리오 덕분에 지점 조례 시간이 풍성해졌습니다. 실무자라면 필독 강의입니다.', likes: 0 },
-  { id: 4, author: '최OO', date: '2025.01.13', rating: 5, content: '최근 도수치료나 영양제 비급여 항목 때문에 보상 분쟁이 많아 고민이었는데, 개정 약관의 정확한 가이드라인을 배우고 나니 고객에게 확실한 보상 기준을 안내할 수 있게 되었습니다. 단순히 상품을 파는 사람이 아니라 \'전문가\'라는 인상을 심어주기에 충분한 강의였습니다.', likes: 0, expanded: true },
-  { id: 5, author: '정OO', date: '2024.12.05', rating: 3, content: '기존 1, 2세대 유지가 무조건 답이라고 생각하던 고정관념이 깨졌습니다. 연령대별 보험료 시뮬레이션과 갱신 폭을 비교해주는 파트를 통해, 고객에게 왜 지금이 전환의 적기인지 논리적으로 설득하는 법을 배웠습니다.', likes: 0 },
-  { id: 6, author: '신OO', date: '2024.08.01', rating: 5, content: '개정 소식을 들을 때마다 약관이 어려워서 회피하곤 했는데, 3D 구조도와 쉬운 비유로 설명해주셔서 머릿속에 쏙쏙 들어왔습니다.', likes: 0 },
-];
-
-const SIMILAR_COURSES: SimilarCourse[] = [
-  { id: 8, img: '/education/edu_my_2.png', title: 'DB 효율 200% 높이는 컨택 노하우', instructor: '박데이터 팀장', level: '입문', price: '무료' },
-  { id: 4, img: '/education/edu_pop_4.png', title: 'SNS를 활용한 보험 마케팅 전략', instructor: '박데이터 팀장', level: '입문', price: '145,000원' },
-  { id: 3, img: '/education/edu_pop_3.png', title: '거절 처리를 위한 마인드셋 & 화법', instructor: '박데이터 팀장', level: '입문', price: '145,000원' },
-  { id: 7, img: '/education/edu_my_3.png', title: '고객의 마음을 여는 스토리텔링 화법', instructor: '박데이터 팀장', level: '입문', price: '24,500원' },
+  { id: 1, author: '이OO', date: '2025.12.24', rating: 5, content: '막연하게 \'싸니까 좋다\'고만 해왔는데, 이번 강의를 통해 비급여 차등제의 구조와 고객별 유리한 지점을 수치로 설명할 수 있게 되었습니다. 교육 ...' },
+  { id: 2, author: '김OO', date: '2025.07.13', rating: 4, content: '할증된다는 말에 거부감을 느끼는 고객들에게 어떻게 접근해야 할지 막막했는데, 강사님이 알려주신 \'보험료 저축형 화법\'이 신의 한 수였습니다. 자신감이 생겼어요.' },
+  { id: 3, author: '박OO', date: '2025.04.07', rating: 5, content: '팀원들 교육 자료 만들기가 막막했는데, 강의에서 제공된 비교 표와 시나리오 덕분에 지점 조례 시간이 풍성해졌습니다. 실무자라면 필독 강의입니다.' },
+  { id: 4, author: '최OO', date: '2025.01.13', rating: 5, content: '최근 도수치료나 영양제 비급여 항목 때문에 보상 분쟁이 많아 고민이었는데, 개정 약관의 정확한 가이드라인을 배우고 나니 고객에게 확실한 보상 기준을 안내할 수 있게 되었습니다. 단순히 상품을 파는 사람이 아니라 \'전문가\'라는 인상을 심어주기에 충분한 강의였습니다.' },
+  { id: 5, author: '정OO', date: '2024.12.05', rating: 3, content: '기존 1, 2세대 유지가 무조건 답이라고 생각하던 고정관념이 깨졌습니다. 연령대별 보험료 시뮬레이션과 갱신 폭을 비교해주는 파트를 통해, 고객에게 왜 지금이 전환의 적기인지 논리적으로 설득하는 법을 배웠습니다.' },
+  { id: 6, author: '신OO', date: '2024.08.01', rating: 5, content: '개정 소식을 들을 때마다 약관이 어려워서 회피하곤 했는데, 3D 구조도와 쉬운 비유로 설명해주셔서 머릿속에 쏙쏙 들어왔습니다.' },
 ];
 
 const RECOMMEND_TARGETS = [
@@ -97,48 +79,198 @@ const FEATURES = [
   { key: '비교 분석', text: '1세대부터 4세대까지 한눈에 들어오는 비교 표 및 핵심 차이점 정리' },
 ];
 
-/* ── SVG Icons ── */
-// StarIcon / StarIconLg use brand colors and a `filled` variant — kept inline.
-function StarIcon({ filled }: { filled: boolean }) {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill={filled ? 'var(--color-warning)' : 'var(--text-muted)'} stroke="none">
-      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-    </svg>
-  );
-}
-
-function StarIconLg({ filled }: { filled: boolean }) {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill={filled ? 'var(--color-warning)' : 'var(--text-muted)'} stroke="none">
-      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-    </svg>
-  );
+function formatPrice(n: number): string {
+  return n.toLocaleString('ko-KR');
 }
 
 /* ── Main Component ── */
 export default function PlannerEduDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const [tab, setTab] = useState<DetailTab>('강의 소개');
-  const [expandedItems, setExpandedItems] = useState<Set<number>>(new Set([2]));
-  const [ticketType, setTicketType] = useState<'individual' | 'group'>('individual');
-  const [couponCode, setCouponCode] = useState('');
-  const [couponApplied, setCouponApplied] = useState(false);
+  const { user } = useAuth();
+  const [activeTab, setActiveTab] = useState<DetailTab>('강의 소개');
+  const [reviewPage, setReviewPage] = useState(1);
+
+  const reviewTotalPages = useMemo(
+    () => Math.max(1, Math.ceil(REVIEW_COUNT / REVIEW_PAGE_SIZE)),
+    [],
+  );
+  const reviewPaginationPages = useMemo((): (number | '...')[] => {
+    const total = reviewTotalPages;
+    const current = reviewPage;
+    if (total <= 5) return Array.from({ length: total }, (_, i) => i + 1);
+    const pages: (number | '...')[] = [];
+    if (current <= 3) pages.push(1, 2, 3, '...', total);
+    else if (current >= total - 2) pages.push(1, '...', total - 2, total - 1, total);
+    else pages.push(1, '...', current, '...', total);
+    return pages;
+  }, [reviewPage, reviewTotalPages]);
+
+  // 결제 관련
+  const [widgetReady, setWidgetReady] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [payError, setPayError] = useState<string | null>(null);
+  const [pointBalance, setPointBalance] = useState<number>(0);
+  const [pointsToUse, setPointsToUse] = useState<number>(0);
+  const widgetsRef = useRef<TossPaymentsWidgets | null>(null);
+  const customerKey = user?.noEmp ?? ANONYMOUS;
 
   void id;
 
-  const toggleCurriculum = (itemId: number) => {
-    setExpandedItems((prev) => {
-      const next = new Set(prev);
-      if (next.has(itemId)) next.delete(itemId);
-      else next.add(itemId);
-      return next;
-    });
+  // ── 스크롤 / 탭 동기화 (DB 스토어와 동일 패턴) ──
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const tabsRef = useRef<HTMLDivElement | null>(null);
+  const sectionRefs = useRef<Record<DetailTab, HTMLElement | null>>({
+    '강의 소개': null,
+    '강의 목차': null,
+    '추천 대상': null,
+    '수강자 후기': null,
+    '취소 · 환불 정책': null,
+  });
+  const isScrollingByClickRef = useRef(false);
+
+  const scrollToTab = (t: DetailTab) => {
+    const target = sectionRefs.current[t];
+    const wrap = scrollRef.current;
+    if (!target || !wrap) return;
+    const tabsHeight = tabsRef.current?.offsetHeight ?? 0;
+    const targetTop = target.offsetTop - tabsHeight - 24;
+    isScrollingByClickRef.current = true;
+    setActiveTab(t);
+    wrap.scrollTo({ top: targetTop, behavior: 'smooth' });
+    window.setTimeout(() => { isScrollingByClickRef.current = false; }, 600);
+  };
+
+  useEffect(() => {
+    const wrap = scrollRef.current;
+    if (!wrap) return;
+    const onScroll = () => {
+      if (isScrollingByClickRef.current) return;
+      const tabsHeight = tabsRef.current?.offsetHeight ?? 0;
+      const triggerLine = wrap.scrollTop + tabsHeight + 40;
+      let current: DetailTab = TABS[0];
+      for (const name of TABS) {
+        const el = sectionRefs.current[name];
+        if (!el) continue;
+        if (el.offsetTop <= triggerLine) current = name;
+      }
+      setActiveTab((prev) => (prev === current ? prev : current));
+    };
+    wrap.addEventListener('scroll', onScroll, { passive: true });
+    return () => wrap.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // ── 결제 관련 계산 ──
+  const total = COURSE_PRICE; // 수량 1 가정 (개인 1좌석)
+  const maxUsablePoints = useMemo(() => Math.min(pointBalance, total), [pointBalance, total]);
+  const paymentAmount = useMemo(() => Math.max(0, total - pointsToUse), [total, pointsToUse]);
+  const tossTooSmall = paymentAmount > 0 && paymentAmount < 100;
+
+  // 포인트 잔액 조회
+  useEffect(() => {
+    plannerApi.points.getBalance()
+      .then((res) => setPointBalance(res.data.balance ?? 0))
+      .catch(() => setPointBalance(0));
+  }, []);
+
+  useEffect(() => {
+    if (pointsToUse > maxUsablePoints) setPointsToUse(maxUsablePoints);
+  }, [maxUsablePoints, pointsToUse]);
+
+  // 토스 위젯 마운트 (user 로딩 후 1회)
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const widgets = await mountPaymentWidgets({
+          customerKey,
+          amount: paymentAmount >= 100 ? paymentAmount : COURSE_PRICE,
+          paymentMethodSelector: '#fced-payment-method',
+          agreementSelector: '#fced-agreement',
+        });
+        if (cancelled) return;
+        widgetsRef.current = widgets;
+        setWidgetReady(true);
+      } catch (e) {
+        const message = e instanceof Error ? e.message : '결제 모듈 로드 실패';
+        if (!cancelled) setPayError(message);
+      }
+    })();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.noEmp]);
+
+  useEffect(() => {
+    if (!widgetReady || !widgetsRef.current) return;
+    if (paymentAmount < 100) return;
+    widgetsRef.current.setAmount({ currency: 'KRW', value: paymentAmount }).catch(() => {});
+  }, [paymentAmount, widgetReady]);
+
+  const handlePay = async () => {
+    if (!widgetsRef.current) {
+      setPayError('결제 위젯이 아직 준비되지 않았습니다.');
+      return;
+    }
+    const orderName = pointsToUse > 0
+      ? `${COURSE_TITLE} (포인트 ${pointsToUse.toLocaleString()}P 사용)`
+      : COURSE_TITLE;
+
+    // 100% 포인트 결제 — 토스 우회
+    if (paymentAmount === 0 && pointsToUse > 0) {
+      setPayError(null);
+      setSubmitting(true);
+      try {
+        const res = await plannerApi.payment.payPointOnly({
+          purpose: 'EDU_PURCHASE',
+          totalPoints: pointsToUse,
+          orderName,
+          quantity: 1,
+        });
+        navigate(`/planner/payment-complete?orderId=${encodeURIComponent(res.data.orderId)}`);
+      } catch (e) {
+        const message = e instanceof Error ? e.message : '결제 요청 실패';
+        setPayError(message);
+        setSubmitting(false);
+      }
+      return;
+    }
+    if (paymentAmount < 100) {
+      setPayError('결제 금액이 100원 미만입니다. 포인트 사용 금액을 줄여주세요.');
+      return;
+    }
+    setPayError(null);
+    setSubmitting(true);
+    try {
+      const prep = await plannerApi.payment.prepare({
+        purpose: 'EDU_PURCHASE',
+        amount: paymentAmount,
+        orderName,
+        pointsToUse: pointsToUse > 0 ? pointsToUse : undefined,
+        quantity: 1,
+      });
+      try {
+        await requestPayment(widgetsRef.current, {
+          orderId: prep.data.orderId,
+          orderName: prep.data.orderName,
+          successUrl: `${window.location.origin}/planner/payment-success`,
+          failUrl: `${window.location.origin}/planner/payment-fail`,
+          customerName: user?.name,
+        });
+      } catch (e) {
+        plannerApi.payment.abandon(prep.data.orderId).catch(() => {});
+        throw e;
+      }
+    } catch (e) {
+      const message = e instanceof Error ? e.message : '결제 요청 실패';
+      setPayError(message);
+      setSubmitting(false);
+    }
   };
 
   return (
     <div className="fced-page">
-      <div className="fced-layout">
+      <div className="fced-layout" ref={scrollRef}>
         {/* ── Left Content ── */}
         <div className="fced-main">
 
@@ -148,7 +280,7 @@ export default function PlannerEduDetail() {
               <span className="fced-tag fced-tag--best">BEST</span>
               <span className="fced-tag fced-tag--new">NEW</span>
             </div>
-            <h1 className="fced-hero-title">2024년 실손보험 개정 약관 완벽 분석</h1>
+            <h1 className="fced-hero-title">{COURSE_TITLE}</h1>
             <p className="fced-hero-desc">변경된 4세대 실손보험의 핵심 내용과 고객 대응 화법 가이드를 제공합니다.</p>
             <div className="fced-hero-meta">
               <div className="fced-hero-meta-item">
@@ -162,13 +294,13 @@ export default function PlannerEduDetail() {
             </div>
           </div>
 
-          {/* Tab Navigation */}
-          <div className="fced-tabs">
+          {/* Tab Navigation — 스크롤 스파이 */}
+          <div className="fced-tabs" ref={tabsRef}>
             {TABS.map((t) => (
               <button
                 key={t}
-                className={`fced-tab${tab === t ? ' fced-tab--active' : ''}`}
-                onClick={() => setTab(t)}
+                className={`fced-tab${activeTab === t ? ' fced-tab--active' : ''}`}
+                onClick={() => scrollToTab(t)}
               >
                 {t}
                 {t === '수강자 후기' && <span className="fced-tab-badge">24</span>}
@@ -176,177 +308,185 @@ export default function PlannerEduDetail() {
             ))}
           </div>
 
-          {/* ── Tab: 강의 소개 ── */}
-          {tab === '강의 소개' && (
-            <div className="fced-section">
-              <h2 className="fced-section-title">강의 특징 및 소개</h2>
+          {/* ── Section: 강의 소개 ── */}
+          <section
+            className="fced-section"
+            ref={(el) => { sectionRefs.current['강의 소개'] = el; }}
+          >
+            <h2 className="fced-section-title">강의 특징 및 소개</h2>
 
-              {/* Quote card */}
-              <div className="fced-quote-card">
-                <p className="fced-quote-text">&ldquo;바뀐 규정을 모르면 고객의 신뢰도 잃습니다.&rdquo;</p>
-              </div>
-
-              {/* Description */}
-              <div className="fced-desc-block">
-                <p className="fced-desc-note">
-                  * 본 과정은 2024년 새롭게 시행되는 실손보험 개정 사항과 비급여 관리 강화 방안을 완벽하게 해부합니다.
-                </p>
-                <p className="fced-desc-highlight">
-                  단순히 이론 전달에 그치지 않고, 고객이 가장 궁금해하는<br />
-                  &lsquo;보험료 할증/할인 제도&rsquo;와 &lsquo;전환 실손의 유리함&rsquo;을<br />
-                  설득력 있게 전달하는 실전 화법에 집중합니다.
-                </p>
-              </div>
-
-              {/* Feature card */}
-              <div className="fced-feature-card">
-                <h3 className="fced-feature-title">🎯 이 강의, 당신을 위해 만들어졌습니다!</h3>
-                <ul className="fced-feature-list">
-                  {FEATURES.map((f) => (
-                    <li key={f.key} className="fced-feature-item">
-                      <span className="fced-feature-key">{f.key}:</span> {f.text}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+            <div className="fced-quote-card">
+              <p className="fced-quote-text">&ldquo;바뀐 규정을 모르면 고객의 신뢰도 잃습니다.&rdquo;</p>
             </div>
-          )}
 
-          {/* ── Tab: 강의 목차 ── */}
-          {tab === '강의 목차' && (
-            <div className="fced-section">
-              <div className="fced-curriculum-header">
-                <h2 className="fced-section-title">강의 목차</h2>
-                <span className="fced-curriculum-count">전체 {CURRICULUM.length}강</span>
+            <div className="fced-desc-block">
+              <p className="fced-desc-note">
+                * 본 과정은 2024년 새롭게 시행되는 실손보험 개정 사항과 비급여 관리 강화 방안을 완벽하게 해부합니다.
+              </p>
+              <p className="fced-desc-highlight">
+                단순히 이론 전달에 그치지 않고, 고객이 가장 궁금해하는<br />
+                &lsquo;보험료 할증/할인 제도&rsquo;와 &lsquo;전환 실손의 유리함&rsquo;을<br />
+                설득력 있게 전달하는 실전 화법에 집중합니다.
+              </p>
+            </div>
+
+            <div className="fced-feature-card">
+              <h3 className="fced-feature-title">🎯 이 강의, 당신을 위해 만들어졌습니다!</h3>
+              <ul className="fced-feature-list">
+                {FEATURES.map((f) => (
+                  <li key={f.key} className="fced-feature-item">
+                    <span className="fced-feature-key">{f.key}:</span> {f.text}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+
+          <hr className="fcdd-section-divider" />
+
+          {/* ── Section: 강의 목차 ── */}
+          <section
+            className="fced-section"
+            ref={(el) => { sectionRefs.current['강의 목차'] = el; }}
+          >
+            <div className="fced-curriculum-header">
+              <h2 className="fced-section-title">강의 목차</h2>
+              <span className="fced-curriculum-count">전체 {CURRICULUM.length}강</span>
+            </div>
+
+            <div className="fced-curriculum">
+              {CURRICULUM.map((item) => (
+                <div key={item.id} className="fced-curr-wrap">
+                  <div className="fced-curr-item">
+                    <span className="fced-curr-title">{item.title}</span>
+                    {item.preview && <span className="fced-curr-preview-tag">미리보기</span>}
+                    <span className="fced-curr-dur">{item.duration}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <hr className="fcdd-section-divider" />
+
+          {/* ── Section: 추천 대상 ── */}
+          <section
+            className="fced-section"
+            ref={(el) => { sectionRefs.current['추천 대상'] = el; }}
+          >
+            <h2 className="fced-section-title">이런 분들께 추천합니다</h2>
+            <div className="fced-target-card">
+              {RECOMMEND_TARGETS.map((text, i) => (
+                <div key={i} className="fced-target-item">
+                  <img className="fced-target-icon" src="/education/choice_regular.svg" alt="" />
+                  <span className="fced-target-text">{text}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <hr className="fcdd-section-divider fcdd-section-divider--reviews" />
+
+          {/* ── Section: 수강자 후기 (DB 상세와 동일 구조) ── */}
+          <section
+            className="fcdd-section"
+            ref={(el) => { sectionRefs.current['수강자 후기'] = el; }}
+          >
+            <h2 className="fcdd-section-title">수강자 후기</h2>
+            <div className="fcdd-reviews-header">
+              <div className="fcdd-reviews-rating">
+                <img className="fcdd-reviews-star" src="/dbstore/star_ac.svg" alt="" />
+                <span className="fcdd-reviews-avg">{REVIEW_AVERAGE.toFixed(1)}</span>
+                <span className="fcdd-reviews-sep" aria-hidden="true" />
+                <span className="fcdd-reviews-total">전체 {REVIEW_COUNT}개</span>
               </div>
+              <button type="button" className="fcdd-reviews-sort">
+                추천순
+                <span className="material-symbols-rounded">expand_more</span>
+              </button>
+            </div>
+            <div className="fcdd-reviews-grid">
+              {REVIEWS.map((r, idx) => (
+                <div key={idx} className="fcdd-review-card">
+                  <div className="fcdd-review-head">
+                    <span className="fcdd-review-stars" aria-hidden="true">
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <img
+                          key={i}
+                          className="fcdd-review-star"
+                          src={i < r.rating ? '/dbstore/star_ac.svg' : '/dbstore/star_un.svg'}
+                          alt=""
+                        />
+                      ))}
+                    </span>
+                    <span className="fcdd-review-rating-num">{r.rating}</span>
+                  </div>
+                  <div className="fcdd-review-meta">
+                    <span className="fcdd-review-author">{r.author}</span>
+                    <span className="fcdd-review-date">{r.date}</span>
+                  </div>
+                  <p className="fcdd-review-content">{r.content}</p>
+                  <button type="button" className="fcdd-review-more">더보기</button>
+                </div>
+              ))}
+            </div>
 
-              <div className="fced-curriculum">
-                {CURRICULUM.map((item) => (
-                  <div key={item.id} className="fced-curr-wrap">
-                    <div
-                      className={`fced-curr-item${expandedItems.has(item.id) ? ' fced-curr-item--open' : ''}${item.preview ? ' fced-curr-item--preview' : ''}`}
-                      onClick={() => toggleCurriculum(item.id)}
+            {reviewTotalPages > 1 && (
+              <div className="fcn-pagination fcdd-reviews-pagination">
+                <button
+                  className="fcn-page-btn fcn-page-btn--nav"
+                  onClick={() => setReviewPage((p) => Math.max(1, p - 1))}
+                  disabled={reviewPage === 1}
+                >
+                  <ChevronLeftIcon />
+                </button>
+                {reviewPaginationPages.map((page, idx) =>
+                  page === '...' ? (
+                    <span key={`dots-${idx}`} className="fcn-page-btn fcn-page-dots">...</span>
+                  ) : (
+                    <button
+                      key={page}
+                      className={`fcn-page-btn${reviewPage === page ? ' fcn-page-btn--active' : ''}`}
+                      onClick={() => setReviewPage(page)}
                     >
-                      <span className="fced-curr-toggle">
-                        {expandedItems.has(item.id) ? <ChevronUpIcon size={14} /> : <ChevronDownIcon size={14} />}
-                      </span>
-                      <span className="fced-curr-title">{item.title}</span>
-                      {item.preview && <span className="fced-curr-preview-tag">미리보기</span>}
-                      <span className="fced-curr-dur">{item.duration}</span>
-                    </div>
-                    {expandedItems.has(item.id) && item.description && (
-                      <div className="fced-curr-desc">
-                        {item.description}
-                      </div>
-                    )}
-                  </div>
-                ))}
+                      {page}
+                    </button>
+                  )
+                )}
+                <button
+                  className="fcn-page-btn fcn-page-btn--nav"
+                  onClick={() => setReviewPage((p) => Math.min(reviewTotalPages, p + 1))}
+                  disabled={reviewPage === reviewTotalPages}
+                >
+                  <ChevronRightIcon />
+                </button>
+              </div>
+            )}
+          </section>
+
+          <hr className="fcdd-section-divider" />
+
+          {/* ── Section: 취소 · 환불 정책 ── */}
+          <section
+            className="fced-section"
+            ref={(el) => { sectionRefs.current['취소 · 환불 정책'] = el; }}
+          >
+            <h2 className="fced-section-title">취소 · 환불 정책</h2>
+            <div className="fced-policy-card">
+              <div className="fced-policy-item">
+                <h4 className="fced-policy-label">수강 시작 전</h4>
+                <p className="fced-policy-text">결제일로부터 7일 이내 전액 환불 가능</p>
+              </div>
+              <div className="fced-policy-item">
+                <h4 className="fced-policy-label">수강 시작 후</h4>
+                <p className="fced-policy-text">진도율 10% 미만 시 전액 환불, 10% 이상 시 잔여 기간 일할 계산하여 환불</p>
+              </div>
+              <div className="fced-policy-item">
+                <h4 className="fced-policy-label">환불 불가</h4>
+                <p className="fced-policy-text">수강 완료 또는 수강기한 만료 시 환불 불가</p>
               </div>
             </div>
-          )}
-
-          {/* ── Tab: 추천 대상 ── */}
-          {tab === '추천 대상' && (
-            <div className="fced-section">
-              <h2 className="fced-section-title">이런 분들께 추천합니다</h2>
-              <div className="fced-target-card">
-                {RECOMMEND_TARGETS.map((text, i) => (
-                  <div key={i} className="fced-target-item">
-                    <span className="fced-target-icon"><CheckSquareIcon /></span>
-                    <span className="fced-target-text">{text}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* ── Tab: 수강자 후기 ── */}
-          {tab === '수강자 후기' && (
-            <div className="fced-section">
-              <h2 className="fced-section-title">수강자 후기</h2>
-
-              {/* Rating summary */}
-              <div className="fced-rating-card">
-                <div className="fced-rating-left">
-                  <StarIconLg filled />
-                  <span className="fced-rating-score">4.8</span>
-                  <span className="fced-rating-dot" />
-                  <span className="fced-rating-total">전체 24개</span>
-                </div>
-                <div className="fced-rating-sort">
-                  <span>추천순</span>
-                  <ChevronDownIcon size={14} />
-                </div>
-              </div>
-
-              {/* Review grid */}
-              <div className="fced-review-grid">
-                {REVIEWS.map((r) => (
-                  <div key={r.id} className="fced-review-card">
-                    <div className="fced-review-stars-row">
-                      <div className="fced-review-stars">
-                        {Array.from({ length: 5 }, (_, i) => (
-                          <StarIcon key={i} filled={i < r.rating} />
-                        ))}
-                      </div>
-                      <span className="fced-review-rating-num">{r.rating}</span>
-                    </div>
-                    <div className="fced-review-author-row">
-                      <span className="fced-review-author">{r.author}</span>
-                      <span className="fced-review-date">{r.date}</span>
-                    </div>
-                    <p className="fced-review-text">{r.content}</p>
-                    {r.expanded && (
-                      <button className="fced-review-collapse">
-                        접기 <ChevronUpIcon size={14} />
-                      </button>
-                    )}
-                    {!r.expanded && r.content.length > 80 && (
-                      <button className="fced-review-more">
-                        더보기 <ChevronDownIcon size={14} />
-                      </button>
-                    )}
-                    <div className="fced-review-like">
-                      <ThumbUpIcon />
-                      <span>{r.likes}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Pagination */}
-              <div className="fced-pagination">
-                <button className="fced-page-btn fced-page-btn--nav"><ChevronLeftIcon /></button>
-                {[1, 2, 3, 4, 5].map((p) => (
-                  <button key={p} className={`fced-page-btn${p === 1 ? ' fced-page-btn--active' : ''}`}>
-                    {p}
-                  </button>
-                ))}
-                <button className="fced-page-btn fced-page-btn--nav"><ChevronRightIcon /></button>
-              </div>
-            </div>
-          )}
-
-          {/* ── Tab: 취소 · 환불 정책 ── */}
-          {tab === '취소 · 환불 정책' && (
-            <div className="fced-section">
-              <h2 className="fced-section-title">취소 · 환불 정책</h2>
-              <div className="fced-policy-card">
-                <div className="fced-policy-item">
-                  <h4 className="fced-policy-label">수강 시작 전</h4>
-                  <p className="fced-policy-text">결제일로부터 7일 이내 전액 환불 가능</p>
-                </div>
-                <div className="fced-policy-item">
-                  <h4 className="fced-policy-label">수강 시작 후</h4>
-                  <p className="fced-policy-text">진도율 10% 미만 시 전액 환불, 10% 이상 시 잔여 기간 일할 계산하여 환불</p>
-                </div>
-                <div className="fced-policy-item">
-                  <h4 className="fced-policy-label">환불 불가</h4>
-                  <p className="fced-policy-text">수강 완료 또는 수강기한 만료 시 환불 불가</p>
-                </div>
-              </div>
-            </div>
-          )}
+          </section>
         </div>
 
         {/* ── Right Sidebar ── */}
@@ -359,68 +499,9 @@ export default function PlannerEduDetail() {
                 <span className="fced-original-price">99,000 원</span>
               </div>
               <div className="fced-price-current">
-                <span className="fced-current-amount">77,000</span>
+                <span className="fced-current-amount">{formatPrice(COURSE_PRICE)}</span>
                 <span className="fced-current-unit">원</span>
               </div>
-            </div>
-
-            {/* 수강권 유형 선택 */}
-            <div className="fced-coupon-section">
-              <div className="fced-coupon-type">
-                <button
-                  className={`fced-coupon-type-btn${ticketType === 'individual' ? ' active' : ''}`}
-                  onClick={() => setTicketType('individual')}
-                >
-                  개인
-                </button>
-                <button
-                  className={`fced-coupon-type-btn${ticketType === 'group' ? ' active' : ''}`}
-                  onClick={() => setTicketType('group')}
-                >
-                  단체
-                </button>
-              </div>
-              <div className="fced-coupon-input-row">
-                <input
-                  className="fced-coupon-input"
-                  type="text"
-                  placeholder="쿠폰 코드 입력"
-                  value={couponCode}
-                  onChange={(e) => setCouponCode(e.target.value)}
-                />
-                <button
-                  className="fced-coupon-apply"
-                  onClick={() => { if (couponCode.trim()) setCouponApplied(true); }}
-                >
-                  적용
-                </button>
-              </div>
-              {couponApplied && (
-                <div className="fced-coupon-applied">
-                  <span className="material-symbols-rounded" style={{ fontSize: 14, color: 'var(--color-success)' }}>check_circle</span>
-                  <span>쿠폰이 적용되었습니다. (10% 할인)</span>
-                </div>
-              )}
-            </div>
-
-            <div className="fced-purchase-btns">
-              <button className="fced-btn-buy" onClick={() => navigate('/planner/cart')}>바로 결제하기</button>
-              <button className="fced-btn-cart">장바구니 담기</button>
-            </div>
-
-            <div className="fced-divider" />
-
-            <div className="fced-action-btns">
-              <button className="fced-action-btn fced-action-btn--preview">
-                <PlayCircleIcon />
-                <span>강의 미리보기</span>
-              </button>
-              <button className="fced-action-btn fced-action-btn--icon">
-                <ShareIcon />
-              </button>
-              <button className="fced-action-btn fced-action-btn--icon">
-                <HeartIcon />
-              </button>
             </div>
 
             <div className="fced-divider" />
@@ -433,53 +514,82 @@ export default function PlannerEduDetail() {
                 </div>
               ))}
             </div>
+
+            <div className="fced-divider" />
+
+            {/* 포인트 사용 — DB 상세 패턴 */}
+            <div className="fcdd-field">
+              <label className="fcdd-field-label">
+                포인트 사용
+                <span className="fcdd-point-balance">(보유 {formatPrice(pointBalance)}P)</span>
+              </label>
+              <div className="fcdd-point-input-row">
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  className="fcdd-point-input"
+                  placeholder="0"
+                  value={pointsToUse ? pointsToUse.toLocaleString() : ''}
+                  onChange={(e) => {
+                    const v = parseInt(e.target.value.replace(/[^0-9]/g, ''), 10);
+                    const next = Number.isFinite(v) ? v : 0;
+                    setPointsToUse(Math.min(next, maxUsablePoints));
+                  }}
+                  disabled={maxUsablePoints === 0}
+                />
+                <span className="fcdd-point-unit">P</span>
+                <button
+                  type="button"
+                  className="fcdd-point-max-btn"
+                  onClick={() => setPointsToUse(maxUsablePoints)}
+                  disabled={maxUsablePoints === 0}
+                >
+                  전액 사용
+                </button>
+              </div>
+            </div>
+
+            <div className="fcdd-total-row fcdd-total-row--final">
+              <span className="fcdd-total-label">최종 결제 금액</span>
+              <span className="fcdd-total-val">{formatPrice(paymentAmount)} 원</span>
+            </div>
+            {tossTooSmall && (
+              <div className="fcdd-min-note" style={{ color: 'var(--text-danger, #e57373)' }}>
+                * 토스 결제 최소 금액은 100원입니다. 포인트 사용 금액을 줄여주세요.
+              </div>
+            )}
+
           </div>
 
-          {/* Enterprise inquiry */}
-          <div className="fced-enterprise">
-            <div className="fced-enterprise-icon">
-              <BuildingIcon />
-            </div>
-            <div className="fced-enterprise-content">
-              <h4 className="fced-enterprise-title">기업 교육 / 단체 문의</h4>
-              <p className="fced-enterprise-desc">500건 이상 구매 시 기업 할인율이 적용됩니다.</p>
-              <button className="fced-enterprise-cta">영업팀 상담하기 →</button>
-            </div>
+          {/* 결제 방법 — Toss 위젯 mount */}
+          <div className="fcpc-payment-card">
+            <h3 className="fcpc-payment-title">결제 방법</h3>
+            <div id="fced-payment-method" />
+            <div id="fced-agreement" />
           </div>
+
+          {payError && (
+            <p style={{ color: 'var(--text-danger, #e57373)', fontSize: 13, marginTop: -8 }}>
+              {payError}
+            </p>
+          )}
+
+          <button
+            className="fcdd-buy-btn"
+            onClick={handlePay}
+            disabled={submitting || (paymentAmount > 0 && paymentAmount < 100) || (paymentAmount > 0 && !widgetReady)}
+          >
+            {submitting ? '결제 진행 중...' : (paymentAmount === 0 && pointsToUse > 0) ? '포인트로 결제하기' : '결제하기'}
+          </button>
+          <button
+            className="fcdd-cart-btn"
+            onClick={() => navigate('/planner/cart')}
+          >
+            장바구니 담기
+          </button>
         </div>
       </div>
 
-      {/* ── 비슷한 강의 (full width) ── */}
-      <div className="fced-similar">
-        <div className="fced-similar-header">
-          <div className="fced-similar-title-area">
-            <h2 className="fced-similar-title">비슷한 강의</h2>
-            <p className="fced-similar-subtitle">같은 분야의 다른 강의를 만나보세요!</p>
-          </div>
-          <div className="fced-similar-nav">
-            <button className="fced-similar-arrow"><ChevronLeftIcon /></button>
-            <button className="fced-similar-arrow"><ChevronRightIcon /></button>
-          </div>
-        </div>
-        <div className="fced-similar-scroll">
-          {SIMILAR_COURSES.map((c) => (
-            <div key={c.id} className="fced-similar-card" onClick={() => navigate(`/planner/education/${c.id}`)}>
-              <div className="fced-similar-thumb">
-                <img src={c.img} alt={c.title} />
-              </div>
-              <div className="fced-similar-body">
-                <h3 className="fced-similar-card-title">{c.title}</h3>
-                <div className="fced-similar-meta">
-                  <span>{c.instructor}</span>
-                  <span className="fced-similar-sep">|</span>
-                  <span>{c.level}</span>
-                </div>
-                <span className="fced-similar-price">{c.price}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
     </div>
   );
 }

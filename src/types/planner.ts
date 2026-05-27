@@ -135,6 +135,57 @@ export type PlannerPaymentStatus =
   | 'READY' | 'IN_PROGRESS' | 'WAITING_FOR_DEPOSIT' | 'DONE'
   | 'CANCELED' | 'PARTIAL_CANCELED' | 'ABORTED' | 'EXPIRED' | 'FAILED';
 
+// ── 장바구니 ──
+
+export type PlannerCartProductType = 'DB_PURCHASE' | 'EDU_PURCHASE';
+export type PlannerCartRegionGroup = 'ALL' | 'SUDOGWON' | 'CHUNGCHEONG' | 'YEONGNAM' | 'HONAM' | 'GANGWON_JEJU';
+
+export interface PlannerCartLineItem {
+  id: number;
+  productType: PlannerCartProductType;
+  productKey: string;          // DB는 슬러그, EDU는 강의 식별자
+  productTitle: string;        // 표시명 ("차금차금 DB" 등)
+  quantity: number;
+  regionGroup: PlannerCartRegionGroup | string;
+  regionLabel: string;         // "수도권 (서울·경기·인천)" 등 사용자 표시
+  unitPrice: number | null;    // DB는 슬러그 단가, EDU는 향후
+  stockAvailable: number | null; // DB만, EDU는 null
+  optionsJson: string | null;
+  registeredAt: string;
+}
+
+export interface PlannerCartAddRequest {
+  productType: PlannerCartProductType;
+  productKey: string;
+  quantity: number;
+  regionGroup?: string;        // 없으면 ALL
+  optionsJson?: string;
+}
+
+export interface PlannerCartUpdateRequest {
+  quantity: number;
+}
+
+export interface PlannerCartShortage {
+  cartLineId: number;
+  productKey: string;
+  regionGroup: string;
+  requested: number;
+  available: number;
+}
+
+/**
+ * 카트 결제 prepare — 본인 카트 라인을 묶어 한 결제 record 로.
+ * cartLineIds null/빈 리스트면 전체 카트 결제, 아니면 선택된 라인만.
+ * 한 라인이라도 풀 부족이면 409 + message 에 "DB 재고 부족 [{cartLineId,productKey,regionGroup,requested,available}, ...]".
+ */
+export interface PlannerPaymentCartPrepareRequest {
+  cartLineIds?: number[];
+  amount: number;
+  orderName: string;
+  pointsToUse?: number;
+}
+
 /**
  * 100% 포인트 결제 요청 — 토스 우회.
  * 잔액 ≥ totalPoints 일 때만 가능. DB_PURCHASE/EDU_PURCHASE 만 허용.
