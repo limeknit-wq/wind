@@ -403,6 +403,7 @@ export const sideMenuData: Record<string, MenuItem[]> = {
       children: [
         { id: 'payment-by-policy', label: '지급수수료증번별현황', path: '/commission/payment/by-policy' },
         { id: 'payment-by-agent', label: '지급수수료설계사별현황', path: '/commission/payment/by-agent' },
+        { id: 'payment-detail', label: '지급상세내역', path: '/commission/payment/detail' },
         { id: 'payment-detail-std', label: '지급상세내역(표준)', path: '/commission/payment/detail-std' },
         { id: 'payment-agent-status', label: '설계사별현황', path: '/commission/payment/agent-status' },
         { id: 'commission-list-std', label: '수수료건별리스트(표준)', path: '/commission/payment/list-std' },

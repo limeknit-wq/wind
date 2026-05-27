@@ -165,6 +165,7 @@ import TransferFundStatement from '../../pages/user/5_commission/0_income/0_Tran
 // 지급수수료정산
 import PaymentByPolicy from '../../pages/user/5_commission/1_payment/0_ByPolicy';
 import PaymentByAgent from '../../pages/user/5_commission/1_payment/1_ByAgent';
+import PaymentDetail from '../../pages/user/5_commission/1_payment/6_Detail';
 import PaymentDetailStd from '../../pages/user/5_commission/1_payment/2_DetailStd';
 import PaymentAgentStatus from '../../pages/user/5_commission/1_payment/3_AgentStatus';
 import CommissionListStd from '../../pages/user/5_commission/1_payment/4_ListStd';
@@ -444,6 +445,7 @@ export const routeMap: Record<string, ComponentType> = {
   '/commission/income/transfer-fund-statement': TransferFundStatement,
   '/commission/payment/by-policy': PaymentByPolicy,
   '/commission/payment/by-agent': PaymentByAgent,
+  '/commission/payment/detail': PaymentDetail,
   '/commission/payment/detail-std': PaymentDetailStd,
   '/commission/payment/agent-status': PaymentAgentStatus,
   '/commission/payment/list-std': CommissionListStd,

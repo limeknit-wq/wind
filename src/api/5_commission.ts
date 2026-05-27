@@ -41,6 +41,12 @@ export const commissionApi = {
     size?: number;
   }) => apiClient.get<PageResponse<CommissionSummaryEmployee>>('/v1/commission/summary/allowance', { params }),
 
+  /** 수수료명세서 상세보기 - 수당명세서(조직) 모달 */
+  getAllowanceDetail: (params: {
+    performanceMonth: string;
+    employeeCode: string;
+  }) => apiClient.get('/v1/commission/summary/allowance/detail', { params }),
+
   /** 수당명세서(사업단)_시점별 - 사원점포변경이력 기반 소속 필터 */
   getAllowancePointInTime: (params?: {
     storeCode?: string;
@@ -103,6 +109,25 @@ export const commissionApi = {
     page?: number;
     size?: number;
   }) => apiClient.get<PageResponse<CommissionDetailEmployee>>('/v1/commission/payment/detail', { params }),
+
+  /** 지급상세내역 - SP P_수수료상세검색 기반 raw rows (GROUP BY 없음, FC/OV merge 없음) */
+  getPaymentDetailRaw: (params?: {
+    storeCode?: string;
+    headquartersCode?: string;
+    branchCode?: string;
+    subBranchCode?: string;
+    centerCode?: string;
+    teamCode?: string;
+    performanceMonth?: string;
+    performanceMonthTo?: string;
+    employeeCode?: string;
+    commissionName?: string;
+    policyNumber?: string;
+    insuranceTypeCode?: string;
+    insuranceCompanyCode?: string;
+    page?: number;
+    size?: number;
+  }) => apiClient.get<any>('/v1/commission/payment/detail-raw', { params }),
 
   /** 수수료건별리스트 - 업적년월 기준 수수료 목록 */
   getPaymentList: (params?: {

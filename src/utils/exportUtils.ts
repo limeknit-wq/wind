@@ -1,5 +1,6 @@
 import * as XLSX from 'xlsx';
 import { saveAs } from 'file-saver';
+import apiClient from '../api/client';
 
 interface ExportColumn {
   key: string;
@@ -105,4 +106,27 @@ export function exportToCsv(
   const BOM = '\uFEFF';
   const csv = BOM + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
   saveAs(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `${filename}.csv`);
+}
+
+/**
+ * 서버사이드 CSV 다운로드 — axios blob 요청으로 기존 GlobalLoadingBar 자동 연동
+ * @param url API 경로 (예: '/v1/commission/payment/detail-raw/download')
+ * @param params 쿼리 파라미터
+ * @param filename 저장 파일명 (확장자 포함)
+ */
+export async function downloadFromServer(
+  url: string,
+  params: Record<string, any>,
+  filename: string,
+) {
+  const cleanParams: Record<string, string> = {};
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== null && v !== '') cleanParams[k] = String(v);
+  }
+  const res = await apiClient.get(url, {
+    params: cleanParams,
+    responseType: 'blob',
+    skipLoading: true,
+  } as any);
+  saveAs(new Blob([res.data]), filename);
 }
