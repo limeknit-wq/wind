@@ -661,45 +661,6 @@ orgStore.ts 트리 빌드 수정
 | `9_business-support/2_SealLedger.tsx` | `HR__SealLedger.md` |
 | `9_business-support/3_BUPasswordManage.tsx` | `HR__BUPasswordMgmt.md` |
 
-## 수수료 모듈 MegaNet 데이터 동기화
-
-### 수수료집계_사원_메가넷 테이블
-- MegaNet 실서버(`mega.megafn.com:4050`)에서 직접 데이터를 받아와서 저장하는 테이블
-- 기존 `수수료집계_사원` 테이블은 DB 덤프 데이터(보존), 새 테이블이 운영 기준
-- PK: `(업적일자, 사원코드)` — 기존 3개 PK(+본부코드)에서 2개로 단순화
-- 44개 컬럼 (기존 36개 + 사원명/본부명/모집고/OV 등 JOIN 결과 포함)
-- 현재 138개 월도 / 430,809건 동기화 완료 (201406~202603)
-
-### MegaNet 데이터 수신 방법
-- SAZ 파일의 요청 바디를 재사용하여 MegaNet 서버에 직접 POST
-- 요청 URL: `POST http://mega.megafn.com:4050/fsp/XMain`
-- SQL_ID: `pay:PayMasterF_s` (설계사별현황)
-- 파라미터 변경: 업적년월(6바이트 교체) + 점포코드(빈값으로 전체조회)
-- SAZ 원본: `/tmp/saz_agent_status/raw/6_c.txt`
-
-### 매달 최신화 프로세스
-1. MegaNet에 해당 월도 요청 (파라미터 교체)
-2. 응답 XML 파싱 → 컬럼별 값 추출
-3. `수수료집계_사원_메가넷` 테이블에 DELETE → INSERT
-4. 한 달치 = 1번 요청 = 4000~5000건
-
-### 서비스 전환
-- `CommissionSummaryService` → `CommissionSummaryEmployeeMegaNetRepository` 사용
-- `TransferFundStatementService` → 동일하게 전환
-- DTO: `DtoCommissionSummaryEmployee`에 메가넷 엔티티용 생성자 추가
-- 프론트 변경 불필요 (동일 API 응답 구조)
-
-### 기존 테이블과의 차이
-- 본부코드: 메가넷=실제본부(0000000036)
-- 환수수수료: 기존에만 있음 (메가넷 API에서 미제공)
-- 부가세, 기타건수, 비고: 기존에만 있으나 전부 0/빈값
-- 사원명, 본부명 등 조직명: 메가넷에만 있음 (JOIN 불필요)
-
-### 수수료상세_사원 동기화
-- 보험사별로 따로 요청해야 함 (전체조회 불가)
-- 30개 보험사 × 요청 = 한 달치 66만건
-- 가능하지만 요청 횟수 부담 → 현재 미구현
-
 ### 재직 필터: SY_마감_사원마스터 사용 (사원마스터 대신)
 - **사원마스터(덤프)는 2026.3.31 시점** → 이후 퇴직/해촉 사원이 아직 재직으로 남아있음
 - **SY_마감_사원마스터**는 월도별 스냅샷이므로 최신 월도(202604)를 사용하면 현재 재직 상태 정확

@@ -181,6 +181,30 @@ SAZ 파일(`fiddler/`, `fiddler_미흡부분/`, `fiddler_필터변경/`)에서 �
 | `pay:PaySavingF_s2` | ❌ 인라인 SQL | Pay__PaySavingF.md |  | .../0_적립금관리/수수료_지급수수료_적립금,미환수_적립금관리_필터_조직메가라이프_기준일자 20220101.saz |
 | `pay:PremiumSaupList_list_s` | ❓ 미확인 | Pay__PremiumSaupList.md | 6_certificate/2_FCIncomeReport | .../1_FC소득신고리스트/인사조직_증명서발급관리_FC소득신고리스트_필터_조직메가라이프_귀속년월 202201~202201.saz |
 
+### 수수료 — Java 구현 매핑
+
+| SP | Java 서비스 | REST Endpoint | 프론트 페이지 | 검증 상태 |
+|---|---|---|---|---|
+| `P_급여명세서조회` (수당명세서 조직) | `CommissionSummaryEmployeeQdslRepository.searchWithOrgSubquery()` | `GET /v1/commission/summary/allowance` | `5_commission/4_allowance/0_AllowanceOrg.tsx` | ✅ 구현완료 |
+| `P_수수료명세서_사원` → `P_수수료명세서_업적_씨제이라이프` (수수료명세서 상세보기) | `AllowanceDetailService.getAllowanceDetail()` | `GET /v1/commission/summary/allowance/detail` | `0_AllowanceOrg.tsx` (AllowanceDetailModal) | ✅ SP 100% 일치 검증완료 (2026-05-27) |
+| `P_수수료리스트_본인` (수당명세서 본인) | `CommissionSummaryEmployeeQdslRepository.searchByRange()` | `GET /v1/commission/summary/personal` | `5_commission/4_allowance/2_AllowancePersonal.tsx` | ✅ 구현완료 |
+| `P_수수료리스트2` (설계사별현황) | `CommissionSummaryEmployeeQdslRepository.searchWithOrgSubquery()` | `GET /v1/commission/summary` | `5_commission/4_allowance/` | ✅ 구현완료 |
+| `P_수수료리스트2_시점별` (수당명세서 사업단 시점별) | `CommissionSummaryEmployeeQdslRepository.searchPointInTime()` | `GET /v1/commission/summary/allowance/point-in-time` | `5_commission/4_allowance/3_AllowancePointInTime.tsx` | ✅ 구현완료 |
+| `P_사원지급율등록A_조회` | `PayIncomeEmployeePayRateQdslRepository` | `GET /v1/commission/regulation/employee-pay-rate` | `5_commission/5_rule/` | ✅ 구현완료 |
+| `P_사원지급율등록A_등급_조회` | `PayIncomeEmployeePayRateQdslRepository` | `GET /v1/commission/regulation/employee-pay-rate/grades` | `5_commission/5_rule/` | ✅ 구현완료 |
+
+#### `P_수수료명세서_사원` → `P_수수료명세서_업적_씨제이라이프` 상세
+
+- **호출 체인**: `P_수수료명세서_사원` → 본부코드=0000000010(메가라이프) → `P_수수료명세서_업적_씨제이라이프` 분기
+- **Java 구현**: `AllowanceDetailService.getAllowanceDetail(performanceMonth, employeeCode)`
+- **사용 테이블**: `Pay_지급수수료_수수료상세_사원` (QueryDSL), `수수료집계_사원` (QueryDSL), `SY_마감_사원마스터` (캐시)
+- **핵심 로직**:
+  - `상품보종` 컬럼: 빈값 → FC 보험사 테이블, `'시상(현금)'` → 기타수수료(시상금)
+  - ISR207 자동차 제외 안함 (씨제이라이프 SP는 제외하지 않음 — 표준 SP와 차이)
+  - FC/OV/기타 3섹션 + 최종지급액산출(과표, 세금, 미환수, 적립금, 실지급액)
+- **검증 결과** (M430018, 202601):
+  - FC합계=3,311,869 / OV합계=386,729 / 기타합계=1,977,329 / 실지급액=7,120,587 — SP와 100% 일치
+
 ### 수수료 — 인라인 SQL 상세
 
 - **`2.mega/pay:PayEtcDeductIncome_MegaNet_s`**: 인라인 SQL — 예외처리(기타지급,공제) 메가넷 데이터 조회
@@ -276,6 +300,161 @@ SAZ 파일(`fiddler/`, `fiddler_미흡부분/`, `fiddler_필터변경/`)에서 �
 | `community:BO_BOARD_IS_READ_02` | `P_BO_BoardList_읽기등록` |  | 게시판 | fiddler/7_자동차/6_자동차_공지사항_필터_검색필드 드롭박스_검색어 검색창/6_자동차_공지사항_필터_검색필드 드롭박스_검색어 검색창.saz |
 | `community:Bo_BoardList_s` | ❓ 미확인 | Community__Bo_BoardList.md |  | fiddler/7_자동차/6_자동차_공지사항_필터_검색필드 드롭박스_검색어 검색창/6_자동차_공지사항_필터_검색필드 드롭박스_검색어 검색창.saz |
 | `community:BoardList_01_s` | `P_BO_BoardList_읽기등록` | Community__Bo_BoardList_Person.md | 게시판 | fiddler/6_준법감시/0_준법게시판/0_준법게시판/0_준법경영게시판/준법감시_준법게시판_준법게시판_준법경영게시판.saz |
+
+---
+
+## 수수료 파이프라인: 수수료계약업로드 → 집계 → 지급상세내역 다운 (2026-05-27 분석)
+
+### XPLATFORM SQL_ID → SP 매핑 (집계 버튼)
+
+| XPLATFORM SQL_ID | 실제 SP | 화면 (xfdl) | 버튼 | SAZ 검증 |
+|---|---|---|---|---|
+| `pay:FPInComeCalcPgm_iu` | `P_지급수수료계산_통합` | `PayEtcDeductIncome_MegaNet.xfdl` (예외처리[수입_지급]) | btn_05 (지급수수료 집계) | 파라미터 매칭 확인 |
+
+**참고**: `pay:FPInComeCalcPgm_iu`라는 SP는 DB에 존재하지 않음. XPLATFORM WAS 내부 XML 매핑으로 `P_지급수수료계산_통합`에 라우팅됨. 파라미터 시그니처(업적년월→@마감일자, 점포코드→@본부코드, 등록사원코드→@등록자)로 확인.
+
+**SAZ 검증 파일**:
+```
+fiddler/4_수수료/2_지급수수료/2_예외처리(기타지급,공제)/0_예외처리[수입_지급]/
+├── 수수료_지급수수료_예외처리(기타지급 공제)_예외처리(수입_지급)_수수료집계버튼.saz  ← 집계 버튼
+└── 수수료_예외처리(...).saz  ← 조회
+```
+
+### Phase 1: 수수료계약업로드 (Upload)
+
+**SP**: `P_수수료계약_Upload_수입` (163줄)
+
+| 본부코드 | 사업단 | WRITE 테이블 |
+|---|---|---|
+| `0000000003` | 메가리치 | `수수료계약업로드_수입_메가리치` |
+| `0000004683` | 메가에프 | `수수료계약업로드_수입_메가에프` |
+| 기타 | 나머지 | `수수료계약업로드_수입` |
+
+### Phase 2: 집계 — P_지급수수료계산_통합 (536줄)
+
+**파라미터**: `@마감일자 VARCHAR(8)`, `@본부코드 VARCHAR(10)`, `@등록자 VARCHAR(10)`, `@작업구분 VARCHAR(10)` (기본 '')
+
+#### 메가라이프(0000000010) 하위 SP 호출 체인
+```
+P_지급수수료계산_통합
+├── P_SY_대량작업이력생성 'i'              ← 작업 시작 로그
+├── P_Pay_증권번호별수수료집계             ← 증권번호별 수수료 데이터 집계 (1466줄)
+├── P_수수료상세_사원_CJLIFE              ← 수수료상세 계산 (622줄, 수수료계약업로드_수입 읽음!)
+├── P_수수료상세_기유지지급액업로드_MCB    ← 기유지 업로드 데이터 반영 (218줄)
+├── P_수수료집계_사원_백분율방식           ← 최종 집계: 적립금, 미환수, 세금 계산 (380줄)
+├── UPDATE 수수료상세_사원                 ← 계약자명/계약일자/상품명 보정
+└── P_SY_대량작업이력생성 'e'              ← 작업 종료 로그
+```
+
+#### 사업단별 하위 SP 분기
+
+| 본부코드 | 사업단 | 상세SP | 집계SP |
+|---|---|---|---|
+| `0000000012` | 메가웰스 | P_수수료상세_사원_아이팜스 | P_수수료집계_사원_아이팜스 |
+| `0000000010` | 메가라이프 | P_수수료상세_사원_CJLIFE | P_수수료집계_사원_백분율방식 |
+| `0000000006` | 메가금융서비스 | P_수수료상세_사원_메가부산 | P_수수료집계_사원_백분율방식 |
+| `0000000767` | 솔로몬 | P_수수료상세_사원_표준공통 | P_수수료집계_사원_표준공통 |
+| `0000000008` | 미래라이프 | P_수수료상세_사원_미래라이프 + 관리자 + 수입방식 | P_수수료집계_사원_미래라이프 |
+| `0000000003` | 메가리치 | P_수수료상세_사원_메가리치_NEW | P_수수료집계_사원_메가리치_NEW |
+| `0000004683` | 메가에프 | P_수수료상세_사원_메가에프 + 성과 | P_수수료집계_사원_메가에프 |
+| `0000000004` | 메가밸류 | P_수수료상세_사원_표준공통_메가밸류 | P_수수료집계_사원_표준공통_메가밸류 |
+| `0000000013` | 우리나라 | P_수수료상세_사원_표준공통_우리나라 | P_수수료집계_사원_표준공통_우리나라 |
+| 표준 10개 | 더존인스,메가라펫,메가본사 등 | P_수수료상세_사원_표준공통 | P_수수료집계_사원_표준공통 |
+| `0000000835` | 메가엔에스아이 | P_수수료상세_사원_표준공통 | P_수수료집계_사원_표준공통 |
+
+#### 하위 SP별 WRITE 대상 (메가라이프 기준)
+
+**P_Pay_증권번호별수수료집계** (1466줄):
+| 테이블 | 작업 | 라인 |
+|---|---|---|
+| `Pay_증권번호별수수료` | DELETE+INSERT | L1301,L1303,L1306,L1419,L1422 |
+| `증번관리_NEW` | DELETE+INSERT | L1209,L1211,L1241,L1253,L1274 |
+| `Pay_수수료_예외처리2` | DELETE+INSERT | L1366,L1392,L1401 |
+| `수수료지급집계이력` | INSERT | L92,L1342,L1359,L1457 (로그) |
+
+**P_수수료상세_사원_CJLIFE** (622줄):
+| 테이블 | 작업 | 라인 | 비고 |
+|---|---|---|---|
+| `수수료계약업로드_수입` | UPDATE | L149,L158 | 조직정보 보정 |
+| `수수료상세_사원` | DELETE+INSERT | L567,L569,L590 | **핵심 중간 결과** |
+| ↑ READ: `수수료계약업로드_수입` | | L188 | 업로드 데이터를 읽는 지점 |
+
+**P_수수료상세_기유지지급액업로드_MCB** (218줄):
+| 테이블 | 작업 | 라인 |
+|---|---|---|
+| `수수료기유지지급액업로드` | UPDATE | L22,L28 (처리여부 플래그) |
+| `수수료상세_사원` | INSERT | L104,L135,L162,L189 |
+
+**P_수수료집계_사원_백분율방식** (380줄):
+| 테이블 | 작업 | 라인 |
+|---|---|---|
+| `수수료적립` | DELETE+INSERT | L260,L263 |
+| `미환수마스터` | DELETE+INSERT | L304,L317 |
+| `수수료집계_사원` | DELETE+INSERT | L345,L348 |
+
+**P_지급수수료계산_통합 직접**:
+| 테이블 | 작업 | 라인 | 조건 |
+|---|---|---|---|
+| `수수료상세_사원` | UPDATE | L482,L499,L514 | 메가리치/메가에프 제외 |
+| `SY_대량작업이력` | INSERT+UPDATE | L83,L532 | via P_SY_대량작업이력생성 |
+
+### Phase 3: 지급상세내역 다운 (Download)
+
+**READ ONLY** — `수수료상세_사원` 테이블에서 조회
+
+### WRITE 테이블 전체 요약
+
+**핵심 (테스트 Entity 필수)**:
+| # | DB 테이블 | Java Entity | 모듈 | SP 작업 |
+|---|---|---|---|---|
+| 1 | `수수료계약업로드_수입` | `CommissionContractUploadSO` | module-5 | INSERT(업로드) + UPDATE(CJLIFE) |
+| 2 | `수수료상세_사원` | `CommissionDetailEmployee` | module-5 | DELETE+INSERT(CJLIFE,MCB) + UPDATE(통합) |
+| 3 | `수수료집계_사원` | `CommissionSummaryEmployee` | module-5 | DELETE+INSERT(백분율방식) |
+| 4 | `Pay_증권번호별수수료` | `PayPolicyNumberCommission` | module-5 | DELETE+INSERT(증권번호별집계) |
+| 5 | `수수료적립` | `CommissionAccumulation` | module-5 | DELETE+INSERT(백분율방식) |
+| 6 | `미환수마스터` | `UnrecoveredMaster` | module-5 | DELETE+INSERT(백분율방식) |
+| 7 | `수수료기유지지급액업로드` | `CommissionGMaintenancePaymentOUpload` | module-5 | UPDATE(MCB) |
+
+**보조 (선택적)**:
+| # | DB 테이블 | Java Entity | 모듈 | SP 작업 |
+|---|---|---|---|---|
+| 8 | `증번관리_NEW` | `CollectionNumberManagementNew` | module-3 | DELETE+INSERT(증권번호별집계) |
+| 9 | `Pay_수수료_예외처리2` | `PayCommissionException2` | module-5 | DELETE+INSERT(증권번호별집계) |
+| 10 | `수수료지급집계이력` | `CommissionPaymentSummaryHistory` | module-5 | INSERT(로그) |
+| 11 | `SY_대량작업이력` | `SyDRJOHistory` | module-9 | INSERT+UPDATE(로그) |
+
+### P_총지급수수료집계_사원 (별도 프로세스, 703줄)
+
+PayTotalCalcPgm.xfdl에서 호출. `pay:FPInComeCalcPgm_iu`와는 **별도 프로세스**. EXEC 0건 (하위 SP 호출 없음).
+
+| 테이블 | 작업 | 라인 |
+|---|---|---|
+| `수수료집계_사원` | DELETE+INSERT | L681,L684-697 |
+| `Pay_미환수마스터` | DELETE+INSERT | L537,L541-543 |
+| `Pay_미환수상세` | DELETE+INSERT | L538,L547-564 |
+| `경리_외부채권압류관리` | UPDATE(reset)+UPDATE(set) | L575-584,L644-654 |
+| `경리_외부채권압류관리_상세` | DELETE+INSERT | L660,L663-671 |
+
+### 관련 SP 파일 위치
+
+```
+docs/stored_procedures/procedures/
+├── P_총지급수수료집계_사원.sql              (703줄)
+├── P_수수료계약_Upload_수입.sql             (163줄)
+├── P_수수료상세_사원_CJLIFE.sql             (622줄)
+├── P_지급수수료_수수료합계_저장.sql          (206줄)
+├── P_수입수수료인사예외처리_Excel.sql        (86줄)
+├── P_수수료기유지금액Upload_표준.sql         (160줄)
+
+DB에만 존재 (docs에 파일 없음):
+├── P_지급수수료계산_통합                    (536줄)
+├── P_Pay_증권번호별수수료집계               (1466줄)
+├── P_수수료상세_기유지지급액업로드_MCB       (218줄)
+├── P_수수료집계_사원_백분율방식              (380줄)
+└── P_SY_대량작업이력생성                    (56줄)
+```
+
+---
 
 ## 공통 SQL_ID
 

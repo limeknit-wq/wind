@@ -538,6 +538,167 @@ public class CommissionPaymentService {
         }
     }
 
+    // ══════════════════════════════════════════════════════
+    // 지급상세내역 (non-표준) — SP P_수수료상세검색
+    // ══════════════════════════════════════════════════════
+
+    /**
+     * 지급상세내역 — SP P_수수료상세검색 기준 raw rows
+     * <p>
+     * P_수수료상세검색_표준과의 차이:
+     * 1) GROUP BY 없음 — 개별 행 그대로
+     * 2) FC/OV merge 없음 — 관리자 행도 별도 행
+     * 3) 수수료구분 제외 없음 (예외처리/시책 포함)
+     * 4) 기타 사업단 수수료명 리네임 (유지수수료→계약관리수수료, 초회수수료→모집수수료)
+     */
+    public Map<String, Object> findPaymentDetailRawResponse(
+            String performanceMonth, String performanceMonthTo,
+            String storeCode,
+            String headquartersCode, String branchCode,
+            String subBranchCode, String centerCode, String teamCode,
+            String employeeCode, String commissionName, String policyNumber,
+            String insuranceTypeCode, String insuranceCompanyCode,
+            int page, int size) {
+
+        Map<String, Object> response = new LinkedHashMap<>();
+        try {
+            long t0 = System.currentTimeMillis();
+
+            if (!StringUtils.hasText(performanceMonth)) {
+                response.put("result", true);
+                response.put("message", "업적년월을 입력하세요");
+                response.put("content", List.of());
+                response.put("totalElements", 0);
+                return response;
+            }
+
+            String effMonthTo = StringUtils.hasText(performanceMonthTo) ? performanceMonthTo : null;
+
+            List<CommissionDetailEmployee> all = commissionDetailEmployeeRepository.searchRaw(
+                    performanceMonth, effMonthTo,
+                    StringUtils.hasText(storeCode) ? storeCode : null,
+                    StringUtils.hasText(headquartersCode) ? headquartersCode : null,
+                    StringUtils.hasText(branchCode) ? branchCode : null,
+                    StringUtils.hasText(subBranchCode) ? subBranchCode : null,
+                    StringUtils.hasText(centerCode) ? centerCode : null,
+                    StringUtils.hasText(teamCode) ? teamCode : null,
+                    StringUtils.hasText(employeeCode) ? employeeCode : null,
+                    StringUtils.hasText(commissionName) ? commissionName : null,
+                    StringUtils.hasText(policyNumber) ? policyNumber : null,
+                    StringUtils.hasText(insuranceTypeCode) ? insuranceTypeCode : null,
+                    StringUtils.hasText(insuranceCompanyCode) ? insuranceCompanyCode : null);
+
+            long t1 = System.currentTimeMillis();
+            log.info("[PERF-DETAIL-RAW] DB조회: {}ms, {}건", t1 - t0, all.size());
+
+            // SP: 기타 사업단(메가리치/메가에프 외) 수수료명 리네임
+            // 메가리치=0000000003, 메가에프=0000004683
+            // 기타: 유지수수료→계약관리수수료, 초회수수료→모집수수료
+            boolean isMegaRich = "0000000003".equals(storeCode);
+            boolean isMegaF = "0000004683".equals(storeCode);
+            boolean isOther = !isMegaRich && !isMegaF && StringUtils.hasText(storeCode);
+
+            // enrichment — cache 기반 사원명/조직명/보험사명
+            var empMap = closingDataCacheService.getEmployeeMap();
+            var insurerNameMap = closingDataCacheService.getInsurerNameMap();
+
+            List<Map<String, Object>> rows = new ArrayList<>(all.size());
+            for (CommissionDetailEmployee e : all) {
+                Map<String, Object> row = new LinkedHashMap<>();
+                row.put("performanceMonth", e.getPerformanceMonth());
+                // paymentMonth = 업적년월 다음달 (SP: @지급월자 = 업적년월 + 1개월)
+                row.put("paymentMonth", computePaymentMonth(e.getPerformanceMonth()));
+                row.put("employeeCode", e.getEmployeeCode());
+
+                // 사원명/조직명 enrichment
+                SyClosingEmployeeMaster emp = empMap.get(e.getEmployeeCode());
+                row.put("employeeName", emp != null ? emp.getEmployeeName() : "");
+                row.put("headquartersCode", e.getHeadquartersCode());
+                row.put("headquartersName", emp != null ? emp.getBusinessUnitName() : "");
+                row.put("branchCode", e.getBranchCode());
+                row.put("branchName", emp != null ? emp.getHeadquartersName() : "");
+                row.put("subBranchCode", e.getSubBranchCode());
+                row.put("subBranchName", emp != null ? emp.getSubBranchName() : "");
+                row.put("centerCode", e.getCenterCode());
+                row.put("centerName", emp != null ? emp.getName() : "");
+                row.put("teamCode", e.getTeamCode());
+                row.put("teamName", emp != null ? emp.getTeamName() : "");
+
+                // 보험사명 enrichment
+                String pc = e.getPartnerCompany();
+                row.put("partnerCompany", pc != null ? insurerNameMap.getOrDefault(pc, pc) : "");
+
+                // 수수료명 — 기타 사업단 리네임
+                String commName = e.getCommissionName();
+                if (isOther && commName != null) {
+                    if ("유지수수료".equals(commName)) commName = "계약관리수수료";
+                    else if ("초회수수료".equals(commName)) commName = "모집수수료";
+                }
+                row.put("commissionName", commName);
+
+                row.put("policyNumber", e.getPolicyNumber());
+                row.put("productName", e.getProductName());
+                row.put("installment", e.getInstallment());
+
+                // 수금사원 enrichment
+                String collEmpCode = e.getCollectionEmployeeCode();
+                row.put("collectionEmployeeCode", collEmpCode);
+                SyClosingEmployeeMaster collEmp = (collEmpCode != null && !collEmpCode.isEmpty())
+                        ? empMap.get(collEmpCode) : null;
+                row.put("collectionEmployeeName", collEmp != null ? collEmp.getEmployeeName() : "");
+
+                // 추가 필드 (SP 반환 컬럼)
+                row.put("commissionType", e.getCommissionType());
+                row.put("paymentType", e.getPaymentType());
+                row.put("paidPremium", e.getPaidPremium());
+                row.put("convertedPremium", e.getConvertedPremium());
+                row.put("paymentRate", e.getPaymentRate());
+                row.put("paymentAmount", e.getPaymentAmount());
+                row.put("contractDate", e.getContractDate());
+                row.put("contractStatus", e.getContractStatus());
+                row.put("productCategory", e.getProductCategory());
+                row.put("paymentMethod", e.getPaymentMethod());
+                row.put("contractor", e.getContractor());
+
+                rows.add(row);
+            }
+
+            long t2 = System.currentTimeMillis();
+            log.info("[PERF-DETAIL-RAW] enrichment: {}ms, 최종 {}건", t2 - t1, rows.size());
+
+            // 페이지네이션
+            int totalElements = rows.size();
+            int fromIndex = Math.min(page * size, totalElements);
+            int toIndex = Math.min(fromIndex + size, totalElements);
+
+            response.put("result", true);
+            response.put("message", "조회 성공");
+            response.put("content", rows.subList(fromIndex, toIndex));
+            response.put("totalElements", totalElements);
+        } catch (Exception e) {
+            log.error("지급상세내역(raw) 조회 실패", e);
+            response.put("result", false);
+            response.put("message", e.getMessage());
+            response.put("content", List.of());
+            response.put("totalElements", 0);
+        }
+        return response;
+    }
+
+    /** 업적년월(YYYYMM) → 지급월자(다음달 YYYYMM) */
+    private String computePaymentMonth(String performanceMonth) {
+        if (performanceMonth == null || performanceMonth.length() < 6) return performanceMonth;
+        try {
+            int y = Integer.parseInt(performanceMonth.substring(0, 4));
+            int m = Integer.parseInt(performanceMonth.substring(4, 6));
+            m++;
+            if (m > 12) { m = 1; y++; }
+            return String.format("%04d%02d", y, m);
+        } catch (NumberFormatException e) {
+            return performanceMonth;
+        }
+    }
+
     // ═══════════════════════════════════════════════════
     // 수수료건별리스트 (표준 + 수금조직)
     // SP: P_Pay_증권번호별수수료 / P_Pay_증권번호별수수료_표준_조직

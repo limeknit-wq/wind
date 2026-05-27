@@ -2,6 +2,7 @@ package com.appdoggaebi.megaliferootback.commission.repository;
 
 import com.appdoggaebi.megaliferootback.commission.domain.entity.*;
 import com.querydsl.jpa.impl.JPAQueryFactory;
+import jakarta.persistence.EntityManager;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -25,9 +26,9 @@ public class PayIncomeEmployeePayRateQdslRepository {
             "수수료등급", "유지등급", "일반등급", "자동차등급", "적립등급"
     );
 
-    public PayIncomeEmployeePayRateQdslRepository(JdbcTemplate jdbcTemplate, JPAQueryFactory queryFactory) {
+    public PayIncomeEmployeePayRateQdslRepository(JdbcTemplate jdbcTemplate, EntityManager em) {
         this.jdbcTemplate = jdbcTemplate;
-        this.queryFactory = queryFactory;
+        this.queryFactory = new JPAQueryFactory(em);
     }
 
     /**

@@ -13,6 +13,12 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.io.OutputStreamWriter;
+import java.io.PrintWriter;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 @RestController
@@ -29,6 +35,7 @@ public class CommissionController {
     private final UnrecoveredService unrecoveredService;
     private final TransferFundStatementService transferFundStatementService;
     private final PayBusinessSDDeclarationService payBusinessSDDeclarationService;
+    private final AllowanceDetailService allowanceDetailService;
     private final TransferFundSummaryQdslRepository transferFundSummaryRepository;
     private final PayExceptionProcessingPaymentQdslRepository paymentRepository;
     private final PayCommissionException2QdslRepository commissionException2Repository;
@@ -213,6 +220,110 @@ public class CommissionController {
                 excludeRetired, page, size);
     }
 
+    // 지급상세내역 → 1_payment/6_Detail
+    // SP P_수수료상세검색: GROUP BY 없이 raw rows, FC/OV merge 없음
+    @GetMapping("/payment/detail-raw")
+    public Map<String, Object> getPaymentDetailRaw(
+            @RequestParam(required = false) String performanceMonth,
+            @RequestParam(required = false) String performanceMonthTo,
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String headquartersCode,
+            @RequestParam(required = false) String branchCode,
+            @RequestParam(required = false) String subBranchCode,
+            @RequestParam(required = false) String centerCode,
+            @RequestParam(required = false) String teamCode,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String commissionName,
+            @RequestParam(required = false) String policyNumber,
+            @RequestParam(required = false) String insuranceTypeCode,
+            @RequestParam(required = false) String insuranceCompanyCode,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "999999") int size) {
+        return commissionPaymentService.findPaymentDetailRawResponse(
+                performanceMonth, performanceMonthTo, storeCode,
+                headquartersCode, branchCode, subBranchCode, centerCode, teamCode,
+                employeeCode, commissionName, policyNumber,
+                insuranceTypeCode, insuranceCompanyCode, page, size);
+    }
+
+    // 지급상세내역 CSV 다운로드 (서버사이드 스트리밍)
+    @GetMapping("/payment/detail-raw/download")
+    public void downloadPaymentDetailRaw(
+            @RequestParam(required = false) String performanceMonth,
+            @RequestParam(required = false) String performanceMonthTo,
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String headquartersCode,
+            @RequestParam(required = false) String branchCode,
+            @RequestParam(required = false) String subBranchCode,
+            @RequestParam(required = false) String centerCode,
+            @RequestParam(required = false) String teamCode,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String commissionName,
+            @RequestParam(required = false) String policyNumber,
+            @RequestParam(required = false) String insuranceTypeCode,
+            @RequestParam(required = false) String insuranceCompanyCode,
+            @RequestParam(defaultValue = "csv") String format,
+            HttpServletResponse response) throws IOException {
+
+        String filename = "지급상세내역.csv";
+        response.setContentType("text/csv; charset=UTF-8");
+        response.setHeader("Content-Disposition",
+                "attachment; filename=\"" + URLEncoder.encode(filename, StandardCharsets.UTF_8) + "\"");
+
+        Map<String, Object> result = commissionPaymentService.findPaymentDetailRawResponse(
+                performanceMonth, performanceMonthTo, storeCode,
+                headquartersCode, branchCode, subBranchCode, centerCode, teamCode,
+                employeeCode, commissionName, policyNumber,
+                insuranceTypeCode, insuranceCompanyCode, 0, 999999);
+
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> rows = (List<Map<String, Object>>) result.get("content");
+
+        try (PrintWriter writer = new PrintWriter(
+                new OutputStreamWriter(response.getOutputStream(), StandardCharsets.UTF_8))) {
+            // BOM for Excel UTF-8
+            writer.write('\uFEFF');
+
+            // header
+            String[] headers = {"업적월자","지급월자","사원코드","사원명",
+                    "본부코드","본부명","지사코드","지사명","지점코드","지점명",
+                    "센터(팀)코드","센터(팀)명","팀코드","팀명",
+                    "보험사명","수수료명","증권번호","상품명","회차",
+                    "수금사원코드","수금사원명",
+                    "수수료구분","지급구분","납입보험료","환산보험료",
+                    "지급율","지급액","계약일자","계약상태","납입방법","계약자"};
+            String[] keys = {"performanceMonth","paymentMonth","employeeCode","employeeName",
+                    "headquartersCode","headquartersName","branchCode","branchName",
+                    "subBranchCode","subBranchName","centerCode","centerName",
+                    "teamCode","teamName",
+                    "partnerCompany","commissionName","policyNumber","productName","installment",
+                    "collectionEmployeeCode","collectionEmployeeName",
+                    "commissionType","paymentType","paidPremium","convertedPremium",
+                    "paymentRate","paymentAmount","contractDate","contractStatus",
+                    "paymentMethod","contractor"};
+
+            writer.println(String.join(",", headers));
+
+            for (Map<String, Object> row : rows) {
+                StringBuilder sb = new StringBuilder();
+                for (int i = 0; i < keys.length; i++) {
+                    if (i > 0) sb.append(',');
+                    Object val = row.get(keys[i]);
+                    String s = val != null ? val.toString() : "";
+                    // CSV escape: 쉼표, 따옴표, 줄바꿈이 있으면 따옴표로 감싸기
+                    if (s.contains(",") || s.contains("\"") || s.contains("\n")) {
+                        sb.append('"').append(s.replace("\"", "\"\"")).append('"');
+                    } else {
+                        sb.append(s);
+                    }
+                }
+                writer.println(sb);
+            }
+
+            writer.flush();
+        }
+    }
+
     // 설계사별현황 → 1_payment/3_AgentStatus
     @GetMapping("/summary")
     public ResponseCommissionSummaryEmployeePage getCommissionSummary(
@@ -392,6 +503,14 @@ public class CommissionController {
         return commissionSummaryService.findAllowancePointInTimeResponse(
                 performanceMonth, storeCode, employeeCode,
                 "Y".equals(activeOnly), page, size);
+    }
+
+    // 수수료명세서 상세보기 → 4_allowance/0_AllowanceOrg 모달
+    @GetMapping("/summary/allowance/detail")
+    public Map<String, Object> getAllowanceDetail(
+            @RequestParam String performanceMonth,
+            @RequestParam String employeeCode) {
+        return allowanceDetailService.getAllowanceDetail(performanceMonth, employeeCode);
     }
 
     // 수당명세서(본인) → 4_allowance/1_AllowancePersonal
