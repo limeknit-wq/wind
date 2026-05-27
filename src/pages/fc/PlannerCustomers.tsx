@@ -825,14 +825,15 @@ export default function PlannerCustomers() {
           <table className="fcc-table">
             <colgroup>
               <col style={{ width: '9%' }} />
-              <col style={{ width: '12%' }} />
-              <col style={{ width: '12%' }} />
-              <col style={{ width: '9%' }} />
-              <col style={{ width: '20%' }} />
-              <col style={{ width: '9%' }} />
-              <col style={{ width: '7%' }} />
-              <col style={{ width: '7%' }} />
               <col style={{ width: '11%' }} />
+              <col style={{ width: '11%' }} />
+              <col style={{ width: '9%' }} />
+              <col style={{ width: '8%' }} />
+              <col style={{ width: '15%' }} />
+              <col style={{ width: '9%' }} />
+              <col style={{ width: '7%' }} />
+              <col style={{ width: '7%' }} />
+              <col style={{ width: '10%' }} />
               <col style={{ width: '4%' }} />
             </colgroup>
             <thead>
@@ -841,6 +842,7 @@ export default function PlannerCustomers() {
                 <th className="fcc-th">태그</th>
                 <th className="fcc-th">등록일</th>
                 <th className="fcc-th">연락처</th>
+                <th className="fcc-th">지역</th>
                 <th className="fcc-th">주소</th>
                 <th className="fcc-th">DB 유형</th>
                 <th className="fcc-th">상태</th>
@@ -852,7 +854,7 @@ export default function PlannerCustomers() {
             <tbody>
               {!loading && customers.length === 0 && (
                 <tr>
-                  <td colSpan={10} className="fcc-td" style={{ textAlign: 'center', padding: 48, color: 'var(--text-muted)' }}>
+                  <td colSpan={11} className="fcc-td" style={{ textAlign: 'center', padding: 48, color: 'var(--text-muted)' }}>
                     조회된 고객이 없습니다.
                   </td>
                 </tr>
@@ -879,8 +881,11 @@ export default function PlannerCustomers() {
                   </td>
                   <td className="fcc-td fcc-td--mono">{customer.registeredAt}</td>
                   <td className="fcc-td fcc-td--mono">{customer.phone}</td>
+                  <td className="fcc-td" title={customer.region ?? ''}>
+                    {customer.region || '-'}
+                  </td>
                   <td className="fcc-td fcc-td--address" title={customer.address}>
-                    {customer.address}
+                    {customer.address || '-'}
                   </td>
                   <td className="fcc-td fcc-td--dbtype">{customer.dbTypeLabel}</td>
                   <td className="fcc-td">

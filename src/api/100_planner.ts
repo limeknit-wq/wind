@@ -19,6 +19,7 @@ import type {
   PlannerPaymentStatus,
   PlannerPointBalance,
   PlannerPointLedgerItem,
+  PlannerPointLedgerType,
   PlannerNewsListItem,
   PlannerProfile,
   PlannerProfileUpdateRequest,
@@ -171,6 +172,13 @@ export const plannerApi = {
         params: { orderId, ...(code ? { code } : {}), ...(message ? { message } : {}) },
       }),
 
+    /**
+     * 결제 흔적 삭제 — 사용자가 토스 결제창을 결제 전에 닫은 케이스(READY + paymentKey NULL).
+     * 토스에 기록 없는 사전 취소이므로 DB에서 영구 삭제. 멱등.
+     */
+    abandon: (orderId: string) =>
+      apiClient.delete<null>(`/v1/fc/payments/${orderId}/abandon`, { skipLoading: true } as any),
+
     /** 결제 취소 (전체/부분). 가상계좌는 refundReceiveAccount 필수. */
     cancel: (orderId: string, body: PlannerPaymentCancelRequest) =>
       apiClient.post<PlannerPaymentDetail>(`/v1/fc/payments/${orderId}/cancel`, body),
@@ -188,13 +196,24 @@ export const plannerApi = {
     }) => apiClient.get<PageResponse<PlannerPaymentListItem>>('/v1/fc/payments', { params }),
   },
 
+  // ── DB 스토어 (root-common-back 풀 프록시) ──
+  dbstore: {
+    /**
+     * 잔여 카운트 — 결제 진입/지역 변경 시 호출.
+     * productSlug: charge/megacare/daiku/refund/fingerprint
+     * regionGroup: ALL/SUDOGWON/CHUNGCHEONG/YEONGNAM/HONAM/GANGWON_JEJU
+     */
+    stockCount: (params: { productSlug: string; regionGroup?: string }) =>
+      apiClient.get<{ count: number }>('/v1/fc/dbstore/stock-count', { params, skipLoading: true } as any),
+  },
+
   // ── 포인트 ──
   points: {
     /** 현재 잔액. */
     getBalance: () => apiClient.get<PlannerPointBalance>('/v1/fc/points/balance'),
 
-    /** 거래 이력 (페이지네이션, 최신순). */
-    getLedger: (params?: { page?: number; size?: number }) =>
+    /** 거래 이력 (페이지네이션, 최신순). type 옵션: CHARGE/USE/REFUND/EXPIRE/ADJUST. */
+    getLedger: (params?: { type?: PlannerPointLedgerType; page?: number; size?: number }) =>
       apiClient.get<PageResponse<PlannerPointLedgerItem>>('/v1/fc/points/ledger', { params }),
   },
 

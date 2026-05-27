@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { plannerApi } from '../../api/100_planner';
 import { useAuth } from '../../contexts/AuthContext';
-import type { PlannerPaymentDetail } from '../../types';
+import type { PlannerPaymentDetail, PlannerProfile } from '../../types';
 import { PlannerTopBar } from '../../components/fc';
 
 /**
@@ -53,6 +53,19 @@ function bankName(code: string | null | undefined): string {
   return BANK_LABELS[code] || `은행코드 ${code}`;
 }
 
+/** 백엔드의 휴대폰(숫자만) → "010-XXXX-XXXX". 빈값이면 '-'. */
+function formatPhone(raw: string | null | undefined): string {
+  if (!raw) return '-';
+  const d = raw.replace(/\D/g, '');
+  if (d.length === 11) return `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}`;
+  if (d.length === 10) return `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`;
+  return raw;
+}
+
+function displayOrDash(v: string | null | undefined): string {
+  return v && v.trim() ? v : '-';
+}
+
 export default function PlannerPaymentComplete() {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -61,8 +74,16 @@ export default function PlannerPaymentComplete() {
   const isTest = params.get('test') === '1';
   const testAmount = Number(params.get('amount')) || 0;
   const [payment, setPayment] = useState<PlannerPaymentDetail | null>(null);
+  const [profile, setProfile] = useState<PlannerProfile | null>(null);
   const [loading, setLoading] = useState(!isTest);
   const [error, setError] = useState<string | null>(null);
+
+  // 본인 프로필 1회 조회 — 휴대폰/이메일 표시용
+  useEffect(() => {
+    plannerApi.profile.get()
+      .then((res) => setProfile(res.data))
+      .catch(() => setProfile(null));
+  }, []);
 
   useEffect(() => {
     if (isTest) {
@@ -129,6 +150,7 @@ export default function PlannerPaymentComplete() {
   }
 
   const isVirtual = payment.status === 'WAITING_FOR_DEPOSIT' && payment.virtualAccount;
+  const isDbPurchase = payment.purpose === 'DB_PURCHASE';
   const methodLabel = METHOD_LABELS[payment.method ?? ''] || payment.method || '';
   const paidAmount = payment.approvedAmount ?? payment.requestedAmount;
 
@@ -146,7 +168,11 @@ export default function PlannerPaymentComplete() {
               {isVirtual ? <ClockIcon /> : <CheckCircleIcon />}
             </div>
             <h2 className="fcpay-complete-msg">
-              {isVirtual ? '입금 대기 중입니다.' : '결제가 정상적으로 완료되었습니다.'}
+              {isVirtual
+                ? '입금 대기 중입니다.'
+                : isDbPurchase && payment.quantity
+                  ? `구매한 ${payment.quantity}건이 내 고객 목록에 추가되었습니다.`
+                  : '결제가 정상적으로 완료되었습니다.'}
             </h2>
 
             <div className="fcpay-complete-divider" />
@@ -166,11 +192,11 @@ export default function PlannerPaymentComplete() {
               </div>
               <div className="fcpay-info-item">
                 <span className="fcpay-info-label">휴대폰번호</span>
-                <span className="fcpay-info-value">010-1238-7856</span>
+                <span className="fcpay-info-value">{formatPhone(profile?.phone)}</span>
               </div>
               <div className="fcpay-info-item">
                 <span className="fcpay-info-label">이메일</span>
-                <span className="fcpay-info-value">sarakim@megalife.co.kr</span>
+                <span className="fcpay-info-value">{displayOrDash(profile?.email)}</span>
               </div>
               <div className="fcpay-info-item">
                 <span className="fcpay-info-label">결제 정보</span>
@@ -184,9 +210,15 @@ export default function PlannerPaymentComplete() {
               <button className="fcpay-btn fcpay-btn--ghost" onClick={() => navigate('/planner/settings', { state: { tab: '결제 및 자산 관리' } })}>
                 구매 내역 보기
               </button>
-              <button className="fcpay-btn fcpay-btn--primary" onClick={() => navigate('/planner/db-store')}>
-                DB 스토어 가기
-              </button>
+              {isDbPurchase ? (
+                <button className="fcpay-btn fcpay-btn--primary" onClick={() => navigate('/planner/customers')}>
+                  고객 목록 보기
+                </button>
+              ) : (
+                <button className="fcpay-btn fcpay-btn--primary" onClick={() => navigate('/planner/db-store')}>
+                  DB 스토어 가기
+                </button>
+              )}
             </div>
           </div>
         </div>

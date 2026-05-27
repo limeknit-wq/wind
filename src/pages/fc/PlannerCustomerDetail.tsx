@@ -540,9 +540,15 @@ export default function PlannerCustomerDetail() {
                 <div className="fcc-modal-kv-input fcc-modal-kv-input--filled">{customer.occupation ?? '-'}</div>
               </div>
               <div className="fcc-modal-kv-row">
+                <div className="fcc-modal-kv-label">지역</div>
+                <div className="fcc-modal-kv-input fcc-modal-kv-input--filled">
+                  {customer.region || '-'}
+                </div>
+              </div>
+              <div className="fcc-modal-kv-row">
                 <div className="fcc-modal-kv-label">주소</div>
                 <div className="fcc-modal-kv-input fcc-modal-kv-input--filled">
-                  {[customer.addressMain, customer.addressDetail].filter(Boolean).join(' ') || customer.region || '-'}
+                  {[customer.addressMain, customer.addressDetail].filter(Boolean).join(' ') || '-'}
                 </div>
               </div>
             </div>

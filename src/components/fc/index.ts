@@ -17,3 +17,5 @@ export type { FcSelectProps, FcSelectOption } from './FcSelect';
 
 export { default as CustomerFormModal } from './CustomerFormModal';
 export type { CustomerFormModalProps } from './CustomerFormModal';
+
+export { default as PaymentDetailModal } from './PaymentDetailModal';

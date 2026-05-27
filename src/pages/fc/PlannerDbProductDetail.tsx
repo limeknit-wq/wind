@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import type { TossPaymentsWidgets } from '@tosspayments/tosspayments-sdk';
 import { PlannerTopBar } from '../../components/fc';
 import { ChevronLeftIcon, ChevronRightIcon } from '../../components/shared/icons';
+import { useAuth } from '../../contexts/AuthContext';
+import { plannerApi } from '../../api/100_planner';
+import { mountPaymentWidgets, requestPayment, ANONYMOUS } from '../../utils/tossPaymentsWidget';
 
 interface Feature {
   icon: string;
@@ -266,13 +270,18 @@ export const PRODUCT_DETAILS: Record<string, ProductDetailData> = {
   },
 };
 
-const REGION_OPTIONS = [
-  '지역 무관 (전국)',
-  '수도권 (서울·경기·인천)',
-  '충청권',
-  '영남권',
-  '호남권',
-  '강원/제주',
+interface RegionOption {
+  label: string;
+  /** root-common-back 광역 그룹 코드. 'ALL' = 전국 (필터 없음). */
+  code: 'ALL' | 'SUDOGWON' | 'CHUNGCHEONG' | 'YEONGNAM' | 'HONAM' | 'GANGWON_JEJU';
+}
+const REGION_OPTIONS: RegionOption[] = [
+  { label: '지역 무관 (전국)',         code: 'ALL' },
+  { label: '수도권 (서울·경기·인천)',  code: 'SUDOGWON' },
+  { label: '충청권',                    code: 'CHUNGCHEONG' },
+  { label: '영남권',                    code: 'YEONGNAM' },
+  { label: '호남권',                    code: 'HONAM' },
+  { label: '강원/제주',                 code: 'GANGWON_JEJU' },
 ];
 
 const TABS = ['상품 상세', '데이터 구성', '타겟 분석', '이용 후기', '취소 · 환불 정책'] as const;
@@ -284,9 +293,18 @@ function formatPrice(n: number): string {
 
 export default function PlannerDbProductDetail({ data }: { data: ProductDetailData }) {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [quantity, setQuantity] = useState(10);
-  const [region, setRegion] = useState(REGION_OPTIONS[0]);
+  const [region, setRegion] = useState<RegionOption>(REGION_OPTIONS[0]);
+  const [stockCount, setStockCount] = useState<number | null>(null);
   const [activeTab, setActiveTab] = useState<TabName>('상품 상세');
+  const [widgetReady, setWidgetReady] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [payError, setPayError] = useState<string | null>(null);
+  const [pointBalance, setPointBalance] = useState<number>(0);
+  const [pointsToUse, setPointsToUse] = useState<number>(0);
+  const widgetsRef = useRef<TossPaymentsWidgets | null>(null);
+  const customerKey = user?.noEmp ?? ANONYMOUS;
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const tabsRef = useRef<HTMLDivElement | null>(null);
   const sectionRefs = useRef<Record<TabName, HTMLElement | null>>({
@@ -349,6 +367,149 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
   }, [reviewPage, reviewTotalPages]);
 
   const total = useMemo(() => data.price * quantity, [data.price, quantity]);
+
+  // 사용 가능한 최대 포인트 — min(잔액, 총액). 토스 최소 100원 제약은 결제 시 별도 안내
+  const maxUsablePoints = useMemo(() => Math.min(pointBalance, total), [pointBalance, total]);
+  // 토스로 결제할 실제 금액 (포인트 차감 후)
+  const paymentAmount = useMemo(() => Math.max(0, total - pointsToUse), [total, pointsToUse]);
+  // 포인트로 전액 결제는 백엔드 후처리 TODO — 일단 토스 100원 미만이면 차단
+  const tossTooSmall = paymentAmount > 0 && paymentAmount < 100;
+
+  // 포인트 잔액 조회
+  useEffect(() => {
+    plannerApi.points.getBalance()
+      .then((res) => setPointBalance(res.data.balance ?? 0))
+      .catch(() => setPointBalance(0));
+  }, []);
+
+  // 수량/잔액 변경 시 입력값 자동 보정 (한도 초과 → 자동 캡)
+  useEffect(() => {
+    if (pointsToUse > maxUsablePoints) setPointsToUse(maxUsablePoints);
+  }, [maxUsablePoints, pointsToUse]);
+
+  // 토스 위젯 마운트 (user 로딩 후 1회) — point-charge 패턴과 동일
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const widgets = await mountPaymentWidgets({
+          customerKey,
+          amount: paymentAmount >= 100 ? paymentAmount : data.price,
+          paymentMethodSelector: '#fcdd-payment-method',
+          agreementSelector: '#fcdd-agreement',
+        });
+        if (cancelled) return;
+        widgetsRef.current = widgets;
+        setWidgetReady(true);
+      } catch (e) {
+        const message = e instanceof Error ? e.message : '결제 모듈 로드 실패';
+        if (!cancelled) setPayError(message);
+      }
+    })();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.noEmp]);
+
+  // 금액 변경 시 위젯 setAmount (포인트 차감 후 금액 반영)
+  useEffect(() => {
+    if (!widgetReady || !widgetsRef.current) return;
+    if (paymentAmount < 100) return; // 토스 최소 100원
+    widgetsRef.current.setAmount({ currency: 'KRW', value: paymentAmount }).catch(() => {});
+  }, [paymentAmount, widgetReady]);
+
+  // 잔여 카운트 — 페이지 진입 + 지역 변경 시 갱신 (폴링은 안 함)
+  const refreshStock = () => {
+    plannerApi.dbstore.stockCount({ productSlug: data.slug, regionGroup: region.code })
+      .then((res) => setStockCount(res.data.count))
+      .catch(() => setStockCount(0));
+  };
+  useEffect(() => {
+    refreshStock();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data.slug, region.code]);
+
+  // 잔여 변경 시 수량 자동 조정
+  // - 잔여가 quantity 이상이면 그대로
+  // - 잔여 < quantity 이면 quantity 를 잔여로 캡
+  // - 잔여 0 이면 quantity 도 0 (품절 상태)
+  useEffect(() => {
+    if (stockCount == null) return;
+    if (stockCount === 0) { setQuantity(0); return; }
+    if (quantity > stockCount) setQuantity(stockCount);
+    else if (quantity === 0) setQuantity(Math.min(10, stockCount));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stockCount]);
+
+  const isSoldOut = stockCount === 0;
+  // 수량 stepper 한계 — 잔여 < 10 이면 min=잔여, 그 외 min=10
+  const minQty = stockCount == null ? 10 : (stockCount > 0 && stockCount < 10 ? stockCount : 10);
+  const maxQty = stockCount == null ? 9999 : Math.max(stockCount, 0);
+
+  const handlePay = async () => {
+    if (isSoldOut) {
+      alert('현재 품절된 상품입니다.');
+      return;
+    }
+    // 결제 직전 잔여 재검증 — 페이지 진입 후 다른 사용자가 사가서 부족해진 경우 사전 차단
+    try {
+      const fresh = await plannerApi.dbstore.stockCount({ productSlug: data.slug, regionGroup: region.code });
+      const freshCount = fresh.data.count;
+      setStockCount(freshCount);
+      if (freshCount === 0) { alert('현재 품절된 상품입니다.'); return; }
+      if (freshCount < quantity) {
+        alert(`재고가 부족해졌습니다 (남은 수량: ${freshCount}건). 수량이 자동 조정되었습니다.`);
+        setQuantity(freshCount);
+        return;
+      }
+    } catch {/* 검증 실패시 그대로 진행 — 백엔드에서 409 떨어짐 */}
+
+    if (!widgetsRef.current) {
+      setPayError('결제 위젯이 아직 준비되지 않았습니다.');
+      return;
+    }
+    if (paymentAmount === 0) {
+      setPayError('포인트만으로 결제하는 기능은 준비 중입니다. 포인트 사용 금액을 줄여주세요.');
+      return;
+    }
+    if (paymentAmount < 100) {
+      setPayError('결제 금액이 100원 미만입니다. 포인트 사용 금액을 줄여주세요.');
+      return;
+    }
+    setPayError(null);
+    setSubmitting(true);
+    try {
+      const orderName = pointsToUse > 0
+        ? `${data.title} ${quantity}건 (포인트 ${pointsToUse.toLocaleString()}P 사용)`
+        : `${data.title} ${quantity}건`;
+      const prep = await plannerApi.payment.prepare({
+        purpose: 'DB_PURCHASE',
+        amount: paymentAmount,
+        orderName,
+        pointsToUse: pointsToUse > 0 ? pointsToUse : undefined,
+        productSlug: data.slug,
+        quantity,
+        regionGroup: region.code === 'ALL' ? undefined : region.code,
+      });
+      try {
+        await requestPayment(widgetsRef.current, {
+          orderId: prep.data.orderId,
+          orderName: prep.data.orderName,
+          successUrl: `${window.location.origin}/planner/payment-success`,
+          failUrl: `${window.location.origin}/planner/payment-fail`,
+          customerName: user?.name,
+        });
+      } catch (e) {
+        // 사용자가 결제창을 닫음 등 — prepare 한 결제 흔적 정리 (best-effort, 실패 무시)
+        plannerApi.payment.abandon(prep.data.orderId).catch(() => {});
+        throw e;
+      }
+    } catch (e) {
+      const message = e instanceof Error ? e.message : '결제 요청 실패';
+      setPayError(message);
+      setSubmitting(false);
+    }
+  };
 
   const donut = useMemo(() => {
     const { male, female } = data.genderRatio;
@@ -640,21 +801,21 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
                 className={`fcdd-select${regionOpen ? ' open' : ''}`}
                 onClick={() => setRegionOpen((v) => !v)}
               >
-                <span>{region}</span>
+                <span>{region.label}</span>
                 <span className="material-symbols-rounded">expand_more</span>
               </button>
               {regionOpen && (
                 <div className="fcdd-select-menu">
                   {REGION_OPTIONS.map((opt) => (
                     <button
-                      key={opt}
-                      className={`fcdd-select-opt${region === opt ? ' active' : ''}`}
+                      key={opt.code}
+                      className={`fcdd-select-opt${region.code === opt.code ? ' active' : ''}`}
                       onClick={() => {
                         setRegion(opt);
                         setRegionOpen(false);
                       }}
                     >
-                      {opt}
+                      {opt.label}
                     </button>
                   ))}
                 </div>
@@ -666,9 +827,9 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
               <div className="fcdd-stepper">
                 <button
                   type="button"
-                  onClick={() => setQuantity((q) => Math.max(10, q - 1))}
+                  onClick={() => setQuantity((q) => Math.max(minQty, q - 1))}
                   aria-label="수량 감소"
-                  disabled={quantity <= 10}
+                  disabled={isSoldOut || quantity <= minQty}
                 >
                   <span className="material-symbols-rounded">remove</span>
                 </button>
@@ -681,35 +842,111 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
                     const v = e.target.value.replace(/[^0-9]/g, '');
                     setQuantity(v === '' ? 0 : parseInt(v, 10));
                   }}
-                  onBlur={() => { if (quantity < 10) setQuantity(10); }}
+                  onBlur={() => {
+                    if (quantity < minQty) setQuantity(minQty);
+                    else if (quantity > maxQty) setQuantity(maxQty);
+                  }}
                   aria-label="수량 입력"
+                  disabled={isSoldOut}
                 />
                 <button
                   type="button"
-                  onClick={() => setQuantity((q) => Math.max(10, q) + 1)}
+                  onClick={() => setQuantity((q) => Math.min(maxQty, q + 1))}
                   aria-label="수량 증가"
+                  disabled={isSoldOut || quantity >= maxQty}
                 >
                   <span className="material-symbols-rounded">add</span>
                 </button>
               </div>
-              <div className="fcdd-min-note">* 최소 10건부터 구매 가능</div>
+              {stockCount != null && stockCount <= 10 ? (
+                <div className="fcdd-min-note fcdd-min-note--low">
+                  재고 수량 {stockCount}개
+                </div>
+              ) : (
+                <div className="fcdd-min-note">* 최소 10건부터 구매 가능</div>
+              )}
             </div>
 
             <hr className="fcdd-purchase-divider" />
 
             <div className="fcdd-total-row">
-              <span className="fcdd-total-label">총 결제 금액</span>
+              <span className="fcdd-total-label">총 상품 금액</span>
               <span className="fcdd-total-val">{formatPrice(total)} 원</span>
             </div>
-            <div className="fcdd-member-note">멤버십 5% 추가 적립 예정</div>
 
-            <button className="fcdd-buy-btn" onClick={() => navigate('/planner/point-charge')}>
-              바로 결제하기
-            </button>
-            <button className="fcdd-cart-btn" onClick={() => { alert('장바구니에 담았습니다.'); navigate('/planner/cart'); }}>
-              장바구니 담기
-            </button>
+            <div className="fcdd-field">
+              <label className="fcdd-field-label">
+                포인트 사용
+                <span className="fcdd-point-balance">보유 {formatPrice(pointBalance)} P</span>
+              </label>
+              <div className="fcdd-point-input-row">
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  className="fcdd-point-input"
+                  placeholder="0"
+                  value={pointsToUse ? pointsToUse.toLocaleString() : ''}
+                  onChange={(e) => {
+                    const v = parseInt(e.target.value.replace(/[^0-9]/g, ''), 10);
+                    const next = Number.isFinite(v) ? v : 0;
+                    setPointsToUse(Math.min(next, maxUsablePoints));
+                  }}
+                  disabled={maxUsablePoints === 0}
+                />
+                <span className="fcdd-point-unit">P</span>
+                <button
+                  type="button"
+                  className="fcdd-point-max-btn"
+                  onClick={() => setPointsToUse(maxUsablePoints)}
+                  disabled={maxUsablePoints === 0}
+                >
+                  전액 사용
+                </button>
+              </div>
+            </div>
+
+            <div className="fcdd-total-row fcdd-total-row--final">
+              <span className="fcdd-total-label">최종 결제 금액</span>
+              <span className="fcdd-total-val">{formatPrice(paymentAmount)} 원</span>
+            </div>
+            {tossTooSmall && (
+              <div className="fcdd-min-note" style={{ color: 'var(--text-danger, #e57373)' }}>
+                * 토스 결제 최소 금액은 100원입니다. 포인트 사용 금액을 줄여주세요.
+              </div>
+            )}
+            <div className="fcdd-member-note">멤버십 5% 추가 적립 예정</div>
           </div>
+
+          {/* 토스 결제위젯 — 결제수단 + 약관 (충전하기 패턴) */}
+          <div className="fcpc-payment-card">
+            <h3 className="fcpc-payment-title">결제 방법</h3>
+            <div id="fcdd-payment-method" />
+            <div id="fcdd-agreement" />
+          </div>
+
+          {payError && (
+            <p style={{ color: 'var(--text-danger, #e57373)', fontSize: 13, marginTop: -8 }}>
+              {payError}
+            </p>
+          )}
+
+          <button
+            className="fcdd-buy-btn"
+            onClick={handlePay}
+            disabled={!isSoldOut && (!widgetReady || submitting || paymentAmount < 100)}
+          >
+            {isSoldOut ? '품절' : submitting ? '결제 진행 중...' : '결제하기'}
+          </button>
+          <button
+            className="fcdd-cart-btn"
+            onClick={() => {
+              if (isSoldOut) { alert('현재 품절된 상품입니다.'); return; }
+              alert('장바구니에 담았습니다.');
+              navigate('/planner/cart');
+            }}
+          >
+            장바구니 담기
+          </button>
 
           <div className="fcdd-bulk">
             <div className="fcdd-bulk-icon">

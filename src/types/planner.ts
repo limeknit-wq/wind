@@ -128,7 +128,7 @@ export interface PlannerNoticeDetail {
 
 // ── 결제 (토스페이먼츠 위젯 v2 + Core API v1) ──
 
-export type PlannerPaymentPurpose = 'POINT_CHARGE' | 'PURCHASE';
+export type PlannerPaymentPurpose = 'POINT_CHARGE' | 'DB_PURCHASE' | 'EDU_PURCHASE';
 export type PlannerPaymentMethod =
   | 'CARD' | 'VIRTUAL_ACCOUNT' | 'TRANSFER' | 'EASY_PAY' | 'MOBILE_PHONE' | 'GIFT_CERTIFICATE' | 'FOREIGN_EASY_PAY' | 'UNKNOWN';
 export type PlannerPaymentStatus =
@@ -137,8 +137,16 @@ export type PlannerPaymentStatus =
 
 export interface PlannerPaymentPrepareRequest {
   purpose: PlannerPaymentPurpose;
-  amount: number;        // 원 단위 정수, 최소 100원
+  amount: number;        // 원 단위 정수, 최소 100원 — 포인트 차감 후 토스로 결제할 현금 금액
   orderName: string;     // ≤100자
+  /** (옵션) 결제 시 사용할 포인트. PURCHASE 계열에서만 사용. 잔액 부족 시 백엔드 400. */
+  pointsToUse?: number;
+  /** DB 스토어 상품 슬러그 — DB_PURCHASE 에서 필수. 예: "charge", "megacare". */
+  productSlug?: string;
+  /** 구매 수량(건수) — DB_PURCHASE/EDU_PURCHASE 에서 필수. */
+  quantity?: number;
+  /** 광역 지역 그룹 — DB_PURCHASE 에서 옵션. ALL/SUDOGWON/CHUNGCHEONG/YEONGNAM/HONAM/GANGWON_JEJU. */
+  regionGroup?: string;
 }
 
 export interface PlannerPaymentPrepareResponse {
@@ -171,6 +179,9 @@ export interface PlannerPaymentDetail {
   requestedAmount: number;
   approvedAmount: number | null;
   balanceAmount: number | null;
+  pointsToUse: number | null;
+  productSlug: string | null;
+  quantity: number | null;
   status: PlannerPaymentStatus;
   requestedAt: string;
   approvedAt: string | null;
@@ -187,6 +198,7 @@ export interface PlannerPaymentListItem {
   orderName: string;
   requestedAmount: number;
   approvedAmount: number | null;
+  pointsToUse: number | null;
   status: PlannerPaymentStatus;
   requestedAt: string;
   approvedAt: string | null;
@@ -217,6 +229,8 @@ export interface PlannerPointLedgerItem {
   amount: number;
   balanceAfter: number;
   paymentId: number | null;
+  /** paymentId가 있을 때 결제 상세 모달 점프용 (FC_결제.주문번호). */
+  orderId: string | null;
   memo: string | null;
   registeredAt: string;
 }
@@ -274,7 +288,8 @@ export interface PlannerCustomerListItem {
   tags: string[];
   registeredAt: string;            // yyyy-MM-dd HH:mm
   phone: string;
-  address: string;                 // 기본주소 + 상세주소 합본 (없으면 지역 fallback)
+  region: string | null;           // 지역 (예: "서울 강남구")
+  address: string;                 // 기본주소 + 상세주소 합본 (정확한 주소만 — region 폴백 없음)
   dbTypeCode: string;
   dbTypeLabel: string;
   progressStatus: PlannerCustomerProgressStatus;

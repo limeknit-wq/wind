@@ -93,13 +93,19 @@ export default function PlannerPointCharge() {
         amount: chargeAmount,
         orderName,
       });
-      await requestPayment(widgetsRef.current, {
-        orderId: prep.data.orderId,
-        orderName: prep.data.orderName,
-        successUrl: `${window.location.origin}/planner/payment-success`,
-        failUrl: `${window.location.origin}/planner/payment-fail`,
-        customerName: user?.name,
-      });
+      try {
+        await requestPayment(widgetsRef.current, {
+          orderId: prep.data.orderId,
+          orderName: prep.data.orderName,
+          successUrl: `${window.location.origin}/planner/payment-success`,
+          failUrl: `${window.location.origin}/planner/payment-fail`,
+          customerName: user?.name,
+        });
+      } catch (e) {
+        // 사용자가 결제창을 닫음 등 — prepare 한 결제 흔적 정리 (best-effort, 실패 무시)
+        plannerApi.payment.abandon(prep.data.orderId).catch(() => {});
+        throw e;
+      }
     } catch (e) {
       const message = e instanceof Error ? e.message : '결제 요청 실패';
       setError(message);
