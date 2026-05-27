@@ -29,7 +29,8 @@ export default function CommissionOVOrg() {
     try {
       const res = await commissionApi.getOvOrg({ storeCode: getStoreCode(orgValues) });
       const d = res.data;
-      if (d.result) { setData(d.content || []); setTotalCount(d.totalElements || 0); }
+      const items = Array.isArray(d) ? d : d.content ?? [];
+      setData(items); setTotalCount(d.totalElements ?? items.length);
     } catch (e) { console.error('OV조직등록 조회 실패', e); }
   }, [orgValues]);
 

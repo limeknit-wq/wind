@@ -277,10 +277,15 @@ export const commissionApi = {
 
   // ── 5_rule: 규정관리 ──
 
-  /** 사원지급율등록(A) */
+  /** 사원지급율등록(A) — SP: P_사원지급율등록A_조회 */
   getEmployeePayRate: (params?: {
-    storeCode?: string; employeeCode?: string; viewAll?: boolean;
+    storeCode?: string; employeeCode?: string; resignedStatus?: string;
   }) => apiClient.get('/v1/commission/regulation/employee-pay-rate', { params }),
+
+  /** 사원지급율등록(A) 등급 조회 — SP: P_사원지급율등록A_등급_조회 */
+  getEmployeePayRateGrades: (params: {
+    gradeTable: string;
+  }) => apiClient.get('/v1/commission/regulation/employee-pay-rate/grades', { params }),
 
   /** 수수료계약업로드_수입 조회 */
   getContractUpload: (params?: {

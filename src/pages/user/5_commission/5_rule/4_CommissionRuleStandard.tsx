@@ -29,7 +29,8 @@ export default function CommissionRuleStandard() {
         insuranceCompanyCode: insuranceCompanyCode || undefined,
       });
       const d = res.data;
-      if (d.result) { setData(d.content || []); setTotalCount(d.totalElements || 0); }
+      const items = Array.isArray(d) ? d : d.content ?? [];
+      setData(items); setTotalCount(d.totalElements ?? items.length);
     } catch (e) { console.error('수수료규정(표준) 조회 실패', e); }
   }, [orgValues, insuranceCompanyCode]);
 

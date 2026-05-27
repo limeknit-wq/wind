@@ -84,8 +84,9 @@ export default function CommissionContractUpload() {
         insuranceType: insurerType || undefined,
       });
       const d = res.data;
-      if (d.result && d.content) {
-        const mapped = d.content.map((r: any) => ({
+      const items = Array.isArray(d) ? d : d.content ?? [];
+      if (items.length > 0) {
+        const mapped = items.map((r: any) => ({
           applyMonth: r.applyMonth,
           employeeCode: r.employeeCode,
           employeeName: r.employeeName,
@@ -110,7 +111,7 @@ export default function CommissionContractUpload() {
           incomeCommission: r.refundCommission,
         }));
         setSearchData(mapped);
-        setSearchTotalCount(d.totalElements || mapped.length);
+        setSearchTotalCount(d.totalElements ?? mapped.length);
       }
     } catch (e) { console.error('수수료계약업로드 조회 실패', e); }
   }, [searchMonth, employeeCode, policyNumber, insurerType]);
