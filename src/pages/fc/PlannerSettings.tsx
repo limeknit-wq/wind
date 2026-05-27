@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { PlannerTopBar, FcModal, FcSelect } from '../../components/fc';
+import { PlannerTopBar, FcModal, FcSelect, PaymentDetailModal } from '../../components/fc';
 import { ChevronLeftIcon, ChevronRightIcon } from '../../components/shared/icons';
 import { useThemeContext } from '../../contexts/ThemeContext';
 import { plannerApi } from '../../api/100_planner';
-import type { PlannerProfile } from '../../types';
+import type {
+  PlannerProfile,
+  PlannerPaymentListItem,
+  PlannerPaymentPurpose,
+} from '../../types';
 
 /* ── Types ── */
 type SettingsTab = '프로필 관리' | '결제 및 자산 관리' | '앱 환경 설정';
@@ -52,28 +56,71 @@ function formatBirthDate(raw: string | null | undefined): string {
 const BIRTH_MINUTES = Array.from({ length: 60 }, (_, i) => `${String(i).padStart(2, '0')}분`);
 const BIRTH_CITIES = ['서울', '부산', '인천', '대구', '대전', '광주', '울산', '세종', '수원', '청주', '전주', '제주', '춘천', '강릉', '포항', '창원'];
 
-interface PaymentItem {
-  iconSrc: string;
-  name: string;
-  date: string;
-  method: string;
-  status: string;
-  statusType: 'pending' | 'completed';
-  amount: string;
-}
-
 const SETTINGS_TABS: SettingsTab[] = ['프로필 관리', '결제 및 자산 관리', '앱 환경 설정'];
 const PAYMENT_FILTERS: PaymentFilter[] = ['전체', '충전', 'DB 스토어', '교육/특강'];
+const PAYMENT_PAGE_SIZE = 10;
 
-const PAYMENT_ITEMS: PaymentItem[] = [
-  { iconSrc: '/settings/icon-megacare.png', name: '메가케어 DB', date: '2026.05.22 14:32', method: 'DB 스토어', status: '입금대기', statusType: 'pending', amount: '120,000 원' },
-  { iconSrc: '/settings/icon-charge.png', name: '포인트 100,000P 충전', date: '2026.05.21 10:05', method: '충전', status: '결제완료', statusType: 'completed', amount: '100,000 원' },
-  { iconSrc: '/settings/icon-chageum.png', name: '차금차금 DB', date: '2026.05.20 09:18', method: 'DB 스토어', status: '결제완료', statusType: 'completed', amount: '6,300,000 원' },
-  { iconSrc: '/dbstore/logo_docu.png', name: '다큐상조 DB', date: '2026.05.14 21:05', method: 'DB 스토어', status: '결제완료', statusType: 'completed', amount: '350,000 원' },
-  { iconSrc: '/settings/icon-edu.png', name: '2024년 실손보험 개정 약관 완벽 분석', date: '2026.05.12 18:40', method: '교육/특강', status: '결제완료', statusType: 'completed', amount: '77,000 원' },
-  { iconSrc: '/settings/icon-megacare.png', name: '메가케어 DB', date: '2026.05.10 11:47', method: 'DB 스토어', status: '입금대기', statusType: 'pending', amount: '120,000 원' },
-  { iconSrc: '/settings/icon-chageum.png', name: '차금차금 DB', date: '2026.05.06 16:22', method: 'DB 스토어', status: '결제완료', statusType: 'completed', amount: '6,300,000 원' },
-];
+/** UI 필터 → 백엔드 purpose enum. '전체'는 undefined(필터 없음). */
+function filterToPurpose(f: PaymentFilter): PlannerPaymentPurpose | undefined {
+  switch (f) {
+    case '충전': return 'POINT_CHARGE';
+    case 'DB 스토어': return 'DB_PURCHASE';
+    case '교육/특강': return 'EDU_PURCHASE';
+    default: return undefined;
+  }
+}
+
+/** purpose enum → UI 한글 라벨. */
+function purposeKor(p: PlannerPaymentListItem['purpose']): string {
+  switch (p) {
+    case 'POINT_CHARGE': return '충전';
+    case 'DB_PURCHASE': return 'DB 스토어';
+    case 'EDU_PURCHASE': return '교육/특강';
+    default: return '-';
+  }
+}
+
+/** purpose별 아이콘. 향후 상세 상품별 아이콘이 필요하면 orderName 패턴으로 분기. */
+function purposeIcon(p: PlannerPaymentListItem['purpose']): string {
+  switch (p) {
+    case 'POINT_CHARGE': return '/settings/icon-charge.png';
+    case 'DB_PURCHASE': return '/settings/icon-chageum.png';
+    case 'EDU_PURCHASE': return '/settings/icon-edu.png';
+    default: return '/settings/icon-megacare.png';
+  }
+}
+
+/** 백엔드 결제 status → 표시 텍스트 + 색 분류. */
+function statusKor(s: PlannerPaymentListItem['status']): { text: string; type: 'completed' | 'pending' | 'failed' } {
+  switch (s) {
+    case 'DONE': return { text: '결제완료', type: 'completed' };
+    case 'WAITING_FOR_DEPOSIT': return { text: '입금대기', type: 'pending' };
+    case 'READY':
+    case 'IN_PROGRESS': return { text: '결제중', type: 'pending' };
+    case 'CANCELED': return { text: '취소', type: 'failed' };
+    case 'PARTIAL_CANCELED': return { text: '부분취소', type: 'failed' };
+    case 'FAILED':
+    case 'ABORTED':
+    case 'EXPIRED': return { text: '실패', type: 'failed' };
+    default: return { text: String(s), type: 'failed' };
+  }
+}
+
+/** "2026-05-27 18:43:42" → "2026.05.27 18:43". null/빈값이면 '-'. */
+function formatPaymentDate(raw: string | null): string {
+  if (!raw) return '-';
+  const m = raw.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+  if (!m) return raw;
+  return `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}`;
+}
+
+/**
+ * 결제 목록 표시용 주문명 — 끝의 "(포인트 X P 사용)" 같은 부가 정보는 숨김.
+ * 상세 정보는 row 클릭 시 결제 상세 팝업에서 노출(향후 작업).
+ */
+function displayOrderName(raw: string): string {
+  return raw.replace(/\s*\([^()]*\)\s*$/, '').trim() || raw;
+}
 
 /* ── Component ── */
 export default function PlannerSettings() {
@@ -175,6 +222,63 @@ export default function PlannerSettings() {
 
   /* 결제 및 자산 관리 state */
   const [paymentFilter, setPaymentFilter] = useState<PaymentFilter>('전체');
+  const [pointBalance, setPointBalance] = useState<number>(0);
+  const [payments, setPayments] = useState<PlannerPaymentListItem[]>([]);
+  const [paymentsPage, setPaymentsPage] = useState<number>(0); // 0-based
+  const [paymentsTotalPages, setPaymentsTotalPages] = useState<number>(1);
+  const [paymentsLoading, setPaymentsLoading] = useState<boolean>(false);
+  const [paymentsError, setPaymentsError] = useState<string | null>(null);
+  const [detailOrderId, setDetailOrderId] = useState<string | null>(null);
+  const [paymentsReloadTick, setPaymentsReloadTick] = useState<number>(0);
+
+  // 결제 탭 진입 시 잔액 조회
+  useEffect(() => {
+    if (activeTab !== '결제 및 자산 관리') return;
+    plannerApi.points.getBalance()
+      .then((res) => setPointBalance(res.data.balance ?? 0))
+      .catch(() => setPointBalance(0));
+  }, [activeTab]);
+
+  // 필터 변경 시 page=0 으로 리셋 (페이지 갱신은 아래 fetch effect에서)
+  useEffect(() => {
+    setPaymentsPage(0);
+  }, [paymentFilter]);
+
+  // 결제 이력 조회 (필터 또는 페이지 변경 시)
+  useEffect(() => {
+    if (activeTab !== '결제 및 자산 관리') return;
+    let cancelled = false;
+    setPaymentsLoading(true);
+    setPaymentsError(null);
+    plannerApi.payment.getList({
+      purpose: filterToPurpose(paymentFilter),
+      page: paymentsPage,
+      size: PAYMENT_PAGE_SIZE,
+    })
+      .then((res) => {
+        if (cancelled) return;
+        setPayments(res.data.content);
+        setPaymentsTotalPages(Math.max(1, res.data.totalPages));
+      })
+      .catch((e) => {
+        if (cancelled) return;
+        setPaymentsError(e instanceof Error ? e.message : '결제 이력 조회 실패');
+        setPayments([]);
+        setPaymentsTotalPages(1);
+      })
+      .finally(() => { if (!cancelled) setPaymentsLoading(false); });
+    return () => { cancelled = true; };
+  }, [activeTab, paymentFilter, paymentsPage, paymentsReloadTick]);
+
+  // 페이지네이션 표시용 — 1~5는 모두 노출, 6+ 부터 양 끝 + 현재 주변만
+  const paymentsPaginationPages: (number | '...')[] = (() => {
+    const total = paymentsTotalPages;
+    const current = paymentsPage + 1; // 1-based 표시
+    if (total <= 5) return Array.from({ length: total }, (_, i) => i + 1);
+    if (current <= 3) return [1, 2, 3, '...', total];
+    if (current >= total - 2) return [1, '...', total - 2, total - 1, total];
+    return [1, '...', current, '...', total];
+  })();
 
   /* 앱 환경 설정 state */
   const [pushNotif, setPushNotif] = useState(true);
@@ -378,12 +482,12 @@ export default function PlannerSettings() {
                     <img src="/dashboard/stat-revenue.png" alt="지갑" width={52} height={52} />
                   </button>
                 </div>
-                <div className="fcst-balance-amount">250,000 원</div>
+                <div className="fcst-balance-amount">{pointBalance.toLocaleString()} P</div>
                 <div className="fcst-balance-actions">
                   <button className="fcst-btn-charge" type="button" onClick={() => navigate('/planner/point-charge')}>
                     <img src="/settings/icon-credit.png" alt="" width={16} height={16} /> 충전하기
                   </button>
-                  <button className="fcst-btn-history" type="button" onClick={() => setPaymentFilter('충전')}>충전 이력 확인하기</button>
+                  <button className="fcst-btn-history" type="button" onClick={() => navigate('/planner/point-history')}>포인트 이력 확인하기</button>
                 </div>
               </div>
 
@@ -443,29 +547,81 @@ export default function PlannerSettings() {
               </div>
 
               <div className="fcst-pay-list">
-                {PAYMENT_ITEMS.map((item, i) => (
-                  <button key={i} className="fcst-pay-item" type="button">
-                    <span className="fcst-pay-icon"><img src={item.iconSrc} alt={item.name} width={40} height={40} /></span>
-                    <span className="fcst-pay-name">
-                      {item.name}
-                      <span className={`fcst-pay-status fcst-pay-status--${item.statusType}`}>{item.status}</span>
-                    </span>
-                    <span className="fcst-pay-date">{item.date} | {item.method}</span>
-                    <span className="fcst-pay-amount">{item.amount}</span>
-                    <span className="fcst-pay-arrow"><img src="/settings/icon-chevron-right.png" alt="" width={16} height={16} /></span>
-                  </button>
-                ))}
+                {paymentsLoading && (
+                  <div className="fcst-pay-empty">불러오는 중...</div>
+                )}
+                {!paymentsLoading && paymentsError && (
+                  <div className="fcst-pay-empty" style={{ color: 'var(--text-danger, #e57373)' }}>
+                    {paymentsError}
+                  </div>
+                )}
+                {!paymentsLoading && !paymentsError && payments.length === 0 && (
+                  <div className="fcst-pay-empty">결제 내역이 없습니다.</div>
+                )}
+                {!paymentsLoading && !paymentsError && payments.map((item) => {
+                  const st = statusKor(item.status);
+                  // 표시 금액: 토스로 결제된 금액(approvedAmount) 우선, 아직 승인 안 됐으면 requestedAmount
+                  const amount = item.approvedAmount ?? item.requestedAmount;
+                  return (
+                    <button
+                      key={item.id}
+                      className="fcst-pay-item"
+                      type="button"
+                      onClick={() => setDetailOrderId(item.orderId)}
+                    >
+                      <span className="fcst-pay-icon">
+                        <img src={purposeIcon(item.purpose)} alt={item.orderName} width={40} height={40} />
+                      </span>
+                      <span className="fcst-pay-name">
+                        {displayOrderName(item.orderName)}
+                        <span className={`fcst-pay-status fcst-pay-status--${st.type}`}>{st.text}</span>
+                      </span>
+                      <span className="fcst-pay-date">
+                        {formatPaymentDate(item.approvedAt ?? item.requestedAt)} | {purposeKor(item.purpose)}
+                      </span>
+                      <span className="fcst-pay-amount">{amount.toLocaleString()} 원</span>
+                      <span className="fcst-pay-arrow">
+                        <img src="/settings/icon-chevron-right.png" alt="" width={16} height={16} />
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
 
-              <div className="fce-pagination">
-                <button className="fce-page-btn fce-page-btn--nav" type="button"><ChevronLeftIcon /></button>
-                {[1, 2, 3, '...', 12].map((p, i) => (
-                  <button key={i} className={`fce-page-btn${p === 1 ? ' fce-page-btn--active' : ''}`} type="button">
-                    {p}
+              {paymentsTotalPages > 1 && (
+                <div className="fce-pagination">
+                  <button
+                    className="fce-page-btn fce-page-btn--nav"
+                    type="button"
+                    onClick={() => setPaymentsPage((p) => Math.max(0, p - 1))}
+                    disabled={paymentsPage === 0}
+                  >
+                    <ChevronLeftIcon />
                   </button>
-                ))}
-                <button className="fce-page-btn fce-page-btn--nav" type="button"><ChevronRightIcon /></button>
-              </div>
+                  {paymentsPaginationPages.map((p, i) =>
+                    p === '...' ? (
+                      <span key={`dots-${i}`} className="fce-page-btn">...</span>
+                    ) : (
+                      <button
+                        key={p}
+                        className={`fce-page-btn${paymentsPage + 1 === p ? ' fce-page-btn--active' : ''}`}
+                        type="button"
+                        onClick={() => setPaymentsPage(p - 1)}
+                      >
+                        {p}
+                      </button>
+                    )
+                  )}
+                  <button
+                    className="fce-page-btn fce-page-btn--nav"
+                    type="button"
+                    onClick={() => setPaymentsPage((p) => Math.min(paymentsTotalPages - 1, p + 1))}
+                    disabled={paymentsPage === paymentsTotalPages - 1}
+                  >
+                    <ChevronRightIcon />
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -655,6 +811,13 @@ export default function PlannerSettings() {
           </button>
         </div>
       </FcModal>
+
+      <PaymentDetailModal
+        orderId={detailOrderId}
+        open={detailOrderId !== null}
+        onClose={() => setDetailOrderId(null)}
+        onAfterCancel={() => setPaymentsReloadTick((n) => n + 1)}
+      />
     </div>
   );
 }

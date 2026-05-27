@@ -11,7 +11,12 @@ import type {
   PlannerInquiryReplyWriteRequest,
   PlannerPaymentPrepareRequest,
   PlannerPaymentPrepareResponse,
+  PlannerCartAddRequest,
+  PlannerCartLineItem,
+  PlannerCartUpdateRequest,
+  PlannerPaymentCartPrepareRequest,
   PlannerPaymentConfirmRequest,
+  PlannerPaymentPointOnlyRequest,
   PlannerPaymentCancelRequest,
   PlannerPaymentDetail,
   PlannerPaymentListItem,
@@ -19,6 +24,7 @@ import type {
   PlannerPaymentStatus,
   PlannerPointBalance,
   PlannerPointLedgerItem,
+  PlannerPointLedgerType,
   PlannerNewsListItem,
   PlannerProfile,
   PlannerProfileUpdateRequest,
@@ -161,15 +167,33 @@ export const plannerApi = {
     prepare: (body: PlannerPaymentPrepareRequest) =>
       apiClient.post<PlannerPaymentPrepareResponse>('/v1/fc/payments/prepare', body),
 
+    /** 카트 결제 준비 — 본인 카트 라인 묶음 결제. 부족 라인 시 409 + message JSON. */
+    prepareCart: (body: PlannerPaymentCartPrepareRequest) =>
+      apiClient.post<PlannerPaymentPrepareResponse>('/v1/fc/payments/prepare-cart', body),
+
     /** 결제 승인 — successUrl 도달 후 호출. paymentKey/orderId/amount 그대로 전달. */
     confirm: (body: PlannerPaymentConfirmRequest) =>
       apiClient.post<PlannerPaymentDetail>('/v1/fc/payments/confirm', body),
+
+    /**
+     * 100% 포인트 결제 — 토스 우회. 잔액 ≥ totalPoints 일 때만.
+     * 응답: 결제 단건 상세 (즉시 DONE 상태).
+     */
+    payPointOnly: (body: PlannerPaymentPointOnlyRequest) =>
+      apiClient.post<PlannerPaymentDetail>('/v1/fc/payments/point-only', body),
 
     /** 결제 실패 콜백 기록 — failUrl 도달 후 호출. */
     recordFail: (orderId: string, code?: string, message?: string) =>
       apiClient.post<null>('/v1/fc/payments/fail', null, {
         params: { orderId, ...(code ? { code } : {}), ...(message ? { message } : {}) },
       }),
+
+    /**
+     * 결제 흔적 삭제 — 사용자가 토스 결제창을 결제 전에 닫은 케이스(READY + paymentKey NULL).
+     * 토스에 기록 없는 사전 취소이므로 DB에서 영구 삭제. 멱등.
+     */
+    abandon: (orderId: string) =>
+      apiClient.delete<null>(`/v1/fc/payments/${orderId}/abandon`, { skipLoading: true } as any),
 
     /** 결제 취소 (전체/부분). 가상계좌는 refundReceiveAccount 필수. */
     cancel: (orderId: string, body: PlannerPaymentCancelRequest) =>
@@ -188,13 +212,45 @@ export const plannerApi = {
     }) => apiClient.get<PageResponse<PlannerPaymentListItem>>('/v1/fc/payments', { params }),
   },
 
+  // ── 장바구니 ──
+  cart: {
+    /** 본인 카트 라인 전체 (라인별 잔여 카운트 동봉). */
+    list: () => apiClient.get<PlannerCartLineItem[]>('/v1/fc/cart'),
+
+    /** 라인 추가 — UNIQUE(담당자, 상품유형, 상품키, 지역그룹) 충돌 시 자동 수량 합산. */
+    add: (body: PlannerCartAddRequest) =>
+      apiClient.post<PlannerCartLineItem>('/v1/fc/cart', body),
+
+    /** 라인 수량 변경. */
+    updateQuantity: (id: number, body: PlannerCartUpdateRequest) =>
+      apiClient.patch<PlannerCartLineItem>(`/v1/fc/cart/${id}`, body),
+
+    /** 라인 단건 삭제 (멱등). */
+    remove: (id: number) => apiClient.delete<null>(`/v1/fc/cart/${id}`),
+
+    /** 라인 다중 삭제. */
+    removeMultiple: (ids: number[]) =>
+      apiClient.delete<{ deleted: number }>('/v1/fc/cart', { params: { ids: ids.join(',') } }),
+  },
+
+  // ── DB 스토어 (root-common-back 풀 프록시) ──
+  dbstore: {
+    /**
+     * 잔여 카운트 — 결제 진입/지역 변경 시 호출.
+     * productSlug: charge/megacare/daiku/refund/fingerprint
+     * regionGroup: ALL/SUDOGWON/CHUNGCHEONG/YEONGNAM/HONAM/GANGWON_JEJU
+     */
+    stockCount: (params: { productSlug: string; regionGroup?: string }) =>
+      apiClient.get<{ count: number }>('/v1/fc/dbstore/stock-count', { params, skipLoading: true } as any),
+  },
+
   // ── 포인트 ──
   points: {
     /** 현재 잔액. */
     getBalance: () => apiClient.get<PlannerPointBalance>('/v1/fc/points/balance'),
 
-    /** 거래 이력 (페이지네이션, 최신순). */
-    getLedger: (params?: { page?: number; size?: number }) =>
+    /** 거래 이력 (페이지네이션, 최신순). type 옵션: CHARGE/USE/REFUND/EXPIRE/ADJUST. */
+    getLedger: (params?: { type?: PlannerPointLedgerType; page?: number; size?: number }) =>
       apiClient.get<PageResponse<PlannerPointLedgerItem>>('/v1/fc/points/ledger', { params }),
   },
 

@@ -1,10 +1,22 @@
 import axios from 'axios';
 
-const baseURL = import.meta.env.VITE_API_BASE_URL || '/api';
+// 프론트 포트 ↔ 백엔드 포트 자동 매핑 (5173↔8080, 5174↔8081, ... 5178↔8085).
+// client.ts 와 동일 패턴 — auth 도 같은 백엔드를 가리켜야 5178 등 비기본 포트에서 로그인 가능.
+function resolveBaseURL(): string {
+  const envUrl = import.meta.env.VITE_API_BASE_URL;
+  if (typeof window !== 'undefined' && window.location.port) {
+    const frontPort = parseInt(window.location.port, 10);
+    if (frontPort >= 5173 && frontPort <= 5178) {
+      const backPort = frontPort - 5173 + 8080;
+      return `http://localhost:${backPort}/api`;
+    }
+  }
+  return envUrl || '/api';
+}
 
 /** auth API는 인터셉터 없이 raw axios 사용 (토큰 없이 호출) */
 const authClient = axios.create({
-  baseURL,
+  baseURL: resolveBaseURL(),
   timeout: 10000,
   headers: { 'Content-Type': 'application/json' },
 });
