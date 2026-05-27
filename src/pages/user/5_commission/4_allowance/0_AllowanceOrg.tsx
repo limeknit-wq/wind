@@ -65,6 +65,31 @@ export default function AllowanceOrg() {
     setTotalCount(res.data.totalElements || 0);
   };
 
+  const fetchTestData = async () => {
+    const treeCode = selectedOrgCode;
+    const filterCode = getStoreCode(orgValues);
+    const storeCode = treeCode || filterCode || undefined;
+    try {
+      const res = await commissionApi.getCommissionSummaryTest({
+        performanceMonth: startMonth.replace(/-/g, ''),
+        storeCode,
+        employeeCode: employeeCode || undefined,
+        activeOnly: includeTerminated ? undefined : 'Y',
+      });
+      const raw = res.data as any;
+      const items = raw?.content ?? raw ?? [];
+      const list = Array.isArray(items) ? items : [];
+      const content = list.map((row: any) => ({
+        ...row,
+        tax: (row.incomeTax || 0) + (row.residentTax || 0),
+      }));
+      setData(content);
+      setTotalCount(raw?.totalElements ?? content.length);
+    } catch (err: any) {
+      alert('테스트 조회 실패: ' + (err?.message || '알 수 없는 오류'));
+    }
+  };
+
   const handleSearch = () => fetchData();
   const handleTreeSelect = (node: OrgTreeNode) => {
     setSelectedOrgCode(node.storeCode);
@@ -132,7 +157,13 @@ export default function AllowanceOrg() {
     <div className="page-content">
       <FilterArea onSearch={handleSearch} showExcel showCsv
         onCsvDownload={() => exportToCsv(data, columns, '수당명세서_조직')}
-        onExcelDownload={() => exportToExcel(data, columns, '수당명세서_조직')}>
+        onExcelDownload={() => exportToExcel(data, columns, '수당명세서_조직')}
+        extraButtons={
+          <button type="button" className="btn" onClick={fetchTestData}
+            style={{ backgroundColor: '#ea580c', color: '#fff', border: 'none', padding: '4px 14px', borderRadius: 3, fontSize: 13, cursor: 'pointer' }}>
+            조회(테스트)
+          </button>
+        }>
         <FilterRow>
           <OrgFilter values={orgValues} onChange={setOrgValues} />
         </FilterRow>

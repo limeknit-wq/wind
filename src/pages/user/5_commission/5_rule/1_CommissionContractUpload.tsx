@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { commissionApi } from '../../../../api/5_commission';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
@@ -54,6 +54,8 @@ export default function CommissionContractUpload() {
   const [uploadData, setUploadData] = useState<any[]>([]);
   const [uploadMonth, setUploadMonth] = useState('');
   const [uploadSelection, setUploadSelection] = useState('신규');
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   /* 조회 탭 상태 */
   const [searchData, setSearchData] = useState<any[]>([]);
@@ -65,6 +67,54 @@ export default function CommissionContractUpload() {
   const [insurerSubType, setInsurerSubType] = useState('');
   const [policyNumber, setPolicyNumber] = useState('');
   const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
+  const [isTestView, setIsTestView] = useState(false);
+
+  /* 테스트 업로드 (조회 탭에서도 사용) */
+  const testFileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleTestUploadClick = () => {
+    if (!searchMonth) { alert('업적년월을 선택하세요.'); return; }
+    testFileInputRef.current?.click();
+  };
+
+  const handleTestFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const ext = file.name.split('.').pop()?.toLowerCase();
+    if (ext !== 'xlsx' && ext !== 'xls') {
+      alert('엑셀 파일(.xlsx, .xls)만 업로드 가능합니다.');
+      e.target.value = '';
+      return;
+    }
+    // 업로드 탭이면 uploadMonth, 조회 탭이면 searchMonth 사용
+    const month = activeTab === 'upload' ? uploadMonth : searchMonth;
+    const applyMonth = month.replace('-', '');
+    if (!confirm(`[테스트 업로드]\n${month} 기존 데이터를 삭제하고 신규 업로드합니다.\n파일: ${file.name}\n\n계속하시겠습니까?`)) {
+      e.target.value = '';
+      return;
+    }
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('applyMonth', applyMonth);
+    formData.append('uploadType', '신규');
+    setUploading(true);
+    try {
+      const res = await commissionApi.uploadContractExcel(formData);
+      const d = res.data;
+      if (d.result) {
+        alert(d.message);
+        // 조회 탭이면 자동 갱신
+        if (activeTab === 'search') fetchSearch();
+      } else {
+        alert('업로드 실패: ' + (d.message || '알 수 없는 오류'));
+      }
+    } catch (err: any) {
+      alert('업로드 중 오류 발생: ' + (err?.response?.data?.message || err?.message || '서버 오류'));
+    } finally {
+      setUploading(false);
+      e.target.value = '';
+    }
+  };
 
   const handleMonthQuick = (type: string, setter: (v: string) => void) => {
     const d = new Date();
@@ -74,10 +124,100 @@ export default function CommissionContractUpload() {
     else if (type === '전전월') { d.setMonth(d.getMonth() - 2); setter(fmt(d)); }
   };
 
+  /* 엑셀 업로드 핸들러 */
+  const handleUploadClick = () => {
+    if (!uploadMonth) {
+      alert('업적년월을 선택하세요.');
+      return;
+    }
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // 확장자 검증
+    const ext = file.name.split('.').pop()?.toLowerCase();
+    if (ext !== 'xlsx' && ext !== 'xls') {
+      alert('엑셀 파일(.xlsx, .xls)만 업로드 가능합니다.');
+      e.target.value = '';
+      return;
+    }
+
+    const applyMonth = uploadMonth.replace('-', '');
+    const confirmMsg = uploadSelection === '신규'
+      ? `${uploadMonth} 기존 데이터를 삭제하고 신규 업로드합니다.\n계속하시겠습니까?`
+      : `${uploadMonth} 기존 데이터에 추가 업로드합니다.\n계속하시겠습니까?`;
+
+    if (!confirm(confirmMsg)) {
+      e.target.value = '';
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('applyMonth', applyMonth);
+    formData.append('uploadType', uploadSelection);
+
+    setUploading(true);
+    try {
+      const res = await commissionApi.uploadContractExcel(formData);
+      const d = res.data;
+      if (d.result) {
+        alert(d.message);
+        // 업로드 성공 시 조회 탭으로 전환 + 데이터 fetch
+        setSearchMonth(uploadMonth);
+        setActiveTab('search');
+        // fetchSearch는 searchMonth가 바뀐 후 실행해야 하므로 직접 호출
+        try {
+          const searchRes = await commissionApi.getContractUploadTest({ applyMonth });
+          const sd = searchRes.data;
+          const items = Array.isArray(sd) ? sd : sd.content ?? [];
+          setSearchData(mapSearchItems(items));
+          setSearchTotalCount(sd.totalElements ?? items.length);
+        } catch { /* 조회 실패는 무시 */ }
+      } else {
+        alert('업로드 실패: ' + (d.message || '알 수 없는 오류'));
+      }
+    } catch (err: any) {
+      alert('업로드 중 오류 발생: ' + (err?.response?.data?.message || err?.message || '서버 오류'));
+    } finally {
+      setUploading(false);
+      e.target.value = '';
+    }
+  };
+
+  const mapSearchItems = (items: any[]) =>
+    items.map((r: any) => ({
+      applyMonth: r.applyMonth,
+      employeeCode: r.employeeCode,
+      employeeName: r.employeeName,
+      commissionRank: r.commissionPosition,
+      contractDate: r.contractDate,
+      insuranceCompany: r.insuranceCompanyName || r.insuranceCompanyCode,
+      policyNumber: r.policyNumber,
+      productType: r.productType,
+      premium: r.premium,
+      convertedPremium: r.convertedPremium,
+      converted2nd: r.convertedPremium2,
+      converted3rd: r.convertedPremium3,
+      efficiencyResult: r.efficiency,
+      productName: r.productName,
+      paymentMethod: r.paymentMethod,
+      paymentPeriod: r.paymentDuration,
+      contractStatus: r.contractStatus,
+      statusChangeDate: r.statusChangeDate,
+      lastInstallment: r.lastInstallment,
+      paymentCategory: r.paymentType,
+      installmentCount: r.installment2,
+      incomeCommission: r.refundCommission,
+    }));
+
   const fetchSearch = useCallback(async () => {
     try {
       const month = searchMonth ? searchMonth.replace('-', '') : undefined;
-      const res = await commissionApi.getContractUpload({
+      const res = await commissionApi.getContractUploadSearch({
         applyMonth: month,
         employeeCode: employeeCode || undefined,
         policyNumber: policyNumber || undefined,
@@ -86,38 +226,49 @@ export default function CommissionContractUpload() {
       const d = res.data;
       const items = Array.isArray(d) ? d : d.content ?? [];
       if (items.length > 0) {
-        const mapped = items.map((r: any) => ({
-          applyMonth: r.applyMonth,
-          employeeCode: r.employeeCode,
-          employeeName: r.employeeName,
-          commissionRank: r.commissionPosition,
-          contractDate: r.contractDate,
-          insuranceCompany: r.insuranceCompanyName || r.insuranceCompanyCode,
-          policyNumber: r.policyNumber,
-          productType: r.productType,
-          premium: r.premium,
-          convertedPremium: r.convertedPremium,
-          converted2nd: r.convertedPremium2,
-          converted3rd: r.convertedPremium3,
-          efficiencyResult: r.efficiency,
-          productName: r.productName,
-          paymentMethod: r.paymentMethod,
-          paymentPeriod: r.paymentDuration,
-          contractStatus: r.contractStatus,
-          statusChangeDate: r.statusChangeDate,
-          lastInstallment: r.lastInstallment,
-          paymentCategory: r.paymentType,
-          installmentCount: r.installment2,
-          incomeCommission: r.refundCommission,
-        }));
-        setSearchData(mapped);
-        setSearchTotalCount(d.totalElements ?? mapped.length);
+        setSearchData(mapSearchItems(items));
+        setSearchTotalCount(d.totalElements ?? items.length);
+      } else {
+        setSearchData([]);
+        setSearchTotalCount(0);
       }
+      setIsTestView(false);
     } catch (e) { console.error('수수료계약업로드 조회 실패', e); }
+  }, [searchMonth, employeeCode, policyNumber, insurerType]);
+
+  const fetchTestSearch = useCallback(async () => {
+    try {
+      const month = searchMonth ? searchMonth.replace('-', '') : undefined;
+      const res = await commissionApi.getContractUploadTest({
+        applyMonth: month,
+        employeeCode: employeeCode || undefined,
+        policyNumber: policyNumber || undefined,
+        insuranceType: insurerType || undefined,
+      });
+      const d = res.data;
+      const items = Array.isArray(d) ? d : d.content ?? [];
+      if (items.length > 0) {
+        setSearchData(mapSearchItems(items));
+        setSearchTotalCount(d.totalElements ?? items.length);
+      } else {
+        setSearchData([]);
+        setSearchTotalCount(0);
+      }
+      setIsTestView(true);
+    } catch (e) { console.error('수수료계약업로드 테스트 조회 실패', e); }
   }, [searchMonth, employeeCode, policyNumber, insurerType]);
 
   return (
     <div className="page-content">
+      {/* 숨겨진 파일 입력 */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".xlsx,.xls"
+        style={{ display: 'none' }}
+        onChange={handleFileChange}
+      />
+
       {/* 탭 */}
       <div className="tab-bar" style={{ marginBottom: 8 }}>
         <button
@@ -159,7 +310,23 @@ export default function CommissionContractUpload() {
           </FilterArea>
 
           <div style={{ display: 'flex', gap: 8, margin: '8px 0' }}>
-            <button type="button" className="btn btn-sm btn-primary">엑셀자료 업로드</button>
+            <button
+              type="button"
+              className="btn btn-sm btn-primary"
+              onClick={handleUploadClick}
+              disabled={uploading}
+            >
+              {uploading ? '업로드 중...' : '엑셀자료 업로드'}
+            </button>
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={() => { if (!uploadMonth) { alert('업적년월을 선택하세요.'); return; } testFileInputRef.current?.click(); }}
+              disabled={uploading}
+              style={{ backgroundColor: '#ea580c', color: '#fff', border: 'none', borderRadius: 3, cursor: 'pointer' }}
+            >
+              {uploading ? '업로드 중...' : '테스트 엑셀자료 업로드'}
+            </button>
             <button type="button" className="btn btn-sm btn-outline">엑셀양식 다운로드</button>
           </div>
           <div style={{ fontSize: 12, color: '#cc0000', margin: '4px 0 8px' }}>
@@ -176,10 +343,19 @@ export default function CommissionContractUpload() {
         </>
       )}
 
+      {/* 테스트 업로드 파일 입력 (조회 탭용) */}
+      <input ref={testFileInputRef} type="file" accept=".xlsx,.xls" style={{ display: 'none' }} onChange={handleTestFileChange} />
+
       {/* 조회 탭 */}
       {activeTab === 'search' && (
         <>
-          <FilterArea onSearch={fetchSearch}>
+          <FilterArea onSearch={fetchSearch}
+            extraButtons={
+              <button type="button" className="btn" onClick={fetchTestSearch}
+                style={{ backgroundColor: '#16a34a', color: '#fff', border: 'none', padding: '4px 14px', borderRadius: 3, fontSize: 13, cursor: 'pointer' }}>
+                테스트 조회
+              </button>
+            }>
             <FilterRow>
               <MonthFilter label="·업적년월" value={searchMonth} onChange={setSearchMonth} />
               <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('당월', setSearchMonth)}>당월</button>
@@ -224,9 +400,17 @@ export default function CommissionContractUpload() {
             columns={searchColumns}
             data={searchData}
             totalCount={searchTotalCount}
-            title="수수료계약업로드_수입 조회"
+            title={isTestView ? "TEST_수수료계약업로드_수입" : "수수료계약업로드_수입 조회"}
             pageSize={10000}
           />
+
+          <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <button type="button" className="btn btn-sm" onClick={handleTestUploadClick} disabled={uploading}
+              style={{ fontSize: 12, backgroundColor: '#ea580c', color: '#fff', border: 'none', padding: '4px 12px', borderRadius: 3, cursor: 'pointer' }}>
+              {uploading ? '업로드 중...' : '테스트 엑셀업로드'}
+            </button>
+            <span style={{ fontSize: 11, color: '#888' }}>엑셀 → TEST_수수료계약업로드_수입</span>
+          </div>
         </>
       )}
 
