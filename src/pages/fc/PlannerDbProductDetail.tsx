@@ -468,8 +468,26 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
       setPayError('결제 위젯이 아직 준비되지 않았습니다.');
       return;
     }
-    if (paymentAmount === 0) {
-      setPayError('포인트만으로 결제하는 기능은 준비 중입니다. 포인트 사용 금액을 줄여주세요.');
+    // 100% 포인트 결제 — 토스 우회 별도 흐름
+    if (paymentAmount === 0 && pointsToUse > 0) {
+      setPayError(null);
+      setSubmitting(true);
+      try {
+        const orderName = `${data.title} ${quantity}건 (포인트 ${pointsToUse.toLocaleString()}P 전액 사용)`;
+        const res = await plannerApi.payment.payPointOnly({
+          purpose: 'DB_PURCHASE',
+          totalPoints: pointsToUse,
+          orderName,
+          productSlug: data.slug,
+          quantity,
+          regionGroup: region.code === 'ALL' ? undefined : region.code,
+        });
+        navigate(`/planner/payment-complete?orderId=${encodeURIComponent(res.data.orderId)}`);
+      } catch (e) {
+        const message = e instanceof Error ? e.message : '결제 요청 실패';
+        setPayError(message);
+        setSubmitting(false);
+      }
       return;
     }
     if (paymentAmount < 100) {
@@ -933,9 +951,9 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
           <button
             className="fcdd-buy-btn"
             onClick={handlePay}
-            disabled={!isSoldOut && (!widgetReady || submitting || paymentAmount < 100)}
+            disabled={submitting || (!isSoldOut && paymentAmount > 0 && paymentAmount < 100) || (!isSoldOut && paymentAmount > 0 && !widgetReady)}
           >
-            {isSoldOut ? '품절' : submitting ? '결제 진행 중...' : '결제하기'}
+            {isSoldOut ? '품절' : submitting ? '결제 진행 중...' : (paymentAmount === 0 && pointsToUse > 0) ? '포인트로 결제하기' : '결제하기'}
           </button>
           <button
             className="fcdd-cart-btn"

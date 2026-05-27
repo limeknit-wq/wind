@@ -12,6 +12,7 @@ import type {
   PlannerPaymentPrepareRequest,
   PlannerPaymentPrepareResponse,
   PlannerPaymentConfirmRequest,
+  PlannerPaymentPointOnlyRequest,
   PlannerPaymentCancelRequest,
   PlannerPaymentDetail,
   PlannerPaymentListItem,
@@ -165,6 +166,13 @@ export const plannerApi = {
     /** 결제 승인 — successUrl 도달 후 호출. paymentKey/orderId/amount 그대로 전달. */
     confirm: (body: PlannerPaymentConfirmRequest) =>
       apiClient.post<PlannerPaymentDetail>('/v1/fc/payments/confirm', body),
+
+    /**
+     * 100% 포인트 결제 — 토스 우회. 잔액 ≥ totalPoints 일 때만.
+     * 응답: 결제 단건 상세 (즉시 DONE 상태).
+     */
+    payPointOnly: (body: PlannerPaymentPointOnlyRequest) =>
+      apiClient.post<PlannerPaymentDetail>('/v1/fc/payments/point-only', body),
 
     /** 결제 실패 콜백 기록 — failUrl 도달 후 호출. */
     recordFail: (orderId: string, code?: string, message?: string) =>

@@ -135,6 +135,19 @@ export type PlannerPaymentStatus =
   | 'READY' | 'IN_PROGRESS' | 'WAITING_FOR_DEPOSIT' | 'DONE'
   | 'CANCELED' | 'PARTIAL_CANCELED' | 'ABORTED' | 'EXPIRED' | 'FAILED';
 
+/**
+ * 100% 포인트 결제 요청 — 토스 우회.
+ * 잔액 ≥ totalPoints 일 때만 가능. DB_PURCHASE/EDU_PURCHASE 만 허용.
+ */
+export interface PlannerPaymentPointOnlyRequest {
+  purpose: 'DB_PURCHASE' | 'EDU_PURCHASE';
+  totalPoints: number;          // 사용할 포인트 (전액)
+  orderName: string;            // ≤100자
+  productSlug?: string;         // DB_PURCHASE 필수
+  quantity?: number;            // DB_PURCHASE/EDU_PURCHASE 필수
+  regionGroup?: string;         // ALL/SUDOGWON/...
+}
+
 export interface PlannerPaymentPrepareRequest {
   purpose: PlannerPaymentPurpose;
   amount: number;        // 원 단위 정수, 최소 100원 — 포인트 차감 후 토스로 결제할 현금 금액
