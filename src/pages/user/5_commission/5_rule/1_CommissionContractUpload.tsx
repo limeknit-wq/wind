@@ -70,10 +70,6 @@ export default function CommissionContractUpload() {
   const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [registrarDialogOpen, setRegistrarDialogOpen] = useState(false);
   const [isTestView, setIsTestView] = useState(false);
-  /* 페이지네이션 */
-  const PAGE_SIZE = 100;
-  const [currentPage, setCurrentPage] = useState(0);
-  const [totalPages, setTotalPages] = useState(0);
 
   /* 테스트 업로드 (조회 탭에서도 사용) */
   const testFileInputRef = useRef<HTMLInputElement>(null);
@@ -172,16 +168,16 @@ export default function CommissionContractUpload() {
       const d = res.data;
       if (d.result) {
         alert(d.message);
-        // 업로드 성공 시 조회 탭으로 전환 + 데이터 fetch
+        // 업로드 성공 시 조회 탭으로 전환 + 테스트 데이터 fetch
         setSearchMonth(uploadMonth);
         setActiveTab('search');
-        // fetchSearch는 searchMonth가 바뀐 후 실행해야 하므로 직접 호출
         try {
           const searchRes = await commissionApi.getContractUploadTest({ applyMonth });
           const sd = searchRes.data;
           const items = Array.isArray(sd) ? sd : sd.content ?? [];
           setSearchData(mapSearchItems(items));
           setSearchTotalCount(sd.totalElements ?? items.length);
+          setIsTestView(true);
         } catch { /* 조회 실패는 무시 */ }
       } else {
         alert('업로드 실패: ' + (d.message || '알 수 없는 오류'));
@@ -220,7 +216,7 @@ export default function CommissionContractUpload() {
       incomeCommission: r.refundCommission,
     }));
 
-  const fetchSearch = useCallback(async (page = 0) => {
+  const fetchSearch = useCallback(async () => {
     try {
       const month = searchMonth ? searchMonth.replace('-', '') : undefined;
       const res = await commissionApi.getContractUploadSearch({
@@ -229,20 +225,16 @@ export default function CommissionContractUpload() {
         policyNumber: policyNumber || undefined,
         insuranceType: insurerType || undefined,
         registrar: registrar || undefined,
-        page,
-        size: PAGE_SIZE,
       });
       const d = res.data;
       const items = Array.isArray(d) ? d : d.content ?? [];
       setSearchData(mapSearchItems(items));
       setSearchTotalCount(d.totalElements ?? items.length);
-      setTotalPages(d.totalPages ?? Math.ceil((d.totalElements ?? items.length) / PAGE_SIZE));
-      setCurrentPage(page);
       setIsTestView(false);
     } catch (e) { console.error('수수료계약업로드 조회 실패', e); }
   }, [searchMonth, employeeCode, policyNumber, insurerType, registrar]);
 
-  const fetchTestSearch = useCallback(async (page = 0) => {
+  const fetchTestSearch = useCallback(async () => {
     try {
       const month = searchMonth ? searchMonth.replace('-', '') : undefined;
       const res = await commissionApi.getContractUploadTest({
@@ -251,15 +243,11 @@ export default function CommissionContractUpload() {
         policyNumber: policyNumber || undefined,
         insuranceType: insurerType || undefined,
         registrar: registrar || undefined,
-        page,
-        size: PAGE_SIZE,
       });
       const d = res.data;
       const items = Array.isArray(d) ? d : d.content ?? [];
       setSearchData(mapSearchItems(items));
       setSearchTotalCount(d.totalElements ?? items.length);
-      setTotalPages(d.totalPages ?? Math.ceil((d.totalElements ?? items.length) / PAGE_SIZE));
-      setCurrentPage(page);
       setIsTestView(true);
     } catch (e) { console.error('수수료계약업로드 테스트 조회 실패', e); }
   }, [searchMonth, employeeCode, policyNumber, insurerType, registrar]);
@@ -355,9 +343,9 @@ export default function CommissionContractUpload() {
       {/* 조회 탭 */}
       {activeTab === 'search' && (
         <>
-          <FilterArea onSearch={() => { setCurrentPage(0); fetchSearch(0); }}
+          <FilterArea onSearch={fetchSearch}
             extraButtons={
-              <button type="button" className="btn" onClick={() => { setCurrentPage(0); fetchTestSearch(0); }}
+              <button type="button" className="btn" onClick={fetchTestSearch}
                 style={{ backgroundColor: '#16a34a', color: '#fff', border: 'none', padding: '4px 14px', borderRadius: 3, fontSize: 13, cursor: 'pointer' }}>
                 테스트 조회
               </button>
@@ -409,13 +397,7 @@ export default function CommissionContractUpload() {
             data={searchData}
             totalCount={searchTotalCount}
             title={isTestView ? "TEST_수수료계약업로드_수입" : "수수료계약업로드_수입 조회"}
-            pageSize={PAGE_SIZE}
-            currentPage={currentPage}
-            totalPages={totalPages}
-            onPageChange={(page) => {
-              if (isTestView) fetchTestSearch(page);
-              else fetchSearch(page);
-            }}
+            pageSize={100}
           />
 
           <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 8 }}>
