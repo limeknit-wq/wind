@@ -237,12 +237,12 @@ export default function CommissionContractUpload() {
   const fetchTestSearch = useCallback(async () => {
     try {
       const month = searchMonth ? searchMonth.replace('-', '') : undefined;
+      // TEST 테이블은 등록자 필터 미적용 (업로드 시 등록자=NULL)
       const res = await commissionApi.getContractUploadTest({
         applyMonth: month,
         employeeCode: employeeCode || undefined,
         policyNumber: policyNumber || undefined,
         insuranceType: insurerType || undefined,
-        registrar: registrar || undefined,
       });
       const d = res.data;
       const items = Array.isArray(d) ? d : d.content ?? [];
