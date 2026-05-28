@@ -9,23 +9,21 @@ import java.time.LocalDateTime;
 /**
  * 테스트용 수수료기유지지급액업로드 엔티티.
  * 원본: commission.domain.entity.CommissionGMaintenancePaymentOUpload
- * SP: P_수수료상세_기유지지급액업로드_MCB (UPDATE L22,L28)
  */
 @Entity
 @Table(name = "TEST_수수료기유지지급액업로드")
 @Getter
-@Setter
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
 @Builder
-@IdClass(TestCommissionGMaintenancePaymentOUpload.PK.class)
+@IdClass(TestCommissionGMaintenancePaymentOUpload.Id.class)
 public class TestCommissionGMaintenancePaymentOUpload {
 
-    @Id
+    @jakarta.persistence.Id
     @Column(name = "마감월", length = 6)
-    private String closingMonth;
+    private String closing;
 
-    @Id
+    @jakarta.persistence.Id
     @Column(name = "SEQ")
     private Integer seq;
 
@@ -57,28 +55,28 @@ public class TestCommissionGMaintenancePaymentOUpload {
     private Long paidCommission;
 
     @Column(name = "사업단장코드", length = 15)
-    private String businessUnitHeadCode;
+    private String businessUnitCodeCode;
 
     @Column(name = "지사장코드", length = 15)
     private String branchManagerCode;
 
     @Column(name = "지점장코드", length = 15)
-    private String subBranchHeadCode;
+    private String subBranchCodeCode;
 
     @Column(name = "팀장코드", length = 15)
-    private String teamLeaderCode;
+    private String teamCode;
 
     @Column(name = "사업단장수수료")
-    private Long businessUnitHeadCommission;
+    private Long businessUnitCodeCommission;
 
     @Column(name = "지사장수수료")
     private Long branchManagerCommission;
 
     @Column(name = "지점장수수료")
-    private Long subBranchHeadCommission;
+    private Long subBranchCodeCommission;
 
     @Column(name = "팀장수수료")
-    private Long teamLeaderCommission;
+    private Long teamCommission;
 
     @Column(name = "계약자명", length = 100)
     private String contractorName;
@@ -104,8 +102,8 @@ public class TestCommissionGMaintenancePaymentOUpload {
     @Data
     @NoArgsConstructor
     @AllArgsConstructor
-    public static class PK implements Serializable {
-        private String closingMonth;
+    public static class Id implements Serializable {
+        private String closing;
         private Integer seq;
     }
 }

@@ -6,8 +6,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 public interface TestCommissionContractUploadSORepository
-        extends JpaRepository<TestCommissionContractUploadSO, Long> {
+        extends JpaRepository<TestCommissionContractUploadSO, String> {
 
     @Transactional
-    void deleteByApplyMonth(String applyMonth);
+    void deleteByColUnnamed(String colUnnamed);
 }

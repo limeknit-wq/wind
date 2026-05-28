@@ -64,6 +64,15 @@ public class Dto1_CommissionSummaryEmployee {
     private Long previousPaymentDeduction;   // 기지급공제 (Pay_수수료_예외처리2 → 기지급공제여부='Y')
     private Long unrecoveredMonthlyRefund;   // 미환수수수료당월환수액 (미환수마스터)
 
+    /**
+     * 세후지급공제 = 기타지급세후 + 기타공제세후 (P_수수료리스트2 line 149 동일).
+     * JSON 직렬화 시 afterTaxPayDeduction 필드로 자동 포함됨.
+     */
+    public Long getAfterTaxPayDeduction() {
+        return (otherPaymentAfterTax != null ? otherPaymentAfterTax : 0L)
+             + (otherDeductionAfterTax != null ? otherDeductionAfterTax : 0L);
+    }
+
     public Dto1_CommissionSummaryEmployee(CommissionSummaryEmployee entity) {
         this.performanceMonth = entity.getPerformanceMonth();
         // 지급일자 = 업적년월 다음월 1일 (YYYYMMDD)

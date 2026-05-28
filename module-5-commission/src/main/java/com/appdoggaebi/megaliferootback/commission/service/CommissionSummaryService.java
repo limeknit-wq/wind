@@ -11,6 +11,7 @@ import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMa
 import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,6 +29,7 @@ public class CommissionSummaryService {
     private final CommissionDetailEmployeeQdslRepository commissionDetailEmployeeRepository;
     private final CommissionAccumulationQdslRepository commissionAccumulationRepository;
     private final ClosingDataCacheService closingDataCacheService;
+    private final JdbcTemplate jdbcTemplate;
 
     /**
      * 수수료내역조회(본인) - 사원코드 기준 기간별 수수료집계 조회
@@ -128,6 +130,17 @@ public class CommissionSummaryService {
             List<Dto1_CommissionSummaryEmployee> dtos = queryAndEnrich(
                     performanceMonth, performanceMonthTo, headquartersCode, branchCode,
                     subBranchCode, centerCode, teamCode, employeeCode, activeOnly, pointInTime);
+
+            // ISR207(현대해상) 자동차 신계약건수/보험료 de-dup (P_수수료리스트2 동일 로직)
+            String effectiveHq = headquartersCode != null ? headquartersCode : "0000000010";
+            if ("0000000010".equals(effectiveHq) || "0000000006".equals(effectiveHq)) {
+                String monthFrom = performanceMonth;
+                String monthTo = (performanceMonthTo != null && !performanceMonthTo.isBlank())
+                        ? performanceMonthTo : performanceMonth;
+                if (monthFrom != null && !monthFrom.isBlank()) {
+                    applyIsr207AutoDedupToDto(dtos, monthFrom, monthTo);
+                }
+            }
 
             fillResponse(response, dtos, page, size);
         } catch (Exception e) {
@@ -250,6 +263,71 @@ public class CommissionSummaryService {
             }
         }
         return sum;
+    }
+
+    /**
+     * ISR207(현대해상) 자동차 신계약건수/보험료 de-dup — P_수수료리스트2 동일 로직.
+     * 프로덕션 수수료상세_사원 테이블 기준. DTO 리스트를 직접 수정한다.
+     */
+    private void applyIsr207AutoDedupToDto(List<Dto1_CommissionSummaryEmployee> dtos,
+                                            String monthFrom, String monthTo) {
+        if (dtos.isEmpty()) return;
+
+        // 1. 비-현대해상자동차 건수/보험료
+        String sqlNonAuto =
+                "SELECT 사원코드, 업적년월, COUNT(*) AS cnt, SUM(ISNULL(납입보험료,0)) AS prem " +
+                "FROM 수수료상세_사원 WITH (NOLOCK) " +
+                "WHERE LEFT(업적년월,6) BETWEEN ? AND ? " +
+                "  AND 수수료명 IN (N'초회수수료',N'모집수수료') " +
+                "  AND NOT(제휴사 = 'ISR207' AND ISNULL(상품종류,'') = N'자동차') " +
+                "GROUP BY 사원코드, 업적년월";
+
+        // 2. 현대해상자동차: 증권번호+회차 GROUP BY 후 de-dup
+        String sqlAuto =
+                "SELECT AA.사원코드, AA.업적년월, COUNT(*) AS cnt, SUM(ISNULL(AA.납입보험료,0)) AS prem " +
+                "FROM (" +
+                "  SELECT 사원코드, 업적년월, 증권번호, 회차, " +
+                "    MAX(ISNULL(납입보험료,0)) AS 납입보험료 " +
+                "  FROM 수수료상세_사원 WITH (NOLOCK) " +
+                "  WHERE LEFT(업적년월,6) BETWEEN ? AND ? " +
+                "    AND 수수료명 IN (N'초회수수료',N'모집수수료') " +
+                "    AND 지급액 <> 0 " +
+                "    AND 제휴사 = 'ISR207' " +
+                "    AND ISNULL(상품종류,'') = N'자동차' " +
+                "  GROUP BY 사원코드, 업적년월, 제휴사, 증권번호, 회차, 지급구분" +
+                ") AA " +
+                "GROUP BY AA.사원코드, AA.업적년월";
+
+        // key = 사원코드 + "_" + 업적년월, value = [건수, 보험료]
+        Map<String, long[]> dedupMap = new HashMap<>();
+
+        for (Map<String, Object> r : jdbcTemplate.queryForList(sqlNonAuto, monthFrom, monthTo)) {
+            String key = r.get("사원코드") + "_" + r.get("업적년월");
+            long cnt = ((Number) r.get("cnt")).longValue();
+            long prem = ((Number) r.get("prem")).longValue();
+            dedupMap.merge(key, new long[]{cnt, prem},
+                    (a, b) -> new long[]{a[0] + b[0], a[1] + b[1]});
+        }
+
+        for (Map<String, Object> r : jdbcTemplate.queryForList(sqlAuto, monthFrom, monthTo)) {
+            String key = r.get("사원코드") + "_" + r.get("업적년월");
+            long cnt = ((Number) r.get("cnt")).longValue();
+            long prem = ((Number) r.get("prem")).longValue();
+            dedupMap.merge(key, new long[]{cnt, prem},
+                    (a, b) -> new long[]{a[0] + b[0], a[1] + b[1]});
+        }
+
+        int overrideCount = 0;
+        for (Dto1_CommissionSummaryEmployee dto : dtos) {
+            String key = dto.getEmployeeCode() + "_" + dto.getPerformanceMonth();
+            long[] vals = dedupMap.get(key);
+            if (vals != null) {
+                dto.setNewContractCount((int) vals[0]);
+                dto.setNewContractPremium(vals[1]);
+                overrideCount++;
+            }
+        }
+        log.info("[ISR207 de-dup] {} 사원 신계약건수/보험료 보정 (수수료상세_사원, {}~{})", overrideCount, monthFrom, monthTo);
     }
 
     /**

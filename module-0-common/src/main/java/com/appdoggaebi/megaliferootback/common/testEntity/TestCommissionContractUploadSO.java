@@ -9,24 +9,18 @@ import java.time.LocalDateTime;
 /**
  * 테스트용 수수료계약업로드_수입 엔티티.
  * 원본: commission.domain.entity.CommissionContractUploadSO
- * SP: P_수수료상세_사원_CJLIFE에서 UPDATE (L149, L158)
  */
 @Entity
 @Table(name = "TEST_수수료계약업로드_수입")
 @Getter
-@Setter
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
 @Builder
 public class TestCommissionContractUploadSO {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")
-    private Long id;
-
     @Column(name = "적용월", length = 6)
-    private String applyMonth;
+    private String colUnnamed;
 
     @Column(name = "수금사원", length = 15)
     private String collectionEmployee;
@@ -59,7 +53,7 @@ public class TestCommissionContractUploadSO {
     private Long conversion3;
 
     @Column(name = "효율성적")
-    private Long rate;
+    private Long Rate;
 
     @Column(name = "상품명", length = 250)
     private String productName;
@@ -68,7 +62,7 @@ public class TestCommissionContractUploadSO {
     private String paymentMethod;
 
     @Column(name = "납입기간", length = 10)
-    private String paymentPeriod;
+    private String colUnnamed2;
 
     @Column(name = "계약상태", length = 10)
     private String contractStatus;
@@ -77,16 +71,16 @@ public class TestCommissionContractUploadSO {
     private String statusChangeDate;
 
     @Column(name = "종납회차")
-    private Integer lastInstallment;
+    private Integer Installment;
 
     @Column(name = "지급구분", length = 10)
     private String paymentType;
 
     @Column(name = "분급회차")
-    private Integer splitInstallment;
+    private Integer Installment2;
 
     @Column(name = "수입수수료")
-    private Integer incomeCommission;
+    private Integer Commission;
 
     @Column(name = "환수율", precision = 18, scale = 3)
     private BigDecimal refundRate;

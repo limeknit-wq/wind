@@ -35,7 +35,7 @@ public class AllowanceDetailService {
             "기타", "성과수수료", "장기근속수수료", "교육수수료"
     );
 
-    public Map<String, Object> getAllowanceDetail(String performanceMonth, String employeeCode) {
+    public Map<String, Object> getAllowanceDetail(String performanceMonth, String employeeCode, boolean testMode) {
         Map<String, Object> result = new LinkedHashMap<>();
 
         try {
@@ -54,7 +54,8 @@ public class AllowanceDetailService {
             result.put("employeeInfo", employeeInfo);
 
             // ── 1. 수수료상세_사원 — FC rows (상품보종 포함 조회) ──
-            List<Map<String, Object>> fcDetailRows = queryFcDetail(performanceMonth, employeeCode);
+            String detailTable = testMode ? "TEST_수수료상세_사원" : "수수료상세_사원";
+            List<Map<String, Object>> fcDetailRows = queryFcDetail(performanceMonth, employeeCode, detailTable);
 
             // 상품보종 기준으로 분리: empty → FC insurer, '시상(현금)' → 기타
             List<Map<String, Object>> fcInsurerRows = new ArrayList<>();
@@ -77,7 +78,7 @@ public class AllowanceDetailService {
             result.put("fcTotal", fcTotal);
 
             // ── 2. OV — 수수료구분 NOT IN ('FC','예외처리'), 지급구분 IN ('지급','환수'), 상품보종='' ──
-            List<Map<String, Object>> ovRows = queryOvDetail(performanceMonth, employeeCode);
+            List<Map<String, Object>> ovRows = queryOvDetail(performanceMonth, employeeCode, detailTable);
             result.put("ovCommission", buildOvTable(ovRows));
             long ovTotal = ovRows.stream().mapToLong(r -> toLong(r.get("paymentAmount"))).sum();
             result.put("ovTotal", ovTotal);
@@ -86,7 +87,7 @@ public class AllowanceDetailService {
             List<Map<String, Object>> otherItems = new ArrayList<>();
 
             // (a) FC 기타 수수료명 (기타, 성과수수료, 장기근속수수료, 교육수수료)
-            List<Map<String, Object>> etcFcRows = queryEtcFcDetail(performanceMonth, employeeCode);
+            List<Map<String, Object>> etcFcRows = queryEtcFcDetail(performanceMonth, employeeCode, detailTable);
             for (Map<String, Object> r : etcFcRows) {
                 Map<String, Object> m = new LinkedHashMap<>();
                 m.put("item", r.get("commissionName"));
@@ -96,7 +97,7 @@ public class AllowanceDetailService {
             }
 
             // (b) 시상(현금) — 상품보종='시상(현금)' 전체
-            List<Map<String, Object>> bonusCashRows = queryBonusCash(performanceMonth, employeeCode);
+            List<Map<String, Object>> bonusCashRows = queryBonusCash(performanceMonth, employeeCode, detailTable);
             otherItems.addAll(bonusCashRows);
 
             result.put("otherCommission", otherItems);
@@ -108,28 +109,47 @@ public class AllowanceDetailService {
             result.put("commissionTotal", commissionTotal);
 
             // ── 4. 수수료집계_사원 — 최종지급액산출 ──
-            List<CommissionSummaryEmployee> summaryList = commissionSummaryRepository.search(
-                    performanceMonth, employeeCode, null, null, null, null, null);
-
             long preTaxPayment = 0, incomeTax = 0, residentTax = 0;
             long actualPayment = 0;
             long prevMonthUnrecovered = 0, currentMonthRefund = 0, currentMonthUnrecoveredBal = 0;
             long preTaxOtherPayment = 0, preTaxOtherGoods = 0;
             long afterTaxPayment = 0, afterTaxOtherCredit = 0;
             long preTaxOtherDeduction = 0;
-            for (CommissionSummaryEmployee s : summaryList) {
-                preTaxPayment += nvl(s.getPreTaxPayment());
-                incomeTax += nvl(s.getIncomeTax());
-                residentTax += nvl(s.getResidentTax());
-                actualPayment += nvl(s.getActualPayment());
-                prevMonthUnrecovered += nvl(s.getPreviousMonthUnrecoveredBalance());
-                currentMonthRefund += nvl(s.getCurrentMonthRefundAmount());
-                currentMonthUnrecoveredBal += nvl(s.getCurrentMonthUnrecoveredBalance());
-                preTaxOtherPayment += nvl(s.getOtherPaymentPreTax());
-                preTaxOtherGoods += nvl(s.getOtherPaymentPreTaxGoods());
-                afterTaxPayment += nvl(s.getAfterTaxPayment());
-                afterTaxOtherCredit += nvl(s.getOtherPaymentAfterTax()) + nvl(s.getOtherDeductionAfterTax());
-                preTaxOtherDeduction += nvl(s.getOtherDeductionPreTax());
+
+            if (testMode) {
+                // TEST 모드: TEST_수수료집계_사원에서 native SQL 조회
+                List<Map<String, Object>> summRows = querySummaryAsMap("TEST_수수료집계_사원", performanceMonth, employeeCode);
+                for (Map<String, Object> sm : summRows) {
+                    preTaxPayment += nvlObj(sm.get("세전지급액"));
+                    incomeTax += nvlObj(sm.get("소득세"));
+                    residentTax += nvlObj(sm.get("주민세"));
+                    actualPayment += nvlObj(sm.get("실지급액"));
+                    prevMonthUnrecovered += nvlObj(sm.get("전월미환수잔액"));
+                    currentMonthRefund += nvlObj(sm.get("당월환수금액"));
+                    currentMonthUnrecoveredBal += nvlObj(sm.get("당월미환수잔액"));
+                    preTaxOtherPayment += nvlObj(sm.get("기타지급세전"));
+                    preTaxOtherGoods += nvlObj(sm.get("기타지급세전물품"));
+                    afterTaxPayment += nvlObj(sm.get("세후지급액"));
+                    afterTaxOtherCredit += nvlObj(sm.get("기타지급세후")) + nvlObj(sm.get("기타공제세후"));
+                    preTaxOtherDeduction += nvlObj(sm.get("기타공제세전"));
+                }
+            } else {
+                List<CommissionSummaryEmployee> summaryList = commissionSummaryRepository.search(
+                        performanceMonth, employeeCode, null, null, null, null, null);
+                for (CommissionSummaryEmployee s : summaryList) {
+                    preTaxPayment += nvl(s.getPreTaxPayment());
+                    incomeTax += nvl(s.getIncomeTax());
+                    residentTax += nvl(s.getResidentTax());
+                    actualPayment += nvl(s.getActualPayment());
+                    prevMonthUnrecovered += nvl(s.getPreviousMonthUnrecoveredBalance());
+                    currentMonthRefund += nvl(s.getCurrentMonthRefundAmount());
+                    currentMonthUnrecoveredBal += nvl(s.getCurrentMonthUnrecoveredBalance());
+                    preTaxOtherPayment += nvl(s.getOtherPaymentPreTax());
+                    preTaxOtherGoods += nvl(s.getOtherPaymentPreTaxGoods());
+                    afterTaxPayment += nvl(s.getAfterTaxPayment());
+                    afterTaxOtherCredit += nvl(s.getOtherPaymentAfterTax()) + nvl(s.getOtherDeductionAfterTax());
+                    preTaxOtherDeduction += nvl(s.getOtherDeductionPreTax());
+                }
             }
 
             // ── 최종지급액산출 계산 (SP 수수료결과 section 기반) ──
@@ -186,11 +206,11 @@ public class AllowanceDetailService {
     // ── FC 상세 조회 (상품보종 포함) — SP 유지계약 section ──
 
     @SuppressWarnings("unchecked")
-    private List<Map<String, Object>> queryFcDetail(String month, String empCode) {
+    private List<Map<String, Object>> queryFcDetail(String month, String empCode, String table) {
         String sql = "SELECT 제휴사, 수수료명, 상품종류, ISNULL(상품보종,'') AS 상품보종, " +
                 "COUNT(*) AS cnt, SUM(ISNULL(지급액,0)) AS total_amount, " +
                 "SUM(ISNULL(납입보험료,0)) AS total_premium, SUM(ISNULL(환산보험료,0)) AS total_converted " +
-                "FROM 수수료상세_사원 WITH (NOLOCK) " +
+                "FROM " + table + " WITH (NOLOCK) " +
                 "WHERE 업적년월 = :m AND 사원코드 = :e " +
                 "AND 수수료구분 = 'FC' " +
                 "AND (수수료명 LIKE '초회%' OR 수수료명 LIKE '유지%' OR 수수료명 LIKE '환수%' " +
@@ -223,9 +243,9 @@ public class AllowanceDetailService {
     // ── OV 조회 — SP OV section (본부코드=0000000010) ──
 
     @SuppressWarnings("unchecked")
-    private List<Map<String, Object>> queryOvDetail(String month, String empCode) {
+    private List<Map<String, Object>> queryOvDetail(String month, String empCode, String table) {
         String sql = "SELECT 수수료명, COUNT(*) AS cnt, SUM(ISNULL(지급액,0)) AS total " +
-                "FROM 수수료상세_사원 WITH (NOLOCK) " +
+                "FROM " + table + " WITH (NOLOCK) " +
                 "WHERE 업적년월 = :m AND 사원코드 = :e " +
                 "AND 수수료구분 NOT IN ('FC','예외처리') " +
                 "AND 지급구분 IN ('지급','환수') " +
@@ -248,9 +268,9 @@ public class AllowanceDetailService {
     // ── 기타 FC 수수료명 (기타,성과수수료,장기근속수수료,교육수수료) — SP 기타 section part 1 ──
 
     @SuppressWarnings("unchecked")
-    private List<Map<String, Object>> queryEtcFcDetail(String month, String empCode) {
+    private List<Map<String, Object>> queryEtcFcDetail(String month, String empCode, String table) {
         String sql = "SELECT 수수료명, COUNT(*) AS cnt, SUM(ISNULL(지급액,0)) AS total " +
-                "FROM 수수료상세_사원 WITH (NOLOCK) " +
+                "FROM " + table + " WITH (NOLOCK) " +
                 "WHERE 업적년월 = :m AND 사원코드 = :e " +
                 "AND 수수료구분 IN ('FC') " +
                 "AND 지급구분 IN ('지급','환수') " +
@@ -273,9 +293,9 @@ public class AllowanceDetailService {
     // ── 시상(현금) — SP 기타 section 본부코드=0000000010 전용 ──
 
     @SuppressWarnings("unchecked")
-    private List<Map<String, Object>> queryBonusCash(String month, String empCode) {
+    private List<Map<String, Object>> queryBonusCash(String month, String empCode, String table) {
         String sql = "SELECT 상품보종, COUNT(*) AS cnt, SUM(ISNULL(지급액,0)) AS total " +
-                "FROM 수수료상세_사원 WITH (NOLOCK) " +
+                "FROM " + table + " WITH (NOLOCK) " +
                 "WHERE 업적년월 = :m AND 사원코드 = :e " +
                 "AND 지급구분 IN ('지급','환수') " +
                 "AND ISNULL(상품보종,'') = '시상(현금)' " +
@@ -478,6 +498,40 @@ public class AllowanceDetailService {
 
     private long sumAmount(List<Map<String, Object>> rows) {
         return rows.stream().mapToLong(r -> toLong(r.get("paymentAmount"))).sum();
+    }
+
+    /**
+     * 수수료집계_사원 or TEST_수수료집계_사원을 Map 형태로 조회 (testMode 지원).
+     */
+    @SuppressWarnings("unchecked")
+    private List<Map<String, Object>> querySummaryAsMap(String table, String month, String empCode) {
+        String sql = "SELECT 세전지급액, 소득세, 주민세, 실지급액, " +
+                "전월미환수잔액, 당월환수금액, 당월미환수잔액, " +
+                "기타지급세전, 기타지급세전물품, 세후지급액, " +
+                "기타지급세후, 기타공제세후, 기타공제세전 " +
+                "FROM " + table + " WITH (NOLOCK) " +
+                "WHERE 업적년월 = :m AND 사원코드 = :e";
+        List<Object[]> rows = em.createNativeQuery(sql)
+                .setParameter("m", month).setParameter("e", empCode)
+                .getResultList();
+        List<Map<String, Object>> result = new ArrayList<>();
+        String[] cols = {"세전지급액","소득세","주민세","실지급액",
+                "전월미환수잔액","당월환수금액","당월미환수잔액",
+                "기타지급세전","기타지급세전물품","세후지급액",
+                "기타지급세후","기타공제세후","기타공제세전"};
+        for (Object[] r : rows) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            for (int i = 0; i < cols.length && i < r.length; i++) {
+                m.put(cols[i], r[i]);
+            }
+            result.add(m);
+        }
+        return result;
+    }
+
+    private static long nvlObj(Object v) {
+        if (v == null) return 0L;
+        return v instanceof Number ? ((Number) v).longValue() : 0L;
     }
 
     private static long nvl(Long v) { return v != null ? v : 0L; }

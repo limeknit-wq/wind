@@ -511,8 +511,9 @@ public class CommissionController {
     @GetMapping("/summary/allowance/detail")
     public Map<String, Object> getAllowanceDetail(
             @RequestParam String performanceMonth,
-            @RequestParam String employeeCode) {
-        return allowanceDetailService.getAllowanceDetail(performanceMonth, employeeCode);
+            @RequestParam String employeeCode,
+            @RequestParam(required = false, defaultValue = "false") boolean testMode) {
+        return allowanceDetailService.getAllowanceDetail(performanceMonth, employeeCode, testMode);
     }
 
     // 수당명세서(본인) → 4_allowance/1_AllowancePersonal
@@ -608,26 +609,30 @@ public class CommissionController {
         return commissionUploadService.uploadExcel(file, applyMonth, uploadType, registrar);
     }
 
-    // 수수료계약업로드_수입 원본 조회 (SP: P_수수료계약업로드_수입_조회 동일 로직)
+    // 수수료계약업로드_수입 원본 조회 (SP: P_수수료계약업로드_수입_조회 동일 로직 + 페이지네이션)
     @GetMapping("/regulation/contract-upload/search")
     public Map<String, Object> getContractUploadSearch(
             @RequestParam(required = false) String applyMonth,
             @RequestParam(required = false) String employeeCode,
             @RequestParam(required = false) String policyNumber,
             @RequestParam(required = false) String insuranceType,
-            @RequestParam(required = false) String registrar) {
-        return commissionUploadService.searchProduction(applyMonth, employeeCode, policyNumber, insuranceType, registrar);
+            @RequestParam(required = false) String registrar,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "100") int size) {
+        return commissionUploadService.searchProduction(applyMonth, employeeCode, policyNumber, insuranceType, registrar, page, size);
     }
 
-    // TEST_수수료계약업로드_수입 조회 (테스트용)
+    // TEST_수수료계약업로드_수입 조회 (테스트용 + 페이지네이션)
     @GetMapping("/regulation/contract-upload/test")
     public Map<String, Object> getContractUploadTest(
             @RequestParam(required = false) String applyMonth,
             @RequestParam(required = false) String employeeCode,
             @RequestParam(required = false) String policyNumber,
             @RequestParam(required = false) String insuranceType,
-            @RequestParam(required = false) String registrar) {
-        return commissionUploadService.searchTest(applyMonth, employeeCode, policyNumber, insuranceType, registrar);
+            @RequestParam(required = false) String registrar,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "100") int size) {
+        return commissionUploadService.searchTest(applyMonth, employeeCode, policyNumber, insuranceType, registrar, page, size);
     }
 
     // 예외처리 엑셀 업로드 → 3_exception/0_IncomePayment
@@ -649,6 +654,16 @@ public class CommissionController {
             @RequestParam(required = false) String exceptionType,
             @RequestParam(required = false) String paymentDeductionItem) {
         return commissionUploadService.searchExceptionTest(applyMonth, employeeCode, exceptionType, paymentDeductionItem);
+    }
+
+    // 기유지지급액 엑셀 업로드 → TEST_수수료기유지지급액업로드
+    @PostMapping("/regulation/maintenance-upload/upload")
+    public Map<String, Object> uploadMaintenanceExcel(
+            @RequestPart("file") MultipartFile file,
+            @RequestParam String applyMonth,
+            @RequestParam(defaultValue = "신규") String uploadType,
+            @RequestParam(required = false) String registrar) {
+        return commissionUploadService.uploadMaintenanceExcel(file, applyMonth, uploadType, registrar);
     }
 
     // ── 수수료집계 (P_지급수수료계산_통합 SP) ──

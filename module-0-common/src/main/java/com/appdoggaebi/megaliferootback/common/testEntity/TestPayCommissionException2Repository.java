@@ -6,7 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 public interface TestPayCommissionException2Repository
-        extends JpaRepository<TestPayCommissionException2, Long> {
+        extends JpaRepository<TestPayCommissionException2, TestPayCommissionException2.Id> {
 
     @Transactional
     void deleteByPerformanceMonth(String performanceMonth);

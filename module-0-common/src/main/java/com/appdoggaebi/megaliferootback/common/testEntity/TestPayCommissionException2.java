@@ -3,31 +3,27 @@ package com.appdoggaebi.megaliferootback.common.testEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
  * 테스트용 Pay_수수료_예외처리2 엔티티.
  * 원본: commission.domain.entity.PayCommissionException2
- * SP: TEST_P_수수료상세_사원_CJLIFE에서 READ (via TEST_Pay_수수료_예외처리2V)
- *     TEST_P_수수료집계_사원_백분율방식에서 READ
  */
 @Entity
 @Table(name = "TEST_Pay_수수료_예외처리2")
 @Getter
-@Setter
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
 @Builder
+@IdClass(TestPayCommissionException2.Id.class)
 public class TestPayCommissionException2 {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")
-    private Long id;
-
+    @jakarta.persistence.Id
     @Column(name = "업적년월", length = 10)
     private String performanceMonth;
 
+    @jakarta.persistence.Id
     @Column(name = "일련번호")
     private Long serialNumber;
 
@@ -105,4 +101,12 @@ public class TestPayCommissionException2 {
 
     @Column(name = "수정일자")
     private LocalDateTime modifyDate;
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class Id implements Serializable {
+        private String performanceMonth;
+        private Long serialNumber;
+    }
 }
