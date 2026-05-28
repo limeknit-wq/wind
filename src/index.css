@@ -4522,17 +4522,11 @@ input.has-value {
   flex-direction: column;
   gap: 4px;
   padding: 0 18px;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
-.ps-nav::-webkit-scrollbar { width: 6px; }
-.ps-nav::-webkit-scrollbar-track { background: transparent; }
-.ps-nav::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
-  border-radius: 3px;
-}
-.ps-nav::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.2); }
+.ps-nav::-webkit-scrollbar { width: 0; height: 0; display: none; }
 
 .ps-item {
   display: flex;
@@ -13334,8 +13328,8 @@ input.has-value {
 
 .fce-rec-thumb {
   position: relative;
-  width: 96px;
-  height: 96px;
+  width: 160px;
+  aspect-ratio: 16 / 9;
   flex-shrink: 0;
   border-radius: 8px;
   overflow: hidden;
@@ -13776,9 +13770,9 @@ input.has-value {
 
 .fcm-thumb {
   position: relative;
-  width: 144px;
-  height: 144px;
-  flex: 0 0 144px;
+  width: 240px;
+  aspect-ratio: 1672 / 941;
+  flex: 0 0 240px;
   overflow: hidden;
   border-radius: 12px;
 }
@@ -13867,7 +13861,7 @@ input.has-value {
 .fcm-card-bottom {
   margin-top: auto;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 8px;
   padding-top: 16px;
   border-top: 1px solid var(--border-primary);
@@ -13900,6 +13894,8 @@ input.has-value {
 }
 .fcm-cta--primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
 
+.fcm-cta--full { width: 100%; }
+
 [data-theme="light"] .fcm-cta--primary {
   background: #FF7033;
   border-color: #FF7033;
@@ -13921,6 +13917,36 @@ input.has-value {
   color: #1C1C1C;
 }
 [data-theme="light"] .fcm-cta--ghost:hover { background: #F5F5F5; }
+
+.fcm-empty {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 64px 24px;
+  background: var(--bg-secondary);
+  border: 1px dashed var(--border-color);
+  border-radius: 12px;
+}
+.fcm-empty-icon {
+  font-size: 56px !important;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  opacity: 0.85;
+}
+.fcm-empty-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.fcm-empty-desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
 
 .fcm-pagination {
   display: flex;
@@ -14007,7 +14033,7 @@ input.has-value {
   .fcm-reco-row { grid-template-columns: 1fr; }
   .fcm-card { max-width: 100%; height: auto; }
   .fcm-card-top { flex-direction: column; }
-  .fcm-thumb { width: 100%; height: 164px; flex-basis: auto; }
+  .fcm-thumb { width: 100%; height: auto; flex-basis: auto; }
 }
 
 /* ── Popular course grid ── */
@@ -14040,7 +14066,7 @@ input.has-value {
 
 .fce-pop-thumb {
   position: relative;
-  aspect-ratio: 258 / 160;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: 0;
 }
@@ -19501,6 +19527,12 @@ input.has-value {
   font-weight: 700;
   color: #fff;
   letter-spacing: -0.5px;
+}
+.fccart-item-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 .fccart-item-info {
   flex: 1;
