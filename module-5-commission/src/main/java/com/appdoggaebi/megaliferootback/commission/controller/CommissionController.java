@@ -605,8 +605,9 @@ public class CommissionController {
             @RequestPart("file") MultipartFile file,
             @RequestParam String applyMonth,
             @RequestParam(defaultValue = "신규") String uploadType,
-            @RequestParam(required = false) String registrar) {
-        return commissionUploadService.uploadExcel(file, applyMonth, uploadType, registrar);
+            @RequestParam(required = false) String registrar,
+            @RequestParam(required = false) String uploadId) {
+        return commissionUploadService.uploadExcel(file, applyMonth, uploadType, registrar, uploadId);
     }
 
     // 수수료계약업로드_수입 원본 조회 (SP: P_수수료계약업로드_수입_조회 동일 로직 + 페이지네이션)

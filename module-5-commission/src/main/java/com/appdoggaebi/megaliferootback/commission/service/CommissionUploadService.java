@@ -1,5 +1,6 @@
 package com.appdoggaebi.megaliferootback.commission.service;
 
+import com.appdoggaebi.megaliferootback.common.service.UploadProgressStore;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.util.IOUtils;
@@ -7,14 +8,11 @@ import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.InputStream;
-import java.math.BigDecimal;
-import java.sql.PreparedStatement;
 import java.sql.Timestamp;
-import java.sql.Types;
+import java.time.LocalDateTime;
 import java.util.*;
 
 @Service
@@ -23,29 +21,46 @@ import java.util.*;
 public class CommissionUploadService {
 
     private final JdbcTemplate jdbcTemplate;
+    private final UploadProgressStore uploadProgressStore;
 
+    private static final int BATCH_SIZE = 5000;
     private static final DataFormatter DATA_FORMATTER = new DataFormatter();
-    private static final int BATCH_SIZE = 10000;
+
+    private static final String INSERT_SQL =
+            "INSERT INTO TEST_수수료계약업로드_수입 " +
+            "(적용월, 수금사원, 수수료직급, 계약일자, 보험사, 증권번호, 상품종류, " +
+            "보험료, 환산보험료, 환산2차, 환산3차, 효율성적, " +
+            "상품명, 납입방법, 납입기간, 계약상태, 상태변경일자, " +
+            "종납회차, 지급구분, 분급회차, 수입수수료, 등록자, 시스템일자) " +
+            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+
+    private static final String INSERT_SQL_EXCEPTION =
+            "INSERT INTO TEST_Pay_수수료_예외처리2 " +
+            "(업적년월, 일련번호, 예외처리구분, 등록사원코드, 엑셀등록여부, " +
+            "지사장코드, 수금사원, 지급액, 공제액, 과표여부, 기지급공제여부, 원천세공제여부, " +
+            "지급_공제항목, 비고, 해당사원직접반영, 분담금반영여부, 시책여부, " +
+            "증권번호, 보험사명, " +
+            "본부코드, 지사코드, 지점코드, 센터코드, 팀코드, " +
+            "등록일자, 수정일자) " +
+            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+
+    private static final String EXEC_EXCEPTION_SP =
+            "EXEC TEST_P_수수료_예외처리_upload2 ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?";
+
+    private static final String EXEC_MAINTENANCE_SP =
+            "EXEC TEST_P_수수료기유지금액Upload_MCB ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?";
 
     static {
         IOUtils.setByteArrayMaxOverride(200_000_000);
     }
 
     // ═══════════════════════════════════════════════════════════════
-    //  1. 계약건별현황 업로드 (batch INSERT — SP 로직 Java 구현)
+    //  1. 계약건별현황 업로드 (batch INSERT)
     // ═══════════════════════════════════════════════════════════════
 
-    private static final String INSERT_CONTRACT_SQL =
-            "INSERT INTO TEST_수수료계약업로드_수입 " +
-            "(적용월, 수금사원, 수수료직급, 계약일자, 보험사, 증권번호, 상품종류, " +
-            " 보험료, 환산보험료, 환산2차, 환산3차, 효율성적, 상품명, " +
-            " 납입방법, 납입기간, 계약상태, 상태변경일자, 종납회차, 지급구분, " +
-            " 분급회차, 수입수수료, 환수율, 등록자, 시스템일자) " +
-            "VALUES (?,?,?,?,?,?,?, ?,?,?,?,?,?, ?,?,?,?,?,?, ?,?,?,?,GETDATE())";
-
-    @Transactional(timeout = 600)
     public Map<String, Object> uploadExcel(MultipartFile file, String applyMonth,
-                                           String uploadType, String registrar) {
+                                           String uploadType, String registrar,
+                                           String uploadId) {
         Map<String, Object> result = new LinkedHashMap<>();
         List<String> errors = new ArrayList<>();
         int successCount = 0;
@@ -57,71 +72,65 @@ public class CommissionUploadService {
 
             Sheet sheet = workbook.getSheetAt(0);
             int lastRow = sheet.getLastRowNum();
-            String month6 = applyMonth.length() > 6 ? applyMonth.substring(0, 6) : applyMonth;
 
-            log.info("[ContractUpload] 시작: applyMonth={}, rows={}", month6, lastRow);
+            log.info("[CommissionUpload] 시작: applyMonth={}, uploadType={}, totalRows={}", applyMonth, uploadType, lastRow);
+
+            if (uploadId != null) {
+                uploadProgressStore.start(uploadId, lastRow);
+            }
+
+            // SY_HRCODE에서 보험사명→코드 매핑 로드
+            Map<String, String> insurerNameToCode = loadInsurerNameToCodeMap();
+            log.info("[CommissionUpload] 보험사 매핑 로드: {}건", insurerNameToCode.size());
 
             // 신규 모드: 기존 데이터 삭제
             if ("신규".equals(uploadType)) {
-                jdbcTemplate.update("DELETE FROM TEST_수수료계약업로드_수입 WHERE 적용월 = ? AND 등록자 = ?",
-                        month6, registrar);
+                jdbcTemplate.update("DELETE FROM TEST_수수료계약업로드_수입 WHERE 적용월 = ?", applyMonth);
+                log.info("[CommissionUpload] 기존 데이터 삭제 완료: applyMonth={}", applyMonth);
             }
 
-            // 배치용 row 수집
+            LocalDateTime now = LocalDateTime.now();
+            Timestamp ts = Timestamp.valueOf(now);
+
             List<Object[]> batch = new ArrayList<>(BATCH_SIZE);
 
             for (int i = 1; i <= lastRow; i++) {
                 Row row = sheet.getRow(i);
-                if (row == null) { skipCount++; continue; }
-
-                String empCode = getCellString(row, 0);
-                if (empCode == null || empCode.isBlank()) { skipCount++; continue; }
+                if (row == null) {
+                    skipCount++;
+                    continue;
+                }
 
                 try {
-                    Object[] params = new Object[] {
-                        month6,                          // 적용월
-                        empCode,                         // 수금사원
-                        s(getCellString(row, 2)),        // 수수료직급
-                        s(getCellString(row, 3)),        // 계약일자
-                        s(getCellString(row, 4)),        // 보험사
-                        s(getCellString(row, 5)),        // 증권번호
-                        s(getCellString(row, 6)),        // 상품종류
-                        toNum(getCellString(row, 7)),    // 보험료
-                        toNum(getCellString(row, 8)),    // 환산보험료
-                        toNum(getCellString(row, 9)),    // 환산2차
-                        toNum(getCellString(row, 10)),   // 환산3차
-                        toNum(getCellString(row, 11)),   // 효율성적
-                        s(getCellString(row, 12)),       // 상품명
-                        s(getCellString(row, 13)),       // 납입방법
-                        s(getCellString(row, 14)),       // 납입기간
-                        s(getCellString(row, 15)),       // 계약상태
-                        s(getCellString(row, 16)),       // 상태변경일자
-                        toInt(getCellString(row, 17)),   // 종납회차
-                        s(getCellString(row, 18)),       // 지급구분
-                        toInt(getCellString(row, 19)),   // 분급회차
-                        toInt(getCellString(row, 20)),   // 수입수수료
-                        BigDecimal.ZERO,                 // 환수율 (엑셀에 없음)
-                        registrar,                       // 등록자
-                    };
+                    Object[] params = parseRowToParams(row, applyMonth, registrar, ts, insurerNameToCode);
                     batch.add(params);
                     successCount++;
 
                     if (batch.size() >= BATCH_SIZE) {
-                        executeBatch(INSERT_CONTRACT_SQL, batch);
-                        log.info("[ContractUpload] {}건 완료", successCount);
+                        executeBatch(batch);
                         batch.clear();
+                        if (uploadId != null) {
+                            uploadProgressStore.update(uploadId, successCount + skipCount);
+                        }
+                        if (successCount % 10000 == 0) {
+                            log.info("[CommissionUpload] 진행: {}건 완료", successCount);
+                        }
                     }
                 } catch (Exception e) {
                     skipCount++;
-                    if (errors.size() < 100) errors.add("행 " + (i + 1) + ": " + e.getMessage());
+                    if (errors.size() < 100) {
+                        errors.add("행 " + (i + 1) + ": " + e.getMessage());
+                    }
                 }
             }
+
             if (!batch.isEmpty()) {
-                executeBatch(INSERT_CONTRACT_SQL, batch);
+                executeBatch(batch);
             }
 
             long elapsed = System.currentTimeMillis() - t0;
-            log.info("[ContractUpload] 완료: 성공={}, 스킵={}, {}ms", successCount, skipCount, elapsed);
+            log.info("[CommissionUpload] 완료: 성공={}, 스킵={}, 소요={}ms", successCount, skipCount, elapsed);
+
             result.put("result", true);
             result.put("message", String.format("업로드 완료: 성공 %d건, 스킵 %d건 (%dms)", successCount, skipCount, elapsed));
             result.put("successCount", successCount);
@@ -129,23 +138,28 @@ public class CommissionUploadService {
             result.put("errors", errors);
 
         } catch (Exception e) {
-            log.error("[ContractUpload] 실패", e);
+            log.error("[CommissionUpload] 업로드 실패", e);
             result.put("result", false);
             result.put("message", "업로드 실패: " + e.getMessage());
             result.put("successCount", successCount);
             result.put("skipCount", skipCount);
             result.put("errors", errors);
+        } finally {
+            if (uploadId != null) {
+                uploadProgressStore.remove(uploadId);
+            }
         }
+
         return result;
     }
 
-    // ═══════════════════════════════════════════════════════════════
-    //  2. 예외처리 업로드 (batch INSERT — SP 로직 Java 구현)
-    // ═══════════════════════════════════════════════════════════════
+    private void executeBatch(List<Object[]> batch) {
+        jdbcTemplate.batchUpdate(INSERT_SQL, batch);
+    }
 
-    // 예외처리: SP per row (기존 유지)
-    private static final String EXEC_EXCEPTION_SP =
-            "EXEC TEST_P_수수료_예외처리_upload2 ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?";
+    // ═══════════════════════════════════════════════════════════════
+    //  2. 예외처리 업로드 (SP per row)
+    // ═══════════════════════════════════════════════════════════════
 
     public Map<String, Object> uploadExceptionExcel(MultipartFile file, String applyMonth,
                                                      String uploadType, String exceptionType,
@@ -218,9 +232,6 @@ public class CommissionUploadService {
     // ═══════════════════════════════════════════════════════════════
     //  3. 유지수수료 업로드 (SP per row)
     // ═══════════════════════════════════════════════════════════════
-
-    private static final String EXEC_MAINTENANCE_SP =
-            "EXEC TEST_P_수수료기유지금액Upload_MCB ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?";
 
     public Map<String, Object> uploadMaintenanceExcel(MultipartFile file, String applyMonth,
                                                        String uploadType, String registrar) {
@@ -296,76 +307,7 @@ public class CommissionUploadService {
     }
 
     // ═══════════════════════════════════════════════════════════════
-    //  배치 INSERT 실행
-    // ═══════════════════════════════════════════════════════════════
-
-    private void executeBatch(String sql, List<Object[]> batch) {
-        jdbcTemplate.batchUpdate(sql, batch);
-    }
-
-    // ═══════════════════════════════════════════════════════════════
-    //  SP 로직 재현: lookup 헬퍼
-    // ═══════════════════════════════════════════════════════════════
-
-    /** 사원마스터V에서 특정 필드 조회 (사업단, 본부, 지점, 센터) */
-    private String lookupOrgField(String empCode, String field) {
-        try {
-            List<Map<String, Object>> rows = jdbcTemplate.queryForList(
-                    "SELECT " + field + " FROM 사원마스터V WITH (NOLOCK) WHERE 사원코드 = ?", empCode);
-            if (!rows.isEmpty()) {
-                Object val = rows.get(0).get(field);
-                return val != null ? val.toString().trim() : "";
-            }
-        } catch (Exception e) {
-            log.debug("lookupOrgField 실패: empCode={}, field={}", empCode, field);
-        }
-        return "";
-    }
-
-    /** 수금사원의 조직정보 [본부, 지점, 센터] 조회 */
-    private String[] lookupEmpOrg(String empCode) {
-        try {
-            List<Map<String, Object>> rows = jdbcTemplate.queryForList(
-                    "SELECT ISNULL(본부,'') AS 본부, ISNULL(지점,'') AS 지점, ISNULL(센터,'') AS 센터 " +
-                    "FROM 사원마스터V WITH (NOLOCK) WHERE 사원코드 = ?", empCode);
-            if (!rows.isEmpty()) {
-                Map<String, Object> r = rows.get(0);
-                return new String[] {
-                    r.get("본부") != null ? r.get("본부").toString().trim() : "",
-                    r.get("지점") != null ? r.get("지점").toString().trim() : "",
-                    r.get("센터") != null ? r.get("센터").toString().trim() : ""
-                };
-            }
-        } catch (Exception e) {
-            log.debug("lookupEmpOrg 실패: empCode={}", empCode);
-        }
-        return new String[] {"", "", ""};
-    }
-
-    /** 보험사명→보험사코드 매핑 (SY_HRCODE IS01) */
-    private Map<String, String> loadInsurerCodeMap() {
-        Map<String, String> map = new HashMap<>();
-        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
-                "SELECT LTRIM(RTRIM(NM_CODE)) AS nm, CD_CODE AS cd " +
-                "FROM SY_HRCODE WITH (NOLOCK) WHERE CL_CODE = 'IS01' AND CD_CODE <> '*'");
-        for (Map<String, Object> r : rows) {
-            String nm = r.get("nm") != null ? r.get("nm").toString() : "";
-            String cd = r.get("cd") != null ? r.get("cd").toString() : "";
-            if (!nm.isEmpty()) map.put(nm, cd);
-        }
-        return map;
-    }
-
-    /** SP 로직: 보험사명 alias 변환 */
-    private String resolveInsurerAlias(String name) {
-        if ("미래에셋".equals(name)) return "미래에셋생명";
-        if ("알리안츠생명".equals(name)) return "ABL생명";
-        if ("메리츠".equals(name)) return "메리츠화재";
-        return name;
-    }
-
-    // ═══════════════════════════════════════════════════════════════
-    //  조회 메서드 (기존 유지)
+    //  조회 메서드
     // ═══════════════════════════════════════════════════════════════
 
     public Map<String, Object> searchProduction(String applyMonth, String employeeCode,
@@ -479,28 +421,44 @@ public class CommissionUploadService {
             List<Map<String, Object>> resultList = new ArrayList<>();
             for (Map<String, Object> r : rows) {
                 Map<String, Object> row = new LinkedHashMap<>();
-                row.put("performanceMonth", r.get("업적년월")); row.put("serialNumber", r.get("일련번호"));
-                row.put("exceptionType", r.get("예외처리구분")); row.put("registerEmployeeCode", r.get("등록사원코드"));
-                row.put("excelRegistrationYn", r.get("엑셀등록여부")); row.put("branchManagerCode", r.get("지사장코드"));
-                row.put("collectionEmployee", r.get("수금사원")); row.put("paymentAmount", r.get("지급액"));
-                row.put("deductionAmount", r.get("공제액")); row.put("taxBaseYn", r.get("과표여부"));
+                row.put("performanceMonth", r.get("업적년월"));
+                row.put("serialNumber", r.get("일련번호"));
+                row.put("exceptionType", r.get("예외처리구분"));
+                row.put("registerEmployeeCode", r.get("등록사원코드"));
+                row.put("excelRegistrationYn", r.get("엑셀등록여부"));
+                row.put("branchManagerCode", r.get("지사장코드"));
+                row.put("collectionEmployee", r.get("수금사원"));
+                row.put("paymentAmount", r.get("지급액"));
+                row.put("deductionAmount", r.get("공제액"));
+                row.put("taxBaseYn", r.get("과표여부"));
                 row.put("previousPaymentDeductionYn", r.get("기지급공제여부"));
                 row.put("withholdingTaxDeductionYn", r.get("원천세공제여부"));
-                row.put("paymentDeductionItem", r.get("지급_공제항목")); row.put("remarks", r.get("비고"));
-                row.put("directReflection", r.get("해당사원직접반영")); row.put("contributionReflectionYn", r.get("분담금반영여부"));
-                row.put("policyYn", r.get("시책여부")); row.put("policyNumber", r.get("증권번호"));
-                row.put("insuranceCompanyName", r.get("보험사명")); row.put("headquartersCode", r.get("본부코드"));
-                row.put("branchCode", r.get("지사코드")); row.put("subBranchCode", r.get("지점코드"));
-                row.put("centerCode", r.get("센터코드")); row.put("teamCode", r.get("팀코드"));
-                row.put("registerDate", r.get("등록일자")); row.put("modifyDate", r.get("수정일자"));
+                row.put("paymentDeductionItem", r.get("지급_공제항목"));
+                row.put("remarks", r.get("비고"));
+                row.put("directReflection", r.get("해당사원직접반영"));
+                row.put("contributionReflectionYn", r.get("분담금반영여부"));
+                row.put("policyYn", r.get("시책여부"));
+                row.put("policyNumber", r.get("증권번호"));
+                row.put("insuranceCompanyName", r.get("보험사명"));
+                row.put("headquartersCode", r.get("본부코드"));
+                row.put("branchCode", r.get("지사코드"));
+                row.put("subBranchCode", r.get("지점코드"));
+                row.put("centerCode", r.get("센터코드"));
+                row.put("teamCode", r.get("팀코드"));
+                row.put("registerDate", r.get("등록일자"));
+                row.put("modifyDate", r.get("수정일자"));
                 resultList.add(row);
             }
-            response.put("result", true); response.put("message", "조회 성공");
-            response.put("content", resultList); response.put("totalElements", resultList.size());
+            response.put("result", true);
+            response.put("message", "조회 성공");
+            response.put("content", resultList);
+            response.put("totalElements", resultList.size());
         } catch (Exception e) {
             log.error("[ExceptionUpload] TEST 조회 실패", e);
-            response.put("result", false); response.put("message", e.getMessage());
-            response.put("content", List.of()); response.put("totalElements", 0);
+            response.put("result", false);
+            response.put("message", e.getMessage());
+            response.put("content", List.of());
+            response.put("totalElements", 0);
         }
         return response;
     }
@@ -541,12 +499,15 @@ public class CommissionUploadService {
             result.put("result", true);
             result.put("message", String.format("수수료집계 완료: 상세 %d건, 집계 %d건 (SP %dms, 총 %dms)",
                     detailCount, summaryCount, spElapsed, elapsed));
-            result.put("detailCount", detailCount); result.put("summaryCount", summaryCount);
-            result.put("spElapsedMs", spElapsed); result.put("totalElapsedMs", elapsed);
+            result.put("detailCount", detailCount);
+            result.put("summaryCount", summaryCount);
+            result.put("spElapsedMs", spElapsed);
+            result.put("totalElapsedMs", elapsed);
         } catch (Exception e) {
             long elapsed = System.currentTimeMillis() - t0;
             log.error("[CommissionCalc] 실패 ({}ms)", elapsed, e);
-            result.put("result", false); result.put("message", "수수료집계 실패: " + e.getMessage());
+            result.put("result", false);
+            result.put("message", "수수료집계 실패: " + e.getMessage());
             result.put("totalElapsedMs", elapsed);
         }
         return result;
@@ -561,10 +522,14 @@ public class CommissionUploadService {
             if (employeeCode != null && !employeeCode.isBlank()) { sql.append(" AND 사원코드 = ?"); params.add(employeeCode); }
             sql.append(" ORDER BY 사원코드, 수수료명");
             List<Map<String, Object>> rows = jdbcTemplate.queryForList(sql.toString(), params.toArray());
-            response.put("result", true); response.put("content", rows); response.put("totalElements", rows.size());
+            response.put("result", true);
+            response.put("content", rows);
+            response.put("totalElements", rows.size());
         } catch (Exception e) {
-            response.put("result", false); response.put("message", e.getMessage());
-            response.put("content", List.of()); response.put("totalElements", 0);
+            response.put("result", false);
+            response.put("message", e.getMessage());
+            response.put("content", List.of());
+            response.put("totalElements", 0);
         }
         return response;
     }
@@ -589,28 +554,45 @@ public class CommissionUploadService {
             List<Map<String, Object>> resultList = new ArrayList<>();
             for (Map<String, Object> r : rows) {
                 Map<String, Object> row = new LinkedHashMap<>();
-                row.put("performanceMonth", r.get("업적년월")); row.put("employeeCode", r.get("사원코드"));
-                row.put("employeeName", r.get("사원명")); row.put("employmentStatus", mapEmploymentStatus(r.get("재직구분")));
-                row.put("headquartersCode", r.get("본부코드")); row.put("branchCode", r.get("지사코드"));
-                row.put("subBranchCode", r.get("지점코드")); row.put("centerCode", r.get("센터코드"));
-                row.put("teamCode", r.get("팀코드")); row.put("paymentType", r.get("지급구분"));
-                row.put("newContractCount", r.get("신계약건수")); row.put("newContractPremium", r.get("신계약보험료"));
-                row.put("maintenanceContractCount", r.get("유지계약건수")); row.put("maintenanceContractPremium", r.get("유지계약보험료"));
-                row.put("cancellationCount", r.get("해약건수")); row.put("paidCommission", r.get("지급수수료"));
-                row.put("refundCommission", r.get("환수수수료")); row.put("preTaxPayment", r.get("세전지급액"));
-                row.put("incomeTax", r.get("소득세")); row.put("residentTax", r.get("주민세"));
-                row.put("afterTaxPayment", r.get("세후지급액")); row.put("otherPaymentAfterTax", r.get("기타지급세후"));
-                row.put("otherDeductionAfterTax", r.get("기타공제세후")); row.put("holdPayment", r.get("지급보류액"));
-                row.put("heldPayment", r.get("보류지급액")); row.put("actualPayment", r.get("실지급액"));
+                row.put("performanceMonth", r.get("업적년월"));
+                row.put("employeeCode", r.get("사원코드"));
+                row.put("employeeName", r.get("사원명"));
+                row.put("employmentStatus", mapEmploymentStatus(r.get("재직구분")));
+                row.put("headquartersCode", r.get("본부코드"));
+                row.put("branchCode", r.get("지사코드"));
+                row.put("subBranchCode", r.get("지점코드"));
+                row.put("centerCode", r.get("센터코드"));
+                row.put("teamCode", r.get("팀코드"));
+                row.put("paymentType", r.get("지급구분"));
+                row.put("newContractCount", r.get("신계약건수"));
+                row.put("newContractPremium", r.get("신계약보험료"));
+                row.put("maintenanceContractCount", r.get("유지계약건수"));
+                row.put("maintenanceContractPremium", r.get("유지계약보험료"));
+                row.put("cancellationCount", r.get("해약건수"));
+                row.put("paidCommission", r.get("지급수수료"));
+                row.put("refundCommission", r.get("환수수수료"));
+                row.put("preTaxPayment", r.get("세전지급액"));
+                row.put("incomeTax", r.get("소득세"));
+                row.put("residentTax", r.get("주민세"));
+                row.put("afterTaxPayment", r.get("세후지급액"));
+                row.put("otherPaymentAfterTax", r.get("기타지급세후"));
+                row.put("otherDeductionAfterTax", r.get("기타공제세후"));
+                row.put("holdPayment", r.get("지급보류액"));
+                row.put("heldPayment", r.get("보류지급액"));
+                row.put("actualPayment", r.get("실지급액"));
                 row.put("previousMonthUnrecoveredBalance", r.get("전월미환수잔액"));
                 row.put("currentMonthRefundAmount", r.get("당월환수금액"));
                 row.put("currentMonthUnrecoveredBalance", r.get("당월미환수잔액"));
                 resultList.add(row);
             }
-            response.put("result", true); response.put("content", resultList); response.put("totalElements", resultList.size());
+            response.put("result", true);
+            response.put("content", resultList);
+            response.put("totalElements", resultList.size());
         } catch (Exception e) {
-            response.put("result", false); response.put("message", e.getMessage());
-            response.put("content", List.of()); response.put("totalElements", 0);
+            response.put("result", false);
+            response.put("message", e.getMessage());
+            response.put("content", List.of());
+            response.put("totalElements", 0);
         }
         return response;
     }
@@ -630,11 +612,13 @@ public class CommissionUploadService {
                 counts.put(table, count);
                 jdbcTemplate.execute("TRUNCATE TABLE " + table);
             }
-            response.put("result", true); response.put("message", "TEST 테이블 초기화 완료");
+            response.put("result", true);
+            response.put("message", "TEST 테이블 초기화 완료");
             response.put("deletedCounts", counts);
         } catch (Exception e) {
             log.error("[CommissionUpload] TEST 테이블 초기화 실패", e);
-            response.put("result", false); response.put("message", "초기화 실패: " + e.getMessage());
+            response.put("result", false);
+            response.put("message", "초기화 실패: " + e.getMessage());
         }
         return response;
     }
@@ -645,78 +629,133 @@ public class CommissionUploadService {
 
     private static String s(String val) { return val != null ? val : ""; }
 
-    private static String def(String val, String defaultVal) {
-        return (val != null && !val.isBlank()) ? val.trim() : defaultVal;
-    }
-
-    private static String zeroToEmpty(String val) {
-        if (val == null) return "";
-        String trimmed = val.trim();
-        return "0".equals(trimmed) ? "" : trimmed;
-    }
-
-    /** 문자열 → BigDecimal (콤마 제거, null/빈값 → 0) */
-    private static BigDecimal toNum(String val) {
-        if (val == null || val.isBlank()) return BigDecimal.ZERO;
-        try {
-            return new BigDecimal(val.replace(",", "").trim());
-        } catch (NumberFormatException e) {
-            return BigDecimal.ZERO;
-        }
-    }
-
-    /** 문자열 → BigDecimal (소수점 유지, SP의 NUMERIC(18,3) 대응) */
-    private static BigDecimal toNumDecimal(String val) {
-        if (val == null || val.isBlank()) return BigDecimal.ZERO;
-        try {
-            return new BigDecimal(val.replace(",", "").trim());
-        } catch (NumberFormatException e) {
-            return BigDecimal.ZERO;
-        }
-    }
-
-    /** 문자열 → int (null/빈값 → 0) */
-    private static int toInt(String val) {
-        if (val == null || val.isBlank()) return 0;
-        try {
-            return (int) Math.round(Double.parseDouble(val.replace(",", "").trim()));
-        } catch (NumberFormatException e) {
-            return 0;
-        }
-    }
-
     private String mapEmploymentStatus(Object val) {
         if (val == null) return "";
-        String s = val.toString();
-        if ("001".equals(s) || "100".equals(s)) return "재직";
-        if ("002".equals(s) || "300".equals(s)) return "퇴직";
-        return s;
+        String v = val.toString();
+        if ("001".equals(v) || "100".equals(v)) return "재직";
+        if ("002".equals(v) || "300".equals(v)) return "퇴직";
+        return v;
+    }
+
+    private Map<String, String> loadInsurerNameToCodeMap() {
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+                "SELECT CD_CODE, NM_CODE FROM SY_HRCODE WHERE CL_CODE = 'IS01' AND CD_CODE <> '*' AND CD_CODE LIKE 'ISR%'");
+        Map<String, String> map = new HashMap<>();
+        for (Map<String, Object> r : rows) {
+            String code = (String) r.get("CD_CODE");
+            String name = (String) r.get("NM_CODE");
+            if (name != null && code != null) {
+                map.put(name.trim(), code.trim());
+            }
+        }
+        return map;
+    }
+
+    private Object[] parseRowToParams(Row row, String applyMonth,
+                                       String registrar, Timestamp ts,
+                                       Map<String, String> insurerNameToCode) {
+        String rawInsurer = getCellString(row, 4);
+        String insurerCode = rawInsurer;
+        if (rawInsurer != null && !rawInsurer.startsWith("ISR")) {
+            String mapped = insurerNameToCode.get(rawInsurer.trim());
+            if (mapped != null) {
+                insurerCode = mapped;
+            }
+        }
+
+        return new Object[]{
+                applyMonth,                       // 적용월
+                getCellString(row, 0),            // 수금사원
+                getCellString(row, 2),            // 수수료직급
+                getCellString(row, 3),            // 계약일자
+                insurerCode,                      // 보험사
+                getCellString(row, 5),            // 증권번호
+                getCellString(row, 6),            // 상품종류
+                getCellLong(row, 7),              // 보험료
+                getCellLong(row, 8),              // 환산보험료
+                getCellLong(row, 9),              // 환산2차
+                getCellLong(row, 10),             // 환산3차
+                getCellLong(row, 11),             // 효율성적
+                getCellString(row, 12),           // 상품명
+                getCellString(row, 13),           // 납입방법
+                getCellString(row, 14),           // 납입기간
+                getCellString(row, 15),           // 계약상태
+                getCellString(row, 16),           // 상태변경일자
+                getCellInteger(row, 17),          // 종납회차
+                getCellString(row, 18),           // 지급구분
+                getCellInteger(row, 19),          // 분급회차
+                getCellInteger(row, 20),          // 수입수수료
+                registrar,                        // 등록자
+                ts,                               // 시스템일자
+        };
     }
 
     private String getCellString(Row row, int col) {
         Cell cell = row.getCell(col);
         if (cell == null) return null;
+
         switch (cell.getCellType()) {
             case STRING:
                 String val = cell.getStringCellValue();
                 return (val != null && !val.isBlank()) ? val.trim() : null;
             case NUMERIC:
-                if (DateUtil.isCellDateFormatted(cell)) return DATA_FORMATTER.formatCellValue(cell);
+                if (DateUtil.isCellDateFormatted(cell)) {
+                    return DATA_FORMATTER.formatCellValue(cell);
+                }
                 double d = cell.getNumericCellValue();
-                if (d == Math.floor(d) && !Double.isInfinite(d)) return String.valueOf((long) d);
+                if (d == Math.floor(d) && !Double.isInfinite(d)) {
+                    return String.valueOf((long) d);
+                }
                 return String.valueOf(d);
             case BOOLEAN:
                 return String.valueOf(cell.getBooleanCellValue());
             case FORMULA:
-                try { return cell.getStringCellValue(); }
-                catch (Exception e) {
+                try {
+                    return cell.getStringCellValue();
+                } catch (Exception e) {
                     try {
                         double fv = cell.getNumericCellValue();
-                        if (fv == Math.floor(fv) && !Double.isInfinite(fv)) return String.valueOf((long) fv);
+                        if (fv == Math.floor(fv) && !Double.isInfinite(fv)) {
+                            return String.valueOf((long) fv);
+                        }
                         return String.valueOf(fv);
-                    } catch (Exception e2) { return DATA_FORMATTER.formatCellValue(cell); }
+                    } catch (Exception e2) {
+                        return DATA_FORMATTER.formatCellValue(cell);
+                    }
                 }
-            default: return null;
+            default:
+                return null;
         }
+    }
+
+    private Long getCellLong(Row row, int col) {
+        Cell cell = row.getCell(col);
+        if (cell == null) return null;
+
+        switch (cell.getCellType()) {
+            case NUMERIC:
+                return (long) cell.getNumericCellValue();
+            case STRING:
+                String s = cell.getStringCellValue();
+                if (s == null || s.isBlank()) return null;
+                try {
+                    return Long.parseLong(s.trim().replace(",", ""));
+                } catch (NumberFormatException e) {
+                    return null;
+                }
+            case FORMULA:
+                try {
+                    return (long) cell.getNumericCellValue();
+                } catch (Exception e) {
+                    return null;
+                }
+            default:
+                return null;
+        }
+    }
+
+    private Integer getCellInteger(Row row, int col) {
+        Long val = getCellLong(row, col);
+        return val != null ? val.intValue() : null;
     }
 }

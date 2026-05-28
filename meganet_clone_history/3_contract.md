@@ -13,7 +13,7 @@
 - 변경: `SY_마감_사원마스터` 최신 월도(현재 202604) 기준으로 전환
 - 적용 파일: ContractService, CollectionService, ContractClosingService의 `getCurrentEmpCodes()`, `resolveOrgEmpCodes()` 폴백, 확인서출력 폴백
 - `orgFilterService.resolveEmployeeCodesByStoreCode()`, `employeeRepository.findByStoreCodeIn/DirectStoreIn` 참조 전부 제거
-
+//
 ### 신계약마감 반송+미결 필터 추가
 - CLAUDE.md에 명시되어 있었으나 코드에 미구현이었음
 - `ContractClosingService.searchNewContractClosingResponse()`에 DTO 레벨 필터 추가:
