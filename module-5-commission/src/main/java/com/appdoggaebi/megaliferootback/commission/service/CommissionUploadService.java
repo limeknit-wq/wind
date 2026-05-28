@@ -25,7 +25,7 @@ public class CommissionUploadService {
     private final JdbcTemplate jdbcTemplate;
 
     private static final DataFormatter DATA_FORMATTER = new DataFormatter();
-    private static final int BATCH_SIZE = 5000;
+    private static final int BATCH_SIZE = 10000;
 
     static {
         IOUtils.setByteArrayMaxOverride(200_000_000);
@@ -43,7 +43,7 @@ public class CommissionUploadService {
             " 분급회차, 수입수수료, 환수율, 등록자, 시스템일자) " +
             "VALUES (?,?,?,?,?,?,?, ?,?,?,?,?,?, ?,?,?,?,?,?, ?,?,?,?,GETDATE())";
 
-    @Transactional
+    @Transactional(timeout = 600)
     public Map<String, Object> uploadExcel(MultipartFile file, String applyMonth,
                                            String uploadType, String registrar) {
         Map<String, Object> result = new LinkedHashMap<>();
@@ -147,7 +147,6 @@ public class CommissionUploadService {
     private static final String EXEC_EXCEPTION_SP =
             "EXEC TEST_P_수수료_예외처리_upload2 ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?";
 
-    @Transactional
     public Map<String, Object> uploadExceptionExcel(MultipartFile file, String applyMonth,
                                                      String uploadType, String exceptionType,
                                                      String registrar) {
@@ -223,7 +222,6 @@ public class CommissionUploadService {
     private static final String EXEC_MAINTENANCE_SP =
             "EXEC TEST_P_수수료기유지금액Upload_MCB ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?";
 
-    @Transactional
     public Map<String, Object> uploadMaintenanceExcel(MultipartFile file, String applyMonth,
                                                        String uploadType, String registrar) {
         Map<String, Object> result = new LinkedHashMap<>();
@@ -617,7 +615,6 @@ public class CommissionUploadService {
         return response;
     }
 
-    @Transactional
     public Map<String, Object> clearAllTestTables() {
         Map<String, Object> response = new LinkedHashMap<>();
         String[] tables = {

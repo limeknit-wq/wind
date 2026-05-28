@@ -46,4 +46,18 @@ jar {
 bootRun {
     workingDir = rootProject.projectDir
     jvmArgs = ['-Xms1g', '-Xmx4g']
+
+    // 서브모듈 jar → classes 디렉토리 교체 (devtools 자동 재시작용)
+    doFirst {
+        def moduleJarNames = rootProject.subprojects.collect {
+            "${it.name}-${it.version}.jar"
+        } as Set
+        classpath = files(
+            classpath.files.findAll { !moduleJarNames.contains(it.name) }
+        )
+        rootProject.subprojects.each { sub ->
+            classpath += files("${sub.projectDir}/build/classes/java/main")
+            classpath += files("${sub.projectDir}/build/resources/main")
+        }
+    }
 }
