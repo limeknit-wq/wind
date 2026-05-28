@@ -3,7 +3,10 @@ package com.appdoggaebi.megaliferootback.fc.external;
 import com.appdoggaebi.megaliferootback.fc.config.FcCodefProperties;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -26,6 +29,8 @@ import java.util.concurrent.atomic.AtomicReference;
  */
 @Component
 public class CodefClient {
+
+    private static final Logger log = LoggerFactory.getLogger(CodefClient.class);
 
     private final FcCodefProperties props;
     private final WebClient oauthClient;
@@ -66,15 +71,35 @@ public class CodefClient {
         } catch (Exception e) {
             throw new IllegalStateException("CODEF 요청 직렬화 실패", e);
         }
-        String raw = apiClient.post()
+        long sentAt = System.currentTimeMillis();
+        ResponseEntity<String> entity = apiClient.post()
                 .uri(path)
                 .header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(body)
                 .retrieve()
-                .bodyToMono(String.class)
+                .toEntity(String.class)
                 .block(Duration.ofSeconds(props.getTimeoutSeconds()));
+        long elapsed = System.currentTimeMillis() - sentAt;
+        String raw = entity == null ? null : entity.getBody();
+        String txId = entity == null ? null : firstNonBlank(
+                entity.getHeaders().getFirst("X-Transaction-Id"),
+                entity.getHeaders().getFirst("x-transaction-id"),
+                entity.getHeaders().getFirst("transactionId"));
+        log.info("[CODEF] POST {} sentAt={} elapsed={}ms txId={}", path, sentAt, elapsed, txId);
+        if (entity != null && txId == null) {
+            // txId 가 null 이면 CODEF 가 다른 헤더명 사용 중 — 전체 출력해서 확인
+            log.info("[CODEF] response headers: {}", entity.getHeaders());
+        }
         return parseCodefBody(raw);
+    }
+
+    private static String firstNonBlank(String... values) {
+        if (values == null) return null;
+        for (String v : values) {
+            if (v != null && !v.isBlank()) return v;
+        }
+        return null;
     }
 
     private String getAccessToken() {

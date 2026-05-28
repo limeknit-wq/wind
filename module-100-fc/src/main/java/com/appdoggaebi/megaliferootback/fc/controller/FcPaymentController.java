@@ -4,6 +4,7 @@ import com.appdoggaebi.megaliferootback.fc.common.FcApiResponse;
 import com.appdoggaebi.megaliferootback.fc.domain.entity.FcPaymentPurpose;
 import com.appdoggaebi.megaliferootback.fc.domain.entity.FcPaymentStatus;
 import com.appdoggaebi.megaliferootback.fc.domain.dto.FcPaymentCancelRequest;
+import com.appdoggaebi.megaliferootback.fc.domain.dto.FcPaymentCartPrepareRequest;
 import com.appdoggaebi.megaliferootback.fc.domain.dto.FcPaymentConfirmRequest;
 import com.appdoggaebi.megaliferootback.fc.domain.dto.FcPaymentPointOnlyRequest;
 import com.appdoggaebi.megaliferootback.fc.domain.response.FcPaymentDetail;
@@ -46,6 +47,17 @@ public class FcPaymentController {
     public Map<String, Object> prepare(@CurrentFcUser FcUserContext user,
                                        @RequestBody FcPaymentPrepareRequest req) {
         FcPaymentPrepareResponse res = paymentService.prepare(user.getNoEmp(), req);
+        return FcApiResponse.ok(res);
+    }
+
+    /**
+     * 카트 결제 prepare — 본인 카트 라인을 묶어 한 결제 record 로. 라인 부족 시 전체 롤백 + 409.
+     * cartLineIds null/빈 리스트면 전체 카트, 아니면 선택된 라인만 결제.
+     */
+    @PostMapping("/prepare-cart")
+    public Map<String, Object> prepareCart(@CurrentFcUser FcUserContext user,
+                                           @RequestBody FcPaymentCartPrepareRequest req) {
+        FcPaymentPrepareResponse res = paymentService.prepareCart(user.getNoEmp(), req);
         return FcApiResponse.ok(res);
     }
 

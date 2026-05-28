@@ -38,6 +38,18 @@ public final class FcApiResponse {
         return body;
     }
 
+    /** Spring Page 없이 외부에서 받은 페이지 메타로 응답 — rc-proxy 응답 등에 사용. */
+    public static <T> Map<String, Object> page(java.util.List<T> content, long totalElements, int totalPages, int currentPage) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("result", true);
+        body.put("message", "OK");
+        body.put("content", content);
+        body.put("totalElements", totalElements);
+        body.put("totalPages", totalPages);
+        body.put("currentPage", currentPage);
+        return body;
+    }
+
     public static Map<String, Object> error(String message) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("result", false);

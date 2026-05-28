@@ -20,5 +20,7 @@ public record FcPaymentPrepareRequest(
         /** 구매 수량 (DB 건수) — DB_PURCHASE/EDU_PURCHASE 에서 필수. */
         Integer quantity,
         /** 광역 지역 그룹 — DB_PURCHASE 에서 옵션. SUDOGWON/CHUNGCHEONG/YEONGNAM/HONAM/GANGWON_JEJU/ALL/null. */
-        String regionGroup
+        String regionGroup,
+        /** 교육 상품 ID — EDU_PURCHASE 에서 필수. */
+        Long educationProductId
 ) {}
