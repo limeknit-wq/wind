@@ -1,5 +1,5 @@
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import BasicTable from '../../../../components/shared/BasicTable';
@@ -61,6 +61,27 @@ const columns = [
   { key: 'registerDate', label: '작업일', width: 80 },
 ];
 
+const uploadTestColumns = [
+  { key: 'performanceMonth', label: '업적년월', width: 70 },
+  { key: 'exceptionType', label: '예외구분', width: 65 },
+  { key: 'collectionEmployee', label: '수금사원코드', width: 85 },
+  { key: 'branchManagerCode', label: '사업단장코드', width: 85 },
+  { key: 'paymentAmount', label: '지급액', width: 80, align: 'right' as const },
+  { key: 'deductionAmount', label: '공제액', width: 80, align: 'right' as const },
+  { key: 'taxBaseYn', label: '과표여부', width: 55 },
+  { key: 'previousPaymentDeductionYn', label: '기지급공제여부', width: 85 },
+  { key: 'withholdingTaxDeductionYn', label: '원천세공제여부', width: 85 },
+  { key: 'paymentDeductionItem', label: '지급공제항목', width: 120 },
+  { key: 'remarks', label: '비고', width: 120 },
+  { key: 'directReflection', label: '해당사원직접반영', width: 95 },
+  { key: 'contributionReflectionYn', label: '분담금반영여부', width: 85 },
+  { key: 'policyYn', label: '시책여부', width: 55 },
+  { key: 'policyNumber', label: '증권번호', width: 115 },
+  { key: 'insuranceCompanyName', label: '보험사명', width: 85 },
+  { key: 'registerEmployeeCode', label: '등록사원코드', width: 85 },
+  { key: 'registerDate', label: '등록일자', width: 130 },
+];
+
 function getLastMonth(): string {
   const d = new Date();
   d.setMonth(d.getMonth() - 1);
@@ -68,10 +89,10 @@ function getLastMonth(): string {
 }
 
 export default function IncomePayment() {
+  // ── 조회 state ──
   const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
-  // [1] 업적년월 기본값 = 전월
   const [performanceMonth, setPerformanceMonth] = useState(getLastMonth);
   const [exceptionType, setExceptionType] = useState('');
   const [insurerType, setInsurerType] = useState('');
@@ -81,11 +102,120 @@ export default function IncomePayment() {
   const [paymentDeductionItem, setPaymentDeductionItem] = useState('');
   const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
   const [processingDialogOpen, setProcessingDialogOpen] = useState(false);
-
-  // 구간조회
   const [rangeStartDate, setRangeStartDate] = useState('');
   const [rangeEndDate, setRangeEndDate] = useState('');
 
+  // ── 업로드 ──
+  const [uploading, setUploading] = useState(false);
+  const quickUploadRef = useRef<HTMLInputElement>(null);
+
+  // ── 수수료집계 다이얼로그 ──
+  const [calcDialogOpen, setCalcDialogOpen] = useState(false);
+  const [calcLoading, setCalcLoading] = useState(false);
+  const [calcResult, setCalcResult] = useState<any>(null);
+  const [calcMonth, setCalcMonth] = useState(getLastMonth);
+  const [calcHqCode, setCalcHqCode] = useState('0000000010');
+
+
+  // ── 테스트 예외처리 조회 (메인 테이블에 표시) ──
+  const [isTestView, setIsTestView] = useState(false);
+
+  // ── 업로드 후 테스트 조회 ──
+  const [testData, setTestData] = useState<any[]>([]);
+  const [testTotalCount, setTestTotalCount] = useState(0);
+
+  // ── 조회탭 빠른 업로드 핸들러 ──
+  const handleQuickUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const month = performanceMonth?.replace(/-/g, '') || '';
+    const excType = exceptionType || '수입';
+    if (!window.confirm(
+      `[예외처리 업로드]\n업적년월: ${performanceMonth}\n예외구분: ${excType}\n파일: ${file.name}\n\n기존 데이터 삭제 후 업로드합니다. 계속하시겠습니까?`
+    )) { e.target.value = ''; return; }
+    setUploading(true);
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('applyMonth', month);
+    formData.append('uploadType', '신규');
+    formData.append('exceptionType', excType);
+    try {
+      const res = await commissionApi.uploadExceptionExcel(formData);
+      const raw = res.data as any;
+      if (raw?.result) {
+        alert(raw.message);
+        handleExTestClick(); // 업로드 후 자동으로 테스트 조회
+      } else {
+        alert('업로드 실패: ' + (raw?.message || '알 수 없는 오류'));
+      }
+    } catch (err: any) {
+      alert('업로드 실패: ' + (err?.response?.data?.message || err?.message || '서버 오류'));
+    } finally {
+      setUploading(false);
+      e.target.value = '';
+    }
+  };
+
+  // ── 수수료집계 실행 핸들러 ──
+  const handleCalcClick = () => {
+    setCalcDialogOpen(true);
+    setCalcResult(null);
+  };
+
+  const handleCalcExecute = async () => {
+    if (!calcMonth) { alert('마감일자를 선택해주세요.'); return; }
+    const confirmed = window.confirm(
+      `수수료집계를 실행합니다.\n\n마감일자: ${calcMonth}\n본부코드: ${calcHqCode}\n\nSP 실행에 시간이 소요됩니다. 계속하시겠습니까?`
+    );
+    if (!confirmed) return;
+
+    setCalcLoading(true);
+    setCalcResult(null);
+    try {
+      const res = await commissionApi.executeCommissionCalc({
+        closingDate: calcMonth.replace(/-/g, ''),
+        headquartersCode: calcHqCode,
+      });
+      setCalcResult(res.data);
+    } catch (err: any) {
+      setCalcResult({ result: false, message: '실행 실패: ' + (err?.message || '알 수 없는 오류') });
+    } finally {
+      setCalcLoading(false);
+    }
+  };
+
+
+  // ── 테스트 예외처리 조회 핸들러 (메인 테이블에 직접 표시) ──
+  const handleExTestClick = async () => {
+    const month = performanceMonth?.replace(/-/g, '') || '';
+    console.log('[테스트조회] 요청 month:', month);
+    try {
+      const res = await commissionApi.getExceptionUploadTest({
+        applyMonth: month || undefined,
+        employeeCode: collectionEmployee || undefined,
+        exceptionType: exceptionType || undefined,
+        paymentDeductionItem: paymentDeductionItem || undefined,
+      });
+      const raw = res.data as any;
+      console.log('[테스트조회] 응답:', raw?.totalElements, '건');
+      const items = raw?.content ?? raw ?? [];
+      const list = Array.isArray(items) ? items : [];
+      // TEST 응답 필드명 → 메인 columns 필드명으로 매핑
+      const mapped = list.map((r: any) => ({
+        ...r,
+        employeeCode: r.collectionEmployee,
+        amount: r.paymentAmount,
+      }));
+      setData(mapped);
+      setTotalCount(raw?.totalElements ?? mapped.length);
+      setIsTestView(true);
+    } catch (err: any) {
+      console.error('[테스트조회] 에러:', err);
+      alert('테스트 조회 실패: ' + (err?.response?.data?.message || err?.message || '알 수 없는 오류'));
+    }
+  };
+
+  // ── 조회 탭 핸들러 ──
   const handleSearch = () => {
     const resolvedInsurer = insurerCode || (insurerType === '생보' ? 'ISR1' : insurerType === '손보' ? 'ISR2' : '');
     commissionApi.getException({
@@ -102,10 +232,10 @@ export default function IncomePayment() {
       const list = Array.isArray(items) ? items : [];
       setData(list);
       setTotalCount(raw?.totalElements ?? list.length);
+      setIsTestView(false);
     });
   };
 
-  // 구간조회
   const handleRangeSearch = () => {
     if (!rangeStartDate || !rangeEndDate) { alert('구간조회 기간을 선택해주세요.'); return; }
     const emp = collectionEmployee || processingEmployee;
@@ -125,6 +255,68 @@ export default function IncomePayment() {
       const list = Array.isArray(items) ? items : [];
       setData(list);
       setTotalCount(raw?.totalElements ?? list.length);
+      setIsTestView(false);
+    });
+  };
+
+  // ── 업로드 탭 핸들러 ──
+  const handleUploadClick = () => {
+    if (!uploadMonth) { alert('업적년월을 선택해주세요.'); return; }
+    if (!uploadExceptionType) { alert('예외구분을 선택해주세요.'); return; }
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const confirmed = window.confirm(
+      `[${uploadType === '신규' ? '신규(기존 삭제 후 등록)' : '추가(기존 유지 후 추가등록)'}]\n` +
+      `업적년월: ${uploadMonth}\n` +
+      `예외구분: ${uploadExceptionType}\n` +
+      `파일: ${file.name}\n\n업로드하시겠습니까?`
+    );
+    if (!confirmed) {
+      e.target.value = '';
+      return;
+    }
+
+    setUploading(true);
+    setUploadResult(null);
+
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('applyMonth', uploadMonth.replace(/-/g, ''));
+    formData.append('uploadType', uploadType);
+    formData.append('exceptionType', uploadExceptionType);
+
+    try {
+      const res = await commissionApi.uploadExceptionExcel(formData);
+      const raw = res.data as any;
+      setUploadResult(raw);
+
+      if (raw?.result) {
+        // 업로드 성공 시 테스트 데이터 조회
+        fetchTestData(uploadMonth.replace(/-/g, ''), uploadExceptionType);
+      }
+    } catch (err: any) {
+      setUploadResult({ result: false, message: err?.message || '업로드 실패' });
+    } finally {
+      setUploading(false);
+      e.target.value = '';
+    }
+  };
+
+  const fetchTestData = (month: string, excType: string) => {
+    commissionApi.getExceptionUploadTest({
+      applyMonth: month || undefined,
+      exceptionType: excType || undefined,
+    }).then((res) => {
+      const raw = res.data as any;
+      const items = raw?.content ?? raw ?? [];
+      const list = Array.isArray(items) ? items : [];
+      setTestData(list);
+      setTestTotalCount(raw?.totalElements ?? list.length);
     });
   };
 
@@ -139,55 +331,96 @@ export default function IncomePayment() {
     };
   }, [data]);
 
+  const tabStyle = (tab: string) => ({
+    padding: '8px 20px',
+    cursor: 'pointer',
+    borderBottom: activeTab === tab ? '2px solid #2563eb' : '2px solid transparent',
+    color: activeTab === tab ? '#2563eb' : '#666',
+    fontWeight: activeTab === tab ? 600 : 400,
+    fontSize: 14,
+    background: 'none',
+    border: 'none',
+    borderBottomWidth: 2,
+    borderBottomStyle: 'solid' as const,
+    borderBottomColor: activeTab === tab ? '#2563eb' : 'transparent',
+  });
+
   return (
     <div className="page-content">
-      <div style={{ position: 'relative' }}>
-        <button type="button" className="btn" style={{
-          position: 'absolute', top: 8, right: 8, zIndex: 10,
-          padding: '10px 14px', whiteSpace: 'nowrap', fontSize: 13,
-          display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2,
-          border: '1px solid var(--border-color, #d1d5db)', borderRadius: 4,
-        }}>
-          <span style={{ fontSize: 20 }}>&#x1F4CA;</span>
-          수수료집계
-        </button>
-      <FilterArea onSearch={handleSearch} showExcel showCsv
-        onCsvDownload={() => exportToCsv(data, columns, '예외처리_수입_지급')}
-        onExcelDownload={() => exportToExcel(data, columns, '예외처리_수입_지급')}
-      >
-        <FilterRow>
-          <OrgFilter values={orgValues} onChange={setOrgValues} maxLevel={4} />
-        </FilterRow>
-        <FilterRow>
-          <MonthFilter label="업적년월" value={performanceMonth} onChange={setPerformanceMonth} showQuickButtons />
-          <span className="filter-label">수금사원</span>
-          <SearchInput value={collectionEmployee} onChange={setCollectionEmployee} placeholder="사원코드" onSearch={() => setEmployeeDialogOpen(true)} />
-          <span className="filter-label">처리사원</span>
-          <SearchInput value={processingEmployee} onChange={setProcessingEmployee} placeholder="사원코드" onSearch={() => setProcessingDialogOpen(true)} />
-        </FilterRow>
-        <FilterRow>
-          <InsurerFilter typeValue={insurerType} companyValue={insurerCode}
-            onTypeChange={setInsurerType} onCompanyChange={setInsurerCode} />
-          <ComboFilter label="공제항목" value={paymentDeductionItem} onChange={setPaymentDeductionItem} options={DEDUCTION_ITEM_OPTIONS} width={200} />
-          <RadioFilter label="예외구분" name="exceptionType" value={exceptionType} onChange={setExceptionType} options={EXCEPTION_TYPE_OPTIONS} />
-        </FilterRow>
-        <FilterRow>
-          <span className="filter-label">구간조회년월</span>
-          <DateRangeFilter
-            startDate={rangeStartDate} endDate={rangeEndDate}
-            onStartDateChange={setRangeStartDate} onEndDateChange={setRangeEndDate}
-            quickButtons={['당월', '전월', '전전월', '전체']}
-          />
-          <button type="button" className="btn btn-sm" onClick={handleRangeSearch}>(사원)구간조회</button>
-        </FilterRow>
-      </FilterArea>
-      </div>
+      {/* 조회탭 빠른 업로드용 숨김 파일 입력 */}
+      <input ref={quickUploadRef} type="file" accept=".xlsx,.xls" style={{ display: 'none' }} onChange={handleQuickUpload} />
 
-      <p style={{ fontSize: '11px', color: '#999', margin: '2px 0 6px 4px' }}>
-        ※ 구간조회가 필요한 경우 수금사원 또는 처리사원 선택 후 [(사원)구간조회] 버튼을 클릭 바랍니다.
-      </p>
+      {/* ── 조회 ── */}
+      {(
+        <>
+          <div style={{ position: 'relative' }}>
+            <div style={{ position: 'absolute', top: 8, right: 8, zIndex: 10, display: 'flex', gap: 6 }}>
+              <button type="button" className="btn" onClick={handleCalcClick} style={{
+                padding: '10px 14px', whiteSpace: 'nowrap', fontSize: 13,
+                display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2,
+                border: '1px solid var(--border-color, #d1d5db)', borderRadius: 4,
+                cursor: 'pointer',
+              }}>
+                <span style={{ fontSize: 20 }}>&#x1F4CA;</span>
+                수수료집계(테스트)
+              </button>
+            </div>
+            <FilterArea onSearch={handleSearch} showExcel showCsv
+              onCsvDownload={() => exportToCsv(data, columns, '예외처리_수입_지급')}
+              onExcelDownload={() => exportToExcel(data, columns, '예외처리_수입_지급')}
+              extraButtons={
+                <button type="button" className="btn" onClick={handleExTestClick}
+                  style={{ backgroundColor: '#16a34a', color: '#fff', border: 'none', padding: '4px 14px', borderRadius: 3, fontSize: 13, cursor: 'pointer' }}>
+                  테스트 조회
+                </button>
+              }
+            >
+              <FilterRow>
+                <OrgFilter values={orgValues} onChange={setOrgValues} maxLevel={4} />
+              </FilterRow>
+              <FilterRow>
+                <MonthFilter label="업적년월" value={performanceMonth} onChange={setPerformanceMonth} showQuickButtons />
+                <span className="filter-label">수금사원</span>
+                <SearchInput value={collectionEmployee} onChange={setCollectionEmployee} placeholder="사원코드" onSearch={() => setEmployeeDialogOpen(true)} />
+                <span className="filter-label">처리사원</span>
+                <SearchInput value={processingEmployee} onChange={setProcessingEmployee} placeholder="사원코드" onSearch={() => setProcessingDialogOpen(true)} />
+              </FilterRow>
+              <FilterRow>
+                <InsurerFilter typeValue={insurerType} companyValue={insurerCode}
+                  onTypeChange={setInsurerType} onCompanyChange={setInsurerCode} />
+                <ComboFilter label="공제항목" value={paymentDeductionItem} onChange={setPaymentDeductionItem} options={DEDUCTION_ITEM_OPTIONS} width={200} />
+                <RadioFilter label="예외구분" name="exceptionType" value={exceptionType} onChange={setExceptionType} options={EXCEPTION_TYPE_OPTIONS} />
+              </FilterRow>
+              <FilterRow>
+                <span className="filter-label">구간조회년월</span>
+                <DateRangeFilter
+                  startDate={rangeStartDate} endDate={rangeEndDate}
+                  onStartDateChange={setRangeStartDate} onEndDateChange={setRangeEndDate}
+                  quickButtons={['당월', '전월', '전전월', '전체']}
+                />
+                <button type="button" className="btn btn-sm" onClick={handleRangeSearch}>(사원)구간조회</button>
+              </FilterRow>
+            </FilterArea>
+          </div>
 
-      <BasicTable columns={columns} data={data} title="예외처리[수입_지급]" totalCount={totalCount} footerData={footerData} />
+          <p style={{ fontSize: '11px', color: '#999', margin: '2px 0 6px 4px' }}>
+            ※ 구간조회가 필요한 경우 수금사원 또는 처리사원 선택 후 [(사원)구간조회] 버튼을 클릭 바랍니다.
+          </p>
+
+          <BasicTable columns={columns} data={data} title={isTestView ? "TEST_Pay_수수료_예외처리2" : "예외처리[수입_지급]"} totalCount={totalCount} footerData={footerData} />
+
+          <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <button type="button" className="btn btn-sm" onClick={() => {
+              if (!performanceMonth) { alert('업적년월을 선택해주세요.'); return; }
+              quickUploadRef.current?.click();
+            }} disabled={uploading}
+              style={{ fontSize: 12, backgroundColor: '#7c3aed', color: '#fff', border: 'none', padding: '4px 12px', borderRadius: 3, cursor: 'pointer' }}>
+              {uploading ? '업로드 중...' : '테스트 엑셀업로드'}
+            </button>
+            <span style={{ fontSize: 11, color: '#888' }}>예외처리 엑셀 → TEST_Pay_수수료_예외처리2</span>
+          </div>
+        </>
+      )}
 
       <EmployeeSearchDialog
         open={employeeDialogOpen}
@@ -201,6 +434,57 @@ export default function IncomePayment() {
         onSelect={(emp: EmployeeSearchResult) => setProcessingEmployee(emp.employeeCode)}
         title="처리사원 선택"
       />
+
+      {/* ── 수수료집계 실행 다이얼로그 ── */}
+      {calcDialogOpen && (
+        <div className="modal-overlay" onClick={() => !calcLoading && setCalcDialogOpen(false)}>
+          <div className="modal-dialog" style={{ maxWidth: 440, width: '90vw', padding: 0 }}
+            onClick={(e) => e.stopPropagation()}>
+            <div style={{ padding: '14px 20px', borderBottom: '1px solid #e5e7eb', fontWeight: 600, fontSize: 15 }}>
+              수수료집계 실행 (TEST_P_지급수수료계산_통합)
+            </div>
+            <div style={{ padding: '20px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
+                <MonthFilter label="마감일자" value={calcMonth} onChange={setCalcMonth} />
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
+                <span className="filter-label">본부코드</span>
+                <input type="text" value={calcHqCode} onChange={(e) => setCalcHqCode(e.target.value)}
+                  style={{ padding: '4px 8px', border: '1px solid #d1d5db', borderRadius: 3, fontSize: 13, width: 150 }} />
+                <span style={{ fontSize: 11, color: '#888' }}>기본: 0000000010 (메가라이프)</span>
+              </div>
+
+              {calcLoading && (
+                <div style={{ padding: '20px 0', textAlign: 'center', color: '#2563eb', fontSize: 13 }}>
+                  SP 실행 중... (최대 수 분 소요)
+                </div>
+              )}
+
+              {calcResult && (
+                <div style={{
+                  marginTop: 8, padding: '12px 14px', borderRadius: 4,
+                  background: calcResult.result ? '#f0fdf4' : '#fef2f2',
+                  color: calcResult.result ? '#166534' : '#991b1b',
+                  fontSize: 13, lineHeight: 1.6,
+                }}>
+                  <div>{calcResult.message}</div>
+                  {calcResult.detailCount != null && <div>상세 건수: {calcResult.detailCount.toLocaleString()}건</div>}
+                  {calcResult.summaryCount != null && <div>집계 건수: {calcResult.summaryCount.toLocaleString()}건</div>}
+                  {calcResult.elapsedMs != null && <div>소요시간: {(calcResult.elapsedMs / 1000).toFixed(1)}초</div>}
+                </div>
+              )}
+            </div>
+            <div style={{ padding: '12px 20px', borderTop: '1px solid #e5e7eb', display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+              <button type="button" className="btn" onClick={() => setCalcDialogOpen(false)} disabled={calcLoading}
+                style={{ padding: '6px 16px', fontSize: 13 }}>닫기</button>
+              <button type="button" className="btn btn-primary" onClick={handleCalcExecute} disabled={calcLoading}
+                style={{ padding: '6px 16px', fontSize: 13 }}>
+                {calcLoading ? '실행 중...' : '실행'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

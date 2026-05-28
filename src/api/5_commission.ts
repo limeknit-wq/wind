@@ -358,4 +358,56 @@ export const commissionApi = {
   getRefundStd: (params?: {
     storeCode?: string; branchCode?: string; subBranchCode?: string; insuranceCompanyCode?: string;
   }) => apiClient.get('/v1/commission/regulation/refund-std', { params }),
+
+  /** 수수료계약업로드 엑셀 업로드 */
+  uploadContractExcel: (formData: FormData) =>
+    apiClient.post('/v1/commission/regulation/contract-upload/upload', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 300000, // 5분 (175K행 대량 업로드)
+    }),
+
+  /** 수수료계약업로드_수입 원본 조회 (SP: P_수수료계약업로드_수입_조회 동일 로직) */
+  getContractUploadSearch: (params?: {
+    applyMonth?: string; employeeCode?: string; policyNumber?: string; insuranceType?: string;
+    registrar?: string;
+  }) => apiClient.get('/v1/commission/regulation/contract-upload/search', { params }),
+
+  /** TEST_수수료계약업로드_수입 조회 (테스트용) */
+  getContractUploadTest: (params?: {
+    applyMonth?: string; employeeCode?: string; policyNumber?: string; insuranceType?: string;
+    registrar?: string;
+  }) => apiClient.get('/v1/commission/regulation/contract-upload/test', { params }),
+
+  /** 예외처리 엑셀 업로드 → TEST_Pay_수수료_예외처리2 */
+  uploadExceptionExcel: (formData: FormData) =>
+    apiClient.post('/v1/commission/regulation/exception-upload/upload', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 300000,
+    }),
+
+  /** TEST_Pay_수수료_예외처리2 조회 (테스트용) */
+  getExceptionUploadTest: (params?: {
+    applyMonth?: string; employeeCode?: string; exceptionType?: string; paymentDeductionItem?: string;
+  }) => apiClient.get('/v1/commission/regulation/exception-upload/test', { params }),
+
+  /** 수수료집계 실행 (P_지급수수료계산_통합 SP 호출) */
+  executeCommissionCalc: (params: {
+    closingDate: string; headquartersCode: string; registrar?: string;
+  }) => apiClient.post('/v1/commission/regulation/commission-calc/execute', null, {
+    params,
+    timeout: 600000, // 10분 (SP 실행 시간이 길 수 있음)
+  }),
+
+  /** TEST_수수료상세_사원 조회 */
+  getCommissionDetailTest: (params?: {
+    performanceMonth?: string; employeeCode?: string;
+  }) => apiClient.get('/v1/commission/regulation/commission-calc/detail-test', { params }),
+
+  /** TEST_수수료집계_사원 조회 */
+  getCommissionSummaryTest: (params?: {
+    performanceMonth?: string; employeeCode?: string; storeCode?: string; activeOnly?: string;
+  }) => apiClient.get('/v1/commission/regulation/commission-calc/summary-test', { params }),
+
+  /** TEST 테이블 전체 초기화 */
+  clearTestTables: () => apiClient.post('/v1/commission/regulation/test-tables/clear'),
 };
