@@ -19,41 +19,39 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * NHIS 다건요청 처리 — 진료/투약(A) + 건강검진(B), 한 번 PASS 인증으로 두 API 결과 수신.
+ * NHIS 다건요청 — 진료/투약(treatment) + 건강검진(healthCheckup) 한 사이클.
  *
- * <p>CODEF 다건요청 가이드(https://developer.codef.io/common-guide/multiple-requests) 핵심:
+ * <p>구현은 CODEF 공식 예제(JS) 패턴을 따른다:
  * <ul>
- *   <li>같은 id 로 묶인 요청 B/C 는 요청 A 가 처리되기 전까지 대기 상태.
- *   <li>요청 A 송신 후 0.5~1초 이내 요청 B 송신 (응답은 보류된 채로).
- *   <li>로그인 세션은 요청 A 2차 응답 성공 시점에 생성. 그 시점에 요청 B 가 대기 중이어야 함.
- *   <li>요청 A 응답 결과 후 요청 B 없으면 세션 종료 → B 도 추가인증 다시 필요.
+ *   <li>두 1차 요청을 동시에 비동기 송신 (사이에 0.5초 갭)
+ *   <li>{@code CompletableFuture.anyOf} 로 먼저 도착한 CF-03002 응답을 잡음
+ *   <li>그 응답의 twoWayInfo 로 <b>한 번만</b> resume 송신
+ *   <li>나머지 endpoint 의 1차 응답이 자동 완료될 것을 기대 — 동일 id 다건 묶음 세션 공유
+ *   <li>두 번째 응답도 CF-03002 면 별도 resume 폴백 (이종 endpoint 동작 미보장 안전망)
  * </ul>
  *
- * <p>따라서 한 사이클 처리 순서:
- * <ol>
- *   <li>A 1차 송신 (비동기 시작, 응답은 사용자 PASS 인증 후 옴)
- *   <li>0.5초 대기
- *   <li>B 1차 송신 (비동기 시작, 응답은 A 2차 후 자동 처리)
- *   <li>사용자 PASS 인증 (CODEF 서버가 자동 감지)
- *   <li>A 1차 응답 수신 (CF-03002 + jobIndex 등)
- *   <li>A 2차(resume) 송신 → A 데이터 응답
- *   <li>B 1차 응답 수신 (위 단계 후 자동 처리)
- *   <li>B 2차(resume) 송신 → B 데이터 응답
- *   <li>모든 결과 묶어 반환
- * </ol>
- *
- * <p>사용자 PASS 인증 대기 시간 포함 약 30~120초 응답.
+ * <p>중요한 운영 노트:
+ * <ul>
+ *   <li>{@code id} 는 순수 UUID 사용 — 공식 예제와 동일. prefix 추가 시 PASS 푸시 미수신 보고됨.
+ *   <li>토큰을 사전에 warm up 해야 두 송신이 같은 ms 에 발사되지 않음.
+ *   <li>송신 갭은 0.5초 (가이드 0.5~1초 범위 내).
+ * </ul>
  */
 @Service
 public class CodefNhisBundleService {
 
     private static final Logger log = LoggerFactory.getLogger(CodefNhisBundleService.class);
-    private static final long SEND_GAP_MS = 500L; // 가이드: 첫 송신 후 0.5~1초 이내 두 번째 송신
+    private static final long SEND_GAP_MS = 500L;
+
+    // resume polling — CF-03002(추가인증 대기 중) 응답 시 재시도
+    private static final long RESUME_INITIAL_DELAY_MS = 5_000L;   // 첫 resume 전 대기 (사용자 폰 잠금해제·앱 진입 시간)
+    private static final long RESUME_RETRY_INTERVAL_MS = 5_000L;  // CF-03002 이면 다음 시도까지 대기
+    private static final long RESUME_TIMEOUT_MS = 120_000L;       // 전체 timeout (사용자 인증 완료 한계)
+    private static final String CODE_PENDING = "CF-03002";
 
     private final CodefTreatmentService treatmentService;
     private final CodefHealthService healthService;
     private final CodefClient codefClient;
-    /** 두 1차 송신을 동시에 띄우기 위한 ExecutorService. fixed 4 thread, daemon. */
     private final ExecutorService bundleExecutor = Executors.newFixedThreadPool(4, r -> {
         Thread t = new Thread(r, "nhis-bundle-codef");
         t.setDaemon(true);
@@ -68,99 +66,220 @@ public class CodefNhisBundleService {
         this.codefClient = codefClient;
     }
 
-    /**
-     * 진료/투약 + 건강검진 한 번에 처리. 사용자 PASS 인증 대기 포함 한 사이클.
-     *
-     * @param employeeCode 호출하는 FC 사원코드 — CODEF 다건요청 id 의 prefix 로 사용
-     *                     (가이드 권장: "아이디 + UUID" 형식)
-     */
     public NhisBundleResponse process(String employeeCode, NhisBundleAuthInput input) {
         validate(input);
-        String prefix = (employeeCode == null || employeeCode.isBlank()) ? "fc" : employeeCode;
-        String id = prefix + UUID.randomUUID().toString().replace("-", "");
+        String id = UUID.randomUUID().toString();
         Map<String, String> errors = new LinkedHashMap<>();
 
-        // [0] OAuth 토큰 warm up — 두 비동기 호출이 동시에 토큰 인증 경합하면
-        // 실제 nhis HTTP POST 가 같은 ms 에 발송돼 가이드의 0.5초 간격이 무력화됨.
+        log.info("[Bundle] start id={} (employeeCode={})", id, employeeCode);
+
         codefClient.ensureToken();
+        sleep(SEND_GAP_MS, "토큰 warmup 직후");
 
-        // [1] A(treatment) 1차 송신 — 비동기. 응답은 사용자 PASS 인증 후 옴 (수십초~분 단위).
-        log.info("[Bundle] treatment 1차 송신 시작 (id={})", id);
+        TreatmentAuthInput treatmentInput = toTreatmentInput(input, id);
+        HealthCheckupAuthInput healthInput = toHealthInput(input, id);
+
+        long t1SentAt = System.currentTimeMillis();
+        log.info("[Bundle] treatment 1차 송신 시작 sentAt={} id={}", t1SentAt, id);
         CompletableFuture<Map<String, Object>> tFirstFuture = CompletableFuture.supplyAsync(
-                () -> treatmentService.start(toTreatmentInput(input, id)),
+                () -> treatmentService.start(treatmentInput),
                 bundleExecutor);
 
-        // [2] 가이드 권고 — 0.5초 후 B 1차 송신
-        try {
-            Thread.sleep(SEND_GAP_MS);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            errors.put("system", "인터럽트");
-            tFirstFuture.cancel(true);
-            return new NhisBundleResponse(id, null, null, errors);
-        }
+        sleep(SEND_GAP_MS, "treatment/healthCheckup 송신 사이");
 
-        // [3] B(healthCheckup) 1차 송신 — 비동기. CODEF 가 같은 id 로 묶어 대기 큐에 넣음.
-        log.info("[Bundle] healthCheckup 1차 송신 시작 (id={})", id);
+        long h1SentAt = System.currentTimeMillis();
+        log.info("[Bundle] healthCheckup 1차 송신 시작 sentAt={} id={}", h1SentAt, id);
         CompletableFuture<Map<String, Object>> hFirstFuture = CompletableFuture.supplyAsync(
-                () -> healthService.start(toHealthInput(input, id)),
+                () -> healthService.start(healthInput),
                 bundleExecutor);
 
-        // [4-5] A 1차 응답 대기 → A twoWay 추출 → A 2차 송신
-        Map<String, Object> tFirst = waitForResult(tFirstFuture, "treatment 1차", errors);
-        if (tFirst == null) {
-            // A 1차 실패 — B 도 의미 없으므로 cancel 후 반환
-            hFirstFuture.cancel(true);
-            return new NhisBundleResponse(id, null, null, errors);
-        }
-        TwoWayContext tTwoWay = extractTwoWay(tFirst);
-        if (tTwoWay == null) {
-            errors.put("treatment", "추가인증 컨텍스트 추출 실패 (code=" + extractCode(tFirst) + ")");
-            hFirstFuture.cancel(true);
-            return new NhisBundleResponse(id, null, null, errors);
-        }
-
-        Map<String, Object> tResume;
+        // 첫 응답 대기 (CF-03002 = 추가인증 요청 트리거)
         try {
-            log.info("[Bundle] treatment 2차 송신 (id={})", id);
-            tResume = treatmentService.resume(toTreatmentInput(input, id), tTwoWay);
-            log.info("[Bundle] treatment 2차 응답 code={}", extractCode(tResume));
-        } catch (Exception e) {
-            log.warn("[Bundle] treatment 2차 실패: {}", e.toString());
-            errors.put("treatment", e.getMessage());
+            CompletableFuture.anyOf(tFirstFuture, hFirstFuture).get();
+        } catch (InterruptedException ie) {
+            Thread.currentThread().interrupt();
+            errors.put("system", "인터럽트(첫 응답 대기)");
+            tFirstFuture.cancel(true);
             hFirstFuture.cancel(true);
+            return new NhisBundleResponse(id, null, null, errors);
+        } catch (ExecutionException ee) {
+            Throwable cause = ee.getCause() != null ? ee.getCause() : ee;
+            log.warn("[Bundle] 첫 응답 대기 실패: {}", cause.toString());
+            // 어느 한쪽이 실패해도 다른 쪽은 계속 대기 — 아래에서 처리
+        }
+
+        boolean firstIsTreatment;
+        Map<String, Object> firstResp;
+        CompletableFuture<Map<String, Object>> remainingFuture;
+        if (tFirstFuture.isDone() && !tFirstFuture.isCompletedExceptionally()) {
+            firstIsTreatment = true;
+            firstResp = safeGet(tFirstFuture);
+            remainingFuture = hFirstFuture;
+        } else if (hFirstFuture.isDone() && !hFirstFuture.isCompletedExceptionally()) {
+            firstIsTreatment = false;
+            firstResp = safeGet(hFirstFuture);
+            remainingFuture = tFirstFuture;
+        } else {
+            // 둘 다 예외 종료 — 양쪽 다 실패
+            errors.put("treatment", causeMessage(tFirstFuture));
+            errors.put("healthCheckup", causeMessage(hFirstFuture));
             return new NhisBundleResponse(id, null, null, errors);
         }
 
-        // [6] A 2차 응답 후 B 1차 응답 대기 (CODEF 가 이 시점에 B 처리 시작)
-        Map<String, Object> hFirst = waitForResult(hFirstFuture, "healthCheckup 1차", errors);
-        if (hFirst == null) {
-            // B 1차 실패 — A 결과는 유지하고 반환
-            return new NhisBundleResponse(id, tResume, null, errors);
-        }
-        TwoWayContext hTwoWay = extractTwoWay(hFirst);
-        if (hTwoWay == null) {
-            errors.put("healthCheckup", "추가인증 컨텍스트 추출 실패 (code=" + extractCode(hFirst) + ")");
-            return new NhisBundleResponse(id, tResume, null, errors);
+        String firstLabel = firstIsTreatment ? "treatment" : "healthCheckup";
+        String firstCode = extractCode(firstResp);
+        log.info("[Bundle] 첫 응답 도착 — {} code={} elapsedFromT1={}ms",
+                firstLabel, firstCode, System.currentTimeMillis() - t1SentAt);
+
+        if (!CODE_PENDING.equals(firstCode)) {
+            // 첫 응답이 인증 요청이 아님 (성공이거나 에러)
+            errors.put(firstLabel, "예상치 못한 첫 응답 code=" + firstCode);
+            // 나머지 future 도 대기해서 결과 묶음
+            Map<String, Object> secondResp = waitForResult(remainingFuture,
+                    firstIsTreatment ? "healthCheckup" : "treatment", errors);
+            Map<String, Object> treatmentResult = firstIsTreatment ? firstResp : secondResp;
+            Map<String, Object> healthResult = firstIsTreatment ? secondResp : firstResp;
+            return new NhisBundleResponse(id, treatmentResult, healthResult, errors);
         }
 
-        // [7] B 2차 송신
-        Map<String, Object> hResume;
+        TwoWayContext firstTwoWay = extractTwoWay(firstResp);
+        if (firstTwoWay == null) {
+            errors.put(firstLabel, "twoWay 컨텍스트 추출 실패");
+            remainingFuture.cancel(true);
+            return new NhisBundleResponse(id, null, null, errors);
+        }
+        log.info("[Bundle] {} twoWay jobIndex={} threadIndex={} jti={} twoWayTs={}",
+                firstLabel, firstTwoWay.getJobIndex(), firstTwoWay.getThreadIndex(),
+                firstTwoWay.getJti(), firstTwoWay.getTwoWayTimestamp());
+
+        // === resume #1 — polling (사용자가 PASS 인증 완료할 때까지 재시도) ===
+        Map<String, Object> firstResume;
         try {
-            log.info("[Bundle] healthCheckup 2차 송신 (id={})", id);
-            hResume = healthService.resume(toHealthInput(input, id), hTwoWay);
-            log.info("[Bundle] healthCheckup 2차 응답 code={}", extractCode(hResume));
+            firstResume = resumeWithPolling(firstLabel, firstIsTreatment, firstTwoWay,
+                    treatmentInput, healthInput);
         } catch (Exception e) {
-            log.warn("[Bundle] healthCheckup 2차 실패: {}", e.toString());
-            errors.put("healthCheckup", e.getMessage());
-            return new NhisBundleResponse(id, tResume, null, errors);
+            log.warn("[Bundle] {} resume polling 실패: {}", firstLabel, e.toString());
+            errors.put(firstLabel, e.getMessage());
+            remainingFuture.cancel(true);
+            return new NhisBundleResponse(id, null, null, errors);
         }
 
-        log.info("[Bundle] 완료 (id={}) t={} h={}", id, extractCode(tResume), extractCode(hResume));
-        return new NhisBundleResponse(id, tResume, hResume, errors.isEmpty() ? null : errors);
+        // === 나머지 endpoint 응답 대기 — CODEF 가이드상 동일 id 묶음은 자동 완료 기대 ===
+        String secondLabel = firstIsTreatment ? "healthCheckup" : "treatment";
+        Map<String, Object> secondResp = waitForResult(remainingFuture, secondLabel + " 1차", errors);
+
+        Map<String, Object> secondFinal = secondResp;
+        if (secondResp != null) {
+            String secondCode = extractCode(secondResp);
+            log.info("[Bundle] {} 1차 응답 code={}", secondLabel, secondCode);
+
+            // 안전망: 두 번째도 CF-03002 면 별도 resume polling (이종 endpoint 다건요청 동작 미보장)
+            if (CODE_PENDING.equals(secondCode)) {
+                TwoWayContext secondTwoWay = extractTwoWay(secondResp);
+                if (secondTwoWay != null) {
+                    log.warn("[Bundle] {} 도 CF-03002 — 폴백 resume polling (이종 endpoint 동작)",
+                            secondLabel);
+                    try {
+                        secondFinal = resumeWithPolling(secondLabel, !firstIsTreatment, secondTwoWay,
+                                treatmentInput, healthInput);
+                    } catch (Exception e) {
+                        log.warn("[Bundle] {} resume polling 실패: {}", secondLabel, e.toString());
+                        errors.put(secondLabel, e.getMessage());
+                    }
+                }
+            }
+        }
+
+        Map<String, Object> treatmentResult = firstIsTreatment ? firstResume : secondFinal;
+        Map<String, Object> healthResult = firstIsTreatment ? secondFinal : firstResume;
+
+        log.info("[Bundle] 완료 id={} treatment={} health={}",
+                id, extractCode(treatmentResult), extractCode(healthResult));
+        return new NhisBundleResponse(id, treatmentResult, healthResult,
+                errors.isEmpty() ? null : errors);
     }
 
     // ── 헬퍼 ────────────────────────────────────────────────────────────
+
+    /**
+     * CODEF resume 호출을 polling 방식으로 시도. CF-03002(추가인증 대기) 응답이면
+     * RESUME_RETRY_INTERVAL_MS 후 재시도. 최대 RESUME_TIMEOUT_MS 까지.
+     *
+     * <p>CODEF resume API 는 long-poll 이 아니라 즉시 응답 → 사용자 PASS 인증 완료 전
+     * 송신하면 CF-03002 반복. polling 으로 인증 완료 시점까지 대기.
+     *
+     * @return 최종 응답 (CF-00000 성공, 또는 비-CF-03002 에러, 또는 timeout 시 마지막 응답)
+     */
+    private Map<String, Object> resumeWithPolling(String label, boolean isTreatment,
+                                                  TwoWayContext twoWay,
+                                                  TreatmentAuthInput treatmentInput,
+                                                  HealthCheckupAuthInput healthInput) {
+        log.info("[Bundle] {} resume polling 시작 — 초기대기 {}ms, 재시도간격 {}ms, timeout {}ms",
+                label, RESUME_INITIAL_DELAY_MS, RESUME_RETRY_INTERVAL_MS, RESUME_TIMEOUT_MS);
+        log.info("[Bundle] {} twoWay jobIndex={} threadIndex={} jti={} twoWayTs={}",
+                label, twoWay.getJobIndex(), twoWay.getThreadIndex(),
+                twoWay.getJti(), twoWay.getTwoWayTimestamp());
+
+        sleep(RESUME_INITIAL_DELAY_MS, label + " resume 초기 대기");
+
+        long deadline = System.currentTimeMillis() + RESUME_TIMEOUT_MS;
+        int attempt = 0;
+        Map<String, Object> lastResp = null;
+        String lastCode = null;
+        while (System.currentTimeMillis() < deadline) {
+            attempt++;
+            long sentAt = System.currentTimeMillis();
+            log.info("[Bundle] {} resume 시도 #{} sentAt={}", label, attempt, sentAt);
+            Map<String, Object> resp = isTreatment
+                    ? treatmentService.resume(treatmentInput, twoWay)
+                    : healthService.resume(healthInput, twoWay);
+            String code = extractCode(resp);
+            long elapsed = System.currentTimeMillis() - sentAt;
+            log.info("[Bundle] {} resume 시도 #{} 응답 code={} elapsed={}ms", label, attempt, code, elapsed);
+            lastResp = resp;
+            lastCode = code;
+            if (!CODE_PENDING.equals(code)) {
+                log.info("[Bundle] {} resume polling 종료 — 최종 code={} (시도 {}회, 총 {}ms)",
+                        label, code, attempt, System.currentTimeMillis() - (deadline - RESUME_TIMEOUT_MS));
+                return resp;
+            }
+            // 여전히 인증 대기 — 다음 시도까지 sleep (deadline 넘으면 종료)
+            if (System.currentTimeMillis() + RESUME_RETRY_INTERVAL_MS >= deadline) break;
+            sleep(RESUME_RETRY_INTERVAL_MS, label + " resume 재시도 대기");
+        }
+        log.warn("[Bundle] {} resume polling timeout — 마지막 code={} (시도 {}회)", label, lastCode, attempt);
+        return lastResp;
+    }
+
+    private void sleep(long ms, String reason) {
+        try {
+            Thread.sleep(ms);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            log.warn("[Bundle] sleep 인터럽트 ({}ms, {})", ms, reason);
+        }
+    }
+
+    private Map<String, Object> safeGet(CompletableFuture<Map<String, Object>> f) {
+        try {
+            return f.get();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static String causeMessage(CompletableFuture<?> f) {
+        try {
+            f.get();
+            return "(no error)";
+        } catch (InterruptedException ie) {
+            Thread.currentThread().interrupt();
+            return "인터럽트";
+        } catch (ExecutionException ee) {
+            Throwable c = ee.getCause() != null ? ee.getCause() : ee;
+            return c.getMessage();
+        }
+    }
 
     private Map<String, Object> waitForResult(CompletableFuture<Map<String, Object>> future,
                                               String label, Map<String, String> errors) {
@@ -180,7 +299,6 @@ public class CodefNhisBundleService {
         }
     }
 
-    /** CODEF 1차 응답의 data 객체에서 추가인증 컨텍스트 추출. jti 없으면 null. */
     @SuppressWarnings("unchecked")
     private static TwoWayContext extractTwoWay(Map<String, Object> res) {
         if (res == null) return null;

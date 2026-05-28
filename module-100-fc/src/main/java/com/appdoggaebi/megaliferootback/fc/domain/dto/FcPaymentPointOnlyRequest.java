@@ -14,5 +14,6 @@ public record FcPaymentPointOnlyRequest(
         String orderName,
         String productSlug,           // DB_PURCHASE 필수
         Integer quantity,             // DB_PURCHASE/EDU_PURCHASE 필수
-        String regionGroup            // DB_PURCHASE 옵션
+        String regionGroup,           // DB_PURCHASE 옵션
+        Long educationProductId       // EDU_PURCHASE 필수
 ) {}
