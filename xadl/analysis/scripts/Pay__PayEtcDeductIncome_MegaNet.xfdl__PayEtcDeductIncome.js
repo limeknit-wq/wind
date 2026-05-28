@@ -474,7 +474,7 @@ function fn_doCalculation(){
 	
 	fsp_clear();
 	
-    //P_지급수수료계산_통합
+    //
     fsp_addMulti("pay:FPInComeCalcPgm_iu", "", 0, "", "N");
     // 서버 호출 
     fsp_callService(

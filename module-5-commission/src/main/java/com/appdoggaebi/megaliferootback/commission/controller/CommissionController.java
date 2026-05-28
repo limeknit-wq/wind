@@ -12,6 +12,7 @@ import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -41,6 +42,7 @@ public class CommissionController {
     private final PayCommissionException2QdslRepository commissionException2Repository;
     private final ClosingDataCacheService closingDataCacheService;
     private final CommissionRegulationService commissionRegulationService;
+    private final CommissionUploadService commissionUploadService;
 
     // ── 0_income: 수입수수료 등록 ──
 
@@ -435,7 +437,7 @@ public class CommissionController {
             row.put("registrationCategory", p.getRegistrationCategory()); row.put("remarks", p.getRemarks()); results.add(row);
         }
 
-        String incomeExceptionType = (exceptionType != null && !exceptionType.isEmpty()) ? exceptionType : "수입";
+        String incomeExceptionType = (exceptionType != null && !exceptionType.isEmpty()) ? exceptionType : null;
         long t2 = System.currentTimeMillis();
         var incomes = commissionException2Repository.searchForExceptionTab(
                 month, monthTo, collectionEmployee, processingEmployee,
@@ -594,6 +596,94 @@ public class CommissionController {
             @RequestParam(required = false) String insuranceType) {
         return commissionRegulationService.searchContractUpload(
                 applyMonth, storeCode, employeeCode, insuranceCompanyCode, policyNumber, insuranceType);
+    }
+
+    // 수수료계약업로드_수입 엑셀 업로드 → 5_rule/1_CommissionContractUpload
+    @PostMapping("/regulation/contract-upload/upload")
+    public Map<String, Object> uploadContractExcel(
+            @RequestPart("file") MultipartFile file,
+            @RequestParam String applyMonth,
+            @RequestParam(defaultValue = "신규") String uploadType,
+            @RequestParam(required = false) String registrar) {
+        return commissionUploadService.uploadExcel(file, applyMonth, uploadType, registrar);
+    }
+
+    // 수수료계약업로드_수입 원본 조회 (SP: P_수수료계약업로드_수입_조회 동일 로직)
+    @GetMapping("/regulation/contract-upload/search")
+    public Map<String, Object> getContractUploadSearch(
+            @RequestParam(required = false) String applyMonth,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String policyNumber,
+            @RequestParam(required = false) String insuranceType,
+            @RequestParam(required = false) String registrar) {
+        return commissionUploadService.searchProduction(applyMonth, employeeCode, policyNumber, insuranceType, registrar);
+    }
+
+    // TEST_수수료계약업로드_수입 조회 (테스트용)
+    @GetMapping("/regulation/contract-upload/test")
+    public Map<String, Object> getContractUploadTest(
+            @RequestParam(required = false) String applyMonth,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String policyNumber,
+            @RequestParam(required = false) String insuranceType,
+            @RequestParam(required = false) String registrar) {
+        return commissionUploadService.searchTest(applyMonth, employeeCode, policyNumber, insuranceType, registrar);
+    }
+
+    // 예외처리 엑셀 업로드 → 3_exception/0_IncomePayment
+    @PostMapping("/regulation/exception-upload/upload")
+    public Map<String, Object> uploadExceptionExcel(
+            @RequestPart("file") MultipartFile file,
+            @RequestParam String applyMonth,
+            @RequestParam(defaultValue = "신규") String uploadType,
+            @RequestParam String exceptionType,
+            @RequestParam(required = false) String registrar) {
+        return commissionUploadService.uploadExceptionExcel(file, applyMonth, uploadType, exceptionType, registrar);
+    }
+
+    // TEST_Pay_수수료_예외처리2 조회 (테스트용)
+    @GetMapping("/regulation/exception-upload/test")
+    public Map<String, Object> getExceptionUploadTest(
+            @RequestParam(required = false) String applyMonth,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String exceptionType,
+            @RequestParam(required = false) String paymentDeductionItem) {
+        return commissionUploadService.searchExceptionTest(applyMonth, employeeCode, exceptionType, paymentDeductionItem);
+    }
+
+    // ── 수수료집계 (P_지급수수료계산_통합 SP) ──
+
+    // 수수료집계 실행 → SP 호출 후 TEST 테이블에 복사
+    @PostMapping("/regulation/commission-calc/execute")
+    public Map<String, Object> executeCommissionCalculation(
+            @RequestParam String closingDate,
+            @RequestParam String headquartersCode,
+            @RequestParam(required = false) String registrar) {
+        return commissionUploadService.executeCommissionCalculation(closingDate, headquartersCode, registrar);
+    }
+
+    // TEST_수수료상세_사원 조회
+    @GetMapping("/regulation/commission-calc/detail-test")
+    public Map<String, Object> getCommissionDetailTest(
+            @RequestParam(required = false) String performanceMonth,
+            @RequestParam(required = false) String employeeCode) {
+        return commissionUploadService.searchCommissionDetailTest(performanceMonth, employeeCode);
+    }
+
+    // TEST_수수료집계_사원 조회
+    @GetMapping("/regulation/commission-calc/summary-test")
+    public Map<String, Object> getCommissionSummaryTest(
+            @RequestParam(required = false) String performanceMonth,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String activeOnly) {
+        return commissionUploadService.searchCommissionSummaryTest(performanceMonth, employeeCode, storeCode, activeOnly);
+    }
+
+    // TEST 테이블 전체 초기화
+    @PostMapping("/regulation/test-tables/clear")
+    public Map<String, Object> clearAllTestTables() {
+        return commissionUploadService.clearAllTestTables();
     }
 
     // 수수료규정등록(MCB) 지급규정등록 → 5_rule/2_CommissionRuleMCB

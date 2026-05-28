@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
  * SP: P_수수료상세_사원_CJLIFE에서 UPDATE (L149, L158)
  */
 @Entity
-@Table(name = "수수료계약업로드_수입_TEST")
+@Table(name = "TEST_수수료계약업로드_수입")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -21,6 +21,10 @@ import java.time.LocalDateTime;
 public class TestCommissionContractUploadSO {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private Long id;
+
     @Column(name = "적용월", length = 6)
     private String applyMonth;
 

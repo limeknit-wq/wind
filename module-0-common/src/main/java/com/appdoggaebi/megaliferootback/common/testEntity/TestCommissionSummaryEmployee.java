@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
  * SP: P_수수료집계_사원_백분율방식 (DELETE+INSERT L345,L348)
  */
 @Entity
-@Table(name = "수수료집계_사원_TEST")
+@Table(name = "TEST_수수료집계_사원")
 @Getter
 @Setter
 @NoArgsConstructor
