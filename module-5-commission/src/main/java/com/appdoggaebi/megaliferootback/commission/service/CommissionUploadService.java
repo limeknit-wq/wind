@@ -230,9 +230,20 @@ public class CommissionUploadService {
     }
 
     // ═══════════════════════════════════════════════════════════════
-    //  3. 유지수수료 업로드 (SP per row)
+    //  3. 유지수수료 업로드 (batch INSERT)
     // ═══════════════════════════════════════════════════════════════
 
+<<<<<<< HEAD
+=======
+    private static final String INSERT_MAINTENANCE_SQL =
+            "INSERT INTO TEST_수수료기유지지급액업로드 " +
+            "(마감월, 수금사원코드, 보험사코드, 증권번호, 계약일자, 상품명, " +
+            " 보험료, 환산보험료, 지급회차, 지급수수료, 사업단장코드, 지사장코드, " +
+            " 지점장코드, 팀장코드, 사업단장수수료, 지사장수수료, 지점장수수료, " +
+            " 팀장수수료, 계약자명, 상품종류, 계약상태, 구분, 비고, 등록자, 시스템일자) " +
+            "VALUES (?,?,?,?,?,?, ?,?,?,?,?,?, ?,?,?,?,?, ?,?,?,?,?,?,?,GETDATE())";
+
+>>>>>>> 0d97bf84617c26389bcc8f610a4d2d816ee6b6aa
     public Map<String, Object> uploadMaintenanceExcel(MultipartFile file, String applyMonth,
                                                        String uploadType, String registrar) {
         Map<String, Object> result = new LinkedHashMap<>();
@@ -246,16 +257,16 @@ public class CommissionUploadService {
 
             Sheet sheet = workbook.getSheetAt(0);
             int lastRow = sheet.getLastRowNum();
+            String month6 = applyMonth.length() > 6 ? applyMonth.substring(0, 6) : applyMonth;
 
-            log.info("[MaintenanceUpload] 시작: applyMonth={}, rows={}", applyMonth, lastRow);
+            log.info("[MaintenanceUpload] 시작: applyMonth={}, rows={}", month6, lastRow);
 
             if ("신규".equals(uploadType)) {
-                jdbcTemplate.update(
-                        "EXEC TEST_P_수수료기유지금액Upload_MCB 'D', ?, ?, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''",
-                        applyMonth, registrar);
+                jdbcTemplate.update("DELETE FROM TEST_수수료기유지지급액업로드 WHERE 마감월 = ?", month6);
             }
 
-            int seq = 0;
+            List<Object[]> batch = new ArrayList<>(BATCH_SIZE);
+
             for (int i = 1; i <= lastRow; i++) {
                 Row row = sheet.getRow(i);
                 if (row == null) { skipCount++; continue; }
@@ -264,27 +275,47 @@ public class CommissionUploadService {
                 if (empCode == null || empCode.isBlank()) { skipCount++; continue; }
 
                 try {
-                    seq++;
-                    jdbcTemplate.update(EXEC_MAINTENANCE_SP,
-                            "I", applyMonth, registrar,
-                            s(empCode), s(getCellString(row, 2)), s(getCellString(row, 3)),
-                            s(getCellString(row, 4)), s(getCellString(row, 5)),
-                            s(getCellString(row, 6)), s(getCellString(row, 7)),
-                            s(getCellString(row, 8)), s(getCellString(row, 9)),
-                            s(getCellString(row, 10)), s(getCellString(row, 12)),
-                            s(getCellString(row, 14)), s(getCellString(row, 16)),
-                            s(getCellString(row, 18)), s(getCellString(row, 19)),
-                            s(getCellString(row, 20)), s(getCellString(row, 21)),
-                            String.valueOf(seq), s(getCellString(row, 22)),
-                            s(getCellString(row, 23)), s(getCellString(row, 25)),
-                            s(getCellString(row, 24)), s(getCellString(row, 26)));
+                    Object[] params = new Object[] {
+                        month6,                              // 마감월
+                        s(empCode),                          // 수금사원코드
+                        s(getCellString(row, 2)),            // 보험사코드
+                        s(getCellString(row, 3)),            // 증권번호
+                        s(getCellString(row, 4)),            // 계약일자
+                        truncVarchar(getCellString(row, 5), 100), // 상품명 varchar(100)
+                        toInt(getCellString(row, 6)),        // 보험료
+                        toInt(getCellString(row, 7)),        // 환산보험료
+                        toInt(getCellString(row, 8)),        // 지급회차
+                        toNum(getCellString(row, 9)),        // 지급수수료
+                        s(getCellString(row, 10)),           // 사업단장코드
+                        s(getCellString(row, 12)),           // 지사장코드
+                        s(getCellString(row, 14)),           // 지점장코드
+                        s(getCellString(row, 16)),           // 팀장코드
+                        toNum(getCellString(row, 18)),       // 사업단장수수료
+                        toNum(getCellString(row, 19)),       // 지사장수수료
+                        toNum(getCellString(row, 20)),       // 지점장수수료
+                        toNum(getCellString(row, 21)),       // 팀장수수료
+                        s(getCellString(row, 22)),           // 계약자명
+                        s(getCellString(row, 23)),           // 상품종류
+                        s(getCellString(row, 25)),           // 계약상태 (엑셀 col25=상태)
+                        s(getCellString(row, 24)),           // 구분
+                        s(getCellString(row, 26)),           // 비고
+                        s(registrar),                        // 등록자
+                    };
+                    batch.add(params);
                     successCount++;
-                    if (successCount % 1000 == 0)
+
+                    if (batch.size() >= BATCH_SIZE) {
+                        executeBatch(INSERT_MAINTENANCE_SQL, batch);
                         log.info("[MaintenanceUpload] {}건 완료", successCount);
+                        batch.clear();
+                    }
                 } catch (Exception e) {
                     skipCount++;
                     if (errors.size() < 100) errors.add("행 " + (i + 1) + ": " + e.getMessage());
                 }
+            }
+            if (!batch.isEmpty()) {
+                executeBatch(INSERT_MAINTENANCE_SQL, batch);
             }
 
             long elapsed = System.currentTimeMillis() - t0;
@@ -629,6 +660,61 @@ public class CommissionUploadService {
 
     private static String s(String val) { return val != null ? val : ""; }
 
+<<<<<<< HEAD
+=======
+    /** MSSQL varchar(maxBytes)에 맞춰 truncate (한글 2바이트 기준) */
+    private static String truncVarchar(String val, int maxBytes) {
+        if (val == null) return "";
+        val = val.trim();
+        int bytes = 0;
+        for (int i = 0; i < val.length(); i++) {
+            bytes += val.charAt(i) > 0x7F ? 2 : 1;
+            if (bytes > maxBytes) return val.substring(0, i);
+        }
+        return val;
+    }
+
+    private static String def(String val, String defaultVal) {
+        return (val != null && !val.isBlank()) ? val.trim() : defaultVal;
+    }
+
+    private static String zeroToEmpty(String val) {
+        if (val == null) return "";
+        String trimmed = val.trim();
+        return "0".equals(trimmed) ? "" : trimmed;
+    }
+
+    /** 문자열 → BigDecimal (콤마 제거, null/빈값 → 0) */
+    private static BigDecimal toNum(String val) {
+        if (val == null || val.isBlank()) return BigDecimal.ZERO;
+        try {
+            return new BigDecimal(val.replace(",", "").trim());
+        } catch (NumberFormatException e) {
+            return BigDecimal.ZERO;
+        }
+    }
+
+    /** 문자열 → BigDecimal (소수점 유지, SP의 NUMERIC(18,3) 대응) */
+    private static BigDecimal toNumDecimal(String val) {
+        if (val == null || val.isBlank()) return BigDecimal.ZERO;
+        try {
+            return new BigDecimal(val.replace(",", "").trim());
+        } catch (NumberFormatException e) {
+            return BigDecimal.ZERO;
+        }
+    }
+
+    /** 문자열 → int (null/빈값 → 0) */
+    private static int toInt(String val) {
+        if (val == null || val.isBlank()) return 0;
+        try {
+            return (int) Math.round(Double.parseDouble(val.replace(",", "").trim()));
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
+>>>>>>> 0d97bf84617c26389bcc8f610a4d2d816ee6b6aa
     private String mapEmploymentStatus(Object val) {
         if (val == null) return "";
         String v = val.toString();
