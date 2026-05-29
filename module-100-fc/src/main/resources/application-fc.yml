@@ -15,6 +15,10 @@ fc:
     flash-model: gemini-2.5-flash
     pro-model: gemini-2.5-pro
     retry-delay-ms: 1500
+  openweather:
+    base-url: https://api.openweathermap.org
+    api-key: ${FC_OPENWEATHER_API_KEY:${secrets.fc.openweather.api-key:}}
+    cache-ttl-minutes: 30
   maps:
     juso:
       confm-key: ${FC_JUSO_CONFM_KEY:${secrets.fc.maps.juso.confm-key:}}

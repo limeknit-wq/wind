@@ -11,6 +11,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
         FcCodefProperties.class,
         FcGeminiProperties.class,
         FcMapsProperties.class,
+        FcOpenWeatherProperties.class,
         FcTossProperties.class,
 })
 @EnableScheduling

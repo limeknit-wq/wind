@@ -99,6 +99,10 @@ fc/
   - **자동 완료**: `maxReached/duration ≥ 0.9` 시 서버가 `completed='T'` 자동 처리
   - **이어보기**: Player 진입 시 `lastWatchedAt` 최대 강 자동 포커스 + `lastPositionSeconds` 으로 seek
   - 자세한 스키마/엔드포인트/Player 정책: 메모리 `reference_fc_education_domain.md`
+- **대시보드 hero 카드** — 운세 / 월간 목표 / 날씨 (3종 동시 구현, 2026-05-30):
+  - **오늘의 운세** (`FcFortune*` + `FcFortuneController` + `FcFortuneAsyncProcessor`): Gemini 2.5 Pro lazy 생성. `GET /fortune/today` 첫 호출 시 PENDING INSERT → `CompletableFuture.runAsync` + REQUIRES_NEW 트랜잭션으로 백그라운드 Gemini 호출 → READY/FAILED 갱신. 프론트는 PENDING 응답 받으면 3s 간격 폴링. 90초 이상 PENDING 은 stale 로 판정해 다음 retry 시 재호출. DDL: `db/fortune-ddl.sql` (`FC_운세`, PK=담당자코드+운세일자)
+  - **이번 달 목표** (`FcMonthlyGoal*` + `FcMonthlyGoalController`): `FC_월간목표` 테이블 (PK=담당자코드+목표년월) — 본인 1행 자기관리. `GET /goals/current` (이번 달), `GET /goals/{yyyy-MM}`, `PUT /goals/{yyyy-MM}` upsert. 실적 리포트 + 대시보드 hero 카드 진척률 둘 다 사용
+  - **날씨** (`FcWeatherService` + `FcWeatherController` + `OpenWeatherClient` + `KakaoLocalClient.reverseGeocodeRegion`): 좌표 → OpenWeatherMap (current + forecast + air_pollution) 3엔드포인트 + Kakao reverse 1엔드포인트. `GET /weather?lat=&lon=` — 좌표 2자리 반올림(~1.1km) + 30분 TTL ConcurrentHashMap 캐시. PM 등급 4단계 (한국 환경부: 좋음/보통/나쁨/매우나쁨). 프론트는 `navigator.geolocation` → 권한 거부 시 서울시청(37.5665, 126.9780) 폴백
 - **고객관리** (`FcCustomer*`): CRUD + 접촉이력(multipart) + 즐겨찾기 + 엑셀(다운/업/양식) + AI 추천(Gemini batch) + 음성 분석(Gemini multimodal)
   - 격리키: 담당자코드 = JWT noEmp. 권한 없는 ID는 모두 404로 은닉
   - 주소 등록 시 자동 geocode (위도/경도 + 지역 자동 추출). 엑셀 업로드 시 백엔드가 자체 호출, 실패 시 주소 자체 wipe

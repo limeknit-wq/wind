@@ -10,6 +10,7 @@ public record RcEducationProductListItem(
         String typeCode,
         String title,
         String instructor,
+        String summary,
         String thumbnailUrl,
         Long originalPrice,
         Long discountPrice,

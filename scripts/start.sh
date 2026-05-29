@@ -31,6 +31,7 @@ while IFS=$'\t' read -r name value; do
     "$PREFIX/codef/client-secret")        export FC_CODEF_CLIENT_SECRET="$value" ;;
     "$PREFIX/codef/public-key")           export FC_CODEF_PUBLIC_KEY="$value" ;;
     "$PREFIX/gemini/api-key")             export FC_GEMINI_API_KEY="$value" ;;
+    "$PREFIX/openweather/api-key")        export FC_OPENWEATHER_API_KEY="$value" ;;
     "$PREFIX/maps/juso/confm-key")        export FC_JUSO_CONFM_KEY="$value" ;;
     "$PREFIX/maps/juso/coord-confm-key")  export FC_JUSO_COORD_CONFM_KEY="$value" ;;
     "$PREFIX/maps/kakao/rest-api-key")    export FC_KAKAO_REST_API_KEY="$value" ;;
