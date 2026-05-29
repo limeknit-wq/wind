@@ -1,6 +1,9 @@
 package com.appdoggaebi.megaliferootback.commission.service;
 
 import com.appdoggaebi.megaliferootback.common.service.UploadProgressStore;
+import com.microsoft.sqlserver.jdbc.ISQLServerBulkData;
+import com.microsoft.sqlserver.jdbc.SQLServerBulkCopy;
+import com.microsoft.sqlserver.jdbc.SQLServerBulkCopyOptions;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.util.IOUtils;
@@ -10,7 +13,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.sql.DataSource;
 import java.io.InputStream;
+import java.math.BigDecimal;
+import java.sql.Connection;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -21,6 +27,7 @@ import java.util.*;
 public class CommissionUploadService {
 
     private final JdbcTemplate jdbcTemplate;
+    private final DataSource dataSource;
     private final UploadProgressStore uploadProgressStore;
 
     private static final int BATCH_SIZE = 5000;
@@ -92,7 +99,9 @@ public class CommissionUploadService {
             LocalDateTime now = LocalDateTime.now();
             Timestamp ts = Timestamp.valueOf(now);
 
-            List<Object[]> batch = new ArrayList<>(BATCH_SIZE);
+            // ── Phase 1: 전체 파싱 (메모리에 모든 행 적재) ──
+            long parseStart = System.currentTimeMillis();
+            List<Object[]> allRows = new ArrayList<>(lastRow);
 
             for (int i = 1; i <= lastRow; i++) {
                 Row row = sheet.getRow(i);
@@ -103,19 +112,8 @@ public class CommissionUploadService {
 
                 try {
                     Object[] params = parseRowToParams(row, applyMonth, registrar, ts, insurerNameToCode);
-                    batch.add(params);
+                    allRows.add(params);
                     successCount++;
-
-                    if (batch.size() >= BATCH_SIZE) {
-                        executeBatch(batch);
-                        batch.clear();
-                        if (uploadId != null) {
-                            uploadProgressStore.update(uploadId, successCount + skipCount);
-                        }
-                        if (successCount % 10000 == 0) {
-                            log.info("[CommissionUpload] 진행: {}건 완료", successCount);
-                        }
-                    }
                 } catch (Exception e) {
                     skipCount++;
                     if (errors.size() < 100) {
@@ -123,16 +121,22 @@ public class CommissionUploadService {
                     }
                 }
             }
+            long parseElapsed = System.currentTimeMillis() - parseStart;
+            log.info("[CommissionUpload] 파싱 완료: {}건, {}ms", allRows.size(), parseElapsed);
 
-            if (!batch.isEmpty()) {
-                executeBatch(batch);
-            }
+            // ── Phase 2: SQLServerBulkCopy (진짜 bulk 프로토콜) ──
+            long insertStart = System.currentTimeMillis();
+            bulkInsertContractUpload(allRows, uploadId);
+            long insertElapsed = System.currentTimeMillis() - insertStart;
+            log.info("[CommissionUpload] BulkCopy INSERT 완료: {}건, {}ms", allRows.size(), insertElapsed);
 
             long elapsed = System.currentTimeMillis() - t0;
-            log.info("[CommissionUpload] 완료: 성공={}, 스킵={}, 소요={}ms", successCount, skipCount, elapsed);
+            log.info("[CommissionUpload] 총 완료: 성공={}, 스킵={}, 파싱={}ms, INSERT={}ms, 총={}ms",
+                    successCount, skipCount, parseElapsed, insertElapsed, elapsed);
 
             result.put("result", true);
-            result.put("message", String.format("업로드 완료: 성공 %d건, 스킵 %d건 (%dms)", successCount, skipCount, elapsed));
+            result.put("message", String.format("업로드 완료: 성공 %d건, 스킵 %d건 (파싱 %dms + INSERT %dms = 총 %dms)",
+                    successCount, skipCount, parseElapsed, insertElapsed, elapsed));
             result.put("successCount", successCount);
             result.put("skipCount", skipCount);
             result.put("errors", errors);
@@ -155,6 +159,146 @@ public class CommissionUploadService {
 
     private void executeBatch(List<Object[]> batch) {
         jdbcTemplate.batchUpdate(INSERT_SQL, batch);
+    }
+
+    private void executeBatch(String sql, List<Object[]> batch) {
+        jdbcTemplate.batchUpdate(sql, batch);
+    }
+
+    /**
+     * SQLServerBulkCopy를 사용한 진짜 bulk insert.
+     * JdbcTemplate.batchUpdate와 달리 TDS bulk insert 프로토콜을 사용하여 수십 배 빠름.
+     */
+    private void bulkInsertContractUpload(List<Object[]> allRows, String uploadId) throws Exception {
+        // 시스템일자(마지막 컬럼)는 BulkCopy에서 제외 → INSERT 후 일괄 UPDATE
+        String[] colNames = {
+                "적용월", "수금사원", "수수료직급", "계약일자", "보험사", "증권번호", "상품종류",
+                "보험료", "환산보험료", "환산2차", "환산3차", "효율성적",
+                "상품명", "납입방법", "납입기간", "계약상태", "상태변경일자",
+                "종납회차", "지급구분", "분급회차", "수입수수료", "등록자"
+        };
+        int[] colTypes = {
+                java.sql.Types.VARCHAR,    // 적용월
+                java.sql.Types.VARCHAR,    // 수금사원
+                java.sql.Types.VARCHAR,    // 수수료직급
+                java.sql.Types.VARCHAR,    // 계약일자
+                java.sql.Types.VARCHAR,    // 보험사
+                java.sql.Types.VARCHAR,    // 증권번호
+                java.sql.Types.VARCHAR,    // 상품종류
+                java.sql.Types.DECIMAL,    // 보험료 (numeric(18,0))
+                java.sql.Types.DECIMAL,    // 환산보험료
+                java.sql.Types.DECIMAL,    // 환산2차
+                java.sql.Types.DECIMAL,    // 환산3차
+                java.sql.Types.DECIMAL,    // 효율성적
+                java.sql.Types.VARCHAR,    // 상품명
+                java.sql.Types.VARCHAR,    // 납입방법
+                java.sql.Types.VARCHAR,    // 납입기간
+                java.sql.Types.VARCHAR,    // 계약상태
+                java.sql.Types.VARCHAR,    // 상태변경일자
+                java.sql.Types.INTEGER,    // 종납회차
+                java.sql.Types.VARCHAR,    // 지급구분
+                java.sql.Types.INTEGER,    // 분급회차
+                java.sql.Types.INTEGER,    // 수입수수료
+                java.sql.Types.VARCHAR,    // 등록자
+        };
+        // varchar 컬럼의 최대 길이 (DB 스키마와 일치)
+        int[] colPrecision = {
+                6,    // 적용월 varchar(6)
+                15,   // 수금사원 varchar(15)
+                20,   // 수수료직급 varchar(20)
+                10,   // 계약일자 varchar(10)
+                50,   // 보험사 varchar(50)
+                50,   // 증권번호 varchar(50)
+                30,   // 상품종류 varchar(30)
+                18,   // 보험료 numeric(18,0)
+                18,   // 환산보험료 numeric(18,0)
+                18,   // 환산2차 numeric(18,0)
+                18,   // 환산3차 numeric(18,0)
+                18,   // 효율성적 numeric(18,0)
+                250,  // 상품명 varchar(250)
+                20,   // 납입방법 varchar(20)
+                10,   // 납입기간 varchar(10)
+                10,   // 계약상태 varchar(10)
+                8,    // 상태변경일자 varchar(8)
+                10,   // 종납회차 int
+                10,   // 지급구분 varchar(10)
+                10,   // 분급회차 int
+                10,   // 수입수수료 int
+                15,   // 등록자 varchar(15)
+        };
+        final int DATA_COL_COUNT = colNames.length; // 22 (시스템일자 제외)
+
+        try (Connection conn = dataSource.getConnection()) {
+            com.microsoft.sqlserver.jdbc.SQLServerConnection sqlConn =
+                    conn.unwrap(com.microsoft.sqlserver.jdbc.SQLServerConnection.class);
+
+            SQLServerBulkCopyOptions options = new SQLServerBulkCopyOptions();
+            options.setBatchSize(BATCH_SIZE);
+
+            try (SQLServerBulkCopy bulkCopy = new SQLServerBulkCopy(sqlConn)) {
+                bulkCopy.setDestinationTableName("TEST_수수료계약업로드_수입");
+                bulkCopy.setBulkCopyOptions(options);
+
+                for (int i = 0; i < colNames.length; i++) {
+                    bulkCopy.addColumnMapping(i + 1, colNames[i]);
+                }
+
+                ISQLServerBulkData bulkData = new ISQLServerBulkData() {
+                    private int currentRow = -1;
+
+                    @Override
+                    public Set<Integer> getColumnOrdinals() {
+                        Set<Integer> ordinals = new LinkedHashSet<>();
+                        for (int i = 1; i <= DATA_COL_COUNT; i++) ordinals.add(i);
+                        return ordinals;
+                    }
+
+                    @Override public String getColumnName(int column) { return colNames[column - 1]; }
+                    @Override public int getColumnType(int column) { return colTypes[column - 1]; }
+
+                    @Override
+                    public int getPrecision(int column) {
+                        return colPrecision[column - 1];
+                    }
+
+                    @Override public int getScale(int column) { return 0; }
+
+                    @Override
+                    public boolean next() {
+                        currentRow++;
+                        return currentRow < allRows.size();
+                    }
+
+                    @Override
+                    public Object[] getRowData() {
+                        Object[] raw = allRows.get(currentRow);
+                        Object[] result = new Object[DATA_COL_COUNT];
+                        for (int i = 0; i < DATA_COL_COUNT; i++) {
+                            if (raw[i] == null) {
+                                result[i] = null;
+                            } else if (raw[i] instanceof Long) {
+                                result[i] = BigDecimal.valueOf((Long) raw[i]);
+                            } else if (raw[i] instanceof String && colTypes[i] == java.sql.Types.VARCHAR) {
+                                // varchar 길이 초과 방지 (한글=2바이트)
+                                result[i] = truncVarchar((String) raw[i], colPrecision[i]);
+                            } else {
+                                result[i] = raw[i];
+                            }
+                        }
+                        return result;
+                    }
+                };
+
+                bulkCopy.writeToServer(bulkData);
+            }
+
+            // 시스템일자 일괄 UPDATE
+            try (var stmt = conn.createStatement()) {
+                stmt.executeUpdate(
+                        "UPDATE TEST_수수료계약업로드_수입 SET 시스템일자 = GETDATE() WHERE 시스템일자 IS NULL");
+            }
+            log.info("[CommissionUpload] BulkCopy + 시스템일자 UPDATE 완료: {}건", allRows.size());
+        }
     }
 
     // ═══════════════════════════════════════════════════════════════
@@ -233,8 +377,6 @@ public class CommissionUploadService {
     //  3. 유지수수료 업로드 (batch INSERT)
     // ═══════════════════════════════════════════════════════════════
 
-<<<<<<< HEAD
-=======
     private static final String INSERT_MAINTENANCE_SQL =
             "INSERT INTO TEST_수수료기유지지급액업로드 " +
             "(마감월, 수금사원코드, 보험사코드, 증권번호, 계약일자, 상품명, " +
@@ -243,7 +385,6 @@ public class CommissionUploadService {
             " 팀장수수료, 계약자명, 상품종류, 계약상태, 구분, 비고, 등록자, 시스템일자) " +
             "VALUES (?,?,?,?,?,?, ?,?,?,?,?,?, ?,?,?,?,?, ?,?,?,?,?,?,?,GETDATE())";
 
->>>>>>> 0d97bf84617c26389bcc8f610a4d2d816ee6b6aa
     public Map<String, Object> uploadMaintenanceExcel(MultipartFile file, String applyMonth,
                                                        String uploadType, String registrar) {
         Map<String, Object> result = new LinkedHashMap<>();
@@ -660,8 +801,6 @@ public class CommissionUploadService {
 
     private static String s(String val) { return val != null ? val : ""; }
 
-<<<<<<< HEAD
-=======
     /** MSSQL varchar(maxBytes)에 맞춰 truncate (한글 2바이트 기준) */
     private static String truncVarchar(String val, int maxBytes) {
         if (val == null) return "";
@@ -714,7 +853,6 @@ public class CommissionUploadService {
         }
     }
 
->>>>>>> 0d97bf84617c26389bcc8f610a4d2d816ee6b6aa
     private String mapEmploymentStatus(Object val) {
         if (val == null) return "";
         String v = val.toString();
@@ -771,7 +909,7 @@ public class CommissionUploadService {
                 getCellString(row, 18),           // 지급구분
                 getCellInteger(row, 19),          // 분급회차
                 getCellInteger(row, 20),          // 수입수수료
-                registrar,                        // 등록자
+                (registrar != null && !registrar.isBlank()) ? registrar : "M432164", // 등록자 (미지정 시 기본값)
                 ts,                               // 시스템일자
         };
     }
