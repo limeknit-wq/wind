@@ -91,6 +91,14 @@ fc/
   - 사이드바 "일정 관리" 메뉴 뱃지 = 오늘 일정 개수 (60s 폴링 + 페이지 이동 시 자동 refetch)
   - 고객 그리드 `todayContact='일정'` 자동 매핑 + AI 추천 프롬프트에 "오늘 일정 예정됨" 컨텍스트 보강
   - 엔드포인트: `GET /schedules?from=&to=` 범위, `GET /schedules/by-date`, `GET/POST/PUT/DELETE /schedules/{id}`
+- **교육/특강** (`FcEducation*` + `FcEducationController` + `RootCommonEducationClient`):
+  - 카탈로그(types/list/get) 는 공용 root-common proxy, 본인 라이센스(FC_교육구매) + 강별 진도(FC_교육진도) 는 megalife 자체 DB
+  - **internal endpoint 분리**: 공용 `GET /education/{id}` 은 비구매 컨텍스트(muxPlaybackId 마스킹), Player 진입 시는 `GET /education/internal/{id}` (fullView) 로 호출 — 구매 권한은 megalife 가 검증한 뒤 internal 호출
+  - **진도 누적 (monotonic)**: 매 10초 Player tick 으로 PATCH 전송 → 서버가 `maxReachedSeconds = max(기존, position)` 갱신. 0초로 되감기·재시청해도 진도율 안 떨어짐
+  - **시간 가중 진도율**: 강별 `min(maxReached/duration, 1.0)` 평균 × 100. 완료(`completed=T`)강은 1.0
+  - **자동 완료**: `maxReached/duration ≥ 0.9` 시 서버가 `completed='T'` 자동 처리
+  - **이어보기**: Player 진입 시 `lastWatchedAt` 최대 강 자동 포커스 + `lastPositionSeconds` 으로 seek
+  - 자세한 스키마/엔드포인트/Player 정책: 메모리 `reference_fc_education_domain.md`
 - **고객관리** (`FcCustomer*`): CRUD + 접촉이력(multipart) + 즐겨찾기 + 엑셀(다운/업/양식) + AI 추천(Gemini batch) + 음성 분석(Gemini multimodal)
   - 격리키: 담당자코드 = JWT noEmp. 권한 없는 ID는 모두 404로 은닉
   - 주소 등록 시 자동 geocode (위도/경도 + 지역 자동 추출). 엑셀 업로드 시 백엔드가 자체 호출, 실패 시 주소 자체 wipe

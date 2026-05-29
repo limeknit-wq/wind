@@ -41,6 +41,29 @@ public class CodefHealthService {
         return codefClient.post(HEALTH_PATH, payload);
     }
 
+    /** NHIS bundle SDK 호출 경로에서 사용 — payload 만 생성해서 외부 SDK 가 송신. */
+    public Map<String, Object> buildStartPayload(HealthCheckupAuthInput input) {
+        return basePayload(input);
+    }
+
+    /** NHIS bundle SDK 호출 경로에서 사용 — resume payload 생성 (twoWayInfo 포함). */
+    public Map<String, Object> buildResumePayload(HealthCheckupAuthInput input, TwoWayContext twoWay) {
+        if (twoWay == null || twoWay.getJobIndex() == null || twoWay.getThreadIndex() == null
+                || twoWay.getJti() == null || twoWay.getTwoWayTimestamp() == null) {
+            throw new IllegalArgumentException("twoWay 컨텍스트 누락");
+        }
+        Map<String, Object> payload = basePayload(input);
+        payload.put("simpleAuth", "1");
+        payload.put("is2Way", true);
+        Map<String, Object> twoWayInfo = new LinkedHashMap<>();
+        twoWayInfo.put("jobIndex", twoWay.getJobIndex());
+        twoWayInfo.put("threadIndex", twoWay.getThreadIndex());
+        twoWayInfo.put("jti", twoWay.getJti());
+        twoWayInfo.put("twoWayTimestamp", twoWay.getTwoWayTimestamp());
+        payload.put("twoWayInfo", twoWayInfo);
+        return payload;
+    }
+
     /**
      * 프론트 codef.ts basePayload 와 동일 로직.
      * identity = YYYYMMDD (8자리), birthDate = yymmdd (6자리)

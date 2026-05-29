@@ -91,11 +91,16 @@ public class FcEducationPurchase {
         return p;
     }
 
-    public void recomputeProgress(int doneLessons, int totalLessons) {
-        if (totalLessons <= 0) {
+    /**
+     * 시간 가중 진도율. {@code lessonRatios} 는 각 강의 시청 비율(0~1). 비어있으면 0%.
+     */
+    public void recomputeProgress(java.util.List<Double> lessonRatios, int totalLessons) {
+        if (totalLessons <= 0 || lessonRatios == null || lessonRatios.isEmpty()) {
             this.progressPercent = BigDecimal.ZERO;
         } else {
-            this.progressPercent = BigDecimal.valueOf(doneLessons * 100.0 / totalLessons)
+            double sum = 0.0;
+            for (Double r : lessonRatios) sum += (r == null ? 0.0 : Math.max(0.0, Math.min(1.0, r)));
+            this.progressPercent = BigDecimal.valueOf(sum * 100.0 / totalLessons)
                     .setScale(2, java.math.RoundingMode.HALF_UP);
         }
         this.lastStudiedAt = LocalDateTime.now();
