@@ -124,36 +124,43 @@ export default function IncomePayment() {
   const [testData, setTestData] = useState<any[]>([]);
   const [testTotalCount, setTestTotalCount] = useState(0);
 
-  // ── 조회탭 빠른 업로드 핸들러 ──
+  // ── 조회탭 빠른 업로드 핸들러 (multiple 파일 지원) ──
   const handleQuickUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
     const month = performanceMonth?.replace(/-/g, '') || '';
     const excType = exceptionType || '수입';
+    const fileNames = Array.from(files).map(f => f.name).join('\n  ');
     if (!window.confirm(
-      `[예외처리 업로드]\n업적년월: ${performanceMonth}\n예외구분: ${excType}\n파일: ${file.name}\n\n기존 데이터 삭제 후 업로드합니다. 계속하시겠습니까?`
+      `[예외처리 업로드] ${files.length}개 파일\n업적년월: ${performanceMonth}\n예외구분: ${excType}\n\n파일:\n  ${fileNames}\n\n첫 번째 파일은 기존 데이터 삭제 후 업로드, 나머지는 추가 업로드합니다.\n계속하시겠습니까?`
     )) { e.target.value = ''; return; }
     setUploading(true);
-    const formData = new FormData();
-    formData.append('file', file);
-    formData.append('applyMonth', month);
-    formData.append('uploadType', '신규');
-    formData.append('exceptionType', excType);
-    try {
-      const res = await commissionApi.uploadExceptionExcel(formData);
-      const raw = res.data as any;
-      if (raw?.result) {
-        alert(raw.message);
-        handleExTestClick(); // 업로드 후 자동으로 테스트 조회
-      } else {
-        alert('업로드 실패: ' + (raw?.message || '알 수 없는 오류'));
+    const results: string[] = [];
+    let totalSuccess = 0;
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('applyMonth', month);
+      formData.append('uploadType', i === 0 ? '신규' : '추가');
+      formData.append('exceptionType', excType);
+      try {
+        const res = await commissionApi.uploadExceptionExcel(formData);
+        const raw = res.data as any;
+        if (raw?.result) {
+          totalSuccess += raw.successCount || 0;
+          results.push(`${file.name}: ${raw.successCount}건 성공`);
+        } else {
+          results.push(`${file.name}: 실패 - ${raw?.message || '알 수 없는 오류'}`);
+        }
+      } catch (err: any) {
+        results.push(`${file.name}: 실패 - ${err?.response?.data?.message || err?.message || '서버 오류'}`);
       }
-    } catch (err: any) {
-      alert('업로드 실패: ' + (err?.response?.data?.message || err?.message || '서버 오류'));
-    } finally {
-      setUploading(false);
-      e.target.value = '';
     }
+    alert(`업로드 완료 (총 ${totalSuccess}건)\n\n${results.join('\n')}`);
+    handleExTestClick();
+    setUploading(false);
+    e.target.value = '';
   };
 
   // ── 수수료집계 실행 핸들러 ──
@@ -347,8 +354,8 @@ export default function IncomePayment() {
 
   return (
     <div className="page-content">
-      {/* 조회탭 빠른 업로드용 숨김 파일 입력 */}
-      <input ref={quickUploadRef} type="file" accept=".xlsx,.xls" style={{ display: 'none' }} onChange={handleQuickUpload} />
+      {/* 조회탭 빠른 업로드용 숨김 파일 입력 (multiple 지원) */}
+      <input ref={quickUploadRef} type="file" accept=".xlsx,.xls" multiple style={{ display: 'none' }} onChange={handleQuickUpload} />
 
       {/* ── 조회 ── */}
       {(
