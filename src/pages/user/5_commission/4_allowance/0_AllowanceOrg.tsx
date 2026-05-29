@@ -42,6 +42,7 @@ export default function AllowanceOrg() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailData, setDetailData] = useState<any>(null);
   const [selectedRow, setSelectedRow] = useState<any>(null);
+  const [isTestMode, setIsTestMode] = useState(false);
 
   useEffect(() => { orgStore.fetch(); }, []);
 
@@ -60,9 +61,11 @@ export default function AllowanceOrg() {
     const content = (res.data.content || []).map((row: any) => ({
       ...row,
       tax: (row.incomeTax || 0) + (row.residentTax || 0),
+      afterTaxPayDeduction: row.afterTaxPayDeduction ?? ((row.otherPaymentAfterTax || 0) + (row.otherDeductionAfterTax || 0)),
     }));
     setData(content);
     setTotalCount(res.data.totalElements || 0);
+    setIsTestMode(false);
   };
 
   const fetchTestData = async () => {
@@ -82,9 +85,11 @@ export default function AllowanceOrg() {
       const content = list.map((row: any) => ({
         ...row,
         tax: (row.incomeTax || 0) + (row.residentTax || 0),
+        afterTaxPayDeduction: row.afterTaxPayDeduction ?? ((row.otherPaymentAfterTax || 0) + (row.otherDeductionAfterTax || 0)),
       }));
       setData(content);
       setTotalCount(raw?.totalElements ?? content.length);
+      setIsTestMode(true);
     } catch (err: any) {
       alert('테스트 조회 실패: ' + (err?.message || '알 수 없는 오류'));
     }
@@ -104,6 +109,7 @@ export default function AllowanceOrg() {
       const res = await commissionApi.getAllowanceDetail({
         performanceMonth: row.performanceMonth,
         employeeCode: row.employeeCode,
+        testMode: isTestMode || undefined,
       });
       setDetailData(res.data);
     } catch { setDetailData(null); }
@@ -123,7 +129,7 @@ export default function AllowanceOrg() {
     { key: 'preTaxPayment', label: '세전지급액', width: 85, align: 'right' as const },
     { key: 'tax', label: '세금', width: 75, align: 'right' as const },
     { key: 'actualPayment', label: '실지급', width: 80, align: 'right' as const },
-    { key: 'otherDeductionAfterTax', label: '세후지급공제', width: 90, align: 'right' as const },
+    { key: 'afterTaxPayDeduction', label: '세후지급공제', width: 90, align: 'right' as const },
     { key: 'currentMonthRefundAmount', label: '당월환수액', width: 85, align: 'right' as const },
     { key: 'currentMonthUnrecoveredBalance', label: '환수잔액', width: 80, align: 'right' as const },
     {
@@ -147,7 +153,7 @@ export default function AllowanceOrg() {
       preTaxPayment: data.reduce((s: number, r: any) => s + (Number(r.preTaxPayment) || 0), 0),
       tax: data.reduce((s: number, r: any) => s + (Number(r.tax) || 0), 0),
       actualPayment: data.reduce((s: number, r: any) => s + (Number(r.actualPayment) || 0), 0),
-      otherDeductionAfterTax: data.reduce((s: number, r: any) => s + (Number(r.otherDeductionAfterTax) || 0), 0),
+      afterTaxPayDeduction: data.reduce((s: number, r: any) => s + (Number(r.afterTaxPayDeduction) || 0), 0),
       currentMonthRefundAmount: data.reduce((s: number, r: any) => s + (Number(r.currentMonthRefundAmount) || 0), 0),
       currentMonthUnrecoveredBalance: data.reduce((s: number, r: any) => s + (Number(r.currentMonthUnrecoveredBalance) || 0), 0),
     };

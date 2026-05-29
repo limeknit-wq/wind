@@ -45,6 +45,7 @@ export const commissionApi = {
   getAllowanceDetail: (params: {
     performanceMonth: string;
     employeeCode: string;
+    testMode?: boolean;
   }) => apiClient.get('/v1/commission/summary/allowance/detail', { params }),
 
   /** 수당명세서(사업단)_시점별 - 사원점포변경이력 기반 소속 필터 */
@@ -389,6 +390,9 @@ export const commissionApi = {
   getExceptionUploadTest: (params?: {
     applyMonth?: string; employeeCode?: string; exceptionType?: string; paymentDeductionItem?: string;
   }) => apiClient.get('/v1/commission/regulation/exception-upload/test', { params }),
+
+  /** TEST_Pay_수수료_예외처리2 전체 삭제 */
+  bulkDeleteException: () => apiClient.delete('/v1/commission/regulation/exception-upload/bulk-delete'),
 
   /** 수수료집계 실행 (P_지급수수료계산_통합 SP 호출) */
   executeCommissionCalc: (params: {

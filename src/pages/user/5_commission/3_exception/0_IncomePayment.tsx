@@ -94,7 +94,7 @@ export default function IncomePayment() {
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [performanceMonth, setPerformanceMonth] = useState(getLastMonth);
-  const [exceptionType, setExceptionType] = useState('');
+  const [exceptionType, setExceptionType] = useState('지급');
   const [insurerType, setInsurerType] = useState('');
   const [insurerCode, setInsurerCode] = useState('');
   const [collectionEmployee, setCollectionEmployee] = useState('');
@@ -124,35 +124,64 @@ export default function IncomePayment() {
   const [testData, setTestData] = useState<any[]>([]);
   const [testTotalCount, setTestTotalCount] = useState(0);
 
-  // ── 조회탭 빠른 업로드 핸들러 ──
+  // ── 조회탭 빠른 업로드 핸들러 (여러 파일 선택 → 순차 누적 INSERT) ──
   const handleQuickUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
     const month = performanceMonth?.replace(/-/g, '') || '';
     const excType = exceptionType || '수입';
+    const fileNames = Array.from(files).map(f => f.name).join('\n  ');
     if (!window.confirm(
-      `[예외처리 업로드]\n업적년월: ${performanceMonth}\n예외구분: ${excType}\n파일: ${file.name}\n\n기존 데이터 삭제 후 업로드합니다. 계속하시겠습니까?`
+      `[예외처리 업로드 — 누적]\n업적년월: ${performanceMonth}\n예외구분: ${excType}\n파일 ${files.length}개:\n  ${fileNames}\n\n기존 데이터에 누적 추가됩니다. 계속하시겠습니까?`
     )) { e.target.value = ''; return; }
     setUploading(true);
-    const formData = new FormData();
-    formData.append('file', file);
-    formData.append('applyMonth', month);
-    formData.append('uploadType', '신규');
-    formData.append('exceptionType', excType);
+    let totalSuccess = 0;
+    let totalSkip = 0;
+    const errors: string[] = [];
     try {
-      const res = await commissionApi.uploadExceptionExcel(formData);
-      const raw = res.data as any;
-      if (raw?.result) {
-        alert(raw.message);
-        handleExTestClick(); // 업로드 후 자동으로 테스트 조회
-      } else {
-        alert('업로드 실패: ' + (raw?.message || '알 수 없는 오류'));
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('applyMonth', month);
+        formData.append('uploadType', '추가');
+        formData.append('exceptionType', excType);
+        try {
+          const res = await commissionApi.uploadExceptionExcel(formData);
+          const raw = res.data as any;
+          if (raw?.result) {
+            totalSuccess += (raw.successCount || 0);
+            totalSkip += (raw.skipCount || 0);
+          } else {
+            errors.push(`${file.name}: ${raw?.message || '실패'}`);
+          }
+        } catch (err: any) {
+          errors.push(`${file.name}: ${err?.response?.data?.message || err?.message || '서버 오류'}`);
+        }
       }
-    } catch (err: any) {
-      alert('업로드 실패: ' + (err?.response?.data?.message || err?.message || '서버 오류'));
+      const msg = `업로드 완료: 성공 ${totalSuccess}건, 스킵 ${totalSkip}건 (${files.length}개 파일)` +
+        (errors.length > 0 ? `\n\n실패:\n${errors.join('\n')}` : '');
+      alert(msg);
+      handleExTestClick();
     } finally {
       setUploading(false);
       e.target.value = '';
+    }
+  };
+
+  // ── 일괄 삭제 핸들러 ──
+  const handleBulkDelete = async () => {
+    const month = performanceMonth?.replace(/-/g, '') || '';
+    if (!window.confirm(
+      `[일괄 삭제]\n대상: TEST_Pay_수수료_예외처리2\n\n테이블의 모든 데이터가 삭제됩니다. 계속하시겠습니까?`
+    )) return;
+    try {
+      const res = await commissionApi.bulkDeleteException();
+      const raw = res.data as any;
+      alert(raw?.message || '삭제 완료');
+      handleExTestClick(); // 삭제 후 자동으로 테스트 조회
+    } catch (err: any) {
+      alert('삭제 실패: ' + (err?.response?.data?.message || err?.message || '서버 오류'));
     }
   };
 
@@ -271,10 +300,10 @@ export default function IncomePayment() {
     if (!file) return;
 
     const confirmed = window.confirm(
-      `[${uploadType === '신규' ? '신규(기존 삭제 후 등록)' : '추가(기존 유지 후 추가등록)'}]\n` +
+      `[누적 업로드]\n` +
       `업적년월: ${uploadMonth}\n` +
       `예외구분: ${uploadExceptionType}\n` +
-      `파일: ${file.name}\n\n업로드하시겠습니까?`
+      `파일: ${file.name}\n\n기존 데이터에 누적 추가됩니다. 업로드하시겠습니까?`
     );
     if (!confirmed) {
       e.target.value = '';
@@ -287,7 +316,7 @@ export default function IncomePayment() {
     const formData = new FormData();
     formData.append('file', file);
     formData.append('applyMonth', uploadMonth.replace(/-/g, ''));
-    formData.append('uploadType', uploadType);
+    formData.append('uploadType', '추가');
     formData.append('exceptionType', uploadExceptionType);
 
     try {
@@ -348,7 +377,7 @@ export default function IncomePayment() {
   return (
     <div className="page-content">
       {/* 조회탭 빠른 업로드용 숨김 파일 입력 */}
-      <input ref={quickUploadRef} type="file" accept=".xlsx,.xls" style={{ display: 'none' }} onChange={handleQuickUpload} />
+      <input ref={quickUploadRef} type="file" accept=".xlsx,.xls" multiple style={{ display: 'none' }} onChange={handleQuickUpload} />
 
       {/* ── 조회 ── */}
       {(
@@ -415,9 +444,13 @@ export default function IncomePayment() {
               quickUploadRef.current?.click();
             }} disabled={uploading}
               style={{ fontSize: 12, backgroundColor: '#7c3aed', color: '#fff', border: 'none', padding: '4px 12px', borderRadius: 3, cursor: 'pointer' }}>
-              {uploading ? '업로드 중...' : '테스트 엑셀업로드'}
+              {uploading ? '업로드 중...' : '테스트 엑셀업로드(누적)'}
             </button>
-            <span style={{ fontSize: 11, color: '#888' }}>예외처리 엑셀 → TEST_Pay_수수료_예외처리2</span>
+            <button type="button" className="btn btn-sm" onClick={handleBulkDelete}
+              style={{ fontSize: 12, backgroundColor: '#dc2626', color: '#fff', border: 'none', padding: '4px 12px', borderRadius: 3, cursor: 'pointer' }}>
+              일괄 삭제
+            </button>
+            <span style={{ fontSize: 11, color: '#888' }}>누적 업로드 / 일괄 삭제 — TEST_Pay_수수료_예외처리2</span>
           </div>
         </>
       )}

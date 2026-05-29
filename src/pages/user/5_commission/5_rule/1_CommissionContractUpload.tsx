@@ -1,5 +1,7 @@
 import { useState, useCallback, useRef } from 'react';
 import { commissionApi } from '../../../../api/5_commission';
+import { commonApi } from '../../../../api/common';
+import { loadingStore } from '../../../../store/loadingStore';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import BasicTable from '../../../../components/shared/BasicTable';
@@ -11,6 +13,23 @@ import {
 } from '../../../../components/shared/FilterField';
 import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
 import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
+
+/** 진행률 폴링 시작 → cleanup 함수 반환 */
+function startProgressPolling(uploadId: string, label?: string) {
+  const interval = setInterval(async () => {
+    try {
+      const res = await commonApi.getUploadProgress(uploadId);
+      const d = res.data;
+      if (d.active) {
+        loadingStore.setProgress({ current: d.current, total: d.total, label });
+      }
+    } catch { /* 폴링 실패는 무시 */ }
+  }, 500);
+  return () => {
+    clearInterval(interval);
+    loadingStore.clearProgress();
+  };
+}
 
 /* 업로드/조회 공통 컬럼 (조회탭은 적용월 추가) */
 const baseColumns = [
@@ -95,11 +114,16 @@ export default function CommissionContractUpload() {
       e.target.value = '';
       return;
     }
+
+    const uploadId = crypto.randomUUID();
     const formData = new FormData();
     formData.append('file', file);
     formData.append('applyMonth', applyMonth);
     formData.append('uploadType', '신규');
+    formData.append('uploadId', uploadId);
+
     setUploading(true);
+    const stopPolling = startProgressPolling(uploadId, '엑셀 업로드');
     try {
       const res = await commissionApi.uploadContractExcel(formData);
       const d = res.data;
@@ -113,6 +137,7 @@ export default function CommissionContractUpload() {
     } catch (err: any) {
       alert('업로드 중 오류 발생: ' + (err?.response?.data?.message || err?.message || '서버 오류'));
     } finally {
+      stopPolling();
       setUploading(false);
       e.target.value = '';
     }
@@ -157,12 +182,15 @@ export default function CommissionContractUpload() {
       return;
     }
 
+    const uploadId = crypto.randomUUID();
     const formData = new FormData();
     formData.append('file', file);
     formData.append('applyMonth', applyMonth);
     formData.append('uploadType', uploadSelection);
+    formData.append('uploadId', uploadId);
 
     setUploading(true);
+    const stopPolling = startProgressPolling(uploadId, '엑셀 업로드');
     try {
       const res = await commissionApi.uploadContractExcel(formData);
       const d = res.data;
@@ -185,6 +213,7 @@ export default function CommissionContractUpload() {
     } catch (err: any) {
       alert('업로드 중 오류 발생: ' + (err?.response?.data?.message || err?.message || '서버 오류'));
     } finally {
+      stopPolling();
       setUploading(false);
       e.target.value = '';
     }
