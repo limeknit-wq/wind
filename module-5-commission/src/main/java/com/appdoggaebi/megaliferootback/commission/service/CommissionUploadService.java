@@ -1,6 +1,8 @@
 package com.appdoggaebi.megaliferootback.commission.service;
 
 import com.appdoggaebi.megaliferootback.common.service.UploadProgressStore;
+import com.appdoggaebi.megaliferootback.common.testEntity.TestCommissionGMaintenancePaymentOUpload;
+import com.appdoggaebi.megaliferootback.common.testEntity.TestCommissionGMaintenancePaymentOUploadRepository;
 import com.microsoft.sqlserver.jdbc.ISQLServerBulkData;
 import com.microsoft.sqlserver.jdbc.SQLServerBulkCopy;
 import com.microsoft.sqlserver.jdbc.SQLServerBulkCopyOptions;
@@ -29,6 +31,7 @@ public class CommissionUploadService {
     private final JdbcTemplate jdbcTemplate;
     private final DataSource dataSource;
     private final UploadProgressStore uploadProgressStore;
+    private final TestCommissionGMaintenancePaymentOUploadRepository maintenanceUploadRepository;
 
     private static final int BATCH_SIZE = 5000;
     private static final DataFormatter DATA_FORMATTER = new DataFormatter();
@@ -792,48 +795,27 @@ public class CommissionUploadService {
                                                        String insuranceCompanyCode) {
         Map<String, Object> response = new LinkedHashMap<>();
         try {
-            StringBuilder sql = new StringBuilder("SELECT TOP 5000 * FROM TEST_수수료기유지지급액업로드 WHERE 1=1");
-            List<Object> params = new ArrayList<>();
-            if (applyMonth != null && !applyMonth.isBlank()) { sql.append(" AND 마감월 = ?"); params.add(applyMonth); }
-            if (employeeCode != null && !employeeCode.isBlank()) { sql.append(" AND 수금사원코드 = ?"); params.add(employeeCode); }
-            if (insuranceCompanyCode != null && !insuranceCompanyCode.isBlank()) { sql.append(" AND 보험사코드 = ?"); params.add(insuranceCompanyCode); }
-            sql.append(" ORDER BY SEQ");
+            boolean hasMonth = applyMonth != null && !applyMonth.isBlank();
+            boolean hasEmp = employeeCode != null && !employeeCode.isBlank();
+            boolean hasInsurer = insuranceCompanyCode != null && !insuranceCompanyCode.isBlank();
 
-            List<Map<String, Object>> rows = jdbcTemplate.queryForList(sql.toString(), params.toArray());
-            List<Map<String, Object>> resultList = new ArrayList<>();
-            for (Map<String, Object> r : rows) {
-                Map<String, Object> row = new LinkedHashMap<>();
-                row.put("seq", r.get("SEQ"));
-                row.put("applyMonth", r.get("마감월"));
-                row.put("collectionEmployeeCode", r.get("수금사원코드"));
-                row.put("insuranceCompanyCode", r.get("보험사코드"));
-                row.put("policyNumber", r.get("증권번호"));
-                row.put("contractDate", r.get("계약일자"));
-                row.put("productName", r.get("상품명"));
-                row.put("premium", r.get("보험료"));
-                row.put("convertedPremium", r.get("환산보험료"));
-                row.put("paymentInstallment", r.get("지급회차"));
-                row.put("paidCommission", r.get("지급수수료"));
-                row.put("businessUnitHeadCode", r.get("사업단장코드"));
-                row.put("branchManagerCode", r.get("지사장코드"));
-                row.put("subBranchCode", r.get("지점장코드"));
-                row.put("teamCode", r.get("팀장코드"));
-                row.put("businessUnitCommission", r.get("사업단장수수료"));
-                row.put("branchManagerCommission", r.get("지사장수수료"));
-                row.put("subBranchCommission", r.get("지점장수수료"));
-                row.put("teamCommission", r.get("팀장수수료"));
-                row.put("contractorName", r.get("계약자명"));
-                row.put("productCategory", r.get("상품종류"));
-                row.put("contractStatus", r.get("계약상태"));
-                row.put("category", r.get("구분"));
-                row.put("remarks", r.get("비고"));
-                row.put("registrar", r.get("등록자"));
-                row.put("systemDate", r.get("시스템일자"));
-                resultList.add(row);
+            List<TestCommissionGMaintenancePaymentOUpload> entities;
+            if (hasMonth && hasEmp && hasInsurer) {
+                entities = maintenanceUploadRepository.findByClosingAndCollectionEmployeeCodeAndInsuranceCompanyCode(
+                        applyMonth, employeeCode, insuranceCompanyCode);
+            } else if (hasMonth && hasEmp) {
+                entities = maintenanceUploadRepository.findByClosingAndCollectionEmployeeCode(applyMonth, employeeCode);
+            } else if (hasMonth && hasInsurer) {
+                entities = maintenanceUploadRepository.findByClosingAndInsuranceCompanyCode(applyMonth, insuranceCompanyCode);
+            } else if (hasMonth) {
+                entities = maintenanceUploadRepository.findByClosing(applyMonth);
+            } else {
+                entities = maintenanceUploadRepository.findAll();
             }
+
             response.put("result", true);
-            response.put("content", resultList);
-            response.put("totalElements", resultList.size());
+            response.put("content", entities);
+            response.put("totalElements", entities.size());
         } catch (Exception e) {
             response.put("result", false);
             response.put("message", e.getMessage());
@@ -846,8 +828,8 @@ public class CommissionUploadService {
     public Map<String, Object> bulkDeleteMaintenance() {
         Map<String, Object> response = new LinkedHashMap<>();
         try {
-            int count = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM TEST_수수료기유지지급액업로드", Integer.class);
-            jdbcTemplate.execute("TRUNCATE TABLE TEST_수수료기유지지급액업로드");
+            long count = maintenanceUploadRepository.count();
+            maintenanceUploadRepository.deleteAllInBatch();
             log.info("[MaintenanceUpload] 전체 삭제 완료: {}건", count);
             response.put("result", true);
             response.put("message", String.format("삭제 완료: %d건", count));
