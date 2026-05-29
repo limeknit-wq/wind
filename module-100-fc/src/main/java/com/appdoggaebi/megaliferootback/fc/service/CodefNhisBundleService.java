@@ -5,11 +5,15 @@ import com.appdoggaebi.megaliferootback.fc.domain.response.NhisBundleResponse;
 import com.appdoggaebi.megaliferootback.fc.domain.dto.TwoWayContext;
 import com.appdoggaebi.megaliferootback.fc.domain.dto.HealthCheckupAuthInput;
 import com.appdoggaebi.megaliferootback.fc.domain.dto.TreatmentAuthInput;
-import com.appdoggaebi.megaliferootback.fc.external.CodefClient;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import io.codef.api.EasyCodef;
+import io.codef.api.EasyCodefServiceType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -49,9 +53,14 @@ public class CodefNhisBundleService {
     private static final long RESUME_TIMEOUT_MS = 120_000L;       // 전체 timeout (사용자 인증 완료 한계)
     private static final String CODE_PENDING = "CF-03002";
 
+    // CODEF NHIS endpoint — SDK 호출 경로에서 사용
+    private static final String TREATMENT_PATH = "/v1/kr/public/pp/nhis-treatment/information";
+    private static final String HEALTH_PATH = "/v1/kr/public/pp/nhis-health-checkup/result";
+
     private final CodefTreatmentService treatmentService;
     private final CodefHealthService healthService;
-    private final CodefClient codefClient;
+    private final EasyCodef easyCodef;
+    private final ObjectMapper mapper = new ObjectMapper();
     private final ExecutorService bundleExecutor = Executors.newFixedThreadPool(4, r -> {
         Thread t = new Thread(r, "nhis-bundle-codef");
         t.setDaemon(true);
@@ -60,10 +69,10 @@ public class CodefNhisBundleService {
 
     public CodefNhisBundleService(CodefTreatmentService treatmentService,
                                   CodefHealthService healthService,
-                                  CodefClient codefClient) {
+                                  EasyCodef easyCodef) {
         this.treatmentService = treatmentService;
         this.healthService = healthService;
-        this.codefClient = codefClient;
+        this.easyCodef = easyCodef;
     }
 
     public NhisBundleResponse process(String employeeCode, NhisBundleAuthInput input) {
@@ -71,18 +80,27 @@ public class CodefNhisBundleService {
         String id = UUID.randomUUID().toString();
         Map<String, String> errors = new LinkedHashMap<>();
 
-        log.info("[Bundle] start id={} (employeeCode={})", id, employeeCode);
+        log.info("[Bundle] start id={} (employeeCode={}) [SDK 경유]", id, employeeCode);
 
-        codefClient.ensureToken();
+        // SDK 토큰 warmup — 두 송신이 같은 ms 에 발사되지 않도록 사전 발급
+        try {
+            easyCodef.requestToken(EasyCodefServiceType.DEMO);
+        } catch (Exception e) {
+            log.warn("[Bundle] SDK 토큰 warmup 실패 (계속 진행): {}", e.toString());
+        }
         sleep(SEND_GAP_MS, "토큰 warmup 직후");
 
         TreatmentAuthInput treatmentInput = toTreatmentInput(input, id);
         HealthCheckupAuthInput healthInput = toHealthInput(input, id);
 
+        // 1차 송신 payload 미리 생성 (서비스의 payload 빌더 재사용 — 로직 일치 보장)
+        Map<String, Object> tStartPayload = treatmentService.buildStartPayload(treatmentInput);
+        Map<String, Object> hStartPayload = healthService.buildStartPayload(healthInput);
+
         long t1SentAt = System.currentTimeMillis();
         log.info("[Bundle] treatment 1차 송신 시작 sentAt={} id={}", t1SentAt, id);
         CompletableFuture<Map<String, Object>> tFirstFuture = CompletableFuture.supplyAsync(
-                () -> treatmentService.start(treatmentInput),
+                () -> sdkRequestProduct(TREATMENT_PATH, tStartPayload),
                 bundleExecutor);
 
         sleep(SEND_GAP_MS, "treatment/healthCheckup 송신 사이");
@@ -90,7 +108,7 @@ public class CodefNhisBundleService {
         long h1SentAt = System.currentTimeMillis();
         log.info("[Bundle] healthCheckup 1차 송신 시작 sentAt={} id={}", h1SentAt, id);
         CompletableFuture<Map<String, Object>> hFirstFuture = CompletableFuture.supplyAsync(
-                () -> healthService.start(healthInput),
+                () -> sdkRequestProduct(HEALTH_PATH, hStartPayload),
                 bundleExecutor);
 
         // 첫 응답 대기 (CF-03002 = 추가인증 요청 트리거)
@@ -202,6 +220,34 @@ public class CodefNhisBundleService {
     // ── 헬퍼 ────────────────────────────────────────────────────────────
 
     /**
+     * SDK requestProduct 호출 (1차 송신).
+     * SDK 가 URL 인코딩 + 토큰 관리 + 응답 파싱 모두 처리. NHIS 다건요청 묶음을 보장한다.
+     */
+    private Map<String, Object> sdkRequestProduct(String path, Map<String, Object> payload) {
+        try {
+            HashMap<String, Object> p = new HashMap<>(payload);
+            String json = easyCodef.requestProduct(path, EasyCodefServiceType.DEMO, p);
+            return mapper.readValue(json, new TypeReference<Map<String, Object>>() {});
+        } catch (Exception e) {
+            throw new RuntimeException("SDK requestProduct 실패 [" + path + "]: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * SDK requestCertification 호출 (2차 resume).
+     * payload 에는 is2Way=true, simpleAuth, twoWayInfo 가 포함되어야 한다.
+     */
+    private Map<String, Object> sdkRequestCertification(String path, Map<String, Object> payload) {
+        try {
+            HashMap<String, Object> p = new HashMap<>(payload);
+            String json = easyCodef.requestCertification(path, EasyCodefServiceType.DEMO, p);
+            return mapper.readValue(json, new TypeReference<Map<String, Object>>() {});
+        } catch (Exception e) {
+            throw new RuntimeException("SDK requestCertification 실패 [" + path + "]: " + e.getMessage(), e);
+        }
+    }
+
+    /**
      * CODEF resume 호출을 polling 방식으로 시도. CF-03002(추가인증 대기) 응답이면
      * RESUME_RETRY_INTERVAL_MS 후 재시도. 최대 RESUME_TIMEOUT_MS 까지.
      *
@@ -230,9 +276,11 @@ public class CodefNhisBundleService {
             attempt++;
             long sentAt = System.currentTimeMillis();
             log.info("[Bundle] {} resume 시도 #{} sentAt={}", label, attempt, sentAt);
-            Map<String, Object> resp = isTreatment
-                    ? treatmentService.resume(treatmentInput, twoWay)
-                    : healthService.resume(healthInput, twoWay);
+            Map<String, Object> resumePayload = isTreatment
+                    ? treatmentService.buildResumePayload(treatmentInput, twoWay)
+                    : healthService.buildResumePayload(healthInput, twoWay);
+            String resumePath = isTreatment ? TREATMENT_PATH : HEALTH_PATH;
+            Map<String, Object> resp = sdkRequestCertification(resumePath, resumePayload);
             String code = extractCode(resp);
             long elapsed = System.currentTimeMillis() - sentAt;
             log.info("[Bundle] {} resume 시도 #{} 응답 code={} elapsed={}ms", label, attempt, code, elapsed);

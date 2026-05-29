@@ -83,8 +83,7 @@ public class FcEducationController {
                                               @PathVariable Long purchaseId,
                                               @PathVariable Long lessonId,
                                               @RequestBody FcEducationProgressUpdateRequest req) {
-        educationService.updateLessonProgress(user.getNoEmp(), purchaseId, lessonId,
-                Boolean.TRUE.equals(req.completed()));
+        educationService.updateLessonProgress(user.getNoEmp(), purchaseId, lessonId, req);
         return FcApiResponse.ok(null);
     }
 }

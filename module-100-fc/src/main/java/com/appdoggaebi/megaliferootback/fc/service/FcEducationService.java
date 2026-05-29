@@ -1,5 +1,6 @@
 package com.appdoggaebi.megaliferootback.fc.service;
 
+import com.appdoggaebi.megaliferootback.fc.domain.dto.FcEducationProgressUpdateRequest;
 import com.appdoggaebi.megaliferootback.fc.domain.entity.FcEducationProgress;
 import com.appdoggaebi.megaliferootback.fc.domain.entity.FcEducationPurchase;
 import com.appdoggaebi.megaliferootback.fc.domain.response.FcEducationLessonProgress;
@@ -102,21 +103,36 @@ public class FcEducationService {
                     l.muxPlaybackId(),  // 본인 구매 확인 + internal 호출 — 무조건 노출
                     l.muxStatus(),
                     p != null && p.isCompleted(),
-                    p == null || p.getCompletedAt() == null ? null : DT_FMT.format(p.getCompletedAt())
+                    p == null || p.getCompletedAt() == null ? null : DT_FMT.format(p.getCompletedAt()),
+                    p == null ? null : p.getMaxReachedSeconds(),
+                    p == null ? null : p.getLastPositionSeconds(),
+                    p == null ? null : p.getVideoDurationSeconds(),
+                    p == null || p.getLastWatchedAt() == null ? null : DT_FMT.format(p.getLastWatchedAt())
             );
         }).toList();
     }
 
     // ── 강 단위 진도 update (lazy upsert) ─────────────────────────
 
+    /**
+     * 강 단위 진도 update.
+     * <p>두 가지 모드 지원 (요청에 둘 다 보낼 수도, 하나만 보낼 수도 있음):
+     * <ul>
+     *   <li>position+duration: Player tick. maxReached = max(기존, position), lastPosition = position.
+     *       maxReached/duration ≥ 0.9 면 자동 완료.</li>
+     *   <li>completed: 명시적 완료 토글 (기존 호환).</li>
+     * </ul>
+     * 둘 다 있으면 position 적용 후 completed 로 덮어쓰기 (사용자 의도 우선).
+     */
     @Transactional
-    public void updateLessonProgress(String employeeCode, Long purchaseId, Long lessonId, boolean completed) {
+    public void updateLessonProgress(String employeeCode, Long purchaseId, Long lessonId,
+                                     FcEducationProgressUpdateRequest req) {
         FcEducationPurchase purchase = purchaseRepository.findById(purchaseId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "구매 정보가 없습니다"));
         if (!purchase.isOwnedBy(employeeCode)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "구매 정보가 없습니다");
         }
-        // 강이 해당 상품에 속하는지 공용에서 검증
+        // 강이 해당 상품에 속하는지 공용에서 검증 (메타만 필요해 공개 get 사용)
         RcEducationProductDetail prod;
         try {
             prod = educationClient.get(purchase.getEducationProductId());
@@ -131,11 +147,54 @@ public class FcEducationService {
 
         FcEducationProgress p = progressRepository.findByPurchaseAndLesson(purchaseId, lessonId)
                 .orElseGet(() -> progressRepository.save(FcEducationProgress.create(purchaseId, lessonId)));
-        if (completed) p.markCompleted(); else p.markIncomplete();
 
-        // 진도율 재계산
-        long total = prod.lessons() == null ? 0 : prod.lessons().size();
-        long done = progressRepository.countCompletedByPurchaseId(purchaseId);
-        purchase.recomputeProgress((int) done, (int) total);
+        if (req.positionSeconds() != null) {
+            p.updatePosition(req.positionSeconds(), req.durationSeconds());
+        }
+        if (req.completed() != null) {
+            if (Boolean.TRUE.equals(req.completed())) p.markCompleted();
+            else p.markIncomplete();
+        }
+
+        // 진도율 시간 가중 재계산
+        purchase.recomputeProgress(buildLessonRatios(prod, purchaseId), prod.lessons().size());
+    }
+
+    /**
+     * 강 별 시청 비율 리스트 만들기.
+     * 비율 = min(maxReached / duration, 1.0). 완료된 강은 1.0. progress 없는 강은 0.0.
+     * duration 우선순위: progress.videoDurationSeconds → root-common lesson.duration(String) 파싱.
+     */
+    private java.util.List<Double> buildLessonRatios(RcEducationProductDetail prod, Long purchaseId) {
+        Map<Long, FcEducationProgress> progressMap = progressRepository.findByPurchaseId(purchaseId).stream()
+                .collect(Collectors.toMap(FcEducationProgress::getEducationLessonId, x -> x));
+        java.util.List<Double> ratios = new java.util.ArrayList<>(prod.lessons().size());
+        for (RcEducationLesson l : prod.lessons()) {
+            FcEducationProgress pr = progressMap.get(l.id());
+            if (pr == null) { ratios.add(0.0); continue; }
+            if (pr.isCompleted()) { ratios.add(1.0); continue; }
+            Integer max = pr.getMaxReachedSeconds();
+            if (max == null || max <= 0) { ratios.add(0.0); continue; }
+            int duration = pr.getVideoDurationSeconds() != null && pr.getVideoDurationSeconds() > 0
+                    ? pr.getVideoDurationSeconds()
+                    : parseDurationToSeconds(l.duration());
+            ratios.add(duration > 0 ? Math.min(1.0, max * 1.0 / duration) : 0.0);
+        }
+        return ratios;
+    }
+
+    /** "MM:SS" 또는 "HH:MM:SS" → 초. 파싱 실패 시 0. */
+    static int parseDurationToSeconds(String s) {
+        if (s == null || s.isBlank()) return 0;
+        try {
+            String[] parts = s.trim().split(":");
+            if (parts.length == 2) {
+                return Integer.parseInt(parts[0]) * 60 + Integer.parseInt(parts[1]);
+            }
+            if (parts.length == 3) {
+                return Integer.parseInt(parts[0]) * 3600 + Integer.parseInt(parts[1]) * 60 + Integer.parseInt(parts[2]);
+            }
+        } catch (NumberFormatException ignore) {}
+        return 0;
     }
 }

@@ -16,6 +16,10 @@ dependencies {
     // RSA 암호화 (CODEF credit4u password)
     implementation 'org.bouncycastle:bcprov-jdk18on:1.78.1'
 
+    // CODEF 공식 SDK — NHIS 다건요청 묶음 동작 보장 (WebClient 자작 호출 시 묶음 실패)
+    implementation 'io.codef.api:easycodef-java:1.0.5'
+    implementation 'org.json:json:20211205'
+
     // 좌표계 변환 (EPSG:5179 GRS80 TM → WGS84) — juso 좌표검색 응답 처리용
     implementation 'org.locationtech.proj4j:proj4j:1.3.0'
 
