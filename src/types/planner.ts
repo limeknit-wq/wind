@@ -135,6 +135,88 @@ export type PlannerPaymentStatus =
   | 'READY' | 'IN_PROGRESS' | 'WAITING_FOR_DEPOSIT' | 'DONE'
   | 'CANCELED' | 'PARTIAL_CANCELED' | 'ABORTED' | 'EXPIRED' | 'FAILED';
 
+// ── 교육 ──
+
+export interface PlannerEducationType {
+  code: string;
+  label: string;
+  sortOrder: number;
+  activeYn: string;
+}
+
+export interface PlannerEducationProductListItem {
+  id: number;
+  typeCode: string;
+  title: string;
+  instructor: string | null;
+  thumbnailUrl: string | null;
+  originalPrice: number | null;
+  discountPrice: number | null;
+  level: string | null;
+  totalLessons: number | null;
+  totalMinutes: number | null;
+  tags: string[];
+}
+
+export interface PlannerEducationLesson {
+  id: number;
+  sequence: number;
+  title: string;
+  duration: string;
+  preview: boolean;
+  videoUrl: string | null;
+  muxPlaybackId: string | null;
+  muxStatus: string | null;
+}
+
+export interface PlannerEducationProductDetail {
+  id: number;
+  typeCode: string;
+  title: string;
+  instructor: string | null;
+  instructorDetail: string | null;
+  summary: string | null;
+  description: string | null;
+  thumbnailUrl: string | null;
+  originalPrice: number | null;
+  discountPrice: number | null;
+  totalLessons: number | null;
+  totalMinutes: number | null;
+  accessDays: number | null;
+  level: string | null;
+  publishedAt: string | null;
+  recommendedFor: string | null;
+  features: string | null;
+  tags: string[];
+  lessons: PlannerEducationLesson[];
+}
+
+export interface PlannerEducationMyPurchase {
+  id: number;
+  educationProductId: number;
+  title: string;
+  instructor: string | null;
+  thumbnailUrl: string | null;
+  totalLessons: number | null;
+  totalMinutes: number | null;
+  progressPercent: number;
+  purchasedAt: string;
+  accessEndsAt: string | null;
+  lastStudiedAt: string | null;
+}
+
+export interface PlannerEducationLessonProgress {
+  lessonId: number;
+  sequence: number;
+  title: string;
+  duration: string;
+  preview: boolean;
+  muxPlaybackId: string | null;
+  muxStatus: string | null;
+  completed: boolean;
+  completedAt: string | null;
+}
+
 // ── 장바구니 ──
 
 export type PlannerCartProductType = 'DB_PURCHASE' | 'EDU_PURCHASE';
@@ -197,6 +279,8 @@ export interface PlannerPaymentPointOnlyRequest {
   productSlug?: string;         // DB_PURCHASE 필수
   quantity?: number;            // DB_PURCHASE/EDU_PURCHASE 필수
   regionGroup?: string;         // ALL/SUDOGWON/...
+  /** 교육 상품 ID — EDU_PURCHASE 필수. */
+  educationProductId?: number;
 }
 
 export interface PlannerPaymentPrepareRequest {
@@ -211,6 +295,8 @@ export interface PlannerPaymentPrepareRequest {
   quantity?: number;
   /** 광역 지역 그룹 — DB_PURCHASE 에서 옵션. ALL/SUDOGWON/CHUNGCHEONG/YEONGNAM/HONAM/GANGWON_JEJU. */
   regionGroup?: string;
+  /** 교육 상품 ID — EDU_PURCHASE 필수. */
+  educationProductId?: number;
 }
 
 export interface PlannerPaymentPrepareResponse {

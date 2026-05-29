@@ -14,6 +14,11 @@ import type {
   PlannerCartAddRequest,
   PlannerCartLineItem,
   PlannerCartUpdateRequest,
+  PlannerEducationLessonProgress,
+  PlannerEducationMyPurchase,
+  PlannerEducationProductDetail,
+  PlannerEducationProductListItem,
+  PlannerEducationType,
   PlannerPaymentCartPrepareRequest,
   PlannerPaymentConfirmRequest,
   PlannerPaymentPointOnlyRequest,
@@ -210,6 +215,30 @@ export const plannerApi = {
       page?: number;
       size?: number;
     }) => apiClient.get<PageResponse<PlannerPaymentListItem>>('/v1/fc/payments', { params }),
+  },
+
+  // ── 교육 (root-common-back 카탈로그 + megalife FC_교육구매/진도) ──
+  education: {
+    /** 교육 유형 코드 리스트 (드롭다운). */
+    listTypes: () => apiClient.get<PlannerEducationType[]>('/v1/fc/education/types'),
+
+    /** 카탈로그 페이지네이션. typeCode/tag/keyword 옵션. */
+    list: (params?: { typeCode?: string; tag?: string; keyword?: string; page?: number; size?: number }) =>
+      apiClient.get<PageResponse<PlannerEducationProductListItem>>('/v1/fc/education', { params }),
+
+    /** 단건 상세 + 강 리스트. */
+    get: (id: number) => apiClient.get<PlannerEducationProductDetail>(`/v1/fc/education/${id}`),
+
+    /** 내 구매 목록 (강의실). */
+    myPurchases: () => apiClient.get<PlannerEducationMyPurchase[]>('/v1/fc/education/my-purchases'),
+
+    /** 강별 진도 (Player). */
+    purchaseLessons: (purchaseId: number) =>
+      apiClient.get<PlannerEducationLessonProgress[]>(`/v1/fc/education/purchases/${purchaseId}/lessons`),
+
+    /** 진도 update — completed=true 면 완료. */
+    updateProgress: (purchaseId: number, lessonId: number, completed: boolean) =>
+      apiClient.patch<null>(`/v1/fc/education/purchases/${purchaseId}/lessons/${lessonId}`, { completed }),
   },
 
   // ── 장바구니 ──
