@@ -1,5 +1,12 @@
 > **FC(설계사) 모듈 작업 시**: `module-100-fc/CLAUDE.md` 를 먼저 읽을 것. 아래 관리자 화면(MegaNet 복제) 워크플로우와 분리됨.
 
+> **md 갱신 시 크로스 프로젝트 동기화 (★ 항상 확인)**: 사용자가 "md 업데이트" 류 작업을 요청할 때, **이번 사이클에 코드를 건드린 모든 프로젝트의 md** 를 함께 점검·갱신할 것. 본 프로젝트만 보지 말 것.
+> - `megalife-front/src/pages/fc/CLAUDE.md` (+ 필요 시 `src/components/fc/insurance_report/CLAUDE.md`) — 프론트 FC 영역만 갱신, admin/user 영역 md 는 건드리지 말 것
+> - `root-common-back/CLAUDE.md` (루트) + `root-common-back/module-{education,dbstore,news,auth}/CLAUDE.md` — 해당 모듈을 만졌으면 갱신
+> - 본 프로젝트: `CLAUDE.md` (루트) + `module-100-fc/CLAUDE.md` + 메모리 (`~/.claude/.../memory/*.md`)
+>
+> 절차: ① 어떤 파일/엔드포인트/스키마를 바꿨는지 1차 정리 → ② 각 프로젝트 md 가 변경 내용을 반영하는지 grep + 빠른 read → ③ stale 한 부분만 표적 수정 (전체 재작성 X) → ④ 커밋 메시지에 어떤 md 가 변경됐는지 명시. 메모리 갱신은 별개 — 본 프로젝트 메모리(`~/.claude/projects/-Users-jongwan-Desktop-my-project-megalife-back/memory/`)는 항상 본 프로젝트 위주.
+
 이 프로젝트는 윈도우에서 사용하는 프로그램인 Meganet이란 프로그램을 그대로 구현하는 프로젝트다.
 Meganet을 개발한 업체로부터 덤프파일을 받아서 데이터와 테이블은 완벽하게 복구했다.
 나머지 비지니스 로직을 복구중이다.
