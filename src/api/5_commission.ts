@@ -394,6 +394,22 @@ export const commissionApi = {
   /** TEST_Pay_수수료_예외처리2 전체 삭제 */
   bulkDeleteException: () => apiClient.delete('/v1/commission/regulation/exception-upload/bulk-delete'),
 
+  /** MCB 기유지지급액 엑셀 업로드 → TEST_수수료기유지지급액업로드 */
+  uploadMaintenanceExcel: (formData: FormData) =>
+    apiClient.post('/v1/commission/regulation/maintenance-upload/upload', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 300000,
+    }),
+
+  /** TEST_수수료기유지지급액업로드 조회 */
+  getMaintenanceUploadTest: (params?: {
+    applyMonth?: string; employeeCode?: string; insuranceCompanyCode?: string;
+  }) => apiClient.get('/v1/commission/regulation/maintenance-upload/test', { params }),
+
+  /** TEST_수수료기유지지급액업로드 전체 삭제 */
+  bulkDeleteMaintenance: () =>
+    apiClient.delete('/v1/commission/regulation/maintenance-upload/bulk-delete'),
+
   /** 수수료집계 실행 (P_지급수수료계산_통합 SP 호출) */
   executeCommissionCalc: (params: {
     closingDate: string; headquartersCode: string; registrar?: string;

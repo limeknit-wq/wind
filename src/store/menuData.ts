@@ -388,6 +388,7 @@ export const sideMenuData: Record<string, MenuItem[]> = {
         { id: 'employee-pay-rate-std', label: '사원지급율등록(표준)', path: '/commission/rule/employee-pay-rate-std' },
         { id: 'ov-org', label: '수수료OV조직등록(표준)', path: '/commission/rule/ov-org' },
         { id: 'refund-std', label: '환수규정등록(표준)', path: '/commission/rule/refund-std' },
+        { id: 'mcb-upload', label: '계약관리수수료지급액업로드(MCB)', path: '/commission/rule/mcb-upload' },
       ],
     },
     {
