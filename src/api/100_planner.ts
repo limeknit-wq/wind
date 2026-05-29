@@ -236,9 +236,18 @@ export const plannerApi = {
     purchaseLessons: (purchaseId: number) =>
       apiClient.get<PlannerEducationLessonProgress[]>(`/v1/fc/education/purchases/${purchaseId}/lessons`),
 
-    /** 진도 update — completed=true 면 완료. */
-    updateProgress: (purchaseId: number, lessonId: number, completed: boolean) =>
-      apiClient.patch<null>(`/v1/fc/education/purchases/${purchaseId}/lessons/${lessonId}`, { completed }),
+    /**
+     * 진도 update.
+     * - completed=true/false 명시적 완료 토글
+     * - positionSeconds + durationSeconds: Player tick (maxReached 누적 + 90% 자동완료)
+     * 둘 다 보내도 되고 한 쪽만 보내도 됨.
+     */
+    updateProgress: (purchaseId: number, lessonId: number, body: {
+      completed?: boolean;
+      positionSeconds?: number;
+      durationSeconds?: number;
+    }) =>
+      apiClient.patch<null>(`/v1/fc/education/purchases/${purchaseId}/lessons/${lessonId}`, body),
   },
 
   // ── 장바구니 ──

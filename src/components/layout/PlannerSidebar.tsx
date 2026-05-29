@@ -249,6 +249,25 @@ export default function PlannerSidebar() {
 
               {hasSub && isOpen && (() => {
                 const subItems = item.subItems!;
+                // 특수 경로 매핑 — URL 구조상 부모 메뉴와 1:1 매칭이 안 되는 화면을 명시적으로 sub-item key 로 보냄.
+                // (예: 학습 플레이어 /planner/education/{id}/play 는 '나의 강의실' 로 표시)
+                const isPlayerPath = /^\/planner\/education\/\d+\/play/.test(location.pathname);
+                if (isPlayerPath) {
+                  const myKey = subItems.find((s) => s.path === '/planner/education/my-classroom')?.key;
+                  if (myKey) return (
+                    <div className="ps-submenu">
+                      {subItems.map((sub) => (
+                        <button
+                          key={sub.key}
+                          className={`ps-subitem${sub.key === myKey ? ' active' : ''}`}
+                          onClick={() => handleSubItemClick(item, sub)}
+                        >
+                          <span className="ps-subitem-label">{sub.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  );
+                }
                 // 가장 구체적(긴 path)인 sub-item 하나만 활성으로 처리.
                 // 예: /planner/education/my-classroom 에서 /planner/education 으로 시작하는 '전체 강의'와
                 // /planner/education/my-classroom 으로 시작하는 '나의 강의실'이 동시에 startsWith 매칭되는 것을 방지.

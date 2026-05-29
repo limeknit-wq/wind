@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import MuxPlayer from '@mux/mux-player-react';
 import { plannerApi } from '../../api/100_planner';
 import type { PlannerEducationLessonProgress } from '../../types';
@@ -10,10 +10,16 @@ import type { PlannerEducationLessonProgress } from '../../types';
  * 데이터:
  * - lessons + 진도: GET /fc/education/purchases/{purchaseId}/lessons
  * - 영상: Mux Player (muxPlaybackId 사용)
- * - 진도 update: PATCH /fc/education/purchases/{purchaseId}/lessons/{lessonId} {completed: true/false}
+ * - 진도 update: PATCH /fc/education/purchases/{purchaseId}/lessons/{lessonId}
+ *     body 두 모드 — { completed: true/false } (수동 토글) 또는 { positionSeconds, durationSeconds } (tick).
+ *     서버가 maxReachedSeconds = max(기존, position) 으로 누적 → 진도율 monotonic 보장.
+ *     90% 도달 시 서버에서 자동 completed 처리.
+ *
+ * tick 정책: 10초마다 1회 PATCH. 강 전환·언마운트·페이지 hide 시 flush 1회 추가.
  */
+const TICK_INTERVAL_MS = 10000;
+
 export default function PlannerEduPlayer() {
-  const { id } = useParams<{ id: string }>();
   const [params] = useSearchParams();
   const purchaseIdParam = params.get('purchaseId');
   const purchaseId = purchaseIdParam ? Number(purchaseIdParam) : null;
@@ -24,9 +30,8 @@ export default function PlannerEduPlayer() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [showReviewModal, setShowReviewModal] = useState(false);
-  const [reviewText, setReviewText] = useState('');
-  const [reviewRating, setReviewRating] = useState(5);
+  const playerRef = useRef<HTMLElement | null>(null);
+  const lastSavedPositionRef = useRef<number>(-1);
 
   useEffect(() => {
     if (!purchaseId) {
@@ -37,10 +42,17 @@ export default function PlannerEduPlayer() {
     plannerApi.education.purchaseLessons(purchaseId)
       .then((res) => {
         setLessons(res.data);
-        // 첫 미완료 또는 첫 강 자동 선택
+        // 자동 선택 우선순위:
+        // 1. 가장 최근 학습한 강 (lastWatchedAt 가장 큰 강)
+        // 2. 첫 미완료 강
+        // 3. 첫 강
+        const watched = res.data.filter((l) => l.lastWatchedAt);
+        const mostRecent = watched.length > 0
+          ? watched.reduce((a, b) => ((b.lastWatchedAt ?? '') > (a.lastWatchedAt ?? '') ? b : a))
+          : null;
         const firstIncomplete = res.data.find((l) => !l.completed);
-        setCurrentLessonId(firstIncomplete ? firstIncomplete.lessonId
-          : res.data.length > 0 ? res.data[0].lessonId : null);
+        const target = mostRecent ?? firstIncomplete ?? (res.data.length > 0 ? res.data[0] : null);
+        setCurrentLessonId(target ? target.lessonId : null);
       })
       .catch((e) => setError(e instanceof Error ? e.message : '강의 정보 조회 실패'))
       .finally(() => setLoading(false));
@@ -51,7 +63,7 @@ export default function PlannerEduPlayer() {
   const toggleComplete = async (lessonId: number, completed: boolean) => {
     if (!purchaseId) return;
     try {
-      await plannerApi.education.updateProgress(purchaseId, lessonId, completed);
+      await plannerApi.education.updateProgress(purchaseId, lessonId, { completed });
       setLessons((prev) => prev.map((l) =>
         l.lessonId === lessonId ? { ...l, completed, completedAt: completed ? new Date().toISOString() : null } : l
       ));
@@ -60,73 +72,121 @@ export default function PlannerEduPlayer() {
     }
   };
 
+  /** Player current time 읽어서 PATCH. 이전 저장값과 동일하면 skip. force=true 면 force. */
+  const savePosition = (lessonId: number, force = false) => {
+    if (!purchaseId) return;
+    const el = playerRef.current as any;
+    if (!el) return;
+    const pos = Math.floor(el.currentTime ?? 0);
+    const dur = Math.floor(el.duration ?? 0);
+    if (!Number.isFinite(pos) || pos < 0) return;
+    if (!force && pos === lastSavedPositionRef.current) return;
+    lastSavedPositionRef.current = pos;
+    plannerApi.education.updateProgress(purchaseId, lessonId, {
+      positionSeconds: pos,
+      durationSeconds: dur > 0 ? dur : undefined,
+    }).then(() => {
+      // 로컬 상태도 갱신 (maxReached/lastPosition + 자동완료 여부는 다음 listLessons 시 확정)
+      setLessons((prev) => prev.map((l) => {
+        if (l.lessonId !== lessonId) return l;
+        const nextMax = Math.max(l.maxReachedSeconds ?? 0, pos);
+        const denom = (l.videoDurationSeconds ?? dur) || 0;
+        const autoCompleted = denom > 0 && nextMax / denom >= 0.9;
+        return {
+          ...l,
+          maxReachedSeconds: nextMax,
+          lastPositionSeconds: pos,
+          videoDurationSeconds: l.videoDurationSeconds ?? (dur > 0 ? dur : null),
+          completed: l.completed || autoCompleted,
+        };
+      }));
+    }).catch(() => {});
+  };
+
+  // 강 전환 시: 마지막 저장값 reset (이전 강과 비교되지 않도록)
+  useEffect(() => {
+    lastSavedPositionRef.current = -1;
+  }, [currentLessonId]);
+
+  // 15초마다 tick 저장 + 페이지 hide 시 flush
+  useEffect(() => {
+    if (!currentLessonId) return;
+    const lessonId = currentLessonId;
+    const intervalId = window.setInterval(() => savePosition(lessonId), TICK_INTERVAL_MS);
+    const onHide = () => { if (document.visibilityState === 'hidden') savePosition(lessonId, true); };
+    const onPageHide = () => savePosition(lessonId, true);
+    document.addEventListener('visibilitychange', onHide);
+    window.addEventListener('pagehide', onPageHide);
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', onHide);
+      window.removeEventListener('pagehide', onPageHide);
+      // 언마운트 또는 강 전환 직전 flush
+      savePosition(lessonId, true);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentLessonId, purchaseId]);
+
   return (
     <div className="fcep-page">
       {/* 비디오 영역 */}
       <div className="fcep-main">
-        <div className="fcep-video-area">
-          {loading && (
-            <div className="fcep-video-placeholder">
-              <p style={{ color: 'var(--text-muted)' }}>강의 정보 불러오는 중...</p>
-            </div>
-          )}
-          {!loading && error && (
-            <div className="fcep-video-placeholder">
-              <p style={{ color: 'var(--color-danger)' }}>{error}</p>
-            </div>
-          )}
-          {!loading && !error && current && current.muxPlaybackId && (
-            <MuxPlayer
-              streamType="on-demand"
-              playbackId={current.muxPlaybackId}
-              metadataVideoTitle={current.title}
-              style={{ width: '100%', height: '100%', aspectRatio: '16/9' }}
-              onEnded={() => toggleComplete(current.lessonId, true)}
-            />
-          )}
-          {!loading && !error && current && !current.muxPlaybackId && (
-            <div className="fcep-video-placeholder">
-              <p style={{ color: 'var(--text-muted)' }}>
-                {current.muxStatus === 'preparing' ? '영상 준비 중입니다.' : '재생 가능한 영상이 없습니다.'}
-              </p>
-            </div>
-          )}
+        {/* 영상 상단 액션 바 */}
+        <div className="fcep-info-top">
+          <button
+            type="button"
+            className="fcep-back-icon-btn"
+            aria-label="나의 강의실로"
+            onClick={() => navigate('/planner/education/my-classroom')}
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" />
+            </svg>
+          </button>
+          <span className="fcep-now-playing">
+            {current ? `${current.sequence}강. ${current.title}` : '강의'}
+          </span>
         </div>
 
-        {/* 영상 하단 정보 */}
-        <div className="fcep-info">
-          <div className="fcep-info-top">
-            <button className="fcnd-back-btn" onClick={() => navigate(`/planner/education/${id}`)}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z" />
-              </svg>
-              강의 상세로
-            </button>
-            {current && (
-              <button
-                className="fcep-review-btn"
-                onClick={() => toggleComplete(current.lessonId, !current.completed)}
-                style={{ marginRight: 'auto' }}
-              >
-                <span className="material-symbols-rounded" style={{ fontSize: 16 }}>
-                  {current.completed ? 'check_circle' : 'radio_button_unchecked'}
-                </span>
-                {current.completed ? '완료됨 (다시 미완료로)' : '학습 완료 표시'}
-              </button>
+        <div className="fcep-video-stage">
+          <div className="fcep-video-area">
+            {loading && (
+              <div className="fcep-video-placeholder">
+                <p style={{ color: 'var(--text-muted)' }}>강의 정보 불러오는 중...</p>
+              </div>
             )}
-            <button className="fcep-review-btn" onClick={() => setShowReviewModal(true)}>
-              <span className="material-symbols-rounded" style={{ fontSize: 16 }}>rate_review</span>
-              수강 후기 작성
-            </button>
+            {!loading && error && (
+              <div className="fcep-video-placeholder">
+                <p style={{ color: 'var(--color-danger)' }}>{error}</p>
+              </div>
+            )}
+            {!loading && !error && current && current.muxPlaybackId && (
+              <MuxPlayer
+                key={current.lessonId}
+                ref={(el: any) => { playerRef.current = el; }}
+                streamType="on-demand"
+                playbackId={current.muxPlaybackId}
+                metadataVideoTitle={current.title}
+                startTime={current.lastPositionSeconds && current.lastPositionSeconds > 0
+                  ? current.lastPositionSeconds : undefined}
+                style={{ width: '100%', height: '100%', aspectRatio: '16/9' }}
+                onEnded={() => toggleComplete(current.lessonId, true)}
+              />
+            )}
+            {!loading && !error && current && !current.muxPlaybackId && (
+              <div className="fcep-video-placeholder">
+                <p style={{ color: 'var(--text-muted)' }}>
+                  {current.muxStatus === 'preparing' ? '영상 준비 중입니다.' : '재생 가능한 영상이 없습니다.'}
+                </p>
+              </div>
+            )}
           </div>
-          <h2 className="fcep-lecture-title">{current?.title ?? '강의'}</h2>
-          <p className="fcep-lecture-desc">{current ? `${current.duration} · ${current.sequence}강` : ''}</p>
         </div>
       </div>
 
       {/* 플레이리스트 사이드 */}
       <div className="fcep-sidebar">
-        <h3 className="fcep-sidebar-title">커리큘럼</h3>
+        <h3 className="fcep-sidebar-title">강의 목차</h3>
         <div className="fcep-playlist">
           {lessons.map((item) => (
             <button
@@ -146,53 +206,6 @@ export default function PlannerEduPlayer() {
         </div>
       </div>
 
-      {/* 수강 후기 모달 (mock — 향후 별도 작업) */}
-      {showReviewModal && (
-        <div className="fcep-modal-overlay" onClick={() => setShowReviewModal(false)}>
-          <div className="fcep-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="fcep-modal-header">
-              <h3>수강 후기 작성</h3>
-              <button className="fcep-modal-close" onClick={() => setShowReviewModal(false)}>
-                <span className="material-symbols-rounded">close</span>
-              </button>
-            </div>
-            <div className="fcep-modal-body">
-              <div className="fcep-rating-row">
-                <span className="fcep-rating-label">평점</span>
-                <div className="fcep-stars">
-                  {Array.from({ length: 5 }, (_, i) => (
-                    <button
-                      key={i}
-                      className={`fcep-star${i < reviewRating ? ' filled' : ''}`}
-                      onClick={() => setReviewRating(i + 1)}
-                    >
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill={i < reviewRating ? 'var(--color-warning)' : 'none'} stroke="var(--color-warning)" strokeWidth="2">
-                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                      </svg>
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <textarea
-                className="fcep-review-textarea"
-                rows={5}
-                placeholder="수강 후기를 작성해주세요..."
-                value={reviewText}
-                onChange={(e) => setReviewText(e.target.value)}
-              />
-            </div>
-            <div className="fcep-modal-footer">
-              <button className="fcnw-cancel-btn" onClick={() => setShowReviewModal(false)}>취소</button>
-              <button
-                className="fcnw-submit-btn"
-                onClick={() => { alert('후기 기능은 준비 중입니다.'); setShowReviewModal(false); setReviewText(''); }}
-              >
-                등록
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

@@ -215,6 +215,14 @@ export interface PlannerEducationLessonProgress {
   muxStatus: string | null;
   completed: boolean;
   completedAt: string | null;
+  /** 진도율 계산 기준 — 한 번 도달한 최고 위치(초). monotonic. */
+  maxReachedSeconds: number | null;
+  /** 이어보기 seek 위치(초) — Player 진입 시 startTime 으로 사용. */
+  lastPositionSeconds: number | null;
+  /** 영상 총 길이(초) — Mux/메타에서 첫 저장된 값. */
+  videoDurationSeconds: number | null;
+  /** 마지막 학습 시각 (yyyy-MM-dd HH:mm). 포커스 복원용. */
+  lastWatchedAt: string | null;
 }
 
 // ── 장바구니 ──
