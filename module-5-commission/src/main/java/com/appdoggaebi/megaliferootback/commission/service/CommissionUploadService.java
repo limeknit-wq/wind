@@ -120,6 +120,11 @@ public class CommissionUploadService {
                         errors.add("행 " + (i + 1) + ": " + e.getMessage());
                     }
                 }
+
+                // 진행률 업데이트 (1000건마다)
+                if (uploadId != null && i % 1000 == 0) {
+                    uploadProgressStore.update(uploadId, i);
+                }
             }
             long parseElapsed = System.currentTimeMillis() - parseStart;
             log.info("[CommissionUpload] 파싱 완료: {}건, {}ms", allRows.size(), parseElapsed);
