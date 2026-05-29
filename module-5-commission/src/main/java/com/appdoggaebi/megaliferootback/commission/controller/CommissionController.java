@@ -663,15 +663,6 @@ public class CommissionController {
         return commissionUploadService.searchExceptionTest(applyMonth, employeeCode, exceptionType, paymentDeductionItem);
     }
 
-    // 기유지지급액 엑셀 업로드 → TEST_수수료기유지지급액업로드
-    @PostMapping("/regulation/maintenance-upload/upload")
-    public Map<String, Object> uploadMaintenanceExcel(
-            @RequestPart("file") MultipartFile file,
-            @RequestParam String applyMonth,
-            @RequestParam(defaultValue = "신규") String uploadType,
-            @RequestParam(required = false) String registrar) {
-        return commissionUploadService.uploadMaintenanceExcel(file, applyMonth, uploadType, registrar);
-    }
 
     // ── 수수료집계 (P_지급수수료계산_통합 SP) ──
 
