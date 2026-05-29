@@ -807,6 +807,26 @@ public class CommissionUploadService {
     }
 
     // ═══════════════════════════════════════════════════════════════
+    //  예외처리 전체 삭제
+    // ═══════════════════════════════════════════════════════════════
+
+    public Map<String, Object> bulkDeleteException() {
+        Map<String, Object> response = new LinkedHashMap<>();
+        try {
+            int count = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM TEST_Pay_수수료_예외처리2", Integer.class);
+            jdbcTemplate.execute("TRUNCATE TABLE TEST_Pay_수수료_예외처리2");
+            log.info("[ExceptionUpload] 전체 삭제 완료: {}건", count);
+            response.put("result", true);
+            response.put("message", String.format("삭제 완료: %d건", count));
+        } catch (Exception e) {
+            log.error("[ExceptionUpload] 전체 삭제 실패", e);
+            response.put("result", false);
+            response.put("message", "삭제 실패: " + e.getMessage());
+        }
+        return response;
+    }
+
+    // ═══════════════════════════════════════════════════════════════
     //  수수료 계산 SP 실행 + 결과 조회
     // ═══════════════════════════════════════════════════════════════
 

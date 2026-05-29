@@ -647,6 +647,12 @@ public class CommissionController {
         return commissionUploadService.uploadExceptionExcel(file, applyMonth, uploadType, exceptionType, registrar);
     }
 
+    // TEST_Pay_수수료_예외처리2 전체 삭제
+    @DeleteMapping("/regulation/exception-upload/bulk-delete")
+    public Map<String, Object> bulkDeleteException() {
+        return commissionUploadService.bulkDeleteException();
+    }
+
     // TEST_Pay_수수료_예외처리2 조회 (테스트용)
     @GetMapping("/regulation/exception-upload/test")
     public Map<String, Object> getExceptionUploadTest(
