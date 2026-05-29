@@ -7,6 +7,8 @@ import type { PlannerNewsListItem } from '../../types';
 
 const PAGE_SIZE = 12;
 const CHUNK_SIZE = 10;     // 페이지네이션에 한 번에 보이는 페이지 버튼 개수
+const CATEGORY_TABS = ['전체', '보험', '금융', '경제'] as const;
+type CategoryTab = typeof CATEGORY_TABS[number];
 
 function formatDate(iso: string | null): string {
   if (!iso) return '';
@@ -39,11 +41,19 @@ export default function PlannerNews() {
   const [totalPages, setTotalPages] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [category, setCategory] = useState<CategoryTab>('전체');
+
+  // 탭 변경 시 페이지 0 으로
+  useEffect(() => { setPage(0); }, [category]);
 
   useEffect(() => {
     let cancelled = false;
     setIsLoading(true);
-    plannerApi.news.getList({ page, size: PAGE_SIZE })
+    plannerApi.news.getList({
+      page,
+      size: PAGE_SIZE,
+      keyword: category === '전체' ? undefined : category,
+    })
       .then((res) => {
         if (cancelled) return;
         setItems(res.data.content);
@@ -59,7 +69,7 @@ export default function PlannerNews() {
         setIsLoading(false);
       });
     return () => { cancelled = true; };
-  }, [page]);
+  }, [page, category]);
 
   const currentPage1 = page + 1;
   const chunkStart = Math.floor(page / CHUNK_SIZE) * CHUNK_SIZE;        // 0-based 청크 첫 페이지
@@ -89,6 +99,20 @@ export default function PlannerNews() {
           title="뉴스"
           subtitle="보험 관련 주요 뉴스를 모아 확인하세요."
         />
+
+        {/* 카테고리 탭 (고객관리 fcdd-tabs 패턴) */}
+        <div className="fcdd-tabs fcnews-tabs">
+          {CATEGORY_TABS.map((t) => (
+            <button
+              key={t}
+              type="button"
+              className={`fcdd-tab${category === t ? ' active' : ''}`}
+              onClick={() => setCategory(t)}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
 
         <div className="fcnews-list">
           {isLoading && <div className="fcnews-empty">불러오는 중...</div>}

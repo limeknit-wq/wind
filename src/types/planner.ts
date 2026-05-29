@@ -149,6 +149,7 @@ export interface PlannerEducationProductListItem {
   typeCode: string;
   title: string;
   instructor: string | null;
+  summary: string | null;
   thumbnailUrl: string | null;
   originalPrice: number | null;
   discountPrice: number | null;
@@ -566,6 +567,49 @@ export interface PlannerCustomerExcelUploadResult {
   errors: PlannerCustomerExcelRowError[];
 }
 
+// ── 오늘의 운세 (대시보드 hero) ──
+
+export type PlannerFortuneStatus = 'ready' | 'pending' | 'failed';
+
+export interface PlannerFortuneLuckyColor {
+  name: string | null;
+  hex: string | null;
+}
+
+export interface PlannerFortuneDetail {
+  status: PlannerFortuneStatus;
+  fortuneDate: string;               // yyyy-MM-dd
+  overallScore: number | null;       // 0~100
+  overall: string | null;
+  sales: string | null;
+  relationship: string | null;
+  wealth: string | null;
+  health: string | null;
+  advice: string | null;
+  luckyColor: PlannerFortuneLuckyColor | null;
+  luckyNumber: number | null;
+  luckyDirection: string | null;
+  luckyTime: string | null;
+  failureReason: string | null;
+}
+
+// ── 월간 목표 (실적 리포트) ──
+
+export interface PlannerMonthlyGoalDetail {
+  id: number;
+  employeeCode: string;
+  targetMonth: string;     // yyyy-MM (예: "2026-05")
+  goalAmount: number;
+  goalContracts: number;
+  registeredAt: string;
+  modifiedAt: string;
+}
+
+export interface PlannerMonthlyGoalWriteRequest {
+  goalAmount: number;
+  goalContracts: number;
+}
+
 // ── 일정 (Phase D) ──
 export type PlannerScheduleType = '개인 일정' | '고객 미팅' | '교육' | '내부 일정' | '기타';
 
@@ -593,6 +637,22 @@ export interface PlannerScheduleWriteRequest {
   endTime?: string | null;
   allDay: boolean;
   memo?: string | null;
+}
+
+// ── 날씨 (대시보드 hero) ──
+
+export interface PlannerWeatherDetail {
+  location: string | null;           // "서울특별시 중구 명동"
+  temperature: number | null;        // °C
+  description: string | null;        // "맑음"
+  iconCode: string | null;           // OpenWeather icon code (예: "01d")
+  minTemp: number | null;
+  maxTemp: number | null;
+  pm10: number | null;
+  pm10Grade: '좋음' | '보통' | '나쁨' | '매우나쁨' | null;
+  pm25: number | null;
+  pm25Grade: '좋음' | '보통' | '나쁨' | '매우나쁨' | null;
+  observedAt: string;                // "yyyy-MM-dd HH:mm" (KST)
 }
 
 // ── 고객 음성 (Phase F) ──

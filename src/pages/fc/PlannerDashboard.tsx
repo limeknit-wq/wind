@@ -1,10 +1,22 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { ShieldCrossIcon } from '../../components/shared/icons';
 import PlannerTopBar from '../../components/fc/PlannerTopBar';
 import { plannerApi } from '../../api/100_planner';
-import type { PlannerScheduleItem, PlannerScheduleType } from '../../types';
+import type {
+  PlannerCustomerListItem,
+  PlannerCustomerProgressStatus,
+  PlannerEducationProductListItem,
+  PlannerEducationType,
+  PlannerFortuneDetail,
+  PlannerMonthlyGoalDetail,
+  PlannerNewsListItem,
+  PlannerNoticeListItem,
+  PlannerScheduleItem,
+  PlannerScheduleType,
+  PlannerWeatherDetail,
+} from '../../types';
 
 /* PlannerSchedule.tsx 와 동일 매핑 — 사이드바 필터 색 dot과 일치 */
 type EventColor = 'gray' | 'blue' | 'purple' | 'green' | 'orange';
@@ -18,12 +30,15 @@ function typeToColor(t: PlannerScheduleType): EventColor {
   }
 }
 
-const RECENT_CONSULTS = [
-  { name: '박은영', desc: '저축공제 보험', tag: '가입설계', tagTone: 'orange' as const, avatar: '/planner/av_2.png' },
-  { name: '이지원', desc: '종신 보험', tag: '심사중', tagTone: 'blue' as const, avatar: '/planner/av_1.png' },
-  { name: '김철수', desc: '자동차 보험', tag: '가입완료', tagTone: 'green' as const, avatar: '/planner/av_1.png' },
-  { name: '최도현', desc: '운전자 보험', tag: '가입설계', tagTone: 'orange' as const, avatar: '/planner/av_2.png' },
-];
+/** PlannerCustomers 의 fcc-status-badge 와 동일 매핑. */
+function statusToBadgeKey(s: PlannerCustomerProgressStatus): 'wait' | 'progress' | 'contract' | 'cancel' {
+  switch (s) {
+    case '대기': return 'wait';
+    case '진행': return 'progress';
+    case '계약': return 'contract';
+    case '취소': return 'cancel';
+  }
+}
 
 const GOONGHAP = {
   matchScore: 82,
@@ -37,20 +52,16 @@ const GOONGHAP = {
   lastConsultDate: '2024.05.20',
 };
 
-const NEWS_FEATURED = {
-  badge: '중요공지',
-  title: '11월 보험 상품 개정 및 인수 기준 주요 변경 사항',
-  desc: '개정된 실손보험 요율 조정과 함께 암보험 인수 기준…',
-  date: '2023.10.23',
-};
-
-type NewsTag = '뉴스' | '교육' | '일반' | '이벤트' | '공지';
-const NEWS_LIST: { tag: NewsTag; title: string; meta: string }[] = [
-  { tag: '뉴스', title: '금융소비자보호법 주요 개정 사항 요약 (필...', meta: '컴플라이언스팀 • 2023.10.22' },
-  { tag: '교육', title: '신규 설계사를 위한 화법 스킬업 과정 모집', meta: '교육지원팀 • 2023.10.20' },
-  { tag: '일반', title: '10월 지점 회식 일정 및 장소 투표 요청', meta: '총무팀 • 2023.10.19' },
-  { tag: '이벤트', title: '고객 감사 이벤트 당첨자 발표', meta: '마케팅팀 • 2023.10.18' },
-];
+/** 공지 카테고리 → 태그 톤 매핑 (.pd-news-tag--* 재사용) */
+function noticeCategoryToToneKey(c: string): 'notice' | 'news' | 'edu' | 'event' | 'soft' {
+  switch (c) {
+    case '공지사항': return 'notice';
+    case '보도자료': return 'news';
+    case '영업자료': return 'edu';
+    case '이벤트': return 'event';
+    default: return 'soft';
+  }
+}
 
 const PRODUCT_CHIPS = ['전체', '암/건강', '운전자', '저축/연금'] as const;
 type ProductChip = typeof PRODUCT_CHIPS[number];
@@ -79,26 +90,42 @@ const FEATURED_PRODUCTS: Record<ProductChip, FeaturedProduct[]> = {
   ],
 };
 
-const RECOMMENDED_VIDEOS = [
-  {
-    bg: 'linear-gradient(135deg, #FFE4D2 0%, #FFC597 100%)',
-    posterEyebrow: '11월 개정 실손보험',
-    posterHeadline: '핵심 판매 포인트\n정리',
-    tags: ['상품교육', '중급'] as const,
-    title: '11월 개정 실손보험 핵심 판매 포인트 정리',
-    desc: '변경된 약관 상세 설명 및 고객 응대 시 주의해야 할 필수 체크리 …',
-    instructor: '김태영 전문강사',
-  },
-  {
-    bg: 'linear-gradient(135deg, #DDE7FE 0%, #B8C9FA 100%)',
-    posterEyebrow: '영업 스킬',
-    posterHeadline: '거절 처리\n3단계 화법',
-    tags: ['영업스킬', '입문'] as const,
-    title: '거절 처리를 기회로 바꾸는 3단계 화법',
-    desc: '고객의 거절 유형별 대응 스크립트와 실제 상담 성공 사례 분석.',
-    instructor: '이수진 마스터',
-  },
-];
+/** OpenWeather icon code → emoji. 야간(n) 도 일단 day 와 동일 표시 (대시보드는 낮 위주 사용). */
+function weatherIconToEmoji(code: string | null): string {
+  if (!code) return '⛅';
+  const k = code.slice(0, 2);  // 01d → 01, drop d/n suffix
+  switch (k) {
+    case '01': return code.endsWith('n') ? '🌙' : '☀️';
+    case '02': return '🌤️';
+    case '03': return '⛅';
+    case '04': return '☁️';
+    case '09': return '🌧️';
+    case '10': return '🌦️';
+    case '11': return '⛈️';
+    case '13': return '❄️';
+    case '50': return '🌫️';
+    default: return '⛅';
+  }
+}
+
+/** "서울특별시 중구 명동" → "중구 명동" (라벨 공간 절약). region1(시도) 제거. */
+function shortenLocation(raw: string | null): string {
+  if (!raw) return '';
+  const parts = raw.trim().split(/\s+/);
+  if (parts.length <= 1) return raw;
+  return parts.slice(1).join(' ');
+}
+
+/** 강의 태그 — 교육특강 카탈로그(.fce-tag) 와 동일 매핑. 알 수 없는 태그는 special 색. */
+type EduTagBadge = { label: string; type: 'best' | 'new' | 'premium' | 'live' | 'special' };
+function mapEduTag(raw: string): EduTagBadge {
+  const k = raw.trim().toLowerCase();
+  if (k === 'best' || k === '베스트') return { label: 'BEST', type: 'best' };
+  if (k === 'new' || k === '신규') return { label: 'NEW', type: 'new' };
+  if (k === 'premium' || k === '프리미엄') return { label: 'PREMIUM', type: 'premium' };
+  if (k === 'live' || k === '라이브') return { label: 'LIVE', type: 'live' };
+  return { label: raw, type: 'special' };
+}
 
 type DBStoreTag = '신규입고' | '업데이트' | '추천' | '결제';
 const DB_STORE_ITEMS: { tag?: DBStoreTag; title: string; desc: string; meta: string; logo: string }[] = [
@@ -115,12 +142,138 @@ export default function PlannerDashboard() {
   const [productPage, setProductPage] = useState(0);
   const products = FEATURED_PRODUCTS[activeProductChip];
 
+  /* 오늘의 운세 — Gemini lazy 생성. pending 응답이면 3초 폴링, ready/failed 면 중단. */
+  const [fortune, setFortune] = useState<PlannerFortuneDetail | null>(null);
+  const [fortuneOpen, setFortuneOpen] = useState(false);
+  const fortunePollRef = useRef<number | null>(null);
+
+  const fetchFortune = async () => {
+    try {
+      const res = await plannerApi.fortune.getToday();
+      const data = res.data;
+      if (data && !Array.isArray(data)) setFortune(data);
+    } catch { /* 무시 — 다음 폴링/마운트에서 재시도 */ }
+  };
+  const retryFortune = async () => {
+    try {
+      const res = await plannerApi.fortune.retry();
+      const data = res.data;
+      if (data && !Array.isArray(data)) setFortune(data);
+    } catch { /* 무시 */ }
+  };
+
+  useEffect(() => {
+    fetchFortune();
+    return () => { if (fortunePollRef.current) window.clearInterval(fortunePollRef.current); };
+  }, []);
+
+  // pending 일 때만 3초 폴링. ready/failed 도달 시 자동 중단.
+  useEffect(() => {
+    if (fortune?.status !== 'pending') {
+      if (fortunePollRef.current) {
+        window.clearInterval(fortunePollRef.current);
+        fortunePollRef.current = null;
+      }
+      return;
+    }
+    if (fortunePollRef.current) return;  // 이미 폴링 중
+    fortunePollRef.current = window.setInterval(fetchFortune, 3000);
+    return () => {
+      if (fortunePollRef.current) {
+        window.clearInterval(fortunePollRef.current);
+        fortunePollRef.current = null;
+      }
+    };
+  }, [fortune?.status]);
+
+  /* 이번 달 목표 — plannerApi.goal.getCurrent(). 실적(달성 건수) 은 별도 API 미구현이라 0 고정. */
+  const [monthlyGoal, setMonthlyGoal] = useState<PlannerMonthlyGoalDetail | null>(null);
+  useEffect(() => {
+    plannerApi.goal.getCurrent()
+      .then((res) => {
+        const data = res.data;
+        // 인터셉터가 content:null 을 [] 로 변환할 수 있어 array 체크
+        setMonthlyGoal(data && !Array.isArray(data) ? data : null);
+      })
+      .catch(() => setMonthlyGoal(null));
+  }, []);
+  const achievedContracts = 0;  // TODO: 본인 계약 달성 카운트 API 만들면 교체
+  const goalContracts = monthlyGoal?.goalContracts ?? 0;
+  const goalPercent = goalContracts > 0
+    ? Math.min(100, Math.round((achievedContracts / goalContracts) * 100))
+    : 0;
+
   /* 오늘의 일정 — plannerApi.schedule.getByDate() (서버 today 기본) */
   const [todaySchedules, setTodaySchedules] = useState<PlannerScheduleItem[] | null>(null);
   useEffect(() => {
     plannerApi.schedule.getByDate()
       .then((res) => setTodaySchedules(res.data))
       .catch(() => setTodaySchedules([]));
+  }, []);
+
+  /* 최근 상담 진행 내역 — 본인 고객 최대 10명, 최근 접촉일순 */
+  const [recentCustomers, setRecentCustomers] = useState<PlannerCustomerListItem[] | null>(null);
+  useEffect(() => {
+    plannerApi.customer.getList({ sort: '최근 접촉일순', size: 10, page: 0 })
+      .then((res) => setRecentCustomers(res.data.content))
+      .catch(() => setRecentCustomers([]));
+  }, []);
+
+  /* 추천 교육 영상 — 인기순(BEST 태그) 우선 2건, 부족하면 최신 등록순으로 fill. types 도 한 번만 fetch. */
+  const [recommendedEdus, setRecommendedEdus] = useState<PlannerEducationProductListItem[] | null>(null);
+  const [eduTypes, setEduTypes] = useState<PlannerEducationType[]>([]);
+  useEffect(() => {
+    plannerApi.education.listTypes().then((r) => setEduTypes(r.data)).catch(() => setEduTypes([]));
+    (async () => {
+      try {
+        const popular = await plannerApi.education.list({ tag: 'BEST', page: 0, size: 2 });
+        const items: PlannerEducationProductListItem[] = popular.data.content.slice(0, 2);
+        if (items.length < 2) {
+          const latest = await plannerApi.education.list({ page: 0, size: 2 + items.length });
+          const ownedIds = new Set(items.map((x) => x.id));
+          for (const it of latest.data.content) {
+            if (items.length >= 2) break;
+            if (!ownedIds.has(it.id)) items.push(it);
+          }
+        }
+        setRecommendedEdus(items);
+      } catch { setRecommendedEdus([]); }
+    })();
+  }, []);
+  /** typeCode → label (예: "db활용법" → "DB 활용법") */
+  const eduTypeLabel = (code: string) =>
+    eduTypes.find((t) => t.code === code)?.label ?? code;
+
+  /* 주요 소식: 왼쪽 featured = 가장 최근 뉴스 1건, 오른쪽 list = 공지 4건 */
+  const [featuredNews, setFeaturedNews] = useState<PlannerNewsListItem | null | undefined>(undefined);  // undefined=loading
+  const [recentNotices, setRecentNotices] = useState<PlannerNoticeListItem[] | null>(null);
+  useEffect(() => {
+    plannerApi.news.getList({ page: 0, size: 1, keyword: '보험' })
+      .then((res) => setFeaturedNews(res.data.content[0] ?? null))
+      .catch(() => setFeaturedNews(null));
+    plannerApi.notice.getList({ page: 0, size: 4 })
+      .then((res) => setRecentNotices(res.data.content))
+      .catch(() => setRecentNotices([]));
+  }, []);
+
+  /* 날씨 — 브라우저 geolocation → API. 권한 거부/실패 시 서울시청 폴백. */
+  const [weather, setWeather] = useState<PlannerWeatherDetail | null | undefined>(undefined);  // undefined=loading
+  useEffect(() => {
+    const SEOUL_FALLBACK = { lat: 37.5665, lon: 126.9780 };
+    const fetchWeather = (lat: number, lon: number) => {
+      plannerApi.weather.getCurrent(lat, lon)
+        .then((res) => setWeather(res.data))
+        .catch(() => setWeather(null));
+    };
+    if (!navigator.geolocation) {
+      fetchWeather(SEOUL_FALLBACK.lat, SEOUL_FALLBACK.lon);
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => fetchWeather(pos.coords.latitude, pos.coords.longitude),
+      () => fetchWeather(SEOUL_FALLBACK.lat, SEOUL_FALLBACK.lon),
+      { timeout: 5000, maximumAge: 30 * 60 * 1000 },
+    );
   }, []);
 
   /* 추천 상품 자동 회전 — 3초 간격 */
@@ -153,16 +306,22 @@ export default function PlannerDashboard() {
           </p>
 
           <div className="pd-hero-stats">
-            {/* 이번 달 목표 */}
-            <div className="pd-hero-stat">
+            {/* 이번 달 목표 — 클릭 시 실적 리포트로 이동 */}
+            <div
+              className="pd-hero-stat pd-hero-stat--clickable"
+              role="button"
+              tabIndex={0}
+              onClick={() => navigate('/planner/report')}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') navigate('/planner/report'); }}
+            >
               <img className="pd-hero-stat-icon" src="/dashboard/stat-target.png" alt="" />
               <div className="pd-hero-stat-label">이번 달 목표</div>
               <div className="pd-hero-stat-value">
-                <strong>8</strong>
-                <span className="pd-hero-stat-suffix">/ 12건</span>
-                <span className="pd-hero-stat-pct">(67%)</span>
+                <strong>{achievedContracts}</strong>
+                <span className="pd-hero-stat-suffix">/ {goalContracts}건</span>
+                <span className="pd-hero-stat-pct">({goalPercent}%)</span>
               </div>
-              <div className="pd-hero-stat-bar"><div className="pd-hero-stat-fill" style={{ width: '67%' }} /></div>
+              <div className="pd-hero-stat-bar"><div className="pd-hero-stat-fill" style={{ width: `${goalPercent}%` }} /></div>
             </div>
 
             {/* 예상 정산금 */}
@@ -176,48 +335,101 @@ export default function PlannerDashboard() {
               </div>
             </div>
 
-            {/* 서울시 가산동 */}
+            {/* 날씨 — 좌표→OpenWeather + Kakao reverse. 위치 권한 거부 시 서울시청 폴백. */}
             <div className="pd-hero-stat pd-hero-stat--weather">
-              <div className="pd-hero-stat-label">서울시 가산동</div>
+              <div className="pd-hero-stat-label">
+                {weather === undefined ? '날씨 불러오는 중…' : (shortenLocation(weather?.location ?? null) || '위치 정보 없음')}
+              </div>
               <div className="pd-weather-row">
-                <span className="pd-weather-icon" aria-hidden>⛅</span>
+                <span className="pd-weather-icon" aria-hidden>{weatherIconToEmoji(weather?.iconCode ?? null)}</span>
                 <div className="pd-weather-now">
-                  <div className="pd-weather-temp">19.5°</div>
-                  <div className="pd-weather-cond">맑음</div>
+                  <div className="pd-weather-temp">
+                    {weather?.temperature != null ? `${Math.round(weather.temperature)}°` : '--°'}
+                  </div>
+                  <div className="pd-weather-cond">{weather?.description ?? '-'}</div>
                 </div>
                 <div className="pd-weather-meta">
                   <div className="pd-weather-range">
-                    <span className="pd-weather-low">10°</span>
+                    <span className="pd-weather-low">{weather?.minTemp != null ? `${Math.round(weather.minTemp)}°` : '--°'}</span>
                     <span className="pd-weather-sep">/</span>
-                    <span className="pd-weather-high">20°</span>
+                    <span className="pd-weather-high">{weather?.maxTemp != null ? `${Math.round(weather.maxTemp)}°` : '--°'}</span>
                   </div>
                   <div className="pd-weather-air">
-                    <span className="pd-weather-air-item">미세 <strong>좋음</strong></span>
-                    <span className="pd-weather-air-item">초미세 <strong>좋음</strong></span>
+                    <span className="pd-weather-air-item">미세 <strong>{weather?.pm10Grade ?? '-'}</strong></span>
+                    <span className="pd-weather-air-item">초미세 <strong>{weather?.pm25Grade ?? '-'}</strong></span>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* 오늘의 운세 */}
-            <div className="pd-hero-stat pd-hero-stat--insight">
+            {/* 오늘의 운세 — Gemini lazy. status 별 분기. */}
+            <div
+              className={`pd-hero-stat pd-hero-stat--insight${
+                fortune?.status === 'ready' ? ' pd-hero-stat--clickable' : ''
+              }`}
+              role={fortune?.status === 'ready' ? 'button' : undefined}
+              tabIndex={fortune?.status === 'ready' ? 0 : -1}
+              onClick={() => { if (fortune?.status === 'ready') setFortuneOpen(true); }}
+              onKeyDown={(e) => {
+                if (fortune?.status === 'ready' && (e.key === 'Enter' || e.key === ' ')) setFortuneOpen(true);
+              }}
+            >
               <img className="pd-hero-stat-icon" src="/dashboard/stat-fortune.png" alt="" />
               <div className="pd-hero-stat-label">오늘의 운세</div>
-              <div className="pd-hero-insight-text">
-                <strong>김철수</strong> 님께 안부 연락
-              </div>
-              <div className="pd-hero-lucky">
-                <span className="pd-hero-lucky-item">
-                  <span className="pd-hero-lucky-label">행운의 색</span>
-                  <span className="pd-hero-lucky-swatch" style={{ background: '#1683FF' }} />
-                  <span className="pd-hero-lucky-value">파랑</span>
-                </span>
-                <span className="pd-hero-lucky-divider" />
-                <span className="pd-hero-lucky-item">
-                  <span className="pd-hero-lucky-label">행운의 숫자</span>
-                  <span className="pd-hero-lucky-value">7</span>
-                </span>
-              </div>
+
+              {(!fortune || fortune.status === 'pending') && (
+                <div className="pd-fortune-skeleton" aria-label="운세 불러오는 중">
+                  <div className="pd-fortune-skel-line pd-fortune-skel-line--lg" />
+                  <div className="pd-fortune-skel-row">
+                    <div className="pd-fortune-skel-chip" />
+                    <div className="pd-fortune-skel-chip pd-fortune-skel-chip--sm" />
+                  </div>
+                </div>
+              )}
+
+              {fortune?.status === 'failed' && (
+                <>
+                  <div className="pd-hero-insight-text pd-fortune-failed">
+                    운세 가져오기에 실패했어요
+                  </div>
+                  <button
+                    type="button"
+                    className="pd-fortune-retry-btn"
+                    onClick={(e) => { e.stopPropagation(); retryFortune(); }}
+                  >
+                    다시 시도
+                  </button>
+                </>
+              )}
+
+              {fortune?.status === 'ready' && (
+                <>
+                  <div className="pd-hero-insight-text">
+                    {fortune.advice ?? ''}
+                  </div>
+                  <div className="pd-hero-lucky">
+                    {fortune.luckyColor && (
+                      <span className="pd-hero-lucky-item">
+                        <span className="pd-hero-lucky-label">행운의 색</span>
+                        <span
+                          className="pd-hero-lucky-swatch"
+                          style={{ background: fortune.luckyColor.hex ?? '#1683FF' }}
+                        />
+                        <span className="pd-hero-lucky-value">{fortune.luckyColor.name ?? '-'}</span>
+                      </span>
+                    )}
+                    {fortune.luckyColor && fortune.luckyNumber != null && (
+                      <span className="pd-hero-lucky-divider" />
+                    )}
+                    {fortune.luckyNumber != null && (
+                      <span className="pd-hero-lucky-item">
+                        <span className="pd-hero-lucky-label">행운의 숫자</span>
+                        <span className="pd-hero-lucky-value">{fortune.luckyNumber}</span>
+                      </span>
+                    )}
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </section>
@@ -280,23 +492,47 @@ export default function PlannerDashboard() {
             </div>
           </div>
 
-          {/* 최근 상담 진행 내역 */}
+          {/* 최근 상담 진행 내역 — 본인 고객 최근 접촉일순 최대 10명 */}
           <div className="pd-card pd-card--clickable" onClick={() => navigate('/planner/customers')}>
             <div className="pd-card-h">
               <span>최근 상담 진행 내역</span>
               <span className="material-symbols-rounded pd-card-h-arrow">chevron_right</span>
             </div>
             <ul className="pd-list">
-              {RECENT_CONSULTS.map((item, i) => (
-                <li key={i} className="pd-list-item">
-                  <img className="pd-av-img" src={item.avatar} alt={item.name} />
-                  <div className="pd-list-info">
-                    <div className="pd-list-name">{item.name}</div>
-                    <div className="pd-list-desc">{item.desc}</div>
-                  </div>
-                  <span className={`pd-tag pd-tag--${item.tagTone}`}>{item.tag}</span>
-                </li>
-              ))}
+              {recentCustomers === null && (
+                <li className="pd-list-empty">불러오는 중...</li>
+              )}
+              {recentCustomers !== null && recentCustomers.length === 0 && (
+                <li className="pd-list-empty">표시할 고객이 없습니다.</li>
+              )}
+              {recentCustomers?.map((c) => {
+                const initial = c.name.trim().charAt(0) || '?';
+                const badgeKey = statusToBadgeKey(c.progressStatus);
+                return (
+                  <li
+                    key={c.id}
+                    className="pd-list-item pd-list-item--clickable"
+                    onClick={(e) => { e.stopPropagation(); navigate(`/planner/customers/${c.id}`); }}
+                  >
+                    <span className={`pd-av-initial fcc-status-badge--${badgeKey}`} aria-hidden="true">
+                      {initial}
+                    </span>
+                    <div className="pd-list-info">
+                      <div className="pd-list-name">{c.name}</div>
+                      {c.tags.length > 0 && (
+                        <div className="pd-list-tags">
+                          {c.tags.slice(0, 3).map((t) => (
+                            <span key={t} className="fcc-tag">#{t}</span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                    <span className={`fcc-status-badge fcc-status-badge--${badgeKey}`}>
+                      {c.progressStatus}
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
           </div>
 
@@ -366,33 +602,94 @@ export default function PlannerDashboard() {
 
         {/* ── Row 3: 공지 + DB 사용 현황 + 추천 상품 ── */}
         <section className="pd-row pd-row--news">
-          {/* 주요 소식 & 공지사항 */}
+          {/* 주요 소식 & 공지사항 — 왼쪽 featured = 뉴스 1건 / 오른쪽 list = 공지 4건 */}
           <div className="pd-card pd-card--news pd-card--clickable" onClick={() => navigate('/planner/notice')}>
             <div className="pd-card-h">
               <span>주요 소식 & 공지사항</span>
               <span className="material-symbols-rounded pd-card-h-arrow">chevron_right</span>
             </div>
             <div className="pd-news-grid">
-              <div className="pd-news-featured">
-                <div className="pd-news-featured-thumb" aria-hidden="true">
-                  <span className="pd-news-featured-badge">{NEWS_FEATURED.badge}</span>
+              {/* Featured — 가장 최근 뉴스 1건 */}
+              {featuredNews === undefined && (
+                <div className="pd-news-featured">
+                  <div className="pd-news-featured-thumb" aria-hidden="true" />
+                  <div className="pd-news-featured-body">
+                    <div className="pd-news-featured-desc">불러오는 중...</div>
+                  </div>
                 </div>
-                <div className="pd-news-featured-body">
-                  <div className="pd-news-featured-title">{NEWS_FEATURED.title}</div>
-                  <div className="pd-news-featured-desc">{NEWS_FEATURED.desc}</div>
-                  <div className="pd-news-featured-date">{NEWS_FEATURED.date}</div>
+              )}
+              {featuredNews === null && (
+                <div className="pd-news-featured">
+                  <div className="pd-news-featured-thumb" aria-hidden="true" />
+                  <div className="pd-news-featured-body">
+                    <div className="pd-news-featured-title">표시할 뉴스가 없습니다</div>
+                  </div>
                 </div>
-              </div>
-              <ul className="pd-news-list">
-                {NEWS_LIST.map((item, i) => (
-                  <li key={i} className="pd-news-item">
-                    <div className="pd-news-item-top">
-                      <span className={`pd-news-tag pd-news-tag--${item.tag === '뉴스' ? 'news' : item.tag === '교육' ? 'edu' : item.tag === '이벤트' ? 'event' : 'soft'}`}>{item.tag}</span>
-                      <span className="pd-news-item-title">{item.title}</span>
+              )}
+              {featuredNews && (
+                <div
+                  className="pd-news-featured"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (featuredNews.externalUrl) window.open(featuredNews.externalUrl, '_blank', 'noopener,noreferrer');
+                  }}
+                  style={{ cursor: featuredNews.externalUrl ? 'pointer' : 'default' }}
+                >
+                  <div
+                    className="pd-news-featured-thumb"
+                    aria-hidden="true"
+                    style={featuredNews.thumbnailUrl
+                      ? { background: `url('${featuredNews.thumbnailUrl}') center / cover no-repeat` }
+                      : undefined}
+                  >
+                    <span className="pd-news-featured-badge">뉴스</span>
+                  </div>
+                  <div className="pd-news-featured-body">
+                    <div className="pd-news-featured-title">{featuredNews.title}</div>
+                    <div className="pd-news-featured-meta">
+                      {featuredNews.source && (
+                        <span className="pd-news-featured-source">{featuredNews.source}</span>
+                      )}
+                      {featuredNews.source && (featuredNews.publishedAt ?? featuredNews.registeredAt) && (
+                        <span className="pd-news-featured-meta-dot" aria-hidden="true">·</span>
+                      )}
+                      {(featuredNews.publishedAt ?? featuredNews.registeredAt) && (
+                        <span className="pd-news-featured-date">
+                          {(featuredNews.publishedAt ?? featuredNews.registeredAt).slice(0, 10).replaceAll('-', '.')}
+                        </span>
+                      )}
                     </div>
-                    <div className="pd-news-item-meta">{item.meta}</div>
-                  </li>
-                ))}
+                  </div>
+                </div>
+              )}
+
+              {/* List — 최근 공지사항 4건 */}
+              <ul className="pd-news-list">
+                {recentNotices === null && (
+                  <li className="pd-news-item-loading">불러오는 중...</li>
+                )}
+                {recentNotices !== null && recentNotices.length === 0 && (
+                  <li className="pd-news-item-loading">표시할 공지가 없습니다.</li>
+                )}
+                {recentNotices?.map((n) => {
+                  const tone = noticeCategoryToToneKey(n.category);
+                  return (
+                    <li
+                      key={n.id}
+                      className="pd-news-item"
+                      onClick={(e) => { e.stopPropagation(); navigate(`/planner/notice/${n.id}`); }}
+                      style={{ cursor: 'pointer' }}
+                    >
+                      <div className="pd-news-item-top">
+                        <span className={`pd-news-tag pd-news-tag--${tone}`}>{n.category}</span>
+                        <span className="pd-news-item-title">{n.title}</span>
+                      </div>
+                      <div className="pd-news-item-meta">
+                        {n.author} • {n.date.replaceAll('-', '.')}
+                      </div>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           </div>
@@ -498,27 +795,51 @@ export default function PlannerDashboard() {
               <span className="material-symbols-rounded pd-card-h-arrow">chevron_right</span>
             </div>
             <div className="pd-video-grid">
-              {RECOMMENDED_VIDEOS.map((video, i) => (
-                <div key={i} className="pd-video-card">
-                  <div className="pd-video-thumb" style={{ background: video.bg }}>
-                    <div className="pd-video-poster-eyebrow">{video.posterEyebrow}</div>
-                    <div className="pd-video-poster-headline">{video.posterHeadline}</div>
+              {recommendedEdus === null && (
+                <div className="pd-list-empty" style={{ gridColumn: '1 / -1' }}>불러오는 중...</div>
+              )}
+              {recommendedEdus !== null && recommendedEdus.length === 0 && (
+                <div className="pd-list-empty" style={{ gridColumn: '1 / -1' }}>표시할 강의가 없습니다.</div>
+              )}
+              {recommendedEdus?.map((edu) => (
+                <div
+                  key={edu.id}
+                  className="pd-video-card"
+                  onClick={(e) => { e.stopPropagation(); navigate(`/planner/education/${edu.id}`); }}
+                  style={{ cursor: 'pointer' }}
+                >
+                  <div
+                    className="pd-video-thumb"
+                    style={edu.thumbnailUrl
+                      ? { backgroundImage: `url('${edu.thumbnailUrl}')`, backgroundSize: 'cover', backgroundPosition: 'center' }
+                      : { background: 'linear-gradient(135deg, #FFE4D2 0%, #FFC597 100%)' }}
+                  >
+                    {edu.tags.length > 0 && (
+                      <div className="pd-video-tags-overlay">
+                        {edu.tags.slice(0, 2).map((raw) => {
+                          const tag = mapEduTag(raw);
+                          return (
+                            <span key={raw} className={`fce-tag fce-tag--${tag.type}`}>
+                              {(tag.type === 'best' || tag.type === 'live') && <span className="fce-tag-dot" />}
+                              {tag.label}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
                   <div className="pd-video-info">
-                    <div className="pd-video-tags">
-                      {video.tags.map((t) => {
-                        const tone =
-                          t === '중급' ? 'green'
-                          : t === '입문' ? 'gray'
-                          : 'blue';
-                        return (
-                          <span key={t} className={`pd-video-tag-chip pd-video-tag-chip--${tone}`}>{t}</span>
-                        );
-                      })}
-                    </div>
-                    <div className="pd-video-title">{video.title}</div>
-                    <div className="pd-video-desc">{video.desc}</div>
-                    <div className="pd-video-instructor">{video.instructor}</div>
+                    <div className="pd-video-title">{edu.title}</div>
+                    {edu.summary && (
+                      <div className="pd-video-summary">{edu.summary}</div>
+                    )}
+                    {(edu.level || edu.typeCode) && (
+                      <div className="pd-video-meta">
+                        {edu.level && <span>{edu.level}</span>}
+                        {edu.level && edu.typeCode && <span className="pd-video-meta-dot" aria-hidden="true">·</span>}
+                        {edu.typeCode && <span>{eduTypeLabel(edu.typeCode)}</span>}
+                      </div>
+                    )}
                   </div>
                 </div>
               ))}
@@ -562,6 +883,92 @@ export default function PlannerDashboard() {
         <button className="pd-chatbot-fab" aria-label="챗봇 열기">
           <img src="/dashboard/chatbot.png" alt="" />
         </button>
+
+        {/* 오늘의 운세 상세 모달 */}
+        {fortuneOpen && fortune?.status === 'ready' && (
+          <div className="pd-fortune-modal-overlay" onClick={() => setFortuneOpen(false)}>
+            <div className="pd-fortune-modal" onClick={(e) => e.stopPropagation()}>
+              <div className="pd-fortune-modal-header">
+                <div>
+                  <h3 className="pd-fortune-modal-title">오늘의 운세 ✨</h3>
+                  <p className="pd-fortune-modal-date">{fortune.fortuneDate}</p>
+                </div>
+                <button
+                  type="button"
+                  className="pd-fortune-modal-close"
+                  onClick={() => setFortuneOpen(false)}
+                  aria-label="닫기"
+                >
+                  <span className="material-symbols-rounded">close</span>
+                </button>
+              </div>
+              <div className="pd-fortune-modal-body">
+                {fortune.overallScore != null && (
+                  <div className="pd-fortune-score">
+                    <span className="pd-fortune-score-label">종합 점수</span>
+                    <span className="pd-fortune-score-value">{fortune.overallScore}</span>
+                    <span className="pd-fortune-score-unit">점</span>
+                  </div>
+                )}
+                {fortune.advice && (
+                  <div className="pd-fortune-advice">
+                    <span className="pd-fortune-advice-quote">"</span>
+                    {fortune.advice}
+                  </div>
+                )}
+                <div className="pd-fortune-categories">
+                  {fortune.overall && (
+                    <div className="pd-fortune-cat"><h4>종합운</h4><p>{fortune.overall}</p></div>
+                  )}
+                  {fortune.sales && (
+                    <div className="pd-fortune-cat"><h4>영업운</h4><p>{fortune.sales}</p></div>
+                  )}
+                  {fortune.relationship && (
+                    <div className="pd-fortune-cat"><h4>인간관계운</h4><p>{fortune.relationship}</p></div>
+                  )}
+                  {fortune.wealth && (
+                    <div className="pd-fortune-cat"><h4>재물운</h4><p>{fortune.wealth}</p></div>
+                  )}
+                  {fortune.health && (
+                    <div className="pd-fortune-cat"><h4>건강운</h4><p>{fortune.health}</p></div>
+                  )}
+                </div>
+                <div className="pd-fortune-lucky-grid">
+                  {fortune.luckyColor && (
+                    <div className="pd-fortune-lucky-cell">
+                      <div className="pd-fortune-lucky-label">행운의 색</div>
+                      <div className="pd-fortune-lucky-color">
+                        <span
+                          className="pd-fortune-lucky-swatch"
+                          style={{ background: fortune.luckyColor.hex ?? '#1683FF' }}
+                        />
+                        <span>{fortune.luckyColor.name ?? '-'}</span>
+                      </div>
+                    </div>
+                  )}
+                  {fortune.luckyNumber != null && (
+                    <div className="pd-fortune-lucky-cell">
+                      <div className="pd-fortune-lucky-label">행운의 숫자</div>
+                      <div className="pd-fortune-lucky-big">{fortune.luckyNumber}</div>
+                    </div>
+                  )}
+                  {fortune.luckyDirection && (
+                    <div className="pd-fortune-lucky-cell">
+                      <div className="pd-fortune-lucky-label">행운의 방향</div>
+                      <div className="pd-fortune-lucky-big">{fortune.luckyDirection}</div>
+                    </div>
+                  )}
+                  {fortune.luckyTime && (
+                    <div className="pd-fortune-lucky-cell">
+                      <div className="pd-fortune-lucky-label">행운의 시간</div>
+                      <div className="pd-fortune-lucky-big">{fortune.luckyTime}</div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

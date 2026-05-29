@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { plannerApi } from '../../api/100_planner';
+import type { PlannerMonthlyGoalDetail } from '../../types';
 import {
   DownloadIcon,
-  FileCheckIcon,
   SearchIcon,
   WriteIcon,
 } from '../../components/shared/icons';
@@ -97,17 +98,55 @@ function TrendUpIcon() {
 }
 
 /* ── Goal Setting Modal ──────────────────────────────────── */
-function GoalModal({ onClose }: { onClose: () => void }) {
-  const [goalAmount, setGoalAmount] = useState('10,000,000');
-  const [goalContracts, setGoalContracts] = useState('12');
-  const [saved, setSaved] = useState(false);
+interface GoalModalProps {
+  onClose: () => void;
+  initial: PlannerMonthlyGoalDetail | null;
+  targetMonth: string;        // yyyy-MM
+  onSaved: (saved: PlannerMonthlyGoalDetail) => void;
+}
 
-  const handleSave = () => {
-    setSaved(true);
-    setTimeout(() => {
-      setSaved(false);
+function GoalModal({ onClose, initial, targetMonth, onSaved }: GoalModalProps) {
+  /** 숫자만 추출 후 천 단위 콤마. 빈 문자열은 그대로 빈 문자열. */
+  const formatNumber = (s: string) => {
+    const digits = s.replace(/[^0-9]/g, '');
+    if (!digits) return '';
+    return Number(digits).toLocaleString('ko-KR');
+  };
+
+  // 방어: axios 인터셉터가 null content 를 [] 로 변환할 수 있어 한 번 더 체크
+  const validInitial = initial && !Array.isArray(initial) && initial.goalAmount != null
+    ? initial : null;
+  const [goalAmount, setGoalAmount] = useState<string>(
+    validInitial ? validInitial.goalAmount.toLocaleString('ko-KR') : '',
+  );
+  const [goalContracts, setGoalContracts] = useState<string>(
+    validInitial ? String(validInitial.goalContracts) : '',
+  );
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleSave = async () => {
+    const amount = parseInt(goalAmount.replace(/,/g, ''), 10);
+    const contracts = parseInt(goalContracts.replace(/,/g, ''), 10);
+    if (!Number.isFinite(amount) || amount < 0) {
+      setError('목표 수수료를 입력해주세요.'); return;
+    }
+    if (!Number.isFinite(contracts) || contracts < 0) {
+      setError('목표 계약 건수를 입력해주세요.'); return;
+    }
+    setError(null);
+    setSubmitting(true);
+    try {
+      const res = await plannerApi.goal.upsert(targetMonth, {
+        goalAmount: amount,
+        goalContracts: contracts,
+      });
+      onSaved(res.data);
       onClose();
-    }, 1200);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '저장 실패');
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -119,40 +158,43 @@ function GoalModal({ onClose }: { onClose: () => void }) {
         </div>
         <div className="fcr-modal-body">
           <div className="fcr-modal-field">
-            <label className="fcr-modal-label">목표 수수료 (원)</label>
-            <input
-              type="text"
-              className="fcr-modal-input"
-              value={goalAmount}
-              onChange={(e) => setGoalAmount(e.target.value)}
-            />
+            <label className="fcr-modal-label">이번달 목표 수수료</label>
+            <div className="fcr-modal-input-wrap">
+              <input
+                type="text"
+                inputMode="numeric"
+                className="fcr-modal-input"
+                placeholder="0"
+                value={goalAmount}
+                onChange={(e) => setGoalAmount(formatNumber(e.target.value))}
+              />
+              <span className="fcr-modal-input-suffix">원</span>
+            </div>
           </div>
           <div className="fcr-modal-field">
             <label className="fcr-modal-label">목표 계약 건수</label>
-            <input
-              type="text"
-              className="fcr-modal-input"
-              value={goalContracts}
-              onChange={(e) => setGoalContracts(e.target.value)}
-            />
-          </div>
-          <div className="fcr-modal-presets">
-            <span className="fcr-modal-presets-label">빠른 설정:</span>
-            {['5,000,000', '10,000,000', '15,000,000', '20,000,000'].map((v) => (
-              <button
-                key={v}
-                className={`fcr-modal-preset${goalAmount === v ? ' active' : ''}`}
-                onClick={() => setGoalAmount(v)}
-              >
-                {(parseInt(v.replaceAll(',', '')) / 10000).toLocaleString()}만
-              </button>
-            ))}
+            <div className="fcr-modal-input-wrap">
+              <input
+                type="text"
+                inputMode="numeric"
+                className="fcr-modal-input"
+                placeholder="0"
+                value={goalContracts}
+                onChange={(e) => setGoalContracts(formatNumber(e.target.value))}
+              />
+              <span className="fcr-modal-input-suffix">건</span>
+            </div>
           </div>
         </div>
+        {error && (
+          <div style={{ padding: '0 24px 8px', color: 'var(--text-danger, #e57373)', fontSize: 13 }}>
+            {error}
+          </div>
+        )}
         <div className="fcr-modal-footer">
-          <button className="fcr-modal-cancel" onClick={onClose}>취소</button>
-          <button className="fcr-modal-save" onClick={handleSave}>
-            {saved ? '저장 완료!' : '목표 저장'}
+          <button className="fci-modal-cancel" onClick={onClose} disabled={submitting}>취소</button>
+          <button className="fci-modal-submit" onClick={handleSave} disabled={submitting}>
+            {submitting ? '등록 중...' : '등록'}
           </button>
         </div>
       </div>
@@ -161,6 +203,12 @@ function GoalModal({ onClose }: { onClose: () => void }) {
 }
 
 /* ── Component ───────────────────────────────────────────── */
+/** 오늘 기준 yyyy-MM 문자열. */
+function currentMonthYYYYMM(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
 export default function PlannerReport() {
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
@@ -168,6 +216,19 @@ export default function PlannerReport() {
   const [page] = useState(1);
   const [showGoalModal, setShowGoalModal] = useState(false);
   const [monthFilter, setMonthFilter] = useState<string>(MONTH_OPTIONS[0]);
+
+  // 이번 달 목표 (prefill + 갱신 후 KPI 갱신용)
+  // 주의: axios 인터셉터가 content:null 을 [] 로 변환하므로 array 체크 필요
+  const [currentGoal, setCurrentGoal] = useState<PlannerMonthlyGoalDetail | null>(null);
+  const targetMonth = currentMonthYYYYMM();
+  useEffect(() => {
+    plannerApi.goal.getCurrent()
+      .then((res) => {
+        const data = res.data;
+        setCurrentGoal(data && !Array.isArray(data) ? data : null);
+      })
+      .catch(() => setCurrentGoal(null));
+  }, []);
 
   const filteredRows = REPORT_ROWS.filter((r) => {
     const matchesSearch =
@@ -215,15 +276,15 @@ export default function PlannerReport() {
               </div>
             </div>
             <div className="fcr-metric-card__icon-wrap">
-              <img src="/report/cash_regular.svg" alt="" aria-hidden="true" />
+              <img src="/report/share.png" alt="" aria-hidden="true" width={48} height={48} />
             </div>
           </div>
           <div className="fcr-metric-card__trend-row">
-            <span className="fcr-trend-label">전월 대비</span>
             <span className="fcr-trend-pill">
               <TrendUpIcon />
               12.5%
             </span>
+            <span className="fcr-trend-label">전월 대비</span>
           </div>
         </div>
 
@@ -238,16 +299,16 @@ export default function PlannerReport() {
               </div>
             </div>
             <div className="fcr-metric-card__icon-wrap">
-              <img src="/report/refund_dollar_regular.svg" alt="" aria-hidden="true" />
+              <img src="/report/reciept.png" alt="" aria-hidden="true" width={48} height={48} />
             </div>
           </div>
-          <div className="fcr-progress-wrap">
-            <div className="fcr-progress-label">
-              <span>달성률</span>
-              <span className="fcr-progress-value">68%</span>
-            </div>
+          <div className="fcr-progress-wrap fcr-progress-wrap--row">
             <div className="fcr-progress-track">
               <div className="fcr-progress-fill" style={{ width: '68%' }} />
+            </div>
+            <div className="fcr-progress-rate">
+              <span className="fcr-progress-rate-label">달성률</span>
+              <span className="fcr-progress-rate-value">68%</span>
             </div>
           </div>
         </div>
@@ -258,67 +319,69 @@ export default function PlannerReport() {
             <div className="fcr-metric-card__text">
               <div className="fcr-metric-card__label">이번 달 목표 수수료</div>
               <div className="fcr-metric-card__value">
-                <span className="fcr-metric-card__amount">10,000,000</span>
-                <span className="fcr-metric-card__unit">원</span>
+                <span className="fcr-metric-card__amount">
+                  {currentGoal ? currentGoal.goalAmount.toLocaleString('ko-KR') : '미설정'}
+                </span>
+                {currentGoal && <span className="fcr-metric-card__unit">원</span>}
               </div>
             </div>
             <div className="fcr-metric-card__icon-wrap">
-              <img src="/report/flag_4_regular.svg" alt="" aria-hidden="true" />
+              <img src="/report/target.png" alt="" aria-hidden="true" width={48} height={48} />
             </div>
           </div>
           <div className="fcr-goal-row">
             <div className="fcr-goal-badge">
-              <FileCheckIcon size={18} />
-              총 12건 진행 중
+              <span className="fcr-goal-badge__label">총 </span>
+              {currentGoal?.goalContracts ?? 0}건
+              <span className="fcr-goal-badge__label"> 목표</span>
             </div>
           </div>
         </div>
       </div>
 
       {/* ── Settlement detail table ───────────────────────── */}
-      <div className="fc-table-section">
-        {/* Filter card */}
-        <div className="fcr-filter-bar">
-          <div className="fcr-filter-tabs" role="tablist">
-            {FILTER_TABS.map((tab) => (
-              <button
-                key={tab}
-                role="tab"
-                aria-selected={activeTab === tab}
-                className={`fcr-filter-tab${activeTab === tab ? ' fcr-filter-tab--active' : ''}`}
-                onClick={() => setActiveTab(tab)}
-              >
-                {tab}
-              </button>
-            ))}
-          </div>
-
-          <div className="fcr-filter-right">
-            <div className="fcr-filter-search">
-              <SearchIcon size={18} />
-              <input
-                type="text"
-                placeholder="고객명, 상품명 검색..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </div>
-
-            <div className="fcr-filter-month">
-              <FcSelect
-                className="fcr-filter-select"
-                value={monthFilter}
-                onChange={setMonthFilter}
-                options={[...MONTH_OPTIONS]}
-              />
-              <span className="material-symbols-rounded fcr-filter-month-icon">calendar_month</span>
-            </div>
-
-            <button className="fcr-excel-btn" type="button">
-              <DownloadIcon size={12} />
-              엑셀 다운로드
+      <div className="fc-table-section fcr-table-section">
+        {/* 탭 (나의 강의실/고객관리 패턴 — border-bottom 자동 디바이더) */}
+        <div className="fcdd-tabs" role="tablist">
+          {FILTER_TABS.map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === tab}
+              className={`fcdd-tab${activeTab === tab ? ' active' : ''}`}
+              onClick={() => setActiveTab(tab)}
+            >
+              {tab}
             </button>
+          ))}
+        </div>
+
+        {/* 필터 행 — 디바이더 아래에 검색/월/엑셀 */}
+        <div className="fcc-filter-row">
+          <div className="fcc-filter-search-wrap">
+            <span className="fcc-filter-search-icon"><SearchIcon /></span>
+            <input
+              type="text"
+              className="fcc-filter-search-input"
+              placeholder="고객명, 상품명 검색..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
           </div>
+          <div className="fcr-filter-month">
+            <FcSelect
+              className="fcr-filter-select"
+              value={monthFilter}
+              onChange={setMonthFilter}
+              options={[...MONTH_OPTIONS]}
+            />
+            <span className="material-symbols-rounded fcr-filter-month-icon">calendar_month</span>
+          </div>
+          <button className="fcr-excel-btn" type="button">
+            <DownloadIcon size={12} />
+            엑셀 다운로드
+          </button>
         </div>
 
         {/* Table card */}
@@ -406,7 +469,14 @@ export default function PlannerReport() {
       </div>
 
       {/* ── Goal Setting Modal ── */}
-      {showGoalModal && <GoalModal onClose={() => setShowGoalModal(false)} />}
+      {showGoalModal && (
+        <GoalModal
+          onClose={() => setShowGoalModal(false)}
+          initial={currentGoal}
+          targetMonth={targetMonth}
+          onSaved={(saved) => setCurrentGoal(saved)}
+        />
+      )}
 
       {/* ── Chatbot widget ── */}
       <button className="fcr-chatbot-fab" aria-label="챗봇 열기">

@@ -204,7 +204,17 @@ export default function PlannerNotice() {
                           row.id
                         )}
                       </td>
-                      <td className="fcn-td fcn-td--cat">{row.category}</td>
+                      <td className="fcn-td fcn-td--cat">
+                        <span className={`pd-news-tag pd-news-tag--${
+                          row.category === '공지사항' ? 'notice'
+                          : row.category === '보도자료' ? 'news'
+                          : row.category === '영업자료' ? 'edu'
+                          : row.category === '이벤트' ? 'event'
+                          : 'soft'
+                        }`}>
+                          {row.category}
+                        </span>
+                      </td>
                       <td className={`fcn-td fcn-td--title${row.badge ? ' fcn-td--title-bold' : ''}`}>
                         {row.title}
                         {row.isNew && <span className="fcn-new-badge">N</span>}

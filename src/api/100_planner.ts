@@ -46,6 +46,10 @@ import type {
   PlannerCustomerVoiceItem,
   PlannerScheduleItem,
   PlannerScheduleWriteRequest,
+  PlannerMonthlyGoalDetail,
+  PlannerMonthlyGoalWriteRequest,
+  PlannerFortuneDetail,
+  PlannerWeatherDetail,
 } from '../types';
 
 /** metadata(JSON) + files(File[])를 multipart FormData로 묶음. */
@@ -480,5 +484,39 @@ export const plannerApi = {
     /** 일정 삭제 (소프트). */
     remove: (id: number) =>
       apiClient.delete<null>(`/v1/fc/schedules/${id}`),
+  },
+
+  // ── 월간 목표 (실적 리포트) ──
+  goal: {
+    /** 서버 today 기준 이번 달 본인 목표. 없으면 content=null. */
+    getCurrent: () =>
+      apiClient.get<PlannerMonthlyGoalDetail | null>('/v1/fc/goals/current'),
+
+    /** 특정 월(yyyy-MM) 본인 목표. 없으면 content=null. */
+    get: (month: string) =>
+      apiClient.get<PlannerMonthlyGoalDetail | null>(`/v1/fc/goals/${month}`),
+
+    /** upsert — 같은 월 재호출 시 update. */
+    upsert: (month: string, body: PlannerMonthlyGoalWriteRequest) =>
+      apiClient.put<PlannerMonthlyGoalDetail>(`/v1/fc/goals/${month}`, body),
+  },
+
+  // ── 오늘의 운세 (Gemini lazy 생성 + 폴링) ──
+  fortune: {
+    /** 본인 오늘 운세. row 없으면 서버가 자동으로 PENDING INSERT + Gemini 호출 트리거. */
+    getToday: () => apiClient.get<PlannerFortuneDetail>('/v1/fc/fortune/today', { skipLoading: true } as any),
+
+    /** failed 또는 stale pending 일 때 재호출. */
+    retry: () => apiClient.post<PlannerFortuneDetail>('/v1/fc/fortune/today/retry', null),
+  },
+
+  // ── 대시보드 날씨 (OpenWeather + Kakao reverse) ──
+  weather: {
+    /** 좌표 → 현재 날씨 + 오늘 min/max + 미세먼지. 좌표 2자리 반올림 캐시. */
+    getCurrent: (lat: number, lon: number) =>
+      apiClient.get<PlannerWeatherDetail>('/v1/fc/weather', {
+        params: { lat, lon },
+        skipLoading: true,
+      } as any),
   },
 };
