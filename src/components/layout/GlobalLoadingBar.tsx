@@ -1,8 +1,13 @@
-import { useLoading, loadingStore } from '../../store/loadingStore';
+import { useLoading, useProgress, loadingStore } from '../../store/loadingStore';
 
 export default function GlobalLoadingBar() {
   const loading = useLoading();
+  const progress = useProgress();
   if (!loading) return null;
+
+  const pct = progress && progress.total > 0
+    ? Math.round((progress.current / progress.total) * 100)
+    : null;
 
   return (
     <div style={{
@@ -22,8 +27,42 @@ export default function GlobalLoadingBar() {
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        gap: 16,
+        gap: 12,
       }}>
+        {/* 진행률 표시 (optional) */}
+        {progress && (
+          <div style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 6,
+            backgroundColor: 'rgba(0,0,0,0.6)',
+            padding: '12px 24px',
+            borderRadius: 8,
+            minWidth: 180,
+          }}>
+            {progress.label && (
+              <div style={{ color: '#d1d5db', fontSize: 12 }}>
+                {progress.label}
+              </div>
+            )}
+            <div style={{ color: '#fff', fontSize: 16, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
+              {progress.current.toLocaleString()} / {progress.total.toLocaleString()}
+            </div>
+            {pct !== null && (
+              <div style={{ width: '100%', height: 4, backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 2, overflow: 'hidden' }}>
+                <div style={{
+                  width: `${pct}%`,
+                  height: '100%',
+                  backgroundColor: '#3b82f6',
+                  borderRadius: 2,
+                  transition: 'width 0.3s ease',
+                }} />
+              </div>
+            )}
+          </div>
+        )}
+
         <div style={{
           width: 48,
           height: 48,

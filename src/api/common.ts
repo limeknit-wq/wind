@@ -22,4 +22,11 @@ export const commonApi = {
     partnerProductCode?: string;
     recentOnly?: string;
   }) => apiClient.get<ProductCode[]>('/v1/common/products', { params }),
+
+  /** 업로드 진행률 폴링 (로딩바 위에 current/total 표시용) */
+  getUploadProgress: (uploadId: string) =>
+    apiClient.get('/v1/common/codes/upload-progress', {
+      params: { uploadId },
+      skipLoading: true,
+    } as any),
 };
