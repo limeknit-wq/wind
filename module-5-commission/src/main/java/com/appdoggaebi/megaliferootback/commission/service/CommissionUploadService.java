@@ -313,6 +313,7 @@ public class CommissionUploadService {
         int successCount = 0;
         int skipCount = 0;
         long t0 = System.currentTimeMillis();
+        String reg = (registrar != null && !registrar.isBlank()) ? registrar : "M432164";
 
         try (InputStream is = file.getInputStream();
              Workbook workbook = new XSSFWorkbook(is)) {
@@ -329,35 +330,99 @@ public class CommissionUploadService {
                         applyMonth, exceptionType);
             }
 
+            // SP와 동일 로직: 등록자의 사업단코드 조회
+            String 본부코드 = "";
+            try {
+                본부코드 = jdbcTemplate.queryForObject(
+                        "SELECT ISNULL(사업단,'') FROM 사원마스터V (NOLOCK) WHERE 사원코드 = ?",
+                        String.class, reg);
+            } catch (Exception e) {
+                log.warn("[ExceptionUpload] 등록자 사업단 조회 실패: {}", reg);
+            }
+
+            // 보험사명→보험사코드 매핑 로드
+            Map<String, String> insurerNameToCode = loadInsurerNameToCodeMap();
+
+            // 사원코드→조직정보 일괄 로드 (사원마스터V 1회 조회)
+            Map<String, String[]> empOrgCache = loadEmployeeOrgMap();
+            log.info("[ExceptionUpload] 사원 조직정보 캐시 로드: {}명", empOrgCache.size());
+
+            // ── Phase 1: 전체 파싱 ──
+            long parseStart = System.currentTimeMillis();
+            List<Object[]> allRows = new ArrayList<>(lastRow);
+
             for (int i = 1; i <= lastRow; i++) {
                 Row row = sheet.getRow(i);
                 if (row == null) { skipCount++; continue; }
 
                 String empCode = getCellString(row, 0);
                 if (empCode == null || empCode.isBlank()) { skipCount++; continue; }
+                empCode = empCode.trim();
 
                 try {
-                    jdbcTemplate.update(EXEC_EXCEPTION_SP,
-                            "i", 0, applyMonth, exceptionType, registrar, "Y",
-                            s(getCellString(row, 2)), s(empCode),
-                            s(getCellString(row, 4)), s(getCellString(row, 5)),
-                            s(getCellString(row, 6)), s(getCellString(row, 7)), s(getCellString(row, 8)),
-                            s(getCellString(row, 9)), s(getCellString(row, 10)),
-                            s(getCellString(row, 11)), s(getCellString(row, 12)), s(getCellString(row, 13)),
-                            s(getCellString(row, 14)), "", s(getCellString(row, 15)));
+                    // 조직정보 캐시 lookup
+                    String[] orgInfo = empOrgCache.getOrDefault(empCode, new String[]{"", "", ""});
+
+                    // 보험사코드 매핑
+                    String insurerName = s(getCellString(row, 15));
+                    String insurerCode = "";
+                    if (!insurerName.isEmpty()) {
+                        String mapped = insurerNameToCode.get(insurerName);
+                        insurerCode = mapped != null ? mapped : "";
+                    }
+
+                    String payAmt = s(getCellString(row, 4));
+                    String deductAmt = s(getCellString(row, 5));
+                    long nPayAmt = payAmt.isEmpty() ? 0 : Math.round(Double.parseDouble(payAmt.replace(",", "")));
+                    long nDeductAmt = deductAmt.isEmpty() ? 0 : Math.round(Double.parseDouble(deductAmt.replace(",", "")));
+
+                    allRows.add(new Object[]{
+                            applyMonth,                         // 업적년월
+                            exceptionType,                      // 예외처리구분
+                            reg,                                // 등록사원코드
+                            "Y",                                // 엑셀등록여부
+                            s(getCellString(row, 2)),           // 지사장코드
+                            empCode,                            // 수금사원
+                            nPayAmt,                            // 지급액
+                            nDeductAmt,                         // 공제액
+                            s(getCellString(row, 6)),           // 과표여부
+                            s(getCellString(row, 7)),           // 기지급공제여부
+                            s(getCellString(row, 8)),           // 원천세공제여부
+                            s(getCellString(row, 9)),           // 지급_공제항목
+                            s(getCellString(row, 10)),          // 비고
+                            s(getCellString(row, 11)),          // 해당사원직접반영
+                            s(getCellString(row, 12)),          // 분담금반영여부
+                            s(getCellString(row, 13)),          // 시책여부
+                            s(getCellString(row, 14)),          // 증권번호
+                            insurerCode,                        // 보험사코드
+                            insurerName,                        // 보험사명
+                            본부코드,                           // 본부코드
+                            orgInfo[0],                         // 지사코드
+                            orgInfo[1],                         // 지점코드
+                            orgInfo[2],                         // 센터코드 (=팀코드)
+                            "",                                 // 팀코드
+                    });
                     successCount++;
-                    if (successCount % 1000 == 0)
-                        log.info("[ExceptionUpload] {}건 완료", successCount);
                 } catch (Exception e) {
                     skipCount++;
                     if (errors.size() < 100) errors.add("행 " + (i + 1) + ": " + e.getMessage());
                 }
             }
+            long parseElapsed = System.currentTimeMillis() - parseStart;
+            log.info("[ExceptionUpload] 파싱 완료: {}건, {}ms (사원캐시: {}명)", allRows.size(), parseElapsed, empOrgCache.size());
+
+            // ── Phase 2: BulkCopy ──
+            long insertStart = System.currentTimeMillis();
+            bulkInsertException(allRows);
+            long insertElapsed = System.currentTimeMillis() - insertStart;
+            log.info("[ExceptionUpload] BulkCopy INSERT 완료: {}건, {}ms", allRows.size(), insertElapsed);
 
             long elapsed = System.currentTimeMillis() - t0;
-            log.info("[ExceptionUpload] 완료: 성공={}, 스킵={}, {}ms", successCount, skipCount, elapsed);
+            log.info("[ExceptionUpload] 총 완료: 성공={}, 스킵={}, 파싱={}ms, INSERT={}ms, 총={}ms",
+                    successCount, skipCount, parseElapsed, insertElapsed, elapsed);
             result.put("result", true);
-            result.put("message", String.format("업로드 완료: 성공 %d건, 스킵 %d건 (%dms)", successCount, skipCount, elapsed));
+            result.put("message", String.format("업로드 완료: 성공 %d건, 스킵 %d건 (파싱 %dms + INSERT %dms = 총 %dms)",
+                    successCount, skipCount, parseElapsed, insertElapsed, elapsed));
             result.put("successCount", successCount);
             result.put("skipCount", skipCount);
             result.put("errors", errors);
@@ -371,6 +436,112 @@ public class CommissionUploadService {
             result.put("errors", errors);
         }
         return result;
+    }
+
+    private void bulkInsertException(List<Object[]> allRows) throws Exception {
+        String[] colNames = {
+                "업적년월", "예외처리구분", "등록사원코드", "엑셀등록여부",
+                "지사장코드", "수금사원", "지급액", "공제액",
+                "과표여부", "기지급공제여부", "원천세공제여부",
+                "지급_공제항목", "비고", "해당사원직접반영", "분담금반영여부", "시책여부",
+                "증권번호", "보험사코드", "보험사명",
+                "본부코드", "지사코드", "지점코드", "센터코드", "팀코드",
+                "등록일자", "수정일자"
+        };
+        int[] colTypes = {
+                java.sql.Types.VARCHAR,   // 업적년월
+                java.sql.Types.VARCHAR,   // 예외처리구분
+                java.sql.Types.VARCHAR,   // 등록사원코드
+                java.sql.Types.CHAR,      // 엑셀등록여부
+                java.sql.Types.VARCHAR,   // 지사장코드
+                java.sql.Types.VARCHAR,   // 수금사원
+                java.sql.Types.DECIMAL,   // 지급액 numeric(18,0)
+                java.sql.Types.DECIMAL,   // 공제액 numeric(18,0)
+                java.sql.Types.CHAR,      // 과표여부
+                java.sql.Types.CHAR,      // 기지급공제여부
+                java.sql.Types.CHAR,      // 원천세공제여부
+                java.sql.Types.VARCHAR,   // 지급_공제항목
+                java.sql.Types.VARCHAR,   // 비고
+                java.sql.Types.CHAR,      // 해당사원직접반영
+                java.sql.Types.CHAR,      // 분담금반영여부
+                java.sql.Types.CHAR,      // 시책여부
+                java.sql.Types.VARCHAR,   // 증권번호
+                java.sql.Types.VARCHAR,   // 보험사코드
+                java.sql.Types.VARCHAR,   // 보험사명
+                java.sql.Types.VARCHAR,   // 본부코드
+                java.sql.Types.VARCHAR,   // 지사코드
+                java.sql.Types.VARCHAR,   // 지점코드
+                java.sql.Types.VARCHAR,   // 센터코드
+                java.sql.Types.VARCHAR,   // 팀코드
+                java.sql.Types.VARCHAR,   // 등록일자 (datetime → 문자열)
+                java.sql.Types.VARCHAR,   // 수정일자 (datetime → 문자열)
+        };
+        int[] colPrecision = {
+                10, 20, 20, 1, 20, 20, 18, 18,
+                1, 1, 1, 100, 400, 1, 1, 1,
+                50, 10, 50, 10, 10, 10, 10, 10,
+                23, 23
+        };
+        final int COL_COUNT = colNames.length;
+        String nowStr = new Timestamp(System.currentTimeMillis()).toString();
+
+        try (Connection conn = dataSource.getConnection()) {
+            com.microsoft.sqlserver.jdbc.SQLServerConnection sqlConn =
+                    conn.unwrap(com.microsoft.sqlserver.jdbc.SQLServerConnection.class);
+
+            SQLServerBulkCopyOptions options = new SQLServerBulkCopyOptions();
+            options.setBatchSize(BATCH_SIZE);
+
+            try (SQLServerBulkCopy bulkCopy = new SQLServerBulkCopy(sqlConn)) {
+                bulkCopy.setDestinationTableName("TEST_Pay_수수료_예외처리2");
+                bulkCopy.setBulkCopyOptions(options);
+
+                for (int i = 0; i < colNames.length; i++) {
+                    bulkCopy.addColumnMapping(i + 1, colNames[i]);
+                }
+
+                ISQLServerBulkData bulkData = new ISQLServerBulkData() {
+                    private int currentRow = -1;
+
+                    @Override public Set<Integer> getColumnOrdinals() {
+                        Set<Integer> o = new LinkedHashSet<>();
+                        for (int i = 1; i <= COL_COUNT; i++) o.add(i);
+                        return o;
+                    }
+                    @Override public String getColumnName(int c) { return colNames[c - 1]; }
+                    @Override public int getColumnType(int c) { return colTypes[c - 1]; }
+                    @Override public int getPrecision(int c) { return colPrecision[c - 1]; }
+                    @Override public int getScale(int c) { return 0; }
+
+                    @Override public boolean next() { currentRow++; return currentRow < allRows.size(); }
+
+                    @Override
+                    public Object[] getRowData() {
+                        Object[] raw = allRows.get(currentRow);
+                        // raw = 24개 (날짜 제외), result = 26개 (등록일자+수정일자 추가)
+                        Object[] result = new Object[COL_COUNT];
+                        for (int i = 0; i < raw.length; i++) {
+                            if (raw[i] == null) {
+                                result[i] = null;
+                            } else if (raw[i] instanceof Long) {
+                                result[i] = BigDecimal.valueOf((Long) raw[i]);
+                            } else if (raw[i] instanceof String && colTypes[i] == java.sql.Types.VARCHAR) {
+                                result[i] = truncVarchar((String) raw[i], colPrecision[i]);
+                            } else {
+                                result[i] = raw[i];
+                            }
+                        }
+                        // 등록일자, 수정일자
+                        result[COL_COUNT - 2] = nowStr;
+                        result[COL_COUNT - 1] = nowStr;
+                        return result;
+                    }
+                };
+
+                bulkCopy.writeToServer(bulkData);
+            }
+            log.info("[ExceptionUpload] BulkCopy 완료: {}건", allRows.size());
+        }
     }
 
     // ═══════════════════════════════════════════════════════════════
@@ -870,6 +1041,24 @@ public class CommissionUploadService {
             String name = (String) r.get("NM_CODE");
             if (name != null && code != null) {
                 map.put(name.trim(), code.trim());
+            }
+        }
+        return map;
+    }
+
+    /** 사원마스터V 전체를 1회 조회하여 사원코드→[본부, 지점, 센터] 매핑 */
+    private Map<String, String[]> loadEmployeeOrgMap() {
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+                "SELECT 사원코드, ISNULL(본부,'') AS 본부, ISNULL(지점,'') AS 지점, ISNULL(센터,'') AS 센터 FROM 사원마스터V (NOLOCK)");
+        Map<String, String[]> map = new HashMap<>(rows.size());
+        for (Map<String, Object> r : rows) {
+            String code = (String) r.get("사원코드");
+            if (code != null) {
+                map.put(code.trim(), new String[]{
+                        ((String) r.get("본부")).trim(),
+                        ((String) r.get("지점")).trim(),
+                        ((String) r.get("센터")).trim()
+                });
             }
         }
         return map;
