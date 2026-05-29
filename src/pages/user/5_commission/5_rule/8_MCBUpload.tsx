@@ -30,7 +30,7 @@ function startProgressPolling(uploadId: string, label?: string) {
 }
 
 const columns = [
-  { key: 'applyMonth', label: '마감월', width: 60 },
+  { key: 'closing', label: '마감월', width: 60 },
   { key: 'collectionEmployeeCode', label: '수금사원코드', width: 90 },
   { key: 'insuranceCompanyCode', label: '보험사코드', width: 80 },
   { key: 'policyNumber', label: '증권번호', width: 110 },
@@ -40,12 +40,12 @@ const columns = [
   { key: 'convertedPremium', label: '환산보험료', width: 80, align: 'right' as const },
   { key: 'paymentInstallment', label: '지급회차', width: 60 },
   { key: 'paidCommission', label: '지급수수료', width: 85, align: 'right' as const },
-  { key: 'businessUnitHeadCode', label: '사업단장코드', width: 85 },
-  { key: 'businessUnitCommission', label: '사업단장수수료', width: 90, align: 'right' as const },
+  { key: 'businessUnitCodeCode', label: '사업단장코드', width: 85 },
+  { key: 'businessUnitCodeCommission', label: '사업단장수수료', width: 90, align: 'right' as const },
   { key: 'branchManagerCode', label: '지사장코드', width: 80 },
   { key: 'branchManagerCommission', label: '지사장수수료', width: 85, align: 'right' as const },
-  { key: 'subBranchCode', label: '지점장코드', width: 80 },
-  { key: 'subBranchCommission', label: '지점장수수료', width: 85, align: 'right' as const },
+  { key: 'subBranchCodeCode', label: '지점장코드', width: 80 },
+  { key: 'subBranchCodeCommission', label: '지점장수수료', width: 85, align: 'right' as const },
   { key: 'teamCode', label: '팀장코드', width: 70 },
   { key: 'teamCommission', label: '팀장수수료', width: 80, align: 'right' as const },
   { key: 'contractorName', label: '계약자명', width: 80 },
