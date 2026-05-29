@@ -562,11 +562,13 @@ public class CommissionUploadService {
             "VALUES (?,?,?,?,?,?, ?,?,?,?,?,?, ?,?,?,?,?, ?,?,?,?,?,?,?,GETDATE())";
 
     public Map<String, Object> uploadMaintenanceExcel(MultipartFile file, String applyMonth,
-                                                       String uploadType, String registrar) {
+                                                       String uploadType, String registrar,
+                                                       String uploadId) {
         Map<String, Object> result = new LinkedHashMap<>();
         List<String> errors = new ArrayList<>();
         int successCount = 0;
         int skipCount = 0;
+        String reg = (registrar != null && !registrar.isBlank()) ? registrar : "M432164";
         long t0 = System.currentTimeMillis();
 
         try (InputStream is = file.getInputStream();
@@ -576,13 +578,23 @@ public class CommissionUploadService {
             int lastRow = sheet.getLastRowNum();
             String month6 = applyMonth.length() > 6 ? applyMonth.substring(0, 6) : applyMonth;
 
-            log.info("[MaintenanceUpload] 시작: applyMonth={}, rows={}", month6, lastRow);
+            log.info("[MaintenanceUpload] 시작: applyMonth={}, uploadType={}, rows={}", month6, uploadType, lastRow);
+
+            if (uploadId != null) {
+                uploadProgressStore.start(uploadId, lastRow);
+            }
+
+            // 보험사명→코드 매핑 로드
+            Map<String, String> insurerNameToCode = loadInsurerNameToCodeMap();
 
             if ("신규".equals(uploadType)) {
                 jdbcTemplate.update("DELETE FROM TEST_수수료기유지지급액업로드 WHERE 마감월 = ?", month6);
+                log.info("[MaintenanceUpload] 기존 데이터 삭제 완료: month={}", month6);
             }
 
-            List<Object[]> batch = new ArrayList<>(BATCH_SIZE);
+            // ── Phase 1: 전체 파싱 ──
+            long parseStart = System.currentTimeMillis();
+            List<Object[]> allRows = new ArrayList<>(lastRow);
 
             for (int i = 1; i <= lastRow; i++) {
                 Row row = sheet.getRow(i);
@@ -592,10 +604,18 @@ public class CommissionUploadService {
                 if (empCode == null || empCode.isBlank()) { skipCount++; continue; }
 
                 try {
+                    // 보험사명→코드 변환
+                    String rawInsurer = getCellString(row, 2);
+                    String insurerCode = rawInsurer;
+                    if (rawInsurer != null && !rawInsurer.isBlank() && !rawInsurer.startsWith("ISR")) {
+                        String mapped = insurerNameToCode.get(rawInsurer.trim());
+                        if (mapped != null) insurerCode = mapped;
+                    }
+
                     Object[] params = new Object[] {
                         month6,                              // 마감월
                         s(empCode),                          // 수금사원코드
-                        s(getCellString(row, 2)),            // 보험사코드
+                        s(insurerCode),                      // 보험사코드
                         s(getCellString(row, 3)),            // 증권번호
                         s(getCellString(row, 4)),            // 계약일자
                         truncVarchar(getCellString(row, 5), 100), // 상품명 varchar(100)
@@ -611,34 +631,39 @@ public class CommissionUploadService {
                         toNum(getCellString(row, 19)),       // 지사장수수료
                         toNum(getCellString(row, 20)),       // 지점장수수료
                         toNum(getCellString(row, 21)),       // 팀장수수료
-                        s(getCellString(row, 22)),           // 계약자명
-                        s(getCellString(row, 23)),           // 상품종류
-                        s(getCellString(row, 25)),           // 계약상태 (엑셀 col25=상태)
+                        truncVarchar(getCellString(row, 22), 100), // 계약자명 varchar(100)
+                        truncVarchar(getCellString(row, 23), 100), // 상품종류 varchar(100)
+                        s(getCellString(row, 25)),           // 계약상태
                         s(getCellString(row, 24)),           // 구분
-                        s(getCellString(row, 26)),           // 비고
-                        s(registrar),                        // 등록자
+                        truncVarchar(getCellString(row, 26), 200), // 비고 varchar(200)
+                        reg,                                 // 등록자
                     };
-                    batch.add(params);
+                    allRows.add(params);
                     successCount++;
-
-                    if (batch.size() >= BATCH_SIZE) {
-                        executeBatch(INSERT_MAINTENANCE_SQL, batch);
-                        log.info("[MaintenanceUpload] {}건 완료", successCount);
-                        batch.clear();
-                    }
                 } catch (Exception e) {
                     skipCount++;
                     if (errors.size() < 100) errors.add("행 " + (i + 1) + ": " + e.getMessage());
                 }
+
+                if (uploadId != null && i % 1000 == 0) {
+                    uploadProgressStore.update(uploadId, i);
+                }
             }
-            if (!batch.isEmpty()) {
-                executeBatch(INSERT_MAINTENANCE_SQL, batch);
-            }
+            long parseElapsed = System.currentTimeMillis() - parseStart;
+            log.info("[MaintenanceUpload] 파싱 완료: {}건, {}ms", allRows.size(), parseElapsed);
+
+            // ── Phase 2: BulkCopy ──
+            long insertStart = System.currentTimeMillis();
+            bulkInsertMaintenance(allRows);
+            long insertElapsed = System.currentTimeMillis() - insertStart;
+            log.info("[MaintenanceUpload] BulkCopy INSERT 완료: {}건, {}ms", allRows.size(), insertElapsed);
 
             long elapsed = System.currentTimeMillis() - t0;
-            log.info("[MaintenanceUpload] 완료: 성공={}, 스킵={}, {}ms", successCount, skipCount, elapsed);
+            log.info("[MaintenanceUpload] 총 완료: 성공={}, 스킵={}, 파싱={}ms, INSERT={}ms, 총={}ms",
+                    successCount, skipCount, parseElapsed, insertElapsed, elapsed);
             result.put("result", true);
-            result.put("message", String.format("업로드 완료: 성공 %d건, 스킵 %d건 (%dms)", successCount, skipCount, elapsed));
+            result.put("message", String.format("업로드 완료: 성공 %d건, 스킵 %d건 (파싱 %dms + INSERT %dms = 총 %dms)",
+                    successCount, skipCount, parseElapsed, insertElapsed, elapsed));
             result.put("successCount", successCount);
             result.put("skipCount", skipCount);
             result.put("errors", errors);
@@ -650,8 +675,188 @@ public class CommissionUploadService {
             result.put("successCount", successCount);
             result.put("skipCount", skipCount);
             result.put("errors", errors);
+        } finally {
+            if (uploadId != null) {
+                uploadProgressStore.remove(uploadId);
+            }
         }
         return result;
+    }
+
+    private void bulkInsertMaintenance(List<Object[]> allRows) throws Exception {
+        String[] colNames = {
+                "마감월", "수금사원코드", "보험사코드", "증권번호", "계약일자", "상품명",
+                "보험료", "환산보험료", "지급회차", "지급수수료",
+                "사업단장코드", "지사장코드", "지점장코드", "팀장코드",
+                "사업단장수수료", "지사장수수료", "지점장수수료", "팀장수수료",
+                "계약자명", "상품종류", "계약상태", "구분", "비고", "등록자"
+        };
+        int[] colTypes = {
+                java.sql.Types.VARCHAR,   // 마감월
+                java.sql.Types.VARCHAR,   // 수금사원코드
+                java.sql.Types.VARCHAR,   // 보험사코드
+                java.sql.Types.VARCHAR,   // 증권번호
+                java.sql.Types.VARCHAR,   // 계약일자
+                java.sql.Types.VARCHAR,   // 상품명
+                java.sql.Types.INTEGER,   // 보험료
+                java.sql.Types.INTEGER,   // 환산보험료
+                java.sql.Types.INTEGER,   // 지급회차
+                java.sql.Types.DECIMAL,   // 지급수수료 numeric(13,0)
+                java.sql.Types.VARCHAR,   // 사업단장코드
+                java.sql.Types.VARCHAR,   // 지사장코드
+                java.sql.Types.VARCHAR,   // 지점장코드
+                java.sql.Types.VARCHAR,   // 팀장코드
+                java.sql.Types.DECIMAL,   // 사업단장수수료 numeric(13,0)
+                java.sql.Types.DECIMAL,   // 지사장수수료 numeric(13,0)
+                java.sql.Types.DECIMAL,   // 지점장수수료 numeric(13,0)
+                java.sql.Types.DECIMAL,   // 팀장수수료 numeric(13,0)
+                java.sql.Types.VARCHAR,   // 계약자명
+                java.sql.Types.VARCHAR,   // 상품종류
+                java.sql.Types.VARCHAR,   // 계약상태
+                java.sql.Types.VARCHAR,   // 구분
+                java.sql.Types.VARCHAR,   // 비고
+                java.sql.Types.VARCHAR,   // 등록자
+        };
+        int[] colPrecision = {
+                6, 15, 50, 50, 10, 100,
+                10, 10, 10, 18,
+                15, 15, 15, 15,
+                18, 18, 18, 18,
+                100, 100, 50, 20, 200, 15
+        };
+        final int COL_COUNT = colNames.length;
+
+        try (Connection conn = dataSource.getConnection()) {
+            com.microsoft.sqlserver.jdbc.SQLServerConnection sqlConn =
+                    conn.unwrap(com.microsoft.sqlserver.jdbc.SQLServerConnection.class);
+
+            SQLServerBulkCopyOptions options = new SQLServerBulkCopyOptions();
+            options.setBatchSize(BATCH_SIZE);
+
+            try (SQLServerBulkCopy bulkCopy = new SQLServerBulkCopy(sqlConn)) {
+                bulkCopy.setDestinationTableName("TEST_수수료기유지지급액업로드");
+                bulkCopy.setBulkCopyOptions(options);
+
+                for (int i = 0; i < colNames.length; i++) {
+                    bulkCopy.addColumnMapping(i + 1, colNames[i]);
+                }
+
+                ISQLServerBulkData bulkData = new ISQLServerBulkData() {
+                    private int currentRow = -1;
+
+                    @Override public Set<Integer> getColumnOrdinals() {
+                        Set<Integer> o = new LinkedHashSet<>();
+                        for (int i = 1; i <= COL_COUNT; i++) o.add(i);
+                        return o;
+                    }
+                    @Override public String getColumnName(int c) { return colNames[c - 1]; }
+                    @Override public int getColumnType(int c) { return colTypes[c - 1]; }
+                    @Override public int getPrecision(int c) { return colPrecision[c - 1]; }
+                    @Override public int getScale(int c) { return 0; }
+                    @Override public boolean next() { currentRow++; return currentRow < allRows.size(); }
+
+                    @Override
+                    public Object[] getRowData() {
+                        Object[] raw = allRows.get(currentRow);
+                        Object[] result = new Object[COL_COUNT];
+                        for (int i = 0; i < COL_COUNT; i++) {
+                            if (raw[i] == null) {
+                                result[i] = null;
+                            } else if (raw[i] instanceof BigDecimal) {
+                                result[i] = raw[i];
+                            } else if (raw[i] instanceof Integer) {
+                                result[i] = raw[i];
+                            } else if (raw[i] instanceof String && colTypes[i] == java.sql.Types.VARCHAR) {
+                                result[i] = truncVarchar((String) raw[i], colPrecision[i]);
+                            } else {
+                                result[i] = raw[i];
+                            }
+                        }
+                        return result;
+                    }
+                };
+
+                bulkCopy.writeToServer(bulkData);
+            }
+
+            // 시스템일자 일괄 UPDATE
+            try (var stmt = conn.createStatement()) {
+                stmt.executeUpdate(
+                        "UPDATE TEST_수수료기유지지급액업로드 SET 시스템일자 = GETDATE() WHERE 시스템일자 IS NULL");
+            }
+            log.info("[MaintenanceUpload] BulkCopy + 시스템일자 UPDATE 완료: {}건", allRows.size());
+        }
+    }
+
+    public Map<String, Object> searchMaintenanceTest(String applyMonth, String employeeCode,
+                                                       String insuranceCompanyCode) {
+        Map<String, Object> response = new LinkedHashMap<>();
+        try {
+            StringBuilder sql = new StringBuilder("SELECT TOP 5000 * FROM TEST_수수료기유지지급액업로드 WHERE 1=1");
+            List<Object> params = new ArrayList<>();
+            if (applyMonth != null && !applyMonth.isBlank()) { sql.append(" AND 마감월 = ?"); params.add(applyMonth); }
+            if (employeeCode != null && !employeeCode.isBlank()) { sql.append(" AND 수금사원코드 = ?"); params.add(employeeCode); }
+            if (insuranceCompanyCode != null && !insuranceCompanyCode.isBlank()) { sql.append(" AND 보험사코드 = ?"); params.add(insuranceCompanyCode); }
+            sql.append(" ORDER BY SEQ");
+
+            List<Map<String, Object>> rows = jdbcTemplate.queryForList(sql.toString(), params.toArray());
+            List<Map<String, Object>> resultList = new ArrayList<>();
+            for (Map<String, Object> r : rows) {
+                Map<String, Object> row = new LinkedHashMap<>();
+                row.put("seq", r.get("SEQ"));
+                row.put("applyMonth", r.get("마감월"));
+                row.put("collectionEmployeeCode", r.get("수금사원코드"));
+                row.put("insuranceCompanyCode", r.get("보험사코드"));
+                row.put("policyNumber", r.get("증권번호"));
+                row.put("contractDate", r.get("계약일자"));
+                row.put("productName", r.get("상품명"));
+                row.put("premium", r.get("보험료"));
+                row.put("convertedPremium", r.get("환산보험료"));
+                row.put("paymentInstallment", r.get("지급회차"));
+                row.put("paidCommission", r.get("지급수수료"));
+                row.put("businessUnitHeadCode", r.get("사업단장코드"));
+                row.put("branchManagerCode", r.get("지사장코드"));
+                row.put("subBranchCode", r.get("지점장코드"));
+                row.put("teamCode", r.get("팀장코드"));
+                row.put("businessUnitCommission", r.get("사업단장수수료"));
+                row.put("branchManagerCommission", r.get("지사장수수료"));
+                row.put("subBranchCommission", r.get("지점장수수료"));
+                row.put("teamCommission", r.get("팀장수수료"));
+                row.put("contractorName", r.get("계약자명"));
+                row.put("productCategory", r.get("상품종류"));
+                row.put("contractStatus", r.get("계약상태"));
+                row.put("category", r.get("구분"));
+                row.put("remarks", r.get("비고"));
+                row.put("registrar", r.get("등록자"));
+                row.put("systemDate", r.get("시스템일자"));
+                resultList.add(row);
+            }
+            response.put("result", true);
+            response.put("content", resultList);
+            response.put("totalElements", resultList.size());
+        } catch (Exception e) {
+            response.put("result", false);
+            response.put("message", e.getMessage());
+            response.put("content", List.of());
+            response.put("totalElements", 0);
+        }
+        return response;
+    }
+
+    public Map<String, Object> bulkDeleteMaintenance() {
+        Map<String, Object> response = new LinkedHashMap<>();
+        try {
+            int count = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM TEST_수수료기유지지급액업로드", Integer.class);
+            jdbcTemplate.execute("TRUNCATE TABLE TEST_수수료기유지지급액업로드");
+            log.info("[MaintenanceUpload] 전체 삭제 완료: {}건", count);
+            response.put("result", true);
+            response.put("message", String.format("삭제 완료: %d건", count));
+        } catch (Exception e) {
+            log.error("[MaintenanceUpload] 전체 삭제 실패", e);
+            response.put("result", false);
+            response.put("message", "삭제 실패: " + e.getMessage());
+        }
+        return response;
     }
 
     // ═══════════════════════════════════════════════════════════════

@@ -664,6 +664,34 @@ public class CommissionController {
     }
 
 
+    // ── 기유지지급액 업로드 (MCB) ──
+
+    // MCB 기유지지급액 엑셀 업로드 → TEST_수수료기유지지급액업로드
+    @PostMapping("/regulation/maintenance-upload/upload")
+    public Map<String, Object> uploadMaintenanceExcel(
+            @RequestPart("file") MultipartFile file,
+            @RequestParam String applyMonth,
+            @RequestParam(defaultValue = "신규") String uploadType,
+            @RequestParam(required = false) String registrar,
+            @RequestParam(required = false) String uploadId) {
+        return commissionUploadService.uploadMaintenanceExcel(file, applyMonth, uploadType, registrar, uploadId);
+    }
+
+    // TEST_수수료기유지지급액업로드 조회 (테스트용)
+    @GetMapping("/regulation/maintenance-upload/test")
+    public Map<String, Object> getMaintenanceUploadTest(
+            @RequestParam(required = false) String applyMonth,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String insuranceCompanyCode) {
+        return commissionUploadService.searchMaintenanceTest(applyMonth, employeeCode, insuranceCompanyCode);
+    }
+
+    // TEST_수수료기유지지급액업로드 전체 삭제
+    @DeleteMapping("/regulation/maintenance-upload/bulk-delete")
+    public Map<String, Object> bulkDeleteMaintenance() {
+        return commissionUploadService.bulkDeleteMaintenance();
+    }
+
     // ── 수수료집계 (P_지급수수료계산_통합 SP) ──
 
     // 수수료집계 실행 → SP 호출 후 TEST 테이블에 복사
