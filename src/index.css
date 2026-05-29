@@ -5186,6 +5186,62 @@ input.has-value {
 }
 .pd-sched-list { scrollbar-width: none; }
 .pd-sched-list::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+/* 대시보드 안에서 PlannerSchedule 의 fcs-today-list 를 재사용할 때 — 카드 남은 공간 채우고 스크롤 */
+.pd-sched-today-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.pd-sched-today-list::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+/* 오늘의 일정 — 빈 상태 */
+.pd-sched-empty {
+  flex: 1;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  padding: 32px 20px;
+}
+.pd-sched-empty-icon {
+  font-size: 48px !important;
+  color: var(--accent);
+  opacity: 0.85;
+  margin-bottom: 4px;
+}
+.pd-sched-empty-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.pd-sched-empty-desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.pd-sched-empty-cta {
+  margin-top: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: opacity 0.15s;
+}
+.pd-sched-empty-cta:hover { opacity: 0.9; }
 .pd-sched-item {
   display: flex;
   align-items: flex-start;
@@ -13626,6 +13682,15 @@ input.has-value {
   gap: 14px;
   margin-top: 6px;
 }
+/* MyClassroom 전용 — 탭 좌우 padding 넓힘 + 필터row 와 탭 사이 간격 축소 */
+.fcm-main .fcdd-tab {
+  padding-left: 16px;
+  padding-right: 16px;
+}
+.fcm-main .fcc-filter-row {
+  margin-top: 8px;
+  margin-bottom: 12px;
+}
 
 .fcm-toprow {
   display: flex;
@@ -19046,6 +19111,7 @@ input.has-value {
   color: #ffffff;
   line-height: 33.6px;
 }
+.fced-current-amount--owned { color: var(--accent); }
 .fced-current-unit {
   font-size: 20px;
   font-weight: 400;

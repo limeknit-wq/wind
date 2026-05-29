@@ -8,16 +8,32 @@
 
 ## 0. 현재 상태 (반드시 인지)
 
-FC 영역은 **프로토타입/UI 스켈레톤** 단계입니다. 다음과 같은 한계가 있습니다:
+FC 영역은 **프로토타입 → 실 API 연동 진행 중** 단계입니다. 도메인별 연동 현황:
 
-- **API 미연동**: 대부분 페이지가 mock 데이터(`const CUSTOMERS = [...]` 등) 하드코딩 상태. 예외 (실제 백엔드 연동됨):
-  - `PlannerNotice` / `PlannerNoticeDetail` / `PlannerNoticeWrite` — 공지사항 (`src/api/100_planner.ts`의 `plannerApi.notice.*`, 백엔드 `/api/v1/fc/notices`)
-  - `PlannerInquiry` / `PlannerInquiryDetail` — 1:1 문의 (`plannerApi.inquiry.*`, 백엔드 `/api/v1/fc/inquiries`)
-  - `src/components/fc/insurance_report/` — `api/codef.ts`를 통해 외부 API 연동 (해당 영역만의 별도 가이드 있음)
-  - **multipart 업로드/S3 다운로드 함정 주의**: `client.ts` 요청 인터셉터가 `FormData`일 때 `Content-Type` 헤더를 자동 제거하므로 직접 주입하지 말 것 (boundary 깨져서 415 발생). S3 첨부 다운로드는 presigned URL을 `fetch` → `Blob URL`로 받아 `<a download>` 클릭하는 패턴 사용(브라우저 cross-origin 다운로드 경고 회피).
-- **중복 인라인 SVG**: 페이지마다 `function XxxIcon()` SVG가 분산 정의돼 공용 `icons.tsx` 미활용 다수.
-- **색상 하드코딩**: `#064e3b`, `#1e3a8a` 등 직접 색상값 사용 다수 (CSS 변수 미사용 → 다크모드 깨짐 위험).
-- **거대 페이지**: 500줄 초과 페이지 다수(`PlannerCustomers`, `PlannerDbStore`, `PlannerSchedule` 등). 모달·탭·패널이 단일 파일에 뭉쳐 있음.
+**실 API 연동 완료** (`plannerApi.*`, 백엔드 `module-100-fc`):
+- 공지사항 — `PlannerNotice*` / `plannerApi.notice`
+- 1:1 문의 — `PlannerInquiry*` / `plannerApi.inquiry`
+- 고객 관리 — `PlannerCustomers` / `PlannerCustomerDetail` / `plannerApi.customer` (접촉이력·즐겨찾기·엑셀·AI 추천·음성 분석 포함)
+- 일정 관리 — `PlannerSchedule` / `plannerApi.schedule`
+- DB 스토어 (공용 풀 연동) — `PlannerDbStore` / `PlannerCart` / `plannerApi.dbstore` + `plannerApi.cart`
+- 결제·포인트 (토스 위젯 v2) — `PlannerPointCharge` / `PlannerPayment*` / `plannerApi.payment` + `plannerApi.points`
+- **교육/특강** — `PlannerEducation` / `PlannerEduDetail` / `PlannerEduPlayer` / `PlannerEducationMyClassroom` / `plannerApi.education`
+  - 카탈로그/상세/결제 + Mux Player + 진도 monotonic 누적(maxReached) + 시간 가중 진도율 + 이어보기(lastPositionSeconds) + 90% 자동 완료
+  - Player tick PATCH 10초 간격 + 강 전환/페이지 hide flush
+  - 자세한 정책: 메모리 `reference_fc_education_domain.md`
+- 뉴스 — `plannerApi.news` (root-common proxy)
+- 외부 API: `src/components/fc/insurance_report/` (Codef NHIS 등) — 해당 영역 별도 가이드
+- 대시보드 — `PlannerDashboard` **부분 연동**: 오늘의 일정 카드만 API 연동(`schedule.getByDate()`), 그 외 카드(최근 상담/공지/추천 교육 등)는 mock — 점진 연결 중
+
+**남은 mock 페이지** (백엔드 자체 미구현 / 우선순위 낮음):
+- 대시보드의 hero stat 카드(이번 달 목표/예상 정산금/날씨/운세), 영업궁합, 추천 보험 상품
+- 일부 기획/CMS 화면
+
+**공통 함정 — 새 페이지 작성 시 반드시 확인**:
+- **multipart 업로드/S3 다운로드**: `client.ts` 요청 인터셉터가 `FormData`일 때 `Content-Type` 헤더를 자동 제거하므로 직접 주입 X (boundary 깨져 415). S3 첨부 다운로드는 presigned URL을 `fetch` → `Blob URL`로 받아 `<a download>` 클릭 (브라우저 cross-origin 다운로드 경고 회피).
+- **중복 인라인 SVG**: 페이지 안에 `function XxxIcon()` SVG 정의 금지 — `src/components/shared/icons.tsx` 에 추가 후 import.
+- **색상 하드코딩**: `#064e3b` 같은 raw 색상값 금지 — `var(--accent)`, `var(--text-primary)` 등 CSS 변수만 사용 (다크/라이트 모드 자동 전환).
+- **거대 페이지**: 단일 파일 500줄 초과 시 모달·패널·카드를 `src/components/fc/` 로 추출 권장. 기존에 큰 페이지는 그대로 유지하되 신규는 분리 원칙.
 
 따라서 **이 가이드는 "현재 코드를 그대로 모방하라"가 아니라, "이 방향으로 점진 표준화한다"는 목표**입니다. 새 코드를 작성할 때는 가능하면 이 가이드의 권장을 따르고, 기존 코드 수정 시에는 기회가 있을 때 같이 정리하세요.
 

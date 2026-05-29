@@ -5,7 +5,7 @@ import { PlannerPageHeader } from '../../components/fc';
 import { plannerApi } from '../../api/100_planner';
 import type { PlannerEducationMyPurchase } from '../../types';
 
-type MyTab = '수강 중인 강의' | '완강한 강의' | '찜한 강의' | '강의 노트' | '문의 내역';
+type MyTab = '수강 중인 강의' | '완강한 강의';
 
 type MyCourseStatus = 'in_progress' | 'completed' | 'locked_reward';
 
@@ -23,7 +23,7 @@ interface MyCourse {
   status: MyCourseStatus;
 }
 
-const TABS: MyTab[] = ['수강 중인 강의', '완강한 강의', '찜한 강의', '강의 노트', '문의 내역'];
+const TABS: MyTab[] = ['수강 중인 강의', '완강한 강의'];
 
 const MY_COURSES: MyCourse[] = [
   {
@@ -100,8 +100,7 @@ export default function PlannerEducationMyClassroom() {
   // 탭별 필터
   const tabFiltered = useMemo(() => {
     if (tab === '완강한 강의') return purchases.filter((p) => Number(p.progressPercent) >= 100);
-    if (tab === '수강 중인 강의') return purchases.filter((p) => Number(p.progressPercent) < 100);
-    return [];  // 찜한·노트·문의는 미구현
+    return purchases.filter((p) => Number(p.progressPercent) < 100);
   }, [purchases, tab]);
 
   const filtered = useMemo(() => {
@@ -162,34 +161,41 @@ export default function PlannerEducationMyClassroom() {
         </div>
 
         <div className="fcm-main">
-          <div className="fcm-toprow">
-            <div className="fcm-tabrow">
-              {TABS.map((t) => {
-                const active = t === tab;
-                return (
-                  <button key={t} className={`fcm-tab${active ? ' fcm-tab--active' : ''}`} onClick={() => setTab(t)}>
-                    <span className="fcm-tab-label">{t}</span>
-                    {t === '수강 중인 강의' && inProgressCount > 0 && <span className="fcm-tab-badge">{inProgressCount}</span>}
-                  </button>
-                );
-              })}
-            </div>
+          {/* 탭 (고객관리 패턴 — 디바이더는 border-bottom 으로 자동) */}
+          <div className="fcdd-tabs">
+            {TABS.map((t) => {
+              const active = t === tab;
+              const count = t === '수강 중인 강의' ? inProgressCount : completedCount;
+              return (
+                <button
+                  key={t}
+                  type="button"
+                  className={`fcdd-tab${active ? ' active' : ''}`}
+                  onClick={() => setTab(t)}
+                >
+                  {t}
+                  {count > 0 && <span className="fcdd-tab-badge">{count}</span>}
+                </button>
+              );
+            })}
+          </div>
 
-            <div className="fcm-toolbar">
-              <button className="fcm-sort">
-                {sortLabel}
-                <ChevronDownIcon size={14} />
-              </button>
-              <div className="fcm-search">
-                <SearchIcon size={16} />
-                <input
-                  className="fcm-search-input"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="강의명, 강사명 검색"
-                />
-              </div>
+          {/* 필터/정렬 (고객관리 패턴) */}
+          <div className="fcc-filter-row">
+            <div className="fcc-filter-search-wrap">
+              <span className="fcc-filter-search-icon"><SearchIcon /></span>
+              <input
+                type="text"
+                className="fcc-filter-search-input"
+                placeholder="강의명, 강사명 검색"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
             </div>
+            <button type="button" className="fcm-sort">
+              {sortLabel}
+              <ChevronDownIcon size={14} />
+            </button>
           </div>
 
           <div className="fcm-grid">
@@ -199,19 +205,15 @@ export default function PlannerEducationMyClassroom() {
               </div>
             )}
             {!loading && filtered.length === 0 && (() => {
-              const isComing = tab !== '수강 중인 강의' && tab !== '완강한 강의';
-              const icon = isComing ? 'construction' : 'school';
-              const title = tab === '수강 중인 강의' ? '아직 수강 중인 강의가 없어요'
-                : tab === '완강한 강의' ? '완강한 강의가 아직 없어요'
-                : '준비 중인 메뉴예요';
+              const title = tab === '수강 중인 강의'
+                ? '아직 수강 중인 강의가 없어요'
+                : '완강한 강의가 아직 없어요';
               const desc = tab === '수강 중인 강의'
                 ? '전체 강의에서 마음에 드는 강의를 골라보세요.'
-                : tab === '완강한 강의'
-                ? '강의를 끝까지 들으면 여기에 표시됩니다.'
-                : '곧 이용하실 수 있도록 준비하고 있어요.';
+                : '강의를 끝까지 들으면 여기에 표시됩니다.';
               return (
                 <div className="fcm-empty">
-                  <span className="material-symbols-rounded fcm-empty-icon" aria-hidden="true">{icon}</span>
+                  <span className="material-symbols-rounded fcm-empty-icon" aria-hidden="true">school</span>
                   <p className="fcm-empty-title">{title}</p>
                   <p className="fcm-empty-desc">{desc}</p>
                 </div>
@@ -263,7 +265,9 @@ export default function PlannerEducationMyClassroom() {
                   <button type="button" className="fcm-cta fcm-cta--primary fcm-cta--full"
                     onClick={() => navigate(`/planner/education/${p.educationProductId}/play?purchaseId=${p.id}`)}>
                     <span className="material-symbols-rounded" style={{ fontSize: 18 }}>play_circle</span>
-                    {p.lastStudiedAt ? '이어서 학습하기' : '학습 시작하기'}
+                    {Number(p.progressPercent) >= 100
+                      ? '다시 학습하기'
+                      : p.lastStudiedAt ? '이어서 학습하기' : '학습 시작하기'}
                   </button>
                 </div>
               </div>

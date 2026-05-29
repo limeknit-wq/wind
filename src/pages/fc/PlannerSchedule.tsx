@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { plannerApi } from '../../api/100_planner';
 import type { PlannerScheduleItem, PlannerScheduleType } from '../../types';
 import {
@@ -101,6 +101,7 @@ function buildGrid(year: number, month: number): GridCell[] {
 /* ─── Page component ─── */
 export default function PlannerSchedule() {
   const navigate = useNavigate();
+  const location = useLocation();
   const now = new Date();
   const [viewMode, setViewMode] = useState<ViewMode>('monthly');
   const [currentMonth, setCurrentMonth] = useState({ year: now.getFullYear(), month: now.getMonth() + 1 });
@@ -109,6 +110,19 @@ export default function PlannerSchedule() {
   const [showModal, setShowModal] = useState(false);
   const [modalMode, setModalMode] = useState<'create' | 'edit'>('create');
   const [editingScheduleId, setEditingScheduleId] = useState<number | null>(null);
+
+  // 다른 화면에서 navigate('/planner/schedule', { state: { openCreate: true } }) 로 진입 시 일정 추가 모달 자동 오픈
+  useEffect(() => {
+    const st = location.state as { openCreate?: boolean } | null;
+    if (st?.openCreate) {
+      setModalMode('create');
+      setEditingScheduleId(null);
+      setShowModal(true);
+      // 뒤로가기/새로고침 시 재오픈 방지 — state 클리어
+      navigate(location.pathname, { replace: true, state: null });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   type EventType = 'personal' | 'meeting' | 'education' | 'internal' | 'other';
   const [eventType, setEventType] = useState<EventType>('personal');
   const [scheduleTitle, setScheduleTitle] = useState('');

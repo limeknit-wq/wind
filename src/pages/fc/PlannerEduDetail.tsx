@@ -91,6 +91,9 @@ export default function PlannerEduDetail() {
 
   const [detail, setDetail] = useState<PlannerEducationProductDetail | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  /** 이미 구매한 강의면 purchaseId. 아니면 null. (구매 여부 판단 + Player 이동용) */
+  const [ownedPurchaseId, setOwnedPurchaseId] = useState<number | null>(null);
+  const isOwned = ownedPurchaseId !== null;
 
   // 강의 상세 로드
   useEffect(() => {
@@ -102,6 +105,17 @@ export default function PlannerEduDetail() {
     plannerApi.education.get(productId)
       .then((res) => setDetail(res.data))
       .catch((e) => setLoadError(e instanceof Error ? e.message : '강의 정보를 불러오지 못했습니다.'));
+  }, [productId]);
+
+  // 내 구매 목록에서 본 강의 라이센스 조회
+  useEffect(() => {
+    if (!productId) return;
+    plannerApi.education.myPurchases()
+      .then((res) => {
+        const owned = res.data.find((p) => p.educationProductId === productId);
+        setOwnedPurchaseId(owned ? owned.id : null);
+      })
+      .catch(() => setOwnedPurchaseId(null));
   }, [productId]);
 
   const features = useMemo(() => parseBulletLines(detail?.features), [detail?.features]);
@@ -196,9 +210,9 @@ export default function PlannerEduDetail() {
     if (pointsToUse > maxUsablePoints) setPointsToUse(maxUsablePoints);
   }, [maxUsablePoints, pointsToUse]);
 
-  // 토스 위젯 마운트 (user + detail 로딩 후 1회)
+  // 토스 위젯 마운트 (user + detail 로딩 후 1회). 이미 구매한 강의는 마운트 안 함.
   useEffect(() => {
-    if (!user || !detail || total <= 0) return;
+    if (!user || !detail || total <= 0 || isOwned) return;
     let cancelled = false;
     (async () => {
       try {
@@ -218,7 +232,7 @@ export default function PlannerEduDetail() {
     })();
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.noEmp, detail?.id]);
+  }, [user?.noEmp, detail?.id, isOwned]);
 
   useEffect(() => {
     if (!widgetReady || !widgetsRef.current) return;
@@ -583,18 +597,26 @@ export default function PlannerEduDetail() {
         <div className="fced-sidebar">
           {/* Price card */}
           <div className="fced-price-card">
-            <div className="fced-price-row">
-              {showOriginal && detail.originalPrice != null && (
-                <div className="fced-price-original">
-                  <span className="fced-discount">{discountPercent}%</span>
-                  <span className="fced-original-price">{formatPrice(detail.originalPrice)} 원</span>
+            {isOwned ? (
+              <div className="fced-price-row">
+                <div className="fced-price-current">
+                  <span className="fced-current-amount fced-current-amount--owned">학습중</span>
                 </div>
-              )}
-              <div className="fced-price-current">
-                <span className="fced-current-amount">{unitPrice === 0 ? '무료' : formatPrice(unitPrice)}</span>
-                {unitPrice !== 0 && <span className="fced-current-unit">원</span>}
               </div>
-            </div>
+            ) : (
+              <div className="fced-price-row">
+                {showOriginal && detail.originalPrice != null && (
+                  <div className="fced-price-original">
+                    <span className="fced-discount">{discountPercent}%</span>
+                    <span className="fced-original-price">{formatPrice(detail.originalPrice)} 원</span>
+                  </div>
+                )}
+                <div className="fced-price-current">
+                  <span className="fced-current-amount">{unitPrice === 0 ? '무료' : formatPrice(unitPrice)}</span>
+                  {unitPrice !== 0 && <span className="fced-current-unit">원</span>}
+                </div>
+              </div>
+            )}
 
             <div className="fced-divider" />
 
@@ -607,54 +629,58 @@ export default function PlannerEduDetail() {
               ))}
             </div>
 
-            <div className="fced-divider" />
+            {!isOwned && (
+              <>
+                <div className="fced-divider" />
 
-            {/* 포인트 사용 — DB 상세 패턴 */}
-            <div className="fcdd-field">
-              <label className="fcdd-field-label">
-                포인트 사용
-                <span className="fcdd-point-balance">(보유 {formatPrice(pointBalance)}P)</span>
-              </label>
-              <div className="fcdd-point-input-row">
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  className="fcdd-point-input"
-                  placeholder="0"
-                  value={pointsToUse ? pointsToUse.toLocaleString() : ''}
-                  onChange={(e) => {
-                    const v = parseInt(e.target.value.replace(/[^0-9]/g, ''), 10);
-                    const next = Number.isFinite(v) ? v : 0;
-                    setPointsToUse(Math.min(next, maxUsablePoints));
-                  }}
-                  disabled={maxUsablePoints === 0}
-                />
-                <span className="fcdd-point-unit">P</span>
-                <button
-                  type="button"
-                  className="fcdd-point-max-btn"
-                  onClick={() => setPointsToUse(maxUsablePoints)}
-                  disabled={maxUsablePoints === 0}
-                >
-                  전액 사용
-                </button>
-              </div>
-            </div>
+                {/* 포인트 사용 — DB 상세 패턴 */}
+                <div className="fcdd-field">
+                  <label className="fcdd-field-label">
+                    포인트 사용
+                    <span className="fcdd-point-balance">(보유 {formatPrice(pointBalance)}P)</span>
+                  </label>
+                  <div className="fcdd-point-input-row">
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      className="fcdd-point-input"
+                      placeholder="0"
+                      value={pointsToUse ? pointsToUse.toLocaleString() : ''}
+                      onChange={(e) => {
+                        const v = parseInt(e.target.value.replace(/[^0-9]/g, ''), 10);
+                        const next = Number.isFinite(v) ? v : 0;
+                        setPointsToUse(Math.min(next, maxUsablePoints));
+                      }}
+                      disabled={maxUsablePoints === 0}
+                    />
+                    <span className="fcdd-point-unit">P</span>
+                    <button
+                      type="button"
+                      className="fcdd-point-max-btn"
+                      onClick={() => setPointsToUse(maxUsablePoints)}
+                      disabled={maxUsablePoints === 0}
+                    >
+                      전액 사용
+                    </button>
+                  </div>
+                </div>
 
-            <div className="fcdd-total-row fcdd-total-row--final">
-              <span className="fcdd-total-label">최종 결제 금액</span>
-              <span className="fcdd-total-val">{formatPrice(paymentAmount)} 원</span>
-            </div>
-            {tossTooSmall && (
-              <div className="fcdd-min-note" style={{ color: 'var(--text-danger, #e57373)' }}>
-                * 토스 결제 최소 금액은 100원입니다. 포인트 사용 금액을 줄여주세요.
-              </div>
+                <div className="fcdd-total-row fcdd-total-row--final">
+                  <span className="fcdd-total-label">최종 결제 금액</span>
+                  <span className="fcdd-total-val">{formatPrice(paymentAmount)} 원</span>
+                </div>
+                {tossTooSmall && (
+                  <div className="fcdd-min-note" style={{ color: 'var(--text-danger, #e57373)' }}>
+                    * 토스 결제 최소 금액은 100원입니다. 포인트 사용 금액을 줄여주세요.
+                  </div>
+                )}
+              </>
             )}
 
           </div>
 
-          {/* 결제 방법 — Toss 위젯 mount */}
-          {total > 0 && (
+          {/* 결제 방법 — Toss 위젯 mount. 구매한 강의는 안 뜸. */}
+          {!isOwned && total > 0 && (
             <div className="fcpc-payment-card">
               <h3 className="fcpc-payment-title">결제 방법</h3>
               <div id="fced-payment-method" />
@@ -662,40 +688,51 @@ export default function PlannerEduDetail() {
             </div>
           )}
 
-          {payError && (
+          {!isOwned && payError && (
             <p style={{ color: 'var(--text-danger, #e57373)', fontSize: 13, marginTop: -8 }}>
               {payError}
             </p>
           )}
 
-          <button
-            className="fcdd-buy-btn"
-            onClick={handlePay}
-            disabled={submitting || (paymentAmount > 0 && paymentAmount < 100) || (paymentAmount > 0 && !widgetReady)}
-          >
-            {submitting ? '결제 진행 중...' : (paymentAmount === 0 && pointsToUse > 0) ? '포인트로 결제하기' : '결제하기'}
-          </button>
-          <button
-            className="fcdd-cart-btn"
-            onClick={async () => {
-              if (!productId) { alert('강의 ID 가 없습니다.'); return; }
-              try {
-                await plannerApi.cart.add({
-                  productType: 'EDU_PURCHASE',
-                  productKey: String(productId),
-                  quantity: 1,
-                  regionGroup: 'ALL',
-                });
-                if (window.confirm('장바구니에 담았습니다. 장바구니로 이동할까요?')) {
-                  navigate('/planner/cart');
+          {isOwned ? (
+            <button
+              className="fcdd-buy-btn"
+              onClick={() => navigate(`/planner/education/${productId}/play?purchaseId=${ownedPurchaseId}`)}
+            >
+              학습하러 가기
+            </button>
+          ) : (
+            <button
+              className="fcdd-buy-btn"
+              onClick={handlePay}
+              disabled={submitting || (paymentAmount > 0 && paymentAmount < 100) || (paymentAmount > 0 && !widgetReady)}
+            >
+              {submitting ? '결제 진행 중...' : (paymentAmount === 0 && pointsToUse > 0) ? '포인트로 결제하기' : '결제하기'}
+            </button>
+          )}
+          {!isOwned && (
+            <button
+              className="fcdd-cart-btn"
+              onClick={async () => {
+                if (!productId) { alert('강의 ID 가 없습니다.'); return; }
+                try {
+                  await plannerApi.cart.add({
+                    productType: 'EDU_PURCHASE',
+                    productKey: String(productId),
+                    quantity: 1,
+                    regionGroup: 'ALL',
+                  });
+                  if (window.confirm('장바구니에 담았습니다. 장바구니로 이동할까요?')) {
+                    navigate('/planner/cart');
+                  }
+                } catch (e) {
+                  alert(e instanceof Error ? e.message : '장바구니 담기 실패');
                 }
-              } catch (e) {
-                alert(e instanceof Error ? e.message : '장바구니 담기 실패');
-              }
-            }}
-          >
-            장바구니 담기
-          </button>
+              }}
+            >
+              장바구니 담기
+            </button>
+          )}
         </div>
       </div>
 

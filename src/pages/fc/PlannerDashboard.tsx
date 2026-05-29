@@ -3,15 +3,20 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { ShieldCrossIcon } from '../../components/shared/icons';
 import PlannerTopBar from '../../components/fc/PlannerTopBar';
+import { plannerApi } from '../../api/100_planner';
+import type { PlannerScheduleItem, PlannerScheduleType } from '../../types';
 
-/* ── Mock 데이터 ── */
-const TODAY_SCHEDULE = [
-  { time: '09:30', title: '보장 분석: 종신보험', desc: '고객: 이민수 · Zoom 화상', tone: 'blue' as const },
-  { time: '11:00', title: '신규 고객 상담', desc: '소개: 김철수 팀장님', tone: 'blue' as const },
-  { time: '14:00', title: '지점 전략 회의', desc: '11월 목표 달성 전략 공유', tone: 'purple' as const },
-  { time: '15:30', title: '자녀보험 견적 미팅', desc: '고객: 박은영 · 대면 상담', tone: 'blue' as const },
-  { time: '17:00', title: '제휴사 콜백', desc: '메가케어 11월 캠페인 일정 조율', tone: 'purple' as const },
-];
+/* PlannerSchedule.tsx 와 동일 매핑 — 사이드바 필터 색 dot과 일치 */
+type EventColor = 'gray' | 'blue' | 'purple' | 'green' | 'orange';
+function typeToColor(t: PlannerScheduleType): EventColor {
+  switch (t) {
+    case '개인 일정': return 'gray';
+    case '고객 미팅': return 'blue';
+    case '교육': return 'purple';
+    case '내부 일정': return 'green';
+    case '기타': return 'orange';
+  }
+}
 
 const RECENT_CONSULTS = [
   { name: '박은영', desc: '저축공제 보험', tag: '가입설계', tagTone: 'orange' as const, avatar: '/planner/av_2.png' },
@@ -109,6 +114,14 @@ export default function PlannerDashboard() {
   const [activeProductChip, setActiveProductChip] = useState<ProductChip>('전체');
   const [productPage, setProductPage] = useState(0);
   const products = FEATURED_PRODUCTS[activeProductChip];
+
+  /* 오늘의 일정 — plannerApi.schedule.getByDate() (서버 today 기본) */
+  const [todaySchedules, setTodaySchedules] = useState<PlannerScheduleItem[] | null>(null);
+  useEffect(() => {
+    plannerApi.schedule.getByDate()
+      .then((res) => setTodaySchedules(res.data))
+      .catch(() => setTodaySchedules([]));
+  }, []);
 
   /* 추천 상품 자동 회전 — 3초 간격 */
   useEffect(() => {
@@ -211,23 +224,60 @@ export default function PlannerDashboard() {
 
         {/* ── Row 2: 오늘의 일정 + 최근 상담 + 영업 활동 ── */}
         <section className="pd-row pd-row--3">
-          {/* 오늘의 일정 */}
+          {/* 오늘의 일정 — PlannerSchedule 우측 패널의 '오늘의 일정' 카드와 동일 마크업/스타일 */}
           <div className="pd-card pd-card--clickable" onClick={() => navigate('/planner/schedule')}>
             <div className="pd-card-h">
               <span>오늘의 일정</span>
               <span className="material-symbols-rounded pd-card-h-arrow">chevron_right</span>
             </div>
-            <ul className="pd-sched-list">
-              {TODAY_SCHEDULE.map((item, i) => (
-                <li key={i} className={`pd-sched-item pd-sched-item--${item.tone}`}>
-                  <span className="pd-sched-time">{item.time}</span>
-                  <div className="pd-sched-info">
-                    <div className="pd-sched-title">{item.title}</div>
-                    <div className="pd-sched-desc">{item.desc}</div>
+            <div className="fcs-today-list pd-sched-today-list">
+              {todaySchedules === null && (
+                <div style={{ padding: '12px 16px', fontSize: 13, color: 'var(--text-muted)' }}>
+                  불러오는 중...
+                </div>
+              )}
+              {todaySchedules !== null && todaySchedules.length === 0 && (
+                <div className="pd-sched-empty">
+                  <span className="material-symbols-rounded pd-sched-empty-icon" aria-hidden="true">event_available</span>
+                  <p className="pd-sched-empty-title">오늘 등록된 일정이 없어요</p>
+                  <p className="pd-sched-empty-desc">새로운 일정을 등록하고 하루를 계획해보세요.</p>
+                  <button
+                    type="button"
+                    className="pd-sched-empty-cta"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      navigate('/planner/schedule', { state: { openCreate: true } });
+                    }}
+                  >
+                    <span className="material-symbols-rounded" style={{ fontSize: 16 }}>add</span>
+                    일정 등록하기
+                  </button>
+                </div>
+              )}
+              {todaySchedules?.map((it) => {
+                const color = typeToColor(it.scheduleType);
+                const timeLabel = it.allDay ? '종일' : (it.startTime ?? '--');
+                const sub = [it.customerName, it.scheduleType].filter(Boolean).join(' • ');
+                return (
+                  <div
+                    key={it.id}
+                    className={`fcs-today-card fcs-ev-${color}`}
+                    onClick={(e) => { e.stopPropagation(); navigate('/planner/schedule'); }}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    <div className="fcs-today-card-left">
+                      <div className="fcs-today-card-time">
+                        <span className="fcs-today-card-hour">{timeLabel}</span>
+                      </div>
+                      <div className="fcs-today-card-info">
+                        <span className="fcs-today-card-title">{it.title}</span>
+                        <span className="fcs-today-card-sub">{sub}</span>
+                      </div>
+                    </div>
                   </div>
-                </li>
-              ))}
-            </ul>
+                );
+              })}
+            </div>
           </div>
 
           {/* 최근 상담 진행 내역 */}
