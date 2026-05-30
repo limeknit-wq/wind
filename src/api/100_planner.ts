@@ -49,6 +49,7 @@ import type {
   PlannerMonthlyGoalDetail,
   PlannerMonthlyGoalWriteRequest,
   PlannerFortuneDetail,
+  PlannerMatchDetail,
   PlannerWeatherDetail,
 } from '../types';
 
@@ -508,6 +509,17 @@ export const plannerApi = {
 
     /** failed 또는 stale pending 일 때 재호출. */
     retry: () => apiClient.post<PlannerFortuneDetail>('/v1/fc/fortune/today/retry', null),
+  },
+
+  // ── 영업궁합 (Gemini lazy + 변경 모달) ──
+  match: {
+    /** 본인 오늘 매칭. 없으면 selector → PENDING + Gemini 비동기. 본인 고객 0건이면 status="empty". */
+    getToday: () => apiClient.get<PlannerMatchDetail>('/v1/fc/match/today', { skipLoading: true } as any),
+    /** failed 또는 stale pending 재호출 (같은 고객 그대로). */
+    retry: () => apiClient.post<PlannerMatchDetail>('/v1/fc/match/today/retry', null),
+    /** 변경 모달에서 고른 고객으로 분석 재호출. 같은 고객 재선택 시 캐시 응답. */
+    change: (customerId: number) =>
+      apiClient.post<PlannerMatchDetail>(`/v1/fc/match/today/change?customerId=${customerId}`, null),
   },
 
   // ── 대시보드 날씨 (OpenWeather + Kakao reverse) ──

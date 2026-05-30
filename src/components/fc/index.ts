@@ -19,3 +19,6 @@ export { default as CustomerFormModal } from './CustomerFormModal';
 export type { CustomerFormModalProps } from './CustomerFormModal';
 
 export { default as PaymentDetailModal } from './PaymentDetailModal';
+
+export { default as PlannerCustomerPickerModal } from './PlannerCustomerPickerModal';
+export type { PlannerCustomerPickerModalProps } from './PlannerCustomerPickerModal';

@@ -639,6 +639,26 @@ export interface PlannerScheduleWriteRequest {
   memo?: string | null;
 }
 
+// ── 영업궁합 (대시보드 hero) ──
+
+export type PlannerMatchStatus = 'pending' | 'ready' | 'failed' | 'empty';
+
+export interface PlannerMatchDetail {
+  status: PlannerMatchStatus;
+  customerId: number | null;
+  customerName: string | null;
+  customerProgressStatus: string | null;  // "진행" / "대기" / "계약" / "취소"
+  customerLastContactedAt: string | null; // "yyyy-MM-dd HH:mm"
+  expectedSuccessRate: number | null;     // 0~100 (도넛)
+  matchScore: number | null;              // 0~100 (헤드라인)
+  traits: string[];                       // 2~3개 (enum)
+  productSuggestion: string | null;       // 콤마 구분
+  strategy: string | null;
+  caution: string | null;
+  failureReason: string | null;           // status="failed" 일 때
+  registeredAt: string | null;            // "yyyy-MM-dd HH:mm"
+}
+
 // ── 날씨 (대시보드 hero) ──
 
 export interface PlannerWeatherDetail {

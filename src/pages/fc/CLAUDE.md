@@ -25,9 +25,10 @@ FC 영역은 **프로토타입 → 실 API 연동 진행 중** 단계입니다. 
 - 외부 API: `src/components/fc/insurance_report/` (Codef NHIS 등) — 해당 영역 별도 가이드
 - **대시보드** — `PlannerDashboard` 대부분 실 API 연동 완료:
   - hero 카드: 이번 달 목표(`goal.getCurrent`), 오늘의 운세(`fortune.getToday` + 3s 폴링), 날씨(`weather.getCurrent` + `navigator.geolocation`, 권한 거부 시 서울시청 폴백)
-  - 그 외: 오늘의 일정(`schedule.getByDate`), 최근 상담(`customer.getList`), 주요 소식(`news.getList` + `notice.getList`), 추천 교육 영상(`education.list`)
-  - 남은 mock: 예상 정산금, 영업궁합, 추천 보험 상품
+  - 그 외: 오늘의 일정(`schedule.getByDate`), 최근 상담(`customer.getList`), 주요 소식(`news.getList` + `notice.getList`), 추천 교육 영상(`education.list`), 영업궁합(`match.getToday` + 3s 폴링 + 변경 모달)
+  - 남은 mock: 예상 정산금, 추천 보험 상품
 - **이번 달 목표** — `PlannerReport` + `plannerApi.goal` (`FC_월간목표` CRUD, 본인 1행)
+- **영업궁합** — `plannerApi.match` (selector 룰베이스로 1명 자동 선정 + Gemini Flash 2.5 응답, 변경 시 `PlannerCustomerPickerModal` 로 본인 고객 검색·선택)
 - **오늘의 운세** — `plannerApi.fortune` (Gemini lazy, PENDING 응답 시 3초 폴링 — `PlannerDashboard` 모달)
 - **날씨** — `plannerApi.weather` (OpenWeather + Kakao reverse)
 

@@ -30199,3 +30199,160 @@ input.has-value {
   .fcpdm-info { grid-template-columns: 100px 1fr; }
   .fcpdm-refund-form { grid-template-columns: 1fr; }
 }
+
+/* ── 영업궁합 카드 (대시보드) — 빈/실패 추가 스타일 ── */
+.pd-goonghap-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  gap: 16px;
+  min-height: 240px;
+}
+.pd-goonghap-empty-msg {
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+.pd-goonghap-empty-btn {
+  padding: 10px 20px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pd-goonghap-empty-btn:hover { background: var(--accent-subtle, rgba(34, 197, 132, 0.08)); }
+
+.pd-goonghap-trait--ghost {
+  background: var(--bg-tertiary) !important;
+  color: var(--text-muted, #989898) !important;
+  font-style: italic;
+}
+.pd-goonghap-failed {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: var(--bg-tertiary);
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.pd-goonghap-retry {
+  margin-left: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pd-goonghap-retry:hover { background: var(--accent-subtle, rgba(34, 197, 132, 0.08)); }
+
+/* ── 고객 선택 모달 (PlannerCustomerPickerModal) ── */
+.fcpicker-desc {
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.fcpicker-filters {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.fcpicker-search {
+  flex: 1;
+  height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 14px;
+}
+.fcpicker-search:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.fcpicker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 420px;
+  overflow-y: auto;
+}
+.fcpicker-empty {
+  padding: 32px 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-muted, #989898);
+}
+.fcpicker-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.fcpicker-item:hover {
+  background: var(--bg-tertiary);
+  border-color: var(--accent);
+}
+.fcpicker-item-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fcpicker-item-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.fcpicker-item-status {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+}
+.fcpicker-item-status--wait { background: rgba(148, 163, 184, 0.15); color: #64748b; }
+.fcpicker-item-status--progress { background: rgba(59, 130, 246, 0.15); color: #2563eb; }
+.fcpicker-item-status--contract { background: rgba(34, 197, 132, 0.15); color: #15803d; }
+.fcpicker-item-status--cancel { background: rgba(239, 68, 68, 0.15); color: #dc2626; }
+.fcpicker-item-meta {
+  display: flex;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.fcpicker-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+.fcpicker-pager button {
+  padding: 6px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 13px;
+  cursor: pointer;
+}
+.fcpicker-pager button:disabled { opacity: 0.4; cursor: not-allowed; }
+.fcpicker-pager-info {
+  font-size: 13px;
+  color: var(--text-secondary);
+}

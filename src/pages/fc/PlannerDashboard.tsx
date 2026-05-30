@@ -4,12 +4,14 @@ import { useAuth } from '../../contexts/AuthContext';
 import { ShieldCrossIcon } from '../../components/shared/icons';
 import PlannerTopBar from '../../components/fc/PlannerTopBar';
 import { plannerApi } from '../../api/100_planner';
+import { PlannerCustomerPickerModal } from '../../components/fc';
 import type {
   PlannerCustomerListItem,
   PlannerCustomerProgressStatus,
   PlannerEducationProductListItem,
   PlannerEducationType,
   PlannerFortuneDetail,
+  PlannerMatchDetail,
   PlannerMonthlyGoalDetail,
   PlannerNewsListItem,
   PlannerNoticeListItem,
@@ -40,17 +42,13 @@ function statusToBadgeKey(s: PlannerCustomerProgressStatus): 'wait' | 'progress'
   }
 }
 
-const GOONGHAP = {
-  matchScore: 82,
-  partnerName: '이민수',
-  myName: '김사라',
-  traits: ['#데이터 중심', '#신중형'],
-  productSuggestion: '종신보험, 건강보험',
-  strategy: '수치 기반 제안+비교자료 제공',
-  caution: '즉흥 제안/할인에 반응 낮음',
-  stage: '가입설계',
-  lastConsultDate: '2024.05.20',
-};
+/** 영업궁합 도넛 stroke-dashoffset 계산 (반지름 48 기준 원주 ≈ 301.59). */
+const GOONGHAP_CIRCUMFERENCE = 301.59;
+function goonghapDashOffset(percent: number | null | undefined): number {
+  if (percent == null || percent < 0) return GOONGHAP_CIRCUMFERENCE;
+  const clamped = Math.max(0, Math.min(100, percent));
+  return GOONGHAP_CIRCUMFERENCE * (1 - clamped / 100);
+}
 
 /** 공지 카테고리 → 태그 톤 매핑 (.pd-news-tag--* 재사용) */
 function noticeCategoryToToneKey(c: string): 'notice' | 'news' | 'edu' | 'event' | 'soft' {
@@ -255,6 +253,56 @@ export default function PlannerDashboard() {
       .then((res) => setRecentNotices(res.data.content))
       .catch(() => setRecentNotices([]));
   }, []);
+
+  /* 영업궁합 — Gemini lazy. PENDING 시 3초 폴링. 변경 모달로 다른 고객 선택 가능. */
+  const [match, setMatch] = useState<PlannerMatchDetail | null>(null);
+  const [matchPickerOpen, setMatchPickerOpen] = useState(false);
+  const matchPollRef = useRef<number | null>(null);
+
+  const fetchMatch = async () => {
+    try {
+      const res = await plannerApi.match.getToday();
+      const data = res.data;
+      if (data && !Array.isArray(data)) setMatch(data);
+    } catch { /* 무시 — 다음 폴링/마운트에서 재시도 */ }
+  };
+  const retryMatch = async () => {
+    try {
+      const res = await plannerApi.match.retry();
+      const data = res.data;
+      if (data && !Array.isArray(data)) setMatch(data);
+    } catch { /* 무시 */ }
+  };
+  const changeMatchCustomer = async (customerId: number) => {
+    try {
+      const res = await plannerApi.match.change(customerId);
+      const data = res.data;
+      if (data && !Array.isArray(data)) setMatch(data);
+    } catch { /* 무시 */ }
+  };
+
+  useEffect(() => {
+    fetchMatch();
+    return () => { if (matchPollRef.current) window.clearInterval(matchPollRef.current); };
+  }, []);
+
+  useEffect(() => {
+    if (match?.status !== 'pending') {
+      if (matchPollRef.current) {
+        window.clearInterval(matchPollRef.current);
+        matchPollRef.current = null;
+      }
+      return;
+    }
+    if (matchPollRef.current) return;
+    matchPollRef.current = window.setInterval(fetchMatch, 3000);
+    return () => {
+      if (matchPollRef.current) {
+        window.clearInterval(matchPollRef.current);
+        matchPollRef.current = null;
+      }
+    };
+  }, [match?.status]);
 
   /* 날씨 — 브라우저 geolocation → API. 권한 거부/실패 시 서울시청 폴백. */
   const [weather, setWeather] = useState<PlannerWeatherDetail | null | undefined>(undefined);  // undefined=loading
@@ -542,61 +590,98 @@ export default function PlannerDashboard() {
               <span>영업궁합</span>
             </div>
 
-            <div className="pd-goonghap-body">
-              <div className="pd-goonghap-donut">
-                <svg viewBox="0 0 120 120" className="pd-donut-svg">
-                  <circle cx="60" cy="60" r="48" fill="none" stroke="#E8F5EC" strokeWidth="10" />
-                  <circle cx="60" cy="60" r="48" fill="none" stroke="#22C584" strokeWidth="10"
-                    strokeDasharray="301.59" strokeDashoffset="54.3"
-                    strokeLinecap="round" transform="rotate(-90 60 60)" />
-                </svg>
-                <div className="pd-goonghap-donut-center">
-                  <div className="pd-goonghap-donut-label">예상 성사율</div>
-                  <div className="pd-goonghap-donut-value">{GOONGHAP.matchScore}%</div>
-                </div>
+            {/* 빈 상태 — 본인 고객 0건 */}
+            {match?.status === 'empty' && (
+              <div className="pd-goonghap-empty">
+                <div className="pd-goonghap-empty-msg">고객을 먼저 등록하면<br />매일 자정 영업궁합이 분석돼요.</div>
+                <button type="button" className="pd-goonghap-empty-btn" onClick={() => navigate('/planner/customers')}>
+                  고객 등록하러 가기
+                </button>
               </div>
+            )}
 
-              <div className="pd-goonghap-info">
-                <div className="pd-goonghap-name-row">
-                  <span className="pd-goonghap-name"><strong>{GOONGHAP.partnerName}</strong> 님</span>
-                  <button type="button" className="pd-goonghap-change">변경</button>
-                </div>
-                <div className="pd-goonghap-row">
-                  <div className="pd-goonghap-row-label">고객 성향</div>
-                  <div className="pd-goonghap-traits">
-                    {GOONGHAP.traits.map((t) => (
-                      <span key={t} className="pd-goonghap-trait">{t}</span>
-                    ))}
+            {/* 분석 중 / 결과 / 실패 — 카드 본문 */}
+            {match?.status !== 'empty' && (
+              <>
+                <div className="pd-goonghap-body">
+                  <div className="pd-goonghap-donut">
+                    <svg viewBox="0 0 120 120" className="pd-donut-svg">
+                      <circle cx="60" cy="60" r="48" fill="none" stroke="var(--bg-tertiary, #E8F5EC)" strokeWidth="10" />
+                      <circle cx="60" cy="60" r="48" fill="none" stroke="#22C584" strokeWidth="10"
+                        strokeDasharray={GOONGHAP_CIRCUMFERENCE}
+                        strokeDashoffset={goonghapDashOffset(match?.expectedSuccessRate)}
+                        strokeLinecap="round" transform="rotate(-90 60 60)" />
+                    </svg>
+                    <div className="pd-goonghap-donut-center">
+                      <div className="pd-goonghap-donut-label">예상 성사율</div>
+                      <div className="pd-goonghap-donut-value">
+                        {match?.expectedSuccessRate != null ? `${match.expectedSuccessRate}%` : '--%'}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="pd-goonghap-info">
+                    <div className="pd-goonghap-name-row">
+                      <span className="pd-goonghap-name">
+                        <strong>{match?.customerName ?? '-'}</strong> 님
+                      </span>
+                      <button
+                        type="button"
+                        className="pd-goonghap-change"
+                        onClick={() => setMatchPickerOpen(true)}
+                      >
+                        변경
+                      </button>
+                    </div>
+                    <div className="pd-goonghap-row">
+                      <div className="pd-goonghap-row-label">고객 성향</div>
+                      <div className="pd-goonghap-traits">
+                        {(match?.traits ?? []).length > 0
+                          ? match!.traits.map((t) => (
+                              <span key={t} className="pd-goonghap-trait">#{t}</span>
+                            ))
+                          : <span className="pd-goonghap-trait pd-goonghap-trait--ghost">분석 중...</span>}
+                      </div>
+                    </div>
+                    <div className="pd-goonghap-row">
+                      <div className="pd-goonghap-row-label">추천 상품군</div>
+                      <div className="pd-goonghap-row-value">{match?.productSuggestion ?? '분석 중...'}</div>
+                    </div>
+                  </div>
+
+                  <div className="pd-goonghap-strategy">
+                    <div className="pd-goonghap-headline">
+                      {match?.customerName ?? '-'}님과 {userName}님과의 영업궁합 점수는{' '}
+                      <strong>{match?.matchScore != null ? `${match.matchScore}점` : '--점'}</strong>입니다.
+                    </div>
+                    <div className="pd-goonghap-row">
+                      <div className="pd-goonghap-row-label">추천 전략</div>
+                      <div className="pd-goonghap-row-value">{match?.strategy ?? '분석 중...'}</div>
+                    </div>
+                    <div className="pd-goonghap-row">
+                      <div className="pd-goonghap-row-label">주의 포인트</div>
+                      <div className="pd-goonghap-row-value">{match?.caution ?? '분석 중...'}</div>
+                    </div>
+                    {match?.status === 'failed' && (
+                      <div className="pd-goonghap-failed">
+                        분석에 실패했어요.{' '}
+                        <button type="button" className="pd-goonghap-retry" onClick={retryMatch}>다시 시도</button>
+                      </div>
+                    )}
                   </div>
                 </div>
-                <div className="pd-goonghap-row">
-                  <div className="pd-goonghap-row-label">추천 상품군</div>
-                  <div className="pd-goonghap-row-value">{GOONGHAP.productSuggestion}</div>
-                </div>
-              </div>
 
-              <div className="pd-goonghap-strategy">
-                <div className="pd-goonghap-headline">
-                  {GOONGHAP.partnerName}님과 {GOONGHAP.myName}님과의 영업궁합 점수는 <strong>{GOONGHAP.matchScore}점</strong>입니다.
+                <div className="pd-goonghap-meta">
+                  <span className="pd-goonghap-meta-label">진행단계</span>
+                  <span className="pd-tag pd-tag--orange">{match?.customerProgressStatus ?? '-'}</span>
+                  <span className="pd-goonghap-meta-divider" />
+                  <span className="pd-goonghap-meta-label">최근 상담일</span>
+                  <span className="pd-goonghap-meta-value">
+                    {match?.customerLastContactedAt ? match.customerLastContactedAt.slice(0, 10).replaceAll('-', '.') : '-'}
+                  </span>
                 </div>
-                <div className="pd-goonghap-row">
-                  <div className="pd-goonghap-row-label">추천 전략</div>
-                  <div className="pd-goonghap-row-value">{GOONGHAP.strategy}</div>
-                </div>
-                <div className="pd-goonghap-row">
-                  <div className="pd-goonghap-row-label">주의 포인트</div>
-                  <div className="pd-goonghap-row-value">{GOONGHAP.caution}</div>
-                </div>
-              </div>
-            </div>
-
-            <div className="pd-goonghap-meta">
-              <span className="pd-goonghap-meta-label">진행단계</span>
-              <span className="pd-tag pd-tag--orange">{GOONGHAP.stage}</span>
-              <span className="pd-goonghap-meta-divider" />
-              <span className="pd-goonghap-meta-label">최근 상담일</span>
-              <span className="pd-goonghap-meta-value">{GOONGHAP.lastConsultDate}</span>
-            </div>
+              </>
+            )}
           </div>
         </section>
 
@@ -970,6 +1055,14 @@ export default function PlannerDashboard() {
           </div>
         )}
       </div>
+
+      {/* 영업궁합 변경 모달 */}
+      <PlannerCustomerPickerModal
+        open={matchPickerOpen}
+        onClose={() => setMatchPickerOpen(false)}
+        onPick={(customerId) => changeMatchCustomer(customerId)}
+        description="영업궁합 분석을 받을 고객을 선택하세요."
+      />
     </div>
   );
 }
