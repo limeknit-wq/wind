@@ -4,7 +4,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { ShieldCrossIcon } from '../../components/shared/icons';
 import PlannerTopBar from '../../components/fc/PlannerTopBar';
 import { plannerApi } from '../../api/100_planner';
-import { PlannerCustomerPickerModal } from '../../components/fc';
+import { PlannerCustomerPickerModal, PaymentDetailModal } from '../../components/fc';
 import type {
   PlannerCustomerListItem,
   PlannerCustomerProgressStatus,
@@ -254,6 +254,8 @@ export default function PlannerDashboard() {
   /* DB 스토어 카드 — 보유 포인트 + 본인 DB 상품 결제 최근 4건. */
   const [pointBalance, setPointBalance] = useState<PlannerPointBalance | null>(null);
   const [dbPayments, setDbPayments] = useState<PlannerPaymentListItem[] | null>(null);
+  const [dbPaymentDetailOrderId, setDbPaymentDetailOrderId] = useState<string | null>(null);
+  const [dbPaymentsReloadTick, setDbPaymentsReloadTick] = useState(0);
   useEffect(() => {
     plannerApi.points.getBalance()
       .then((res) => {
@@ -264,7 +266,7 @@ export default function PlannerDashboard() {
     plannerApi.payment.getList({ purpose: 'DB_PURCHASE', page: 0, size: 4 })
       .then((res) => setDbPayments(res.data.content))
       .catch(() => setDbPayments([]));
-  }, []);
+  }, [dbPaymentsReloadTick]);
 
   /** DB 사용 현황 카드용 파생값 — 상담률 = (대기 빼고 전부)/전체 (취소 포함). */
   const dbTotal = customerStatusCounts?.['전체'] ?? 0;
@@ -360,8 +362,9 @@ export default function PlannerDashboard() {
     };
   }, [match?.status]);
 
-  /* 날씨 — 브라우저 geolocation → API. 권한 거부/실패 시 서울시청 폴백. */
+  /* 날씨 — 브라우저 geolocation → API. 권한 거부/실패 시 서울시청 폴백. 카드 클릭 시 상세 모달. */
   const [weather, setWeather] = useState<PlannerWeatherDetail | null | undefined>(undefined);  // undefined=loading
+  const [weatherOpen, setWeatherOpen] = useState(false);
   useEffect(() => {
     const SEOUL_FALLBACK = { lat: 37.5665, lon: 126.9780 };
     const fetchWeather = (lat: number, lon: number) => {
@@ -428,8 +431,14 @@ export default function PlannerDashboard() {
               <div className="pd-hero-stat-bar"><div className="pd-hero-stat-fill" style={{ width: `${goalPercent}%` }} /></div>
             </div>
 
-            {/* 예상 정산금 */}
-            <div className="pd-hero-stat">
+            {/* 예상 정산금 — 클릭 시 실적 리포트로 이동 */}
+            <div
+              className="pd-hero-stat pd-hero-stat--clickable"
+              role="button"
+              tabIndex={0}
+              onClick={() => navigate('/planner/report')}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') navigate('/planner/report'); }}
+            >
               <img className="pd-hero-stat-icon" src="/dashboard/stat-revenue.png" alt="" />
               <div className="pd-hero-stat-label">예상 정산금</div>
               <div className="pd-hero-stat-value"><strong>1.25</strong> 억원</div>
@@ -439,8 +448,16 @@ export default function PlannerDashboard() {
               </div>
             </div>
 
-            {/* 날씨 — 좌표→OpenWeather + Kakao reverse. 위치 권한 거부 시 서울시청 폴백. */}
-            <div className="pd-hero-stat pd-hero-stat--weather">
+            {/* 날씨 — 좌표→OpenWeather + Kakao reverse. 위치 권한 거부 시 서울시청 폴백. 클릭 시 상세 모달. */}
+            <div
+              className={`pd-hero-stat pd-hero-stat--weather${weather ? ' pd-hero-stat--clickable' : ''}`}
+              role={weather ? 'button' : undefined}
+              tabIndex={weather ? 0 : -1}
+              onClick={() => { if (weather) setWeatherOpen(true); }}
+              onKeyDown={(e) => {
+                if (weather && (e.key === 'Enter' || e.key === ' ')) setWeatherOpen(true);
+              }}
+            >
               <div className="pd-hero-stat-label">
                 {weather === undefined ? '날씨 불러오는 중…' : (shortenLocation(weather?.location ?? null) || '위치 정보 없음')}
               </div>
@@ -1021,7 +1038,20 @@ export default function PlannerDashboard() {
                 const amount = (p.approvedAmount ?? p.requestedAmount).toLocaleString();
                 const dateStr = formatDbStoreMeta(p.approvedAt ?? p.requestedAt);
                 return (
-                  <li key={p.id} className="pd-dbs-item">
+                  <li
+                    key={p.id}
+                    className="pd-dbs-item pd-dbs-item--clickable"
+                    role="button"
+                    tabIndex={0}
+                    onClick={(e) => { e.stopPropagation(); setDbPaymentDetailOrderId(p.orderId); }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setDbPaymentDetailOrderId(p.orderId);
+                      }
+                    }}
+                  >
                     <img className="pd-dbs-item-logo" src={dbStoreLogoFor(p.orderName)} alt={p.orderName} />
                     <div className="pd-dbs-item-body">
                       <div className="pd-dbs-item-row">
@@ -1046,6 +1076,94 @@ export default function PlannerDashboard() {
         <button className="pd-chatbot-fab" aria-label="챗봇 열기">
           <img src="/dashboard/chatbot.png" alt="" />
         </button>
+
+        {/* 날씨 상세 모달 */}
+        {weatherOpen && weather && (
+          <div className="pd-fortune-modal-overlay" onClick={() => setWeatherOpen(false)}>
+            <div className="pd-weather-modal" onClick={(e) => e.stopPropagation()}>
+              <div className="pd-fortune-modal-header">
+                <div>
+                  <h3 className="pd-fortune-modal-title">{weather.location ?? '위치 정보 없음'}</h3>
+                  <p className="pd-fortune-modal-date">{weather.observedAt} 기준</p>
+                </div>
+                <button type="button" className="pd-fortune-modal-close" onClick={() => setWeatherOpen(false)} aria-label="닫기">×</button>
+              </div>
+
+              <div className="pd-weather-modal-hero">
+                <span className="pd-weather-modal-icon" aria-hidden>{weatherIconToEmoji(weather.iconCode ?? null)}</span>
+                <div className="pd-weather-modal-hero-temp">
+                  <div className="pd-weather-modal-hero-now">
+                    {weather.temperature != null ? `${Math.round(weather.temperature)}°` : '--°'}
+                  </div>
+                  <div className="pd-weather-modal-hero-cond">{weather.description ?? '-'}</div>
+                  {weather.feelsLike != null && (
+                    <div className="pd-weather-modal-hero-feels">
+                      체감 {Math.round(weather.feelsLike)}°
+                    </div>
+                  )}
+                </div>
+                <div className="pd-weather-modal-hero-range">
+                  <span className="pd-weather-modal-hero-low">최저 {weather.minTemp != null ? `${Math.round(weather.minTemp)}°` : '--°'}</span>
+                  <span className="pd-weather-modal-hero-sep">·</span>
+                  <span className="pd-weather-modal-hero-high">최고 {weather.maxTemp != null ? `${Math.round(weather.maxTemp)}°` : '--°'}</span>
+                </div>
+              </div>
+
+              <div className="pd-weather-modal-grid">
+                <div className="pd-weather-modal-cell">
+                  <div className="pd-weather-modal-cell-label">미세먼지</div>
+                  <div className="pd-weather-modal-cell-value">
+                    <strong>{weather.pm10Grade ?? '-'}</strong>
+                    {weather.pm10 != null && <span className="pd-weather-modal-cell-sub">{Math.round(weather.pm10)} ㎍/㎥</span>}
+                  </div>
+                </div>
+                <div className="pd-weather-modal-cell">
+                  <div className="pd-weather-modal-cell-label">초미세먼지</div>
+                  <div className="pd-weather-modal-cell-value">
+                    <strong>{weather.pm25Grade ?? '-'}</strong>
+                    {weather.pm25 != null && <span className="pd-weather-modal-cell-sub">{Math.round(weather.pm25)} ㎍/㎥</span>}
+                  </div>
+                </div>
+                <div className="pd-weather-modal-cell">
+                  <div className="pd-weather-modal-cell-label">습도</div>
+                  <div className="pd-weather-modal-cell-value">
+                    <strong>{weather.humidity != null ? `${weather.humidity}%` : '-'}</strong>
+                  </div>
+                </div>
+                <div className="pd-weather-modal-cell">
+                  <div className="pd-weather-modal-cell-label">바람</div>
+                  <div className="pd-weather-modal-cell-value">
+                    <strong>{weather.windDirection ?? '-'} {weather.windSpeed != null ? `${weather.windSpeed.toFixed(1)} m/s` : ''}</strong>
+                  </div>
+                </div>
+                <div className="pd-weather-modal-cell">
+                  <div className="pd-weather-modal-cell-label">기압</div>
+                  <div className="pd-weather-modal-cell-value">
+                    <strong>{weather.pressure != null ? `${weather.pressure} hPa` : '-'}</strong>
+                  </div>
+                </div>
+                <div className="pd-weather-modal-cell">
+                  <div className="pd-weather-modal-cell-label">구름</div>
+                  <div className="pd-weather-modal-cell-value">
+                    <strong>{weather.clouds != null ? `${weather.clouds}%` : '-'}</strong>
+                  </div>
+                </div>
+                <div className="pd-weather-modal-cell">
+                  <div className="pd-weather-modal-cell-label">가시거리</div>
+                  <div className="pd-weather-modal-cell-value">
+                    <strong>{weather.visibilityKm != null ? `${weather.visibilityKm} km` : '-'}</strong>
+                  </div>
+                </div>
+                <div className="pd-weather-modal-cell">
+                  <div className="pd-weather-modal-cell-label">일출 / 일몰</div>
+                  <div className="pd-weather-modal-cell-value">
+                    <strong>{weather.sunriseAt ?? '-'} / {weather.sunsetAt ?? '-'}</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* 오늘의 운세 상세 모달 */}
         {fortuneOpen && fortune?.status === 'ready' && (
@@ -1140,6 +1258,14 @@ export default function PlannerDashboard() {
         onClose={() => setMatchPickerOpen(false)}
         onPick={(customerId) => changeMatchCustomer(customerId)}
         description="영업궁합 분석을 받을 고객을 선택하세요."
+      />
+
+      {/* DB 스토어 결제 상세 모달 — 환경 설정의 결제 및 자산 관리에서 쓰는 것과 동일 */}
+      <PaymentDetailModal
+        orderId={dbPaymentDetailOrderId}
+        open={dbPaymentDetailOrderId !== null}
+        onClose={() => setDbPaymentDetailOrderId(null)}
+        onAfterCancel={() => setDbPaymentsReloadTick((n) => n + 1)}
       />
     </div>
   );

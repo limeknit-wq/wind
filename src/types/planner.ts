@@ -672,6 +672,16 @@ export interface PlannerWeatherDetail {
   pm10Grade: '좋음' | '보통' | '나쁨' | '매우나쁨' | null;
   pm25: number | null;
   pm25Grade: '좋음' | '보통' | '나쁨' | '매우나쁨' | null;
+  // 상세 모달용 추가 필드
+  feelsLike: number | null;          // 체감 °C
+  humidity: number | null;           // 습도 %
+  windSpeed: number | null;          // 풍속 m/s
+  windDirection: string | null;      // 풍향 한글 8방위
+  pressure: number | null;           // 기압 hPa
+  clouds: number | null;             // 운량 %
+  visibilityKm: number | null;       // 가시거리 km (0.1km 정밀도)
+  sunriseAt: string | null;          // "HH:mm" (도시 timezone)
+  sunsetAt: string | null;           // "HH:mm"
   observedAt: string;                // "yyyy-MM-dd HH:mm" (KST)
 }
 

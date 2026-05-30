@@ -28884,6 +28884,100 @@ input.has-value {
   color: var(--text-muted, #989898);
   font-size: 13px;
 }
+.pd-dbs-item--clickable {
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.pd-dbs-item--clickable:hover {
+  background: var(--bg-tertiary);
+}
+
+/* ── 날씨 상세 모달 (운세 오버레이 재사용) ── */
+.pd-weather-modal {
+  background: var(--bg-primary);
+  border-radius: 16px;
+  padding: 24px;
+  max-width: 520px;
+  width: 90%;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+.pd-weather-modal-hero {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 16px;
+  margin: 16px 0;
+  background: var(--bg-tertiary);
+  border-radius: 12px;
+}
+.pd-weather-modal-icon {
+  font-size: 48px;
+  line-height: 1;
+}
+.pd-weather-modal-hero-now {
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1;
+}
+.pd-weather-modal-hero-cond {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+.pd-weather-modal-hero-feels {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-muted, #989898);
+}
+.pd-weather-modal-hero-range {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.pd-weather-modal-hero-low { color: #3B82F6; font-weight: 500; }
+.pd-weather-modal-hero-high { color: #EF4444; font-weight: 500; }
+.pd-weather-modal-hero-sep { display: none; }
+.pd-weather-modal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.pd-weather-modal-cell {
+  padding: 14px 16px;
+  background: var(--bg-tertiary);
+  border-radius: 10px;
+}
+.pd-weather-modal-cell-label {
+  font-size: 12px;
+  color: var(--text-muted, #989898);
+  margin-bottom: 6px;
+}
+.pd-weather-modal-cell-value {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 16px;
+  color: var(--text-primary);
+}
+.pd-weather-modal-cell-value strong {
+  font-weight: 600;
+}
+.pd-weather-modal-cell-sub {
+  font-size: 12px;
+  color: var(--text-muted, #989898);
+}
+@media (max-width: 480px) {
+  .pd-weather-modal-grid { grid-template-columns: 1fr; }
+  .pd-weather-modal-hero { grid-template-columns: auto 1fr; }
+  .pd-weather-modal-hero-range { grid-column: 1 / -1; flex-direction: row; justify-content: center; }
+}
 
 /* ============================================================
  * 대시보드 다크 모드 — 프리미엄 마켓 플레이스 스타일 적용
