@@ -8,6 +8,7 @@ import { PlannerCustomerPickerModal } from '../../components/fc';
 import type {
   PlannerCustomerListItem,
   PlannerCustomerProgressStatus,
+  PlannerCustomerStatusCounts,
   PlannerEducationProductListItem,
   PlannerEducationType,
   PlannerFortuneDetail,
@@ -209,13 +210,24 @@ export default function PlannerDashboard() {
       .catch(() => setTodaySchedules([]));
   }, []);
 
-  /* 최근 상담 진행 내역 — 본인 고객 최대 10명, 최근 접촉일순 */
+  /* 최근 상담 진행 내역 + DB 사용 현황 — 같은 호출에서 statusCounts 도 받아 둘 다 채움 */
   const [recentCustomers, setRecentCustomers] = useState<PlannerCustomerListItem[] | null>(null);
+  const [customerStatusCounts, setCustomerStatusCounts] = useState<PlannerCustomerStatusCounts | null>(null);
   useEffect(() => {
     plannerApi.customer.getList({ sort: '최근 접촉일순', size: 10, page: 0 })
-      .then((res) => setRecentCustomers(res.data.content))
-      .catch(() => setRecentCustomers([]));
+      .then((res) => {
+        setRecentCustomers(res.data.content);
+        setCustomerStatusCounts(res.data.statusCounts ?? null);
+      })
+      .catch(() => { setRecentCustomers([]); setCustomerStatusCounts(null); });
   }, []);
+
+  /** DB 사용 현황 카드용 파생값 — 상담률 = (대기 빼고 전부)/전체 (취소 포함). */
+  const dbTotal = customerStatusCounts?.['전체'] ?? 0;
+  const dbWaiting = customerStatusCounts?.['대기'] ?? 0;
+  const dbCompleted = Math.max(0, dbTotal - dbWaiting);  // 상담완료 = 진행+계약+취소
+  const dbConsultRate = dbTotal > 0 ? Math.round((dbCompleted / dbTotal) * 100) : 0;
+  const dbDonutOffset = GOONGHAP_CIRCUMFERENCE * (1 - dbConsultRate / 100);
 
   /* 추천 교육 영상 — 인기순(BEST 태그) 우선 2건, 부족하면 최신 등록순으로 fill. types 도 한 번만 fetch. */
   const [recommendedEdus, setRecommendedEdus] = useState<PlannerEducationProductListItem[] | null>(null);
@@ -796,33 +808,33 @@ export default function PlannerDashboard() {
                 <svg viewBox="0 0 120 120" className="pd-donut-svg">
                   <circle cx="60" cy="60" r="48" fill="none" className="pd-db-donut-track" strokeWidth="10" />
                   <circle cx="60" cy="60" r="48" fill="none" className="pd-db-donut-fill" strokeWidth="10"
-                    strokeDasharray="301.59" strokeDashoffset="66.35"
+                    strokeDasharray={GOONGHAP_CIRCUMFERENCE}
+                    strokeDashoffset={dbDonutOffset}
                     strokeLinecap="round" transform="rotate(-90 60 60)" />
                 </svg>
                 <div className="pd-db-donut-center">
                   <div className="pd-db-donut-label">상담률</div>
-                  <div className="pd-db-donut-value">78%</div>
+                  <div className="pd-db-donut-value">{dbConsultRate}%</div>
                 </div>
               </div>
               <div className="pd-db-total">
                 <span className="pd-db-total-label">총 할당 DB</span>
                 <div className="pd-db-total-row">
-                  <span className="pd-db-total-value">42</span>
+                  <span className="pd-db-total-value">{dbTotal}</span>
                   <span className="pd-db-total-unit">건</span>
-                  <span className="pd-db-total-delta">↗ +5 (신규)</span>
                 </div>
               </div>
             </div>
             <div className="pd-db-foot">
               <div className="pd-db-foot-item">
                 <span className="pd-db-foot-dot pd-db-foot-dot--orange" />
-                <span className="pd-db-foot-label">진행중</span>
-                <span className="pd-db-foot-value">32</span>
+                <span className="pd-db-foot-label">상담완료</span>
+                <span className="pd-db-foot-value">{dbCompleted}</span>
               </div>
               <div className="pd-db-foot-item">
                 <span className="pd-db-foot-dot pd-db-foot-dot--gray" />
-                <span className="pd-db-foot-label">대기/부재</span>
-                <span className="pd-db-foot-value">10</span>
+                <span className="pd-db-foot-label">대기</span>
+                <span className="pd-db-foot-value">{dbWaiting}</span>
               </div>
             </div>
           </div>
