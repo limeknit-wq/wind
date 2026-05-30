@@ -74,6 +74,20 @@ public class FcWeatherService {
         Double pm10 = extractPm(pollution, "pm10");
         Double pm25 = extractPm(pollution, "pm2_5");
 
+        // 상세 모달용 추가 필드
+        Double feelsLike = extractTemp(current, "feels_like");
+        Integer humidity = extractIntInMain(current, "humidity");
+        Integer pressure = extractIntInMain(current, "pressure");
+        Double windSpeed = extractWind(current, "speed");
+        Double windDeg = extractWind(current, "deg");
+        Integer clouds = extractClouds(current);
+        Double visibilityKm = extractVisibilityKm(current);
+        Integer tzOffsetSec = extractInt(current, "timezone");
+        Long sunriseUnix = extractSunSys(current, "sunrise");
+        Long sunsetUnix = extractSunSys(current, "sunset");
+        String sunriseAt = formatUnixToHm(sunriseUnix, tzOffsetSec);
+        String sunsetAt = formatUnixToHm(sunsetUnix, tzOffsetSec);
+
         return new FcWeatherDetail(
                 location,
                 temp,
@@ -85,6 +99,15 @@ public class FcWeatherService {
                 pm10Grade(pm10),
                 pm25,
                 pm25Grade(pm25),
+                feelsLike,
+                humidity,
+                windSpeed,
+                degToKor8(windDeg),
+                pressure,
+                clouds,
+                visibilityKm,
+                sunriseAt,
+                sunsetAt,
                 DT_FMT.format(LocalDateTime.now(KST))
         );
     }
@@ -224,6 +247,81 @@ public class FcWeatherService {
         if (v <= 35) return "보통";
         if (v <= 75) return "나쁨";
         return "매우나쁨";
+    }
+
+    // ── 상세 모달용 추출 헬퍼 ────────────────────────────────
+
+    @SuppressWarnings("unchecked")
+    private Integer extractIntInMain(Map<String, Object> current, String key) {
+        Object main = current.get("main");
+        if (!(main instanceof Map<?, ?> m)) return null;
+        Object v = ((Map<String, Object>) m).get(key);
+        return v instanceof Number n ? n.intValue() : null;
+    }
+
+    @SuppressWarnings("unchecked")
+    private Double extractWind(Map<String, Object> current, String key) {
+        Object wind = current.get("wind");
+        if (!(wind instanceof Map<?, ?> w)) return null;
+        Object v = ((Map<String, Object>) w).get(key);
+        return v instanceof Number n ? n.doubleValue() : null;
+    }
+
+    @SuppressWarnings("unchecked")
+    private Integer extractClouds(Map<String, Object> current) {
+        Object c = current.get("clouds");
+        if (!(c instanceof Map<?, ?> m)) return null;
+        Object all = ((Map<String, Object>) m).get("all");
+        return all instanceof Number n ? n.intValue() : null;
+    }
+
+    private Double extractVisibilityKm(Map<String, Object> current) {
+        Object v = current.get("visibility");
+        if (!(v instanceof Number n)) return null;
+        return Math.round(n.doubleValue() / 100.0) / 10.0;  // m → km (0.1km 정밀도)
+    }
+
+    private Integer extractInt(Map<String, Object> current, String key) {
+        Object v = current.get(key);
+        return v instanceof Number n ? n.intValue() : null;
+    }
+
+    @SuppressWarnings("unchecked")
+    private Long extractSunSys(Map<String, Object> current, String key) {
+        Object sys = current.get("sys");
+        if (!(sys instanceof Map<?, ?> m)) return null;
+        Object v = ((Map<String, Object>) m).get(key);
+        return v instanceof Number n ? n.longValue() : null;
+    }
+
+    /** unix(초) + 도시 timezone offset(초) → "HH:mm" 표기. timezone null 이면 KST 사용. */
+    private String formatUnixToHm(Long unixSec, Integer tzOffsetSec) {
+        if (unixSec == null) return null;
+        java.time.ZoneOffset offset = tzOffsetSec == null
+                ? java.time.ZoneOffset.ofHours(9)
+                : java.time.ZoneOffset.ofTotalSeconds(tzOffsetSec);
+        return java.time.Instant.ofEpochSecond(unixSec)
+                .atOffset(offset)
+                .format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"));
+    }
+
+    /** 풍향 degree(0~360) → 한글 8방위. null 이면 null. */
+    private String degToKor8(Double deg) {
+        if (deg == null) return null;
+        double d = ((deg % 360) + 360) % 360;
+        // 22.5° 간격, 0=북. 22.5/2=11.25 offset → 북 경계는 [-11.25,11.25)
+        int idx = (int) Math.floor((d + 22.5) / 45.0) % 8;
+        return switch (idx) {
+            case 0 -> "북";
+            case 1 -> "북동";
+            case 2 -> "동";
+            case 3 -> "남동";
+            case 4 -> "남";
+            case 5 -> "남서";
+            case 6 -> "서";
+            case 7 -> "북서";
+            default -> null;
+        };
     }
 
     private boolean isValidLat(double lat) { return lat >= -90 && lat <= 90; }
