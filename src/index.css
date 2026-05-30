@@ -28892,24 +28892,13 @@ input.has-value {
   background: var(--bg-tertiary);
 }
 
-/* ── 날씨 상세 모달 (운세 오버레이 재사용) ── */
-.pd-weather-modal {
-  background: var(--bg-primary);
-  border-radius: 16px;
-  padding: 24px;
-  max-width: 520px;
-  width: 90%;
-  max-height: 85vh;
-  overflow-y: auto;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-}
+/* ── 날씨 상세 모달 — 컨테이너/헤더는 .pd-fortune-modal* 그대로 재사용. body 안의 hero/grid 만 정의. ── */
 .pd-weather-modal-hero {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: 16px;
   padding: 20px 16px;
-  margin: 16px 0;
   background: var(--bg-tertiary);
   border-radius: 12px;
 }

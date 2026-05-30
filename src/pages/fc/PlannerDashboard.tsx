@@ -1077,18 +1077,26 @@ export default function PlannerDashboard() {
           <img src="/dashboard/chatbot.png" alt="" />
         </button>
 
-        {/* 날씨 상세 모달 */}
+        {/* 날씨 상세 모달 — 운세 모달과 동일한 컨테이너/헤더 클래스 재사용 */}
         {weatherOpen && weather && (
           <div className="pd-fortune-modal-overlay" onClick={() => setWeatherOpen(false)}>
-            <div className="pd-weather-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="pd-fortune-modal" onClick={(e) => e.stopPropagation()}>
               <div className="pd-fortune-modal-header">
                 <div>
                   <h3 className="pd-fortune-modal-title">{weather.location ?? '위치 정보 없음'}</h3>
                   <p className="pd-fortune-modal-date">{weather.observedAt} 기준</p>
                 </div>
-                <button type="button" className="pd-fortune-modal-close" onClick={() => setWeatherOpen(false)} aria-label="닫기">×</button>
+                <button
+                  type="button"
+                  className="pd-fortune-modal-close"
+                  onClick={() => setWeatherOpen(false)}
+                  aria-label="닫기"
+                >
+                  <span className="material-symbols-rounded">close</span>
+                </button>
               </div>
 
+              <div className="pd-fortune-modal-body">
               <div className="pd-weather-modal-hero">
                 <span className="pd-weather-modal-icon" aria-hidden>{weatherIconToEmoji(weather.iconCode ?? null)}</span>
                 <div className="pd-weather-modal-hero-temp">
@@ -1160,6 +1168,7 @@ export default function PlannerDashboard() {
                     <strong>{weather.sunriseAt ?? '-'} / {weather.sunsetAt ?? '-'}</strong>
                   </div>
                 </div>
+              </div>
               </div>
             </div>
           </div>
