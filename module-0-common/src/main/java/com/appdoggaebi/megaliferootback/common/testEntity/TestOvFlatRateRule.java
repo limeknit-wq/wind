@@ -18,6 +18,10 @@ import java.time.LocalDateTime;
  *   'FC지급액'   = FC 수수료 지급액 기준
  *   '환산보험료'  = 환산보험료 기준
  *   '수입금액'   = 원수사 수입수수료 기준
+ *
+ * OV수령자 결정:
+ *   OV수령자직책이 있으면 → 해당 조직의 현재 팀장/지점장/본부장 자동 조회 (인사이동 자동 반영)
+ *   OV수령자직책이 NULL이면 → OV수령자코드(특정 사원) 직접 사용 (시기별 수령자 변경 등 특수 케이스)
  */
 @Entity
 @Table(name = "TEST_OV_정률규정")
@@ -48,8 +52,12 @@ public class TestOvFlatRateRule {
     @Column(name = "종료일", length = 8, nullable = false)
     private String endDate;
 
-    /** OV 받는 사원코드 */
-    @Column(name = "OV수령자코드", length = 15, nullable = false)
+    /** OV 수령자 직책: '팀장','지점장','본부장' (직책 기반 자동 조회, 우선 적용) */
+    @Column(name = "OV수령자직책", length = 10)
+    private String ovRecipientPosition;
+
+    /** OV 수령자 사원코드 (직책이 NULL일 때 폴백 — 특정인 직접 지정) */
+    @Column(name = "OV수령자코드", length = 15)
     private String ovRecipientCode;
 
     /** OV 비율 (%) */
