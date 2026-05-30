@@ -16,6 +16,9 @@ import type {
   PlannerMonthlyGoalDetail,
   PlannerNewsListItem,
   PlannerNoticeListItem,
+  PlannerPaymentListItem,
+  PlannerPaymentStatus,
+  PlannerPointBalance,
   PlannerScheduleItem,
   PlannerScheduleType,
   PlannerWeatherDetail,
@@ -126,13 +129,39 @@ function mapEduTag(raw: string): EduTagBadge {
   return { label: raw, type: 'special' };
 }
 
-type DBStoreTag = '신규입고' | '업데이트' | '추천' | '결제';
-const DB_STORE_ITEMS: { tag?: DBStoreTag; title: string; desc: string; meta: string; logo: string }[] = [
-  { tag: '신규입고', title: '다큐상조 DB', desc: '신규 입고 DB를 확인해보세요.', meta: '30분 전', logo: '/dbstore/logo_docu.png' },
-  { tag: '업데이트', title: '차금차금 DB', desc: '새로운 DB 데이터가 추가되었습니다.', meta: '1시간 전', logo: '/dbstore/logo_cha.png' },
-  { tag: '추천', title: '지문적성 DB', desc: '3040\n학부모 타겟팅', meta: '1일 전', logo: '/dbstore/logo_print.png' },
-  { title: '메가케어 DB', desc: '결제완료 | 35,000원', meta: '12.01', logo: '/dbstore/logo_megacare.png' },
-];
+/** 결제 상품명 키워드 → 로고 매핑. 매칭 실패 시 default 로고. */
+function dbStoreLogoFor(orderName: string): string {
+  if (orderName.includes('메가케어')) return '/dbstore/logo_megacare.png';
+  if (orderName.includes('다큐상조')) return '/dbstore/logo_docu.png';
+  if (orderName.includes('차금차금')) return '/dbstore/logo_cha.png';
+  if (orderName.includes('지문적성')) return '/dbstore/logo_print.png';
+  if (orderName.includes('환급금')) return '/dbstore/logo_re.png';
+  return '/dbstore/logo_default.png';
+}
+
+/** PlannerPaymentStatus → 카드 한글 라벨 + 색 키. */
+function dbStoreStatusLabel(s: PlannerPaymentStatus): { label: string; tone: 'done' | 'cancel' | 'pending' } {
+  switch (s) {
+    case 'DONE': return { label: '결제완료', tone: 'done' };
+    case 'CANCELED': return { label: '취소', tone: 'cancel' };
+    case 'PARTIAL_CANCELED': return { label: '부분취소', tone: 'cancel' };
+    case 'WAITING_FOR_DEPOSIT': return { label: '입금대기', tone: 'pending' };
+    case 'IN_PROGRESS':
+    case 'READY': return { label: '진행중', tone: 'pending' };
+    case 'ABORTED':
+    case 'EXPIRED':
+    case 'FAILED': return { label: '실패', tone: 'cancel' };
+    default: return { label: s, tone: 'pending' };
+  }
+}
+
+/** "2026-05-30 12:30" 또는 yyyy-MM-dd... → "MM.DD". 파싱 실패 시 원본. */
+function formatDbStoreMeta(s: string | null): string {
+  if (!s) return '';
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return s;
+  return `${m[2]}.${m[3]}`;
+}
 
 export default function PlannerDashboard() {
   const navigate = useNavigate();
@@ -220,6 +249,21 @@ export default function PlannerDashboard() {
         setCustomerStatusCounts(res.data.statusCounts ?? null);
       })
       .catch(() => { setRecentCustomers([]); setCustomerStatusCounts(null); });
+  }, []);
+
+  /* DB 스토어 카드 — 보유 포인트 + 본인 DB 상품 결제 최근 4건. */
+  const [pointBalance, setPointBalance] = useState<PlannerPointBalance | null>(null);
+  const [dbPayments, setDbPayments] = useState<PlannerPaymentListItem[] | null>(null);
+  useEffect(() => {
+    plannerApi.points.getBalance()
+      .then((res) => {
+        const data = res.data;
+        if (data && !Array.isArray(data)) setPointBalance(data);
+      })
+      .catch(() => setPointBalance(null));
+    plannerApi.payment.getList({ purpose: 'DB_PURCHASE', page: 0, size: 4 })
+      .then((res) => setDbPayments(res.data.content))
+      .catch(() => setDbPayments([]));
   }, []);
 
   /** DB 사용 현황 카드용 파생값 — 상담률 = (대기 빼고 전부)/전체 (취소 포함). */
@@ -959,26 +1003,41 @@ export default function PlannerDashboard() {
             <div className="pd-dbs-point">
               <div className="pd-dbs-point-left">
                 <span className="pd-dbs-point-label">보유 포인트</span>
-                <span className="pd-dbs-point-value"><strong>25,000</strong> P</span>
+                <span className="pd-dbs-point-value">
+                  <strong>{pointBalance?.balance != null ? pointBalance.balance.toLocaleString() : '0'}</strong> P
+                </span>
               </div>
               <button type="button" className="pd-dbs-point-charge" onClick={(e) => { e.stopPropagation(); navigate('/planner/point-charge'); }}>충전</button>
             </div>
             <ul className="pd-dbs-list">
-              {DB_STORE_ITEMS.map((item, i) => (
-                <li key={i} className="pd-dbs-item">
-                  <img className="pd-dbs-item-logo" src={item.logo} alt={item.title} />
-                  <div className="pd-dbs-item-body">
-                    <div className="pd-dbs-item-row">
-                      <div className="pd-dbs-item-title">
-                        {item.tag && <span className={`pd-dbs-item-tag pd-dbs-item-tag--${item.tag === '신규입고' ? 'new' : item.tag === '업데이트' ? 'update' : 'reco'}`}>[{item.tag}]</span>}
-                        <span>{item.title}</span>
+              {dbPayments === null && (
+                <li className="pd-dbs-item pd-dbs-item--empty">불러오는 중...</li>
+              )}
+              {dbPayments !== null && dbPayments.length === 0 && (
+                <li className="pd-dbs-item pd-dbs-item--empty">최근 결제 내역이 없습니다.</li>
+              )}
+              {dbPayments?.map((p) => {
+                const status = dbStoreStatusLabel(p.status);
+                const amount = (p.approvedAmount ?? p.requestedAmount).toLocaleString();
+                const dateStr = formatDbStoreMeta(p.approvedAt ?? p.requestedAt);
+                return (
+                  <li key={p.id} className="pd-dbs-item">
+                    <img className="pd-dbs-item-logo" src={dbStoreLogoFor(p.orderName)} alt={p.orderName} />
+                    <div className="pd-dbs-item-body">
+                      <div className="pd-dbs-item-row">
+                        <div className="pd-dbs-item-title">
+                          <span>{p.orderName}</span>
+                        </div>
+                        <span className="pd-dbs-item-meta">{dateStr}</span>
                       </div>
-                      <span className="pd-dbs-item-meta">{item.meta}</span>
+                      <div className="pd-dbs-item-desc">
+                        <span className={`pd-dbs-item-status pd-dbs-item-status--${status.tone}`}>{status.label}</span>
+                        <span className="pd-dbs-item-amount">{amount}원</span>
+                      </div>
                     </div>
-                    <div className="pd-dbs-item-desc">{item.desc}</div>
-                  </div>
-                </li>
-              ))}
+                  </li>
+                );
+              })}
             </ul>
           </div>
         </section>

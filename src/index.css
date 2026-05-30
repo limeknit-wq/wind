@@ -28855,6 +28855,34 @@ input.has-value {
   font-weight: 400;
   color: #989898;
   white-space: pre-line;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+.pd-dbs-item-status {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.pd-dbs-item-status--done    { background: rgba(216, 243, 217, 0.4); color: #3C885E; }
+.pd-dbs-item-status--cancel  { background: rgba(255, 219, 219, 0.4); color: #CC4040; }
+.pd-dbs-item-status--pending { background: rgba(255, 206, 128, 0.4); color: #EB642A; }
+[data-theme="dark"] .pd-dbs-item-status--done    { background: rgba(74, 222, 128, 0.25); color: #86EFAC; }
+[data-theme="dark"] .pd-dbs-item-status--cancel  { background: rgba(248, 113, 113, 0.25); color: #FCA5A5; }
+[data-theme="dark"] .pd-dbs-item-status--pending { background: rgba(255, 154, 79, 0.25); color: #FFB37A; }
+.pd-dbs-item-amount {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.pd-dbs-item--empty {
+  justify-content: center;
+  align-items: center;
+  min-height: 60px;
+  color: var(--text-muted, #989898);
+  font-size: 13px;
 }
 
 /* ============================================================
