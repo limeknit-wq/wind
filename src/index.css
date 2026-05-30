@@ -30361,3 +30361,11 @@ input.has-value {
   font-size: 13px;
   color: var(--text-secondary);
 }
+
+/* ── 도넛 게이지 채워지는 애니메이션 (DB 사용 현황 / 영업궁합) ── */
+.pd-donut-fill-anim {
+  transition: stroke-dashoffset 1.2s cubic-bezier(0.5, 0, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pd-donut-fill-anim { transition: none; }
+}

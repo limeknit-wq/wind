@@ -620,6 +620,7 @@ export default function PlannerDashboard() {
                     <svg viewBox="0 0 120 120" className="pd-donut-svg">
                       <circle cx="60" cy="60" r="48" fill="none" stroke="var(--bg-tertiary, #E8F5EC)" strokeWidth="10" />
                       <circle cx="60" cy="60" r="48" fill="none" stroke="#22C584" strokeWidth="10"
+                        className="pd-donut-fill-anim"
                         strokeDasharray={GOONGHAP_CIRCUMFERENCE}
                         strokeDashoffset={goonghapDashOffset(match?.expectedSuccessRate)}
                         strokeLinecap="round" transform="rotate(-90 60 60)" />
@@ -807,7 +808,7 @@ export default function PlannerDashboard() {
               <div className="pd-db-donut">
                 <svg viewBox="0 0 120 120" className="pd-donut-svg">
                   <circle cx="60" cy="60" r="48" fill="none" className="pd-db-donut-track" strokeWidth="10" />
-                  <circle cx="60" cy="60" r="48" fill="none" className="pd-db-donut-fill" strokeWidth="10"
+                  <circle cx="60" cy="60" r="48" fill="none" className="pd-db-donut-fill pd-donut-fill-anim" strokeWidth="10"
                     strokeDasharray={GOONGHAP_CIRCUMFERENCE}
                     strokeDashoffset={dbDonutOffset}
                     strokeLinecap="round" transform="rotate(-90 60 60)" />
