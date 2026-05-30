@@ -673,7 +673,13 @@ export default function PlannerDashboard() {
 
                 <div className="pd-goonghap-meta">
                   <span className="pd-goonghap-meta-label">진행단계</span>
-                  <span className="pd-tag pd-tag--orange">{match?.customerProgressStatus ?? '-'}</span>
+                  {match?.customerProgressStatus
+                    ? (
+                      <span className={`fcc-status-badge fcc-status-badge--${statusToBadgeKey(match.customerProgressStatus as PlannerCustomerProgressStatus)}`}>
+                        {match.customerProgressStatus}
+                      </span>
+                    )
+                    : <span className="fcc-status-badge">-</span>}
                   <span className="pd-goonghap-meta-divider" />
                   <span className="pd-goonghap-meta-label">최근 상담일</span>
                   <span className="pd-goonghap-meta-value">

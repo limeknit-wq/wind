@@ -5065,8 +5065,8 @@ input.has-value {
 .pd-row--3 .pd-card {
   padding: 20px;
   gap: 16px;
-  /* 카드 높이 300 고정 — 리스트는 minmax(0,1fr) 행에서 남은 공간 채우고 스크롤 */
-  height: 300px;
+  /* 카드 높이 360 고정 — 리스트는 minmax(0,1fr) 행에서 남은 공간 채우고 스크롤 */
+  height: 360px;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
 }
