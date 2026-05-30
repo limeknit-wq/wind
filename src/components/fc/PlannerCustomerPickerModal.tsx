@@ -113,13 +113,16 @@ export default function PlannerCustomerPickerModal({
         ))}
       </div>
 
-      {totalPages > 1 && (
-        <div className="fcpicker-pager">
-          <button type="button" disabled={page === 0} onClick={() => setPage((p) => Math.max(0, p - 1))}>이전</button>
-          <span className="fcpicker-pager-info">{page + 1} / {totalPages}</span>
-          <button type="button" disabled={page >= totalPages - 1} onClick={() => setPage((p) => p + 1)}>다음</button>
-        </div>
-      )}
+      {/* 페이저는 totalPages<=1 이어도 같은 공간 차지(모달 높이 고정용) */}
+      <div className="fcpicker-pager">
+        {totalPages > 1 && (
+          <>
+            <button type="button" disabled={page === 0} onClick={() => setPage((p) => Math.max(0, p - 1))}>이전</button>
+            <span className="fcpicker-pager-info">{page + 1} / {totalPages}</span>
+            <button type="button" disabled={page >= totalPages - 1} onClick={() => setPage((p) => p + 1)}>다음</button>
+          </>
+        )}
+      </div>
     </FcModal>
   );
 }

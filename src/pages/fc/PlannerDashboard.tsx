@@ -663,7 +663,7 @@ export default function PlannerDashboard() {
 
                   <div className="pd-goonghap-strategy">
                     <div className="pd-goonghap-headline">
-                      {match?.customerName ?? '-'}님과 {userName}님과의 영업궁합 점수는{' '}
+                      {userName}님과 {match?.customerName ?? '-'}님과의 영업궁합 점수는{' '}
                       <strong>{match?.matchScore != null ? `${match.matchScore}점` : '--점'}</strong>입니다.
                     </div>
                     <div className="pd-goonghap-row">
