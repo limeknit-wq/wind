@@ -82,6 +82,22 @@ apiClient.interceptors.response.use((response) => {
   const ctrl = (error.config as any)?._abortController;
   if (ctrl) loadingStore.unregisterController(ctrl);
   if (!(error.config as any)?.skipLoading) loadingStore.decrement();
+  // 401 — 토큰 만료/유효하지 않음. 세션 정리 + 로그인 페이지로 강제 이동.
+  // alert 중복 방지: 짧은 윈도우(2초) 안에는 한 번만 노출.
+  if (error?.response?.status === 401) {
+    const w = window as any;
+    if (!w.__sessionExpiredHandled) {
+      w.__sessionExpiredHandled = true;
+      setTimeout(() => { w.__sessionExpiredHandled = false; }, 2000);
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      localStorage.removeItem('loggedIn');
+      localStorage.removeItem('selectedRole');
+      window.alert('세션이 만료되었습니다. 다시 로그인해주세요.');
+      window.location.href = '/';
+    }
+    return Promise.reject(new Error('세션이 만료되었습니다.'));
+  }
   // 서버가 표준 래퍼({result:false, message})로 보낸 에러는 사용자용 메시지를 우선 노출
   const body = error?.response?.data;
   const serverMessage =
