@@ -65,7 +65,7 @@ export default function PlannerCustomerPickerModal({
   }, [open, status, keyword, page]);
 
   return (
-    <FcModal open={open} onClose={onClose} title="고객 선택" size="lg">
+    <FcModal open={open} onClose={onClose} title="고객 선택">
       {description && (
         <div className="fcpicker-desc">{description}</div>
       )}
