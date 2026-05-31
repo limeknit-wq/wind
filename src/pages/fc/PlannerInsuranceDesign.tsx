@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { PlannerTopBar, PlannerPageHeader, FcSelect, FcModal } from '../../components/fc';
+import { PlannerTopBar, PlannerPageHeader, FcSelect, FcModal, PlannerCustomerPickerModal } from '../../components/fc';
+import { plannerApi } from '../../api/100_planner';
 import { TrashIcon, PaperclipIcon } from '../../components/shared/icons';
 import {
   processNhisBundle,
@@ -43,6 +44,7 @@ export default function PlannerInsuranceDesign() {
   const [gender, setGender] = useState('');
   const [carrier, setCarrier] = useState('');
   const [phone, setPhone] = useState('');
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   const [birthOpen, setBirthOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
@@ -171,7 +173,7 @@ export default function PlannerInsuranceDesign() {
           <div className="fcid-card fcid-card--customer">
             <div className="fcid-card-header">
               <h2 className="fcid-card-title">고객 정보</h2>
-              <button type="button" className="fcid-search-btn">고객 검색</button>
+              <button type="button" className="fcid-search-btn" onClick={() => setPickerOpen(true)}>고객 검색</button>
             </div>
             <div className="fcid-form">
               <div className="fcid-form-row">
@@ -470,6 +472,26 @@ export default function PlannerInsuranceDesign() {
           <div className="fcid-auth-notice fcid-auth-notice--error">{authError}</div>
         )}
       </FcModal>
+
+      {/* 고객 검색 모달 — 영업궁합 변경 모달과 동일 컴포넌트 재사용 */}
+      <PlannerCustomerPickerModal
+        open={pickerOpen}
+        onClose={() => setPickerOpen(false)}
+        onPick={(customerId) => {
+          plannerApi.customer.getDetail(customerId)
+            .then((res) => {
+              const c = res.data as any;
+              if (!c || Array.isArray(c)) return;
+              setName(c.name ?? '');
+              setBirth(c.birthDate ?? '');                     // yyyy-MM-dd 그대로 호환
+              setGender(c.gender === '남성' ? '남자' : c.gender === '여성' ? '여자' : '');
+              setPhone(c.phone ?? '');
+              // carrier 는 고객 정보에 없어 채우지 않음
+            })
+            .catch(() => { /* 무시 — 사용자가 직접 입력 가능 */ });
+        }}
+        description="AI 보험분석에 사용할 고객을 선택하세요."
+      />
     </div>
   );
 }
