@@ -13,7 +13,7 @@ import java.util.Date;
 public class JwtUtil {
 
     private static final String SECRET = "megalife-root-jwt-secret-key-2026-must-be-256-bits!";
-    private static final long EXPIRATION_MS = 24 * 60 * 60 * 1000; // 24 hours
+    private static final long EXPIRATION_MS = 7L * 24 * 60 * 60 * 1000; // 7 days
 
     private final SecretKey key = Keys.hmacShaKeyFor(SECRET.getBytes(StandardCharsets.UTF_8));
 
