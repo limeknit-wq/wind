@@ -28959,7 +28959,8 @@ input.has-value {
   font-weight: 600;
 }
 .pd-weather-modal-cell-sub {
-  font-size: 12px;
+  font-size: 14px;
+  font-weight: 500;
   color: var(--text-muted, #989898);
 }
 @media (max-width: 480px) {
