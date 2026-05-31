@@ -138,11 +138,21 @@ function SplashVideo({ onEnd }: { onEnd: () => void }) {
 }
 
 function AppRouter() {
-  const { isLoggedIn } = useAuth();
+  const { isLoggedIn, user } = useAuth();
   const [splashType, setSplashType] = useState<'video' | null>(null);
   const [roleSelected, setRoleSelected] = useState<boolean>(
     () => localStorage.getItem('selectedRole') !== null
   );
+
+  // FC 권한(FC_USER / FC_ADMIN)은 RoleSelect 건너뛰고 자동으로 planner 진입.
+  // admin/SUPER_ADMIN/일반 user 만 역할 선택 화면을 본다.
+  useEffect(() => {
+    if (isLoggedIn && !roleSelected && typeof user?.authority === 'string'
+        && user.authority.startsWith('FC_')) {
+      localStorage.setItem('selectedRole', 'planner');
+      setRoleSelected(true);
+    }
+  }, [isLoggedIn, roleSelected, user]);
   // 최초 마운트는 "복원된 세션"일 수 있으므로 새 로그인 전이로 오인하지 않도록 null 센티넬 사용.
   // 새로고침/redirect 시 isLoggedIn=true 인 채로 시작 → 역할 선택 초기화/스플래시 발동되면 안 됨.
   const prevLoggedIn = useRef<boolean | null>(null);
