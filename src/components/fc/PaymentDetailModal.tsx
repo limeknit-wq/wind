@@ -173,9 +173,6 @@ export default function PaymentDetailModal({ orderId, open, onClose, onAfterCanc
             {detail.approvedAmount != null && (
               <Field label="승인 금액" value={`${detail.approvedAmount.toLocaleString()} 원`} />
             )}
-            {detail.balanceAmount != null && (detail.status === 'DONE' || detail.status === 'PARTIAL_CANCELED') && (
-              <Field label="취소 가능액" value={`${detail.balanceAmount.toLocaleString()} 원`} />
-            )}
             {detail.purpose === 'DB_PURCHASE' && (
               <Field
                 label="상품 / 수량"
