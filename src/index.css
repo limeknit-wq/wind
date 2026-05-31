@@ -30435,7 +30435,12 @@ input.has-value {
   font-weight: 600;
   color: var(--text-primary);
 }
+.fcpicker-item-phone {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
 .fcpicker-item-status {
+  margin-left: auto;
   padding: 2px 8px;
   border-radius: 4px;
   font-size: 11px;

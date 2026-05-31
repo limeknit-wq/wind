@@ -99,6 +99,7 @@ export default function PlannerCustomerPickerModal({
           >
             <div className="fcpicker-item-main">
               <span className="fcpicker-item-name">{c.name}</span>
+              {c.phone && <span className="fcpicker-item-phone">{c.phone}</span>}
               <span className={`fcpicker-item-status fcpicker-item-status--${statusKey(c.progressStatus)}`}>
                 {c.progressStatus}
               </span>
