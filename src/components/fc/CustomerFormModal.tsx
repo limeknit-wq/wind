@@ -81,11 +81,24 @@ export default function CustomerFormModal({
   const [gender, setGender] = useState('');
   const [occupation, setOccupation] = useState('');
   const [email, setEmail] = useState('');
-  const [birthDateValue, setBirthDateValue] = useState('');
+  const [birthDateValue, setBirthDateValue] = useState('');   // input 표시용 합성 텍스트
+  const [birthRawDate, setBirthRawDate] = useState('');       // 실제 yyyy-MM-dd 값 (백엔드 전송)
   const [birthPickerOpen, setBirthPickerOpen] = useState(false);
   const [calendarType, setCalendarType] = useState<'양력' | '음력'>('양력');
   const [birthHourStr, setBirthHourStr] = useState('');     // '' = 미입력, 그 외 '00'~'23'
   const [birthMinuteStr, setBirthMinuteStr] = useState(''); // '' = 미입력, 그 외 '00'~'59'
+
+  /** 합성: "1985-03-15 (양력) 14:30" — 시·분 미입력 시 시간 부분 생략. 한쪽만 입력 시 다른 쪽 '00'. */
+  const composeBirthDisplay = (
+    ymd: string, cal: '양력' | '음력', hour: string, minute: string,
+  ): string => {
+    if (!ymd) return '';
+    const base = `${ymd} (${cal})`;
+    if (!hour && !minute) return base;
+    const hh = hour || '00';
+    const mm = minute || '00';
+    return `${base} ${hh}:${mm}`;
+  };
   const [bdYear, setBdYear] = useState(() => String(new Date().getFullYear() - 30));
   const [bdMonth, setBdMonth] = useState('01');
   const [bdDay, setBdDay] = useState('01');
@@ -138,6 +151,7 @@ export default function CustomerFormModal({
     setOccupation('');
     setEmail('');
     setBirthDateValue('');
+    setBirthRawDate('');
     setConsultDateValue('');
     setRegion(null);
     setLatitude(null);
@@ -153,7 +167,11 @@ export default function CustomerFormModal({
     if (isEdit && initial) {
       setName(initial.name);
       setPhone(initial.phone);
-      setBirthDateValue(initial.birthDate ?? '');
+      setBirthRawDate(initial.birthDate ?? '');
+      const initCal: '양력' | '음력' = initial.calendarType === '음력' ? '음력' : '양력';
+      const initHour = initial.birthHour != null ? String(initial.birthHour).padStart(2, '0') : '';
+      const initMin = initial.birthMinute != null ? String(initial.birthMinute).padStart(2, '0') : '';
+      setBirthDateValue(composeBirthDisplay(initial.birthDate ?? '', initCal, initHour, initMin));
       if (initial.birthDate) {
         const [y, m, d] = initial.birthDate.split('-');
         setBdYear(y);
@@ -183,9 +201,9 @@ export default function CustomerFormModal({
       }
       setTags(initial.tags);
       setMemo(initial.memo ?? '');
-      setCalendarType(initial.calendarType === '음력' ? '음력' : '양력');
-      setBirthHourStr(initial.birthHour != null ? String(initial.birthHour).padStart(2, '0') : '');
-      setBirthMinuteStr(initial.birthMinute != null ? String(initial.birthMinute).padStart(2, '0') : '');
+      setCalendarType(initCal);
+      setBirthHourStr(initHour);
+      setBirthMinuteStr(initMin);
     } else if (!isEdit) {
       resetForm();
     }
@@ -210,7 +228,7 @@ export default function CustomerFormModal({
   const handleSubmit = async () => {
     if (!name.trim()) { alert('이름을 입력해주세요.'); return; }
     if (!phone.trim()) { alert('휴대전화 번호를 입력해주세요.'); return; }
-    if (!birthDateValue) { alert('생년월일을 선택해주세요.'); return; }
+    if (!birthRawDate) { alert('생년월일을 선택해주세요.'); return; }
     if (!dbType) { alert('DB 유형을 선택해주세요.'); return; }
     if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       alert('올바른 이메일 형식이 아닙니다.');
@@ -231,7 +249,7 @@ export default function CustomerFormModal({
     const body: PlannerCustomerWriteRequest = {
       name: name.trim(),
       phone: phone.trim(),
-      birthDate: birthDateValue,
+      birthDate: birthRawDate,
       gender: gender === '남성' || gender === '여성' ? gender : null,
       occupation: occupation.trim() || null,
       email: email.trim() || null,
@@ -246,8 +264,11 @@ export default function CustomerFormModal({
       latitude,
       longitude,
       calendarType,
-      birthHour: birthHourStr === '' ? null : Number(birthHourStr),
-      birthMinute: birthMinuteStr === '' ? null : Number(birthMinuteStr),
+      // 한쪽만 입력 시 다른 쪽은 0으로 자동 채움 (UX 결정: 시·분 둘 다 비우면 진짜 미입력)
+      birthHour: birthHourStr === '' && birthMinuteStr === '' ? null
+        : Number(birthHourStr || '0'),
+      birthMinute: birthHourStr === '' && birthMinuteStr === '' ? null
+        : Number(birthMinuteStr || '0'),
     };
 
     try {
@@ -289,35 +310,6 @@ export default function CustomerFormModal({
         {/* 기본 정보 */}
         <div className="fcc-reg-section">
           <div className="fcc-reg-section-title">기본 정보</div>
-          <div className="fcc-reg-saju-notice">
-            아래의 음력/양력, 태어난 시·분은 사주풀이 등 분석에 활용됩니다. 선택 입력해주세요.
-          </div>
-          <div className="fcc-reg-saju-row">
-            <div className="fcc-reg-saju-cell">
-              <label className="fcc-reg-label">음력/양력</label>
-              <FcSelect className="fcc-reg-select-wrap" value={calendarType}
-                onChange={(v) => setCalendarType(v as '양력' | '음력')}
-                options={['양력', '음력']} />
-            </div>
-            <div className="fcc-reg-saju-cell">
-              <label className="fcc-reg-label">태어난 시</label>
-              <FcSelect className="fcc-reg-select-wrap" value={birthHourStr}
-                onChange={setBirthHourStr}
-                options={[{ value: '', label: '선택' }, ...Array.from({ length: 24 }, (_, i) => ({
-                  value: String(i).padStart(2, '0'),
-                  label: `${String(i).padStart(2, '0')}시`,
-                }))]} />
-            </div>
-            <div className="fcc-reg-saju-cell">
-              <label className="fcc-reg-label">태어난 분</label>
-              <FcSelect className="fcc-reg-select-wrap" value={birthMinuteStr}
-                onChange={setBirthMinuteStr}
-                options={[{ value: '', label: '선택' }, ...Array.from({ length: 60 }, (_, i) => ({
-                  value: String(i).padStart(2, '0'),
-                  label: `${String(i).padStart(2, '0')}분`,
-                }))]} />
-            </div>
-          </div>
           <div className="fcc-reg-grid">
             <div className="fcc-reg-field">
               <label className="fcc-reg-label">이름<span className="fcc-reg-required">*</span></label>
@@ -330,10 +322,7 @@ export default function CustomerFormModal({
                 onChange={(e) => setPhone(e.target.value)} placeholder="전화번호를 입력해주세요" />
             </div>
             <div className="fcc-reg-field">
-              <label className="fcc-reg-label">
-                생년월일<span className="fcc-reg-required">*</span>
-                {' '}<span className="fcc-reg-label-hint">(년·월·일)</span>
-              </label>
+              <label className="fcc-reg-label">생년월일<span className="fcc-reg-required">*</span></label>
               <button type="button"
                 className={`fcc-reg-input fcc-reg-input--picker${birthDateValue ? '' : ' is-placeholder'}`}
                 onClick={() => setBirthPickerOpen(true)}>
@@ -467,11 +456,59 @@ export default function CustomerFormModal({
             <FcSelect value={bdDay} options={bdDayOptions} onChange={setBdDay} />
           </div>
         </div>
+
+        {/* 사주풀이용 — 선택 입력 */}
+        <div className="fcc-saju-block">
+          <div className="fcc-reg-saju-notice">
+            아래 음력/양력, 태어난 시·분은 사주풀이 등 분석에 활용됩니다. 선택 입력해주세요.
+          </div>
+          <div className="fcc-saju-cal-row">
+            <span className="fcc-reg-label">음력/양력</span>
+            <label className="fcc-saju-radio">
+              <input type="radio" name="calendarType" value="양력"
+                checked={calendarType === '양력'}
+                onChange={() => setCalendarType('양력')} />
+              <span>양력</span>
+            </label>
+            <label className="fcc-saju-radio">
+              <input type="radio" name="calendarType" value="음력"
+                checked={calendarType === '음력'}
+                onChange={() => setCalendarType('음력')} />
+              <span>음력</span>
+            </label>
+          </div>
+          <div className="fcc-saju-time-row">
+            <div className="fcst-picker-field">
+              <label className="fcc-reg-label">태어난 시</label>
+              <FcSelect value={birthHourStr} onChange={setBirthHourStr}
+                options={[{ value: '', label: '선택' }, ...Array.from({ length: 24 }, (_, i) => ({
+                  value: String(i).padStart(2, '0'),
+                  label: `${String(i).padStart(2, '0')}시`,
+                }))]} />
+            </div>
+            <div className="fcst-picker-field">
+              <label className="fcc-reg-label">태어난 분</label>
+              <FcSelect value={birthMinuteStr} onChange={setBirthMinuteStr}
+                options={[{ value: '', label: '선택' }, ...Array.from({ length: 60 }, (_, i) => ({
+                  value: String(i).padStart(2, '0'),
+                  label: `${String(i).padStart(2, '0')}분`,
+                }))]} />
+            </div>
+          </div>
+        </div>
+
         <div className="fcst-picker-actions">
           <button type="button" className="fcst-btn-cancel" onClick={() => setBirthPickerOpen(false)}>취소</button>
           <button type="button" className="fcst-btn-save"
             onClick={() => {
-              setBirthDateValue(`${bdYear}-${bdMonth}-${bdDay}`);
+              const ymd = `${bdYear}-${bdMonth}-${bdDay}`;
+              // 한쪽만 입력 시 다른 쪽 '00' 으로 자동 채움
+              let hh = birthHourStr;
+              let mm = birthMinuteStr;
+              if (hh && !mm) { mm = '00'; setBirthMinuteStr('00'); }
+              if (mm && !hh) { hh = '00'; setBirthHourStr('00'); }
+              setBirthRawDate(ymd);
+              setBirthDateValue(composeBirthDisplay(ymd, calendarType, hh, mm));
               setBirthPickerOpen(false);
             }}>확인</button>
         </div>

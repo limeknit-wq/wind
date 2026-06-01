@@ -11135,7 +11135,7 @@ input.has-value {
   grid-column: 1 / -1;
 }
 
-/* ── 사주풀이 입력 안내 + 3열 행 (음력/양력 · 태어난 시 · 분) ── */
+/* ── 생년월일 picker 안 — 사주풀이 입력 (안내 + 음력/양력 라디오 + 시·분 셀렉트) ── */
 .fcc-reg-saju-notice {
   margin-bottom: 12px;
   padding: 10px 12px;
@@ -11145,22 +11145,37 @@ input.has-value {
   color: var(--text-secondary);
   line-height: 1.5;
 }
-.fcc-reg-saju-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 14px 18px;
+.fcc-saju-block {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--border-color);
+}
+.fcc-saju-cal-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
   margin-bottom: 14px;
 }
-.fcc-reg-saju-cell {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
+.fcc-saju-cal-row .fcc-reg-label {
+  margin: 0;
+  min-width: 80px;
 }
-.fcc-reg-label-hint {
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--text-muted, #989898);
+.fcc-saju-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--text-primary);
+}
+.fcc-saju-radio input[type="radio"] {
+  accent-color: var(--accent, #22C584);
+  cursor: pointer;
+}
+.fcc-saju-time-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 18px;
 }
 
 .fcc-reg-address-group {
