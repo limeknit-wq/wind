@@ -19,7 +19,7 @@ interface MenuItem {
 }
 
 const menuItems: MenuItem[] = [
-  { icon: '/sidebar/dashboard.svg', label: '대시보드', path: '/planner/dashboard' },
+  { icon: '/sidebar/dashboard.svg', label: '홈', path: '/planner/dashboard' },
   {
     icon: '/sidebar/notice.svg',
     label: '주요 소식 & 공지사항',

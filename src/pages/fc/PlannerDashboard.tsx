@@ -399,7 +399,7 @@ export default function PlannerDashboard() {
   return (
     <div className="pd">
       <PlannerTopBar
-        breadcrumb={[{ label: '대시보드' }]}
+        breadcrumb={[{ label: '홈' }]}
         onCartClick={() => navigate('/planner/cart')}
         onNotificationClick={() => navigate('/planner/notice')}
       />
