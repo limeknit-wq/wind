@@ -11153,24 +11153,59 @@ input.has-value {
 .fcc-saju-cal-row {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
   margin-bottom: 14px;
 }
 .fcc-saju-cal-row .fcc-reg-label {
   margin: 0;
   min-width: 80px;
 }
-.fcc-saju-radio {
+.fcc-saju-radio-group {
   display: inline-flex;
-  align-items: center;
   gap: 6px;
-  cursor: pointer;
-  font-size: 14px;
-  color: var(--text-primary);
+}
+.fcc-saju-radio {
+  position: relative;
+  display: inline-flex;
 }
 .fcc-saju-radio input[type="radio"] {
-  accent-color: var(--accent, #22C584);
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.fcc-saju-radio > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 64px;
+  padding: 7px 18px;
+  border: 1px solid var(--border-color, #DBDBDE);
+  border-radius: 999px;
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  user-select: none;
+}
+.fcc-saju-radio:has(input:checked) > span {
+  background: var(--accent, #22C584);
+  border-color: var(--accent, #22C584);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+.fcc-saju-radio:hover > span {
+  border-color: var(--accent, #22C584);
+  color: var(--text-primary);
+}
+.fcc-saju-radio:has(input:checked):hover > span {
+  color: #FFFFFF;
+  filter: brightness(0.95);
+}
+.fcc-saju-radio input:focus-visible + span {
+  outline: 2px solid var(--accent, #22C584);
+  outline-offset: 2px;
 }
 .fcc-saju-time-row {
   display: grid;

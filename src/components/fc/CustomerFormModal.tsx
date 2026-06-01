@@ -464,18 +464,20 @@ export default function CustomerFormModal({
           </div>
           <div className="fcc-saju-cal-row">
             <span className="fcc-reg-label">음력/양력</span>
-            <label className="fcc-saju-radio">
-              <input type="radio" name="calendarType" value="양력"
-                checked={calendarType === '양력'}
-                onChange={() => setCalendarType('양력')} />
-              <span>양력</span>
-            </label>
-            <label className="fcc-saju-radio">
-              <input type="radio" name="calendarType" value="음력"
-                checked={calendarType === '음력'}
-                onChange={() => setCalendarType('음력')} />
-              <span>음력</span>
-            </label>
+            <div className="fcc-saju-radio-group">
+              <label className="fcc-saju-radio">
+                <input type="radio" name="calendarType" value="양력"
+                  checked={calendarType === '양력'}
+                  onChange={() => setCalendarType('양력')} />
+                <span>양력</span>
+              </label>
+              <label className="fcc-saju-radio">
+                <input type="radio" name="calendarType" value="음력"
+                  checked={calendarType === '음력'}
+                  onChange={() => setCalendarType('음력')} />
+                <span>음력</span>
+              </label>
+            </div>
           </div>
           <div className="fcc-saju-time-row">
             <div className="fcst-picker-field">
