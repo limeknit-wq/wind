@@ -308,26 +308,8 @@ export default function PlannerCustomerDetail() {
     setNewMemo(customer?.memo ?? '');
   }, [customer?.memo]);
 
-  // 메모 자동 저장 — 1초 trailing throttle
-  // 디바운스(입력 멈춰야 호출)와 달리, 사용자가 계속 타이핑해도 1초마다 1회 저장.
-  // 이미 예약된 timer가 있으면 새 timer 안 만듦 → 1초 안 다중 호출 차단.
-  const memoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => {
-    if (!customer) return;
-    const current = customer.memo ?? '';
-    if (newMemo === current) return;
-    if (memoSaveTimerRef.current != null) return;
-    memoSaveTimerRef.current = setTimeout(() => {
-      memoSaveTimerRef.current = null;
-      void handleMemoSave();
-    }, 1000);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [newMemo]);
-
-  // unmount 시 pending timer 정리
-  useEffect(() => () => {
-    if (memoSaveTimerRef.current) clearTimeout(memoSaveTimerRef.current);
-  }, []);
+  // 메모 dirty 여부 (저장 버튼 활성화 조건)
+  const memoDirty = (newMemo ?? '') !== (customer?.memo ?? '');
 
   const handleStatusChange = async (next: PlannerCustomerProgressStatus) => {
     if (!customer || statusSaving) return;
@@ -947,6 +929,14 @@ export default function PlannerCustomerDetail() {
               <div className="fcid-status-card">
                 <div className="fcid-memo-head">
                   <div className="fcid-memo-head-title">메모</div>
+                  <button
+                    type="button"
+                    className="fcid-memo-save"
+                    onClick={() => void handleMemoSave()}
+                    disabled={!memoDirty || memoSaving}
+                  >
+                    {memoSaving ? '저장 중...' : '저장'}
+                  </button>
                 </div>
                 <textarea
                   className="fcid-memo-textarea"
