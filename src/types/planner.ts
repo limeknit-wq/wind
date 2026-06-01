@@ -502,6 +502,10 @@ export interface PlannerCustomerDetail {
   todayAction: string | null;
   todayActionStale: boolean;
   favorite: boolean;
+  /** 사주풀이 등 분석용 (선택 입력, null 가능). */
+  calendarType: '양력' | '음력' | null;
+  birthHour: number | null;        // 0~23
+  birthMinute: number | null;      // 0~59
   registeredAt: string;
   modifiedAt: string;
 }
@@ -525,6 +529,10 @@ export interface PlannerCustomerWriteRequest {
   /** 주소 검색에서 받은 위도/경도. 있으면 백엔드는 재geocode 안 함. */
   latitude?: number | null;
   longitude?: number | null;
+  /** 사주풀이 등 분석용 (선택 입력, null 가능). */
+  calendarType?: '양력' | '음력' | null;
+  birthHour?: number | null;
+  birthMinute?: number | null;
 }
 
 export interface PlannerCustomerStatusRequest {

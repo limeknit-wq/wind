@@ -11135,6 +11135,34 @@ input.has-value {
   grid-column: 1 / -1;
 }
 
+/* ── 사주풀이 입력 안내 + 3열 행 (음력/양력 · 태어난 시 · 분) ── */
+.fcc-reg-saju-notice {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  background: var(--bg-tertiary);
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+.fcc-reg-saju-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 14px 18px;
+  margin-bottom: 14px;
+}
+.fcc-reg-saju-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.fcc-reg-label-hint {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-muted, #989898);
+}
+
 .fcc-reg-address-group {
   display: flex;
   flex-direction: column;

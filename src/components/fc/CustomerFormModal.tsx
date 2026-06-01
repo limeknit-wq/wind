@@ -83,6 +83,9 @@ export default function CustomerFormModal({
   const [email, setEmail] = useState('');
   const [birthDateValue, setBirthDateValue] = useState('');
   const [birthPickerOpen, setBirthPickerOpen] = useState(false);
+  const [calendarType, setCalendarType] = useState<'양력' | '음력'>('양력');
+  const [birthHourStr, setBirthHourStr] = useState('');     // '' = 미입력, 그 외 '00'~'23'
+  const [birthMinuteStr, setBirthMinuteStr] = useState(''); // '' = 미입력, 그 외 '00'~'59'
   const [bdYear, setBdYear] = useState(() => String(new Date().getFullYear() - 30));
   const [bdMonth, setBdMonth] = useState('01');
   const [bdDay, setBdDay] = useState('01');
@@ -139,6 +142,9 @@ export default function CustomerFormModal({
     setRegion(null);
     setLatitude(null);
     setLongitude(null);
+    setCalendarType('양력');
+    setBirthHourStr('');
+    setBirthMinuteStr('');
   };
 
   /* 모달이 열릴 때 prefill (mode/initial 변경 시 재실행) */
@@ -177,6 +183,9 @@ export default function CustomerFormModal({
       }
       setTags(initial.tags);
       setMemo(initial.memo ?? '');
+      setCalendarType(initial.calendarType === '음력' ? '음력' : '양력');
+      setBirthHourStr(initial.birthHour != null ? String(initial.birthHour).padStart(2, '0') : '');
+      setBirthMinuteStr(initial.birthMinute != null ? String(initial.birthMinute).padStart(2, '0') : '');
     } else if (!isEdit) {
       resetForm();
     }
@@ -236,6 +245,9 @@ export default function CustomerFormModal({
       memo: memo.trim() || null,
       latitude,
       longitude,
+      calendarType,
+      birthHour: birthHourStr === '' ? null : Number(birthHourStr),
+      birthMinute: birthMinuteStr === '' ? null : Number(birthMinuteStr),
     };
 
     try {
@@ -277,6 +289,35 @@ export default function CustomerFormModal({
         {/* 기본 정보 */}
         <div className="fcc-reg-section">
           <div className="fcc-reg-section-title">기본 정보</div>
+          <div className="fcc-reg-saju-notice">
+            아래의 음력/양력, 태어난 시·분은 사주풀이 등 분석에 활용됩니다. 선택 입력해주세요.
+          </div>
+          <div className="fcc-reg-saju-row">
+            <div className="fcc-reg-saju-cell">
+              <label className="fcc-reg-label">음력/양력</label>
+              <FcSelect className="fcc-reg-select-wrap" value={calendarType}
+                onChange={(v) => setCalendarType(v as '양력' | '음력')}
+                options={['양력', '음력']} />
+            </div>
+            <div className="fcc-reg-saju-cell">
+              <label className="fcc-reg-label">태어난 시</label>
+              <FcSelect className="fcc-reg-select-wrap" value={birthHourStr}
+                onChange={setBirthHourStr}
+                options={[{ value: '', label: '선택' }, ...Array.from({ length: 24 }, (_, i) => ({
+                  value: String(i).padStart(2, '0'),
+                  label: `${String(i).padStart(2, '0')}시`,
+                }))]} />
+            </div>
+            <div className="fcc-reg-saju-cell">
+              <label className="fcc-reg-label">태어난 분</label>
+              <FcSelect className="fcc-reg-select-wrap" value={birthMinuteStr}
+                onChange={setBirthMinuteStr}
+                options={[{ value: '', label: '선택' }, ...Array.from({ length: 60 }, (_, i) => ({
+                  value: String(i).padStart(2, '0'),
+                  label: `${String(i).padStart(2, '0')}분`,
+                }))]} />
+            </div>
+          </div>
           <div className="fcc-reg-grid">
             <div className="fcc-reg-field">
               <label className="fcc-reg-label">이름<span className="fcc-reg-required">*</span></label>
@@ -289,7 +330,10 @@ export default function CustomerFormModal({
                 onChange={(e) => setPhone(e.target.value)} placeholder="전화번호를 입력해주세요" />
             </div>
             <div className="fcc-reg-field">
-              <label className="fcc-reg-label">생년월일<span className="fcc-reg-required">*</span></label>
+              <label className="fcc-reg-label">
+                생년월일<span className="fcc-reg-required">*</span>
+                {' '}<span className="fcc-reg-label-hint">(년·월·일)</span>
+              </label>
               <button type="button"
                 className={`fcc-reg-input fcc-reg-input--picker${birthDateValue ? '' : ' is-placeholder'}`}
                 onClick={() => setBirthPickerOpen(true)}>
