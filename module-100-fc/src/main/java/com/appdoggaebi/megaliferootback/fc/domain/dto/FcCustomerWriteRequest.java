@@ -35,5 +35,9 @@ public record FcCustomerWriteRequest(
         List<String> tags,
         String memo,
         BigDecimal latitude,
-        BigDecimal longitude
+        BigDecimal longitude,
+        // ── 사주풀이 등 분석용 (선택 입력, 모두 null 가능) ──
+        String calendarType,   // '양력' / '음력' / null
+        Integer birthHour,     // 0~23
+        Integer birthMinute    // 0~59
 ) {}

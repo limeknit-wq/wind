@@ -244,7 +244,8 @@ public class FcCustomerExcelService {
                 dbTypeCode, progressStatus,
                 null,  // 상담예정일시 — 엑셀 양식에서 제거됨 (웹에서만 입력)
                 tags, memo,
-                null, null  // lat/lng — 엑셀 업로드는 서비스가 자체 geocode
+                null, null,  // lat/lng — 엑셀 업로드는 서비스가 자체 geocode
+                null, null, null  // calendarType / birthHour / birthMinute — 엑셀 미지원
         );
     }
 

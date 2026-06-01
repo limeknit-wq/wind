@@ -157,6 +157,19 @@ public class FcCustomer {
     @Column(name = "삭제여부", nullable = false, length = 1)
     private String deletedYn;
 
+    /** 사주풀이 등 분석용 (선택 입력). '양력' / '음력' / null. */
+    @Nationalized
+    @Column(name = "음력양력구분", length = 2)
+    private String calendarType;
+
+    /** 0~23. null 가능. */
+    @Column(name = "태어난시")
+    private Integer birthHour;
+
+    /** 0~59. null 가능. */
+    @Column(name = "태어난분")
+    private Integer birthMinute;
+
     /** 수동 등록 팩토리 (PlannerCustomers 등록 모달). */
     public static FcCustomer createManual(String managerEmployeeCode,
                                           String name, String phone, LocalDate birthDate,
@@ -165,7 +178,8 @@ public class FcCustomer {
                                           String dbTypeCode, String progressStatus,
                                           LocalDateTime consultAt,
                                           String tag1, String tag2, String tag3,
-                                          String memo) {
+                                          String memo,
+                                          String calendarType, Integer birthHour, Integer birthMinute) {
         FcCustomer c = new FcCustomer();
         c.managerEmployeeCode = managerEmployeeCode;
         c.sourceType = "수동";
@@ -185,6 +199,9 @@ public class FcCustomer {
         c.tag2 = tag2;
         c.tag3 = tag3;
         c.memo = memo;
+        c.calendarType = calendarType;
+        c.birthHour = birthHour;
+        c.birthMinute = birthMinute;
         LocalDateTime now = LocalDateTime.now();
         c.registeredAt = now;
         c.modifiedAt = now;
@@ -224,7 +241,8 @@ public class FcCustomer {
                             String gender, String occupation, String email,
                             String region, String addressMain, String addressDetail,
                             String dbTypeCode, String progressStatus, LocalDateTime consultAt,
-                            String tag1, String tag2, String tag3, String memo) {
+                            String tag1, String tag2, String tag3, String memo,
+                            String calendarType, Integer birthHour, Integer birthMinute) {
         this.name = name;
         this.phone = phone;
         this.birthDate = birthDate;
@@ -243,6 +261,9 @@ public class FcCustomer {
         this.tag2 = tag2;
         this.tag3 = tag3;
         this.memo = memo;
+        this.calendarType = calendarType;
+        this.birthHour = birthHour;
+        this.birthMinute = birthMinute;
         this.modifiedAt = LocalDateTime.now();
     }
 

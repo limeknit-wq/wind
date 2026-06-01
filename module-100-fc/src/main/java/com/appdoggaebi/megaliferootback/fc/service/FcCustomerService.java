@@ -152,7 +152,10 @@ public class FcCustomerService {
                 blankToNull(req.progressStatus()),
                 req.consultAt(),
                 tagAt(tags, 0), tagAt(tags, 1), tagAt(tags, 2),
-                trimOrNull(req.memo())
+                trimOrNull(req.memo()),
+                blankToNull(req.calendarType()),
+                clampHour(req.birthHour()),
+                clampMinute(req.birthMinute())
         );
         applyGeocode(customer, addressMain, req.latitude(), req.longitude());
         customerRepository.save(customer);
@@ -187,7 +190,10 @@ public class FcCustomerService {
                 blankToNull(req.progressStatus()),
                 req.consultAt(),
                 tagAt(tags, 0), tagAt(tags, 1), tagAt(tags, 2),
-                trimOrNull(req.memo())
+                trimOrNull(req.memo()),
+                blankToNull(req.calendarType()),
+                clampHour(req.birthHour()),
+                clampMinute(req.birthMinute())
         );
         // 좌표 전달됐으면 바로 적용 (프론트 주소검색 결과). 아니면 주소 변경 시에만 자체 geocode.
         if (coordsProvided) {
@@ -391,9 +397,22 @@ public class FcCustomerService {
                 c.getTodayAction(),
                 isTodayRecommendationStale(c),
                 c.isFavorite(),
+                c.getCalendarType(),
+                c.getBirthHour(),
+                c.getBirthMinute(),
                 DATETIME_FMT.format(c.getRegisteredAt()),
                 DATETIME_FMT.format(c.getModifiedAt())
         );
+    }
+
+    private static Integer clampHour(Integer h) {
+        if (h == null) return null;
+        return (h >= 0 && h <= 23) ? h : null;
+    }
+
+    private static Integer clampMinute(Integer m) {
+        if (m == null) return null;
+        return (m >= 0 && m <= 59) ? m : null;
     }
 
     /**

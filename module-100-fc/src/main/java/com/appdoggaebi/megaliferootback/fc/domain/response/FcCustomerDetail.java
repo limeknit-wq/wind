@@ -35,6 +35,10 @@ public record FcCustomerDetail(
         String todayAction,
         boolean todayActionStale,
         boolean favorite,
+        // ── 사주풀이용 (선택 입력, null 가능) ──
+        String calendarType,
+        Integer birthHour,
+        Integer birthMinute,
         String registeredAt,
         String modifiedAt
 ) {}
