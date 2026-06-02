@@ -145,10 +145,13 @@ function AppRouter() {
   );
 
   // FC 권한(FC_USER / FC_ADMIN)은 RoleSelect 건너뛰고 자동으로 planner 진입.
-  // admin/SUPER_ADMIN/일반 user 만 역할 선택 화면을 본다.
+  // 단, 세션당 1회만 — 사용자가 명시적으로 "선택화면으로 가기" 누르면 다시 RoleSelect 표시.
+  // (그 후 다시 planner 가고 싶으면 사용자가 직접 카드 클릭)
+  const fcAutoEnteredRef = useRef(false);
   useEffect(() => {
-    if (isLoggedIn && !roleSelected && typeof user?.authority === 'string'
-        && user.authority.startsWith('FC_')) {
+    if (isLoggedIn && !roleSelected && !fcAutoEnteredRef.current
+        && typeof user?.authority === 'string' && user.authority.startsWith('FC_')) {
+      fcAutoEnteredRef.current = true;
       localStorage.setItem('selectedRole', 'planner');
       setRoleSelected(true);
     }
@@ -166,9 +169,10 @@ function AppRouter() {
       const type = localStorage.getItem('splashType') as 'video' | null;
       localStorage.removeItem('splashType');
       setSplashType(type);
-      // 새 로그인이면 역할 선택 초기화
+      // 새 로그인이면 역할 선택 초기화 + FC 자동진입 플래그도 리셋 (다시 한 번 자동 진입 허용)
       localStorage.removeItem('selectedRole');
       setRoleSelected(false);
+      fcAutoEnteredRef.current = false;
     }
     prevLoggedIn.current = isLoggedIn;
   }, [isLoggedIn]);
