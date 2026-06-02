@@ -13,6 +13,13 @@ import { PlannerTopBar } from '../../components/fc';
  * - WAITING_FOR_DEPOSIT: 가상계좌 입금 안내 (계좌번호/은행/입금기한/입금자명)
  * - 그 외: 처리 중 안내
  */
+/** "차금차금 DB 10건 (포인트 150,000P 전액 사용)" → "차금차금 DB" 추출. */
+function extractDbProductName(orderName: string | null | undefined): string {
+  if (!orderName) return 'DB 상품';
+  const trimmed = orderName.replace(/\s*\d+\s*건.*$/, '').replace(/\s*\(.*$/, '').trim();
+  return trimmed || orderName;
+}
+
 function CheckCircleIcon() {
   return (
     <div className="fcpay-check-circle">
@@ -109,13 +116,31 @@ export default function PlannerPaymentComplete() {
       .catch((err) => { setError(err?.response?.data?.message || '결제 정보를 불러오지 못했습니다.'); setLoading(false); });
   }, [orderId, isTest, testAmount]);
 
-  const topBar = (
-    <PlannerTopBar
-      breadcrumb={[
+  // breadcrumb 은 purpose 별 분기 — DB 상품 구매면 "DB 스토어 / {상품명} / {결제완료|입금안내}"
+  // 포인트 충전(또는 미상) 이면 기존 환경 설정 경로 유지.
+  const lastLabel = payment?.status === 'WAITING_FOR_DEPOSIT' && payment?.virtualAccount
+    ? '입금 안내'
+    : '결제 완료';
+  const breadcrumbItems = payment?.purpose === 'DB_PURCHASE'
+    ? [
+        { label: 'DB 스토어', onClick: () => navigate('/planner/db-store') },
+        { label: extractDbProductName(payment.orderName) },
+        { label: lastLabel },
+      ]
+    : payment?.purpose === 'EDU_PURCHASE'
+    ? [
+        { label: '교육/특강', onClick: () => navigate('/planner/education') },
+        { label: payment.orderName || '강의' },
+        { label: lastLabel },
+      ]
+    : [
         { label: '환경 설정', onClick: () => navigate('/planner/settings') },
         { label: '포인트 충전', onClick: () => navigate('/planner/point-charge') },
-        { label: '결제 완료' },
-      ]}
+        { label: lastLabel },
+      ];
+  const topBar = (
+    <PlannerTopBar
+      breadcrumb={breadcrumbItems}
       cartCount={2}
       onCartClick={() => navigate('/planner/cart')}
       onNotificationClick={() => navigate('/planner/notice')}

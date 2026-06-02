@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PRODUCT_DETAILS } from './PlannerDbProductDetail';
 import {
@@ -10,20 +10,8 @@ import {
   XIcon,
 } from '../../components/shared/icons';
 import { PlannerTopBar, PlannerPageHeader } from '../../components/fc';
-
-/* ── 최근 구매 상품 데이터 ── */
-interface RecentPurchase {
-  name: string;
-  category: string;
-}
-
-const RECENT_PURCHASES: RecentPurchase[] = [
-  { name: '메가케어', category: '건강/생명' },
-  { name: '차금차금', category: '자동차' },
-  { name: '다큐상조 DB', category: '상조' },
-  { name: '환급금 DB', category: '금융' },
-  { name: '지문적성 DB', category: '교육' },
-];
+import { plannerApi } from '../../api/100_planner';
+import type { PlannerPointBalance } from '../../types';
 
 interface Product {
   id: number;
@@ -278,6 +266,31 @@ export default function PlannerDbStore() {
   const [activeCat, setActiveCat] = useState(0);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [inquiryOpen, setInquiryOpen] = useState(false);
+
+  // 사용 가능 포인트 — 실 API 연동
+  const [pointBalance, setPointBalance] = useState<PlannerPointBalance | null>(null);
+  // 최근 구매한 DB 상품 (가장 최근 DB_PURCHASE 1건) — 없으면 null
+  const [recentDbPurchaseName, setRecentDbPurchaseName] = useState<string | null>(null);
+  useEffect(() => {
+    plannerApi.points.getBalance()
+      .then((res) => {
+        const data = res.data;
+        if (data && !Array.isArray(data)) setPointBalance(data);
+      })
+      .catch(() => setPointBalance(null));
+    plannerApi.payment.getList({ purpose: 'DB_PURCHASE', page: 0, size: 1 })
+      .then((res) => {
+        const first = res.data.content?.[0];
+        // "차금차금 DB 10건 (포인트 150,000P 전액 사용)" → "차금차금 DB"
+        // 첫 " N건..." 또는 " (..." 이후 제거
+        const raw = first?.orderName ?? null;
+        const trimmed = raw
+          ? raw.replace(/\s*\d+\s*건.*$/, '').replace(/\s*\(.*$/, '').trim()
+          : null;
+        setRecentDbPurchaseName(trimmed || raw);
+      })
+      .catch(() => setRecentDbPurchaseName(null));
+  }, []);
   const navigate = useNavigate();
 
   const goToDetail = (slug?: string) => {
@@ -316,22 +329,17 @@ export default function PlannerDbStore() {
         <div className="fcd-infobar">
           <div className="fcd-infocard">
             <div className="fcd-infocard-text">
-              <span className="fcd-infocard-label">사용 가능 크레딧</span>
-              <span className="fcd-infocard-val">1,250,000 원</span>
+              <span className="fcd-infocard-label">사용 가능 포인트</span>
+              <span className="fcd-infocard-val">
+                {pointBalance?.balance != null ? pointBalance.balance.toLocaleString() : '0'} P
+              </span>
             </div>
             <img className="fcd-infocard-img" src="/dashboard/stat-revenue.png" alt="" />
           </div>
           <div className="fcd-infocard">
             <div className="fcd-infocard-text">
-              <span className="fcd-infocard-label">보유 쿠폰</span>
-              <span className="fcd-infocard-val">15개 사용 가능</span>
-            </div>
-            <img className="fcd-infocard-img" src="/dbstore/coupon.png" alt="" />
-          </div>
-          <div className="fcd-infocard">
-            <div className="fcd-infocard-text">
               <span className="fcd-infocard-label">최근 구매한 상품</span>
-              <span className="fcd-infocard-val">{RECENT_PURCHASES[0].name}</span>
+              <span className="fcd-infocard-val">{recentDbPurchaseName ?? '-'}</span>
             </div>
             <img className="fcd-infocard-img" src="/dbstore/back_clock.png" alt="" />
           </div>
@@ -374,16 +382,6 @@ export default function PlannerDbStore() {
               </div>
             </div>
 
-            <div className="fcd-sidebar-cta">
-              <div className="fcd-sidebar-cta-icon">
-                <img className="fcd-sidebar-cta-img" src="/dbstore/cs_center.svg" alt="" />
-              </div>
-              <div className="fcd-sidebar-cta-title">맞춤형 DB가 필요하신가요?</div>
-              <div className="fcd-sidebar-cta-desc">{'상담 목적에 맞는 맞춤형 DB\n패키지를 요청하세요.'}</div>
-              <button type="button" className="fcd-sidebar-cta-btn" onClick={() => setInquiryOpen(true)}>
-                영업팀 문의
-              </button>
-            </div>
           </aside>
 
           <div className="fcd-allitem">

@@ -7,6 +7,7 @@ import {
   SearchIcon,
 } from '../../components/shared/icons';
 import { PlannerPageHeader } from '../../components/fc';
+import { useAuth } from '../../contexts/AuthContext';
 import { plannerApi } from '../../api/100_planner';
 import type {
   PlannerEducationProductListItem,
@@ -53,13 +54,22 @@ function TagBadgeEl({ tag }: { tag: TagBadge }) {
 function PopularCard({
   item,
   badges,
+  typeLabel,
   onClick,
 }: {
   item: PlannerEducationProductListItem;
   badges: TagBadge[];
+  typeLabel?: string;
   onClick: () => void;
 }) {
   const thumb = item.thumbnailUrl || '/education/edu_pop_1.png';
+  const current = item.discountPrice ?? item.originalPrice ?? 0;
+  const hasDiscount = item.originalPrice != null
+    && item.discountPrice != null
+    && item.originalPrice > item.discountPrice;
+  const discountPercent = hasDiscount
+    ? Math.round(((item.originalPrice! - item.discountPrice!) / item.originalPrice!) * 100)
+    : null;
   return (
     <div className="fce-pop-card" onClick={onClick}>
       <div className="fce-pop-thumb">
@@ -75,13 +85,23 @@ function PopularCard({
         <div className="fce-pop-info">
           <h3 className="fce-pop-title">{item.title}</h3>
           <div className="fce-pop-meta">
-            {item.instructor && <span className="fce-pop-instructor">{item.instructor}</span>}
-            {item.instructor && item.level && <span className="fce-pop-sep" />}
+            {typeLabel && <span className="fce-pop-instructor">{typeLabel}</span>}
+            {typeLabel && item.level && <span className="fce-pop-sep" />}
             {item.level && <span className="fce-pop-level">{item.level}</span>}
           </div>
         </div>
         <div className="fce-pop-price-row">
-          <span className="fce-pop-price">{formatPrice(item)}</span>
+          {hasDiscount && (
+            <div className="fce-pop-price-original">
+              <span className="fce-pop-discount">{discountPercent}%</span>
+              <span className="fce-pop-original-amount">
+                {item.originalPrice!.toLocaleString('ko-KR')}원
+              </span>
+            </div>
+          )}
+          <span className="fce-pop-price">
+            {current === 0 ? '무료' : `${current.toLocaleString('ko-KR')}원`}
+          </span>
         </div>
       </div>
     </div>
@@ -91,9 +111,11 @@ function PopularCard({
 /* ── Recommend Card (현재는 카탈로그 상위 3건을 추천으로 노출) ── */
 function RecommendCard({
   item,
+  typeLabel,
   onClick,
 }: {
   item: PlannerEducationProductListItem;
+  typeLabel?: string;
   onClick: () => void;
 }) {
   const thumb = item.thumbnailUrl || '/education/edu_my_1.png';
@@ -106,13 +128,13 @@ function RecommendCard({
       </div>
       <div className="fce-rec-body">
         <div className="fce-rec-title-area">
-          {firstTag && <span className="fce-rec-tag fce-rec-tag--status">{firstTag}</span>}
+          {firstTag && <TagBadgeEl tag={mapTagToBadge(firstTag)} />}
           <h3 className="fce-rec-title">{item.title}</h3>
         </div>
         <div className="fce-rec-meta-area">
           <div className="fce-rec-meta">
-            {item.instructor && <span className="fce-rec-instructor">{item.instructor}</span>}
-            {item.instructor && item.level && <span className="fce-rec-sep">|</span>}
+            {typeLabel && <span className="fce-rec-instructor">{typeLabel}</span>}
+            {typeLabel && item.level && <span className="fce-rec-sep">·</span>}
             {item.level && <span className="fce-rec-level">{item.level}</span>}
           </div>
         </div>
@@ -191,6 +213,8 @@ function TicketModal({ open, onClose }: { open: boolean; onClose: () => void }) 
 /* ── Main Component ── */
 export default function PlannerEducation() {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const userName = user?.name || '회원';
   const [types, setTypes] = useState<PlannerEducationType[]>([]);
   const [activeTypeCode, setActiveTypeCode] = useState<string>(''); // '' = 전체
   const [searchQuery, setSearchQuery] = useState('');
@@ -296,7 +320,7 @@ export default function PlannerEducation() {
             <div className="fce-rec-header">
               <h2 className="fce-section-title">
                 <img className="fce-rec-star" src="/education/star.svg" alt="" />
-                김설계님을 위한 맞춤 추천
+                {userName}님을 위한 맞춤 추천
               </h2>
             </div>
             <div className="fce-rec-cards">
@@ -304,6 +328,7 @@ export default function PlannerEducation() {
                 <RecommendCard
                   key={c.id}
                   item={c}
+                  typeLabel={types.find((t) => t.code === c.typeCode)?.label}
                   onClick={() => navigate(`/planner/education/${c.id}`)}
                 />
               ))}
@@ -375,6 +400,7 @@ export default function PlannerEducation() {
                   key={c.id}
                   item={c}
                   badges={c.tags.map(mapTagToBadge)}
+                  typeLabel={types.find((t) => t.code === c.typeCode)?.label}
                   onClick={() => navigate(`/planner/education/${c.id}`)}
                 />
               ))}
