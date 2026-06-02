@@ -191,10 +191,25 @@ export default function IncomePayment() {
     setCalcResult(null);
   };
 
-  const handleCalcExecute = async () => {
+  // ── 비교 조회 ──
+  const [compareResult, setCompareResult] = useState<any>(null);
+
+  const handleQueryCompare = async () => {
     if (!calcMonth) { alert('마감일자를 선택해주세요.'); return; }
+    setCompareResult(null);
+    try {
+      const res = await commissionApi.queryCompareResult({ performanceMonth: calcMonth.replace(/-/g, '') });
+      setCompareResult(res.data);
+    } catch (err: any) {
+      setCompareResult({ result: false, message: '비교 조회 실패: ' + (err?.response?.data?.message || err?.message || '알 수 없는 오류') });
+    }
+  };
+
+  const handleCalcExecute = async (mode: '' | '기존') => {
+    if (!calcMonth) { alert('마감일자를 선택해주세요.'); return; }
+    const modeLabel = mode === '기존' ? '기존(차감 OV)' : '신규(정률 OV)';
     const confirmed = window.confirm(
-      `수수료집계를 실행합니다.\n\n마감일자: ${calcMonth}\n본부코드: ${calcHqCode}\n\nSP 실행에 시간이 소요됩니다. 계속하시겠습니까?`
+      `수수료집계를 실행합니다.\n\n마감일자: ${calcMonth}\n본부코드: ${calcHqCode}\n방식: ${modeLabel}\n\nSP 실행에 시간이 소요됩니다. 계속하시겠습니까?`
     );
     if (!confirmed) return;
 
@@ -204,6 +219,7 @@ export default function IncomePayment() {
       const res = await commissionApi.executeCommissionCalc({
         closingDate: calcMonth.replace(/-/g, ''),
         headquartersCode: calcHqCode,
+        mode: mode || undefined,
       });
       setCalcResult(res.data);
     } catch (err: any) {
@@ -506,13 +522,114 @@ export default function IncomePayment() {
                   {calcResult.elapsedMs != null && <div>소요시간: {(calcResult.elapsedMs / 1000).toFixed(1)}초</div>}
                 </div>
               )}
+
+              {compareResult && (
+                <div style={{
+                  marginTop: 8, padding: '12px 14px', borderRadius: 4,
+                  background: compareResult.result ? '#f0fdf4' : '#fef2f2',
+                  color: compareResult.result ? '#166534' : '#991b1b',
+                  fontSize: 13, lineHeight: 1.6,
+                }}>
+                  <div style={{ fontWeight: 600, marginBottom: 6 }}>{compareResult.message}</div>
+                  {compareResult.result && (
+                    <>
+                      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12, marginBottom: 8 }}>
+                        <thead>
+                          <tr style={{ borderBottom: '2px solid #ccc' }}>
+                            <th style={{ textAlign: 'left', padding: '4px 6px' }}></th>
+                            <th style={{ textAlign: 'right', padding: '4px 6px' }}>현재(상세)</th>
+                            <th style={{ textAlign: 'right', padding: '4px 6px' }}>비교(복사)</th>
+                            <th style={{ textAlign: 'right', padding: '4px 6px' }}>차이</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr style={{ borderBottom: '1px solid #eee' }}>
+                            <td style={{ padding: '3px 6px' }}>상세 건수</td>
+                            <td style={{ padding: '3px 6px', textAlign: 'right' }}>{compareResult.newCount?.toLocaleString()}</td>
+                            <td style={{ padding: '3px 6px', textAlign: 'right' }}>{compareResult.legacyCount?.toLocaleString()}</td>
+                            <td style={{ padding: '3px 6px', textAlign: 'right', color: compareResult.newCount !== compareResult.legacyCount ? '#dc2626' : '#166534' }}>
+                              {(compareResult.newCount - compareResult.legacyCount)?.toLocaleString()}
+                            </td>
+                          </tr>
+                          <tr style={{ borderBottom: '1px solid #eee' }}>
+                            <td style={{ padding: '3px 6px' }}>FC 금액합계</td>
+                            <td style={{ padding: '3px 6px', textAlign: 'right' }}>{Number(compareResult.newFcTotal)?.toLocaleString()}</td>
+                            <td style={{ padding: '3px 6px', textAlign: 'right' }}>{Number(compareResult.legacyFcTotal)?.toLocaleString()}</td>
+                            <td style={{ padding: '3px 6px', textAlign: 'right', color: Number(compareResult.newFcTotal) !== Number(compareResult.legacyFcTotal) ? '#dc2626' : '#166534' }}>
+                              {(Number(compareResult.newFcTotal) - Number(compareResult.legacyFcTotal))?.toLocaleString()}
+                            </td>
+                          </tr>
+                          <tr style={{ borderBottom: '1px solid #eee' }}>
+                            <td style={{ padding: '3px 6px' }}>FC 사원수</td>
+                            <td style={{ padding: '3px 6px', textAlign: 'right' }}>{compareResult.newFcEmpCnt}</td>
+                            <td style={{ padding: '3px 6px', textAlign: 'right' }}>{compareResult.legacyFcEmpCnt}</td>
+                            <td style={{ padding: '3px 6px', textAlign: 'right' }}>{compareResult.newFcEmpCnt - compareResult.legacyFcEmpCnt}</td>
+                          </tr>
+                          <tr style={{ borderBottom: '1px solid #eee' }}>
+                            <td style={{ padding: '3px 6px' }}>OV 건수</td>
+                            <td style={{ padding: '3px 6px', textAlign: 'right' }}>{compareResult.newOvCount?.toLocaleString()}</td>
+                            <td style={{ padding: '3px 6px', textAlign: 'right' }}>{compareResult.legacyOvCount?.toLocaleString()}</td>
+                            <td style={{ padding: '3px 6px', textAlign: 'right' }}>{(compareResult.newOvCount - compareResult.legacyOvCount)?.toLocaleString()}</td>
+                          </tr>
+                          <tr>
+                            <td style={{ padding: '3px 6px' }}>OV 금액합계</td>
+                            <td style={{ padding: '3px 6px', textAlign: 'right' }}>{Number(compareResult.newOvTotal)?.toLocaleString()}</td>
+                            <td style={{ padding: '3px 6px', textAlign: 'right' }}>{Number(compareResult.legacyOvTotal)?.toLocaleString()}</td>
+                            <td style={{ padding: '3px 6px', textAlign: 'right' }}>{(Number(compareResult.newOvTotal) - Number(compareResult.legacyOvTotal))?.toLocaleString()}</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                      {compareResult.fcDiffCount > 0 && (
+                        <details>
+                          <summary style={{ cursor: 'pointer', fontSize: 12, color: '#dc2626' }}>
+                            FC 금액 차이 사원: {compareResult.fcDiffCount}명
+                          </summary>
+                          <div style={{ maxHeight: 200, overflow: 'auto', marginTop: 4 }}>
+                            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 11 }}>
+                              <thead>
+                                <tr style={{ borderBottom: '1px solid #ddd' }}>
+                                  <th style={{ textAlign: 'left', padding: '2px 4px' }}>사원코드</th>
+                                  <th style={{ textAlign: 'right', padding: '2px 4px' }}>신규FC</th>
+                                  <th style={{ textAlign: 'right', padding: '2px 4px' }}>기존FC</th>
+                                  <th style={{ textAlign: 'right', padding: '2px 4px' }}>차이</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {(compareResult.fcDiffs || []).map((d: any, i: number) => (
+                                  <tr key={i} style={{ borderBottom: '1px solid #f0f0f0' }}>
+                                    <td style={{ padding: '2px 4px' }}>{d['사원코드'] || d.사원코드}</td>
+                                    <td style={{ padding: '2px 4px', textAlign: 'right' }}>{Number(d['신규FC'] || d.신규FC)?.toLocaleString()}</td>
+                                    <td style={{ padding: '2px 4px', textAlign: 'right' }}>{Number(d['기존FC'] || d.기존FC)?.toLocaleString()}</td>
+                                    <td style={{ padding: '2px 4px', textAlign: 'right', color: '#dc2626' }}>{Number(d['차이'] || d.차이)?.toLocaleString()}</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        </details>
+                      )}
+                      {compareResult.fcDiffCount === 0 && (
+                        <div style={{ fontSize: 12, color: '#166534', fontWeight: 600 }}>FC 금액 차이 없음 (100% 일치)</div>
+                      )}
+                    </>
+                  )}
+                </div>
+              )}
             </div>
             <div style={{ padding: '12px 20px', borderTop: '1px solid #e5e7eb', display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
               <button type="button" className="btn" onClick={() => setCalcDialogOpen(false)} disabled={calcLoading}
                 style={{ padding: '6px 16px', fontSize: 13 }}>닫기</button>
-              <button type="button" className="btn btn-primary" onClick={handleCalcExecute} disabled={calcLoading}
+              <button type="button" className="btn" onClick={() => handleCalcExecute('기존')} disabled={calcLoading}
+                style={{ padding: '6px 16px', fontSize: 13, backgroundColor: '#f59e0b', color: '#fff', border: 'none' }}>
+                {calcLoading ? '실행 중...' : '수수료집계(기존)'}
+              </button>
+              <button type="button" className="btn btn-primary" onClick={() => handleCalcExecute('')} disabled={calcLoading}
                 style={{ padding: '6px 16px', fontSize: 13 }}>
-                {calcLoading ? '실행 중...' : '실행'}
+                {calcLoading ? '실행 중...' : '수수료집계(신규)'}
+              </button>
+              <button type="button" className="btn" onClick={handleQueryCompare} disabled={calcLoading}
+                style={{ padding: '6px 16px', fontSize: 13, backgroundColor: '#7c3aed', color: '#fff', border: 'none' }}>
+                비교 조회
               </button>
             </div>
           </div>

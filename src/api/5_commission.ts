@@ -410,13 +410,17 @@ export const commissionApi = {
   bulkDeleteMaintenance: () =>
     apiClient.delete('/v1/commission/regulation/maintenance-upload/bulk-delete'),
 
-  /** 수수료집계 실행 (P_지급수수료계산_통합 SP 호출) */
+  /** 수수료집계 실행 (mode: ''=신규, '기존'=기존 차감방식) */
   executeCommissionCalc: (params: {
-    closingDate: string; headquartersCode: string; registrar?: string;
+    closingDate: string; headquartersCode: string; registrar?: string; mode?: string;
   }) => apiClient.post('/v1/commission/regulation/commission-calc/execute', null, {
     params,
-    timeout: 600000, // 10분 (SP 실행 시간이 길 수 있음)
+    timeout: 600000,
   }),
+
+  /** 비교 조회: TEST_수수료상세_사원(신규) vs TEST_수수료상세_사원_기존(기존) */
+  queryCompareResult: (params: { performanceMonth: string }) =>
+    apiClient.get('/v1/commission/regulation/commission-calc/query-compare', { params }),
 
   /** TEST_수수료상세_사원 조회 */
   getCommissionDetailTest: (params?: {
@@ -430,4 +434,8 @@ export const commissionApi = {
 
   /** TEST 테이블 전체 초기화 */
   clearTestTables: () => apiClient.post('/v1/commission/regulation/test-tables/clear'),
+
+  /** TEST 테이블 개별 초기화 */
+  clearSingleTestTable: (tableName: string) =>
+    apiClient.post('/v1/commission/regulation/test-tables/clear-single', null, { params: { tableName } }),
 };
