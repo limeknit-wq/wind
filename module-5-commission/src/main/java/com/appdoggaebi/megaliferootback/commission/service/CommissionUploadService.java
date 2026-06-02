@@ -1024,23 +1024,25 @@ public class CommissionUploadService {
 
     public Map<String, Object> executeCommissionCalculation(String closingDate,
                                                              String headquartersCode,
-                                                             String registrar) {
+                                                             String registrar,
+                                                             String mode) {
         Map<String, Object> result = new LinkedHashMap<>();
         long t0 = System.currentTimeMillis();
         try {
             String effectiveDate = closingDate;
             if (effectiveDate.length() == 6) effectiveDate = effectiveDate + "01";
             String yyyymm = effectiveDate.substring(0, 6);
+            String effectiveMode = (mode != null && !mode.isBlank()) ? mode : "";
 
-            log.info("[CommissionCalc] SP 호출: closingDate={}, hqCode={}, registrar={}",
-                    effectiveDate, headquartersCode, registrar);
+            log.info("[CommissionCalc] SP 호출: closingDate={}, hqCode={}, mode={}",
+                    effectiveDate, headquartersCode, effectiveMode);
 
             jdbcTemplate.update("DELETE FROM TEST_수수료상세_사원 WHERE 업적년월 = ?", yyyymm);
             jdbcTemplate.update("DELETE FROM TEST_수수료집계_사원 WHERE 업적년월 = ?", yyyymm);
 
             long spStart = System.currentTimeMillis();
-            jdbcTemplate.update("EXEC TEST_P_지급수수료계산_통합 ?, ?, ?, ''",
-                    effectiveDate, headquartersCode, registrar);
+            jdbcTemplate.update("EXEC TEST_P_지급수수료계산_통합 ?, ?, ?, ?",
+                    effectiveDate, headquartersCode, registrar != null ? registrar : "", effectiveMode);
             long spElapsed = System.currentTimeMillis() - spStart;
 
             int detailCount = jdbcTemplate.queryForObject(
@@ -1049,7 +1051,8 @@ public class CommissionUploadService {
                     "SELECT COUNT(*) FROM TEST_수수료집계_사원 WHERE 업적년월 = ?", Integer.class, yyyymm);
 
             long elapsed = System.currentTimeMillis() - t0;
-            log.info("[CommissionCalc] 완료: 상세={}건, 집계={}건, SP={}ms", detailCount, summaryCount, spElapsed);
+            log.info("[CommissionCalc] 완료: 상세={}건, 집계={}건, SP={}ms",
+                    detailCount, summaryCount, spElapsed);
 
             result.put("result", true);
             result.put("message", String.format("수수료집계 완료: 상세 %d건, 집계 %d건 (SP %dms, 총 %dms)",
@@ -1064,6 +1067,86 @@ public class CommissionUploadService {
             result.put("result", false);
             result.put("message", "수수료집계 실패: " + e.getMessage());
             result.put("totalElapsedMs", elapsed);
+        }
+        return result;
+    }
+
+    /**
+     * 비교 조회: TEST_수수료상세_사원(신규) vs TEST_수수료상세_사원_기존(기존) 차이 반환
+     * SP가 매번 기존+신규 둘 다 실행하므로, 이 메서드는 조회만 수행
+     */
+    public Map<String, Object> queryCompareResult(String performanceMonth) {
+        Map<String, Object> result = new LinkedHashMap<>();
+        try {
+            String yyyymm = performanceMonth != null ? performanceMonth.replace("-", "") : null;
+            if (yyyymm == null || yyyymm.length() < 6) {
+                result.put("result", false);
+                result.put("message", "업적년월을 지정해주세요.");
+                return result;
+            }
+            yyyymm = yyyymm.substring(0, 6);
+
+            // 건수 조회
+            int newCount = jdbcTemplate.queryForObject(
+                    "SELECT COUNT(*) FROM TEST_수수료상세_사원 WHERE 업적년월 = ?", Integer.class, yyyymm);
+            int legacyCount = jdbcTemplate.queryForObject(
+                    "SELECT COUNT(*) FROM TEST_수수료상세_사원_기존 WHERE 업적년월 = ?", Integer.class, yyyymm);
+
+            if (newCount == 0 && legacyCount == 0) {
+                result.put("result", false);
+                result.put("message", "데이터가 없습니다. 먼저 수수료집계를 실행해주세요.");
+                return result;
+            }
+
+            // FC 금액 합계 비교
+            Map<String, Object> newSum = jdbcTemplate.queryForMap(
+                    "SELECT ISNULL(SUM(지급액),0) as total, COUNT(DISTINCT 사원코드) as empCnt " +
+                    "FROM TEST_수수료상세_사원 WHERE 업적년월 = ? AND 수수료구분 = 'FC'", yyyymm);
+            Map<String, Object> legacySum = jdbcTemplate.queryForMap(
+                    "SELECT ISNULL(SUM(지급액),0) as total, COUNT(DISTINCT 사원코드) as empCnt " +
+                    "FROM TEST_수수료상세_사원_기존 WHERE 업적년월 = ? AND 수수료구분 = 'FC'", yyyymm);
+
+            // OV 금액 합계 비교
+            Map<String, Object> newOV = jdbcTemplate.queryForMap(
+                    "SELECT ISNULL(SUM(지급액),0) as total, COUNT(*) as cnt " +
+                    "FROM TEST_수수료상세_사원 WHERE 업적년월 = ? AND 수수료구분 <> 'FC'", yyyymm);
+            Map<String, Object> legacyOV = jdbcTemplate.queryForMap(
+                    "SELECT ISNULL(SUM(지급액),0) as total, COUNT(*) as cnt " +
+                    "FROM TEST_수수료상세_사원_기존 WHERE 업적년월 = ? AND 수수료구분 <> 'FC'", yyyymm);
+
+            // 사원별 FC합계 차이
+            List<Map<String, Object>> diffs = jdbcTemplate.queryForList(
+                    "SELECT ISNULL(a.사원코드, b.사원코드) as 사원코드, " +
+                    "  ISNULL(a.fc합계,0) as 신규FC, ISNULL(b.fc합계,0) as 기존FC, " +
+                    "  ISNULL(a.fc합계,0) - ISNULL(b.fc합계,0) as 차이 " +
+                    "FROM (SELECT 사원코드, SUM(지급액) as fc합계 FROM TEST_수수료상세_사원 " +
+                    "      WHERE 업적년월 = ? AND 수수료구분 = 'FC' GROUP BY 사원코드) a " +
+                    "FULL OUTER JOIN " +
+                    "     (SELECT 사원코드, SUM(지급액) as fc합계 FROM TEST_수수료상세_사원_기존 " +
+                    "      WHERE 업적년월 = ? AND 수수료구분 = 'FC' GROUP BY 사원코드) b " +
+                    "ON a.사원코드 = b.사원코드 " +
+                    "WHERE ISNULL(a.fc합계,0) <> ISNULL(b.fc합계,0) " +
+                    "ORDER BY ABS(ISNULL(a.fc합계,0) - ISNULL(b.fc합계,0)) DESC",
+                    yyyymm, yyyymm);
+
+            result.put("result", true);
+            result.put("message", String.format("비교 조회 완료 — 신규 %d건 vs 기존 %d건", newCount, legacyCount));
+            result.put("newCount", newCount);
+            result.put("legacyCount", legacyCount);
+            result.put("newFcTotal", newSum.get("total"));
+            result.put("newFcEmpCnt", newSum.get("empCnt"));
+            result.put("legacyFcTotal", legacySum.get("total"));
+            result.put("legacyFcEmpCnt", legacySum.get("empCnt"));
+            result.put("newOvTotal", newOV.get("total"));
+            result.put("newOvCount", newOV.get("cnt"));
+            result.put("legacyOvTotal", legacyOV.get("total"));
+            result.put("legacyOvCount", legacyOV.get("cnt"));
+            result.put("fcDiffs", diffs);
+            result.put("fcDiffCount", diffs.size());
+        } catch (Exception e) {
+            log.error("[QueryCompare] 실패", e);
+            result.put("result", false);
+            result.put("message", "비교 조회 실패: " + e.getMessage());
         }
         return result;
     }
@@ -1156,7 +1239,8 @@ public class CommissionUploadService {
         Map<String, Object> response = new LinkedHashMap<>();
         String[] tables = {
                 "TEST_수수료계약업로드_수입", "TEST_Pay_수수료_예외처리2",
-                "TEST_수수료상세_사원", "TEST_수수료집계_사원",
+                "TEST_수수료상세_사원", "TEST_수수료상세_사원_기존",
+                "TEST_수수료집계_사원", "TEST_수수료집계_사원_기존",
                 "TEST_Pay_증권번호별수수료", "TEST_미환수마스터",
                 "TEST_수수료기유지지급액업로드", "TEST_수수료적립",
         };
@@ -1172,6 +1256,23 @@ public class CommissionUploadService {
             response.put("deletedCounts", counts);
         } catch (Exception e) {
             log.error("[CommissionUpload] TEST 테이블 초기화 실패", e);
+            response.put("result", false);
+            response.put("message", "초기화 실패: " + e.getMessage());
+        }
+        return response;
+    }
+
+    public Map<String, Object> clearSingleTestTable(String tableName) {
+        Map<String, Object> response = new LinkedHashMap<>();
+        try {
+            int count = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM [" + tableName + "]", Integer.class);
+            jdbcTemplate.execute("TRUNCATE TABLE [" + tableName + "]");
+            log.info("[CommissionUpload] 개별 테이블 초기화: {} ({}건)", tableName, count);
+            response.put("result", true);
+            response.put("message", String.format("%s 초기화 완료: %d건 삭제", tableName, count));
+            response.put("deletedCount", count);
+        } catch (Exception e) {
+            log.error("[CommissionUpload] 개별 테이블 초기화 실패: {}", tableName, e);
             response.put("result", false);
             response.put("message", "초기화 실패: " + e.getMessage());
         }

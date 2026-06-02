@@ -694,13 +694,20 @@ public class CommissionController {
 
     // ── 수수료집계 (P_지급수수료계산_통합 SP) ──
 
-    // 수수료집계 실행 → SP 호출 후 TEST 테이블에 복사
+    // 수수료집계 실행 (mode: ''=신규, '기존'=기존 차감방식)
     @PostMapping("/regulation/commission-calc/execute")
     public Map<String, Object> executeCommissionCalculation(
             @RequestParam String closingDate,
             @RequestParam String headquartersCode,
-            @RequestParam(required = false) String registrar) {
-        return commissionUploadService.executeCommissionCalculation(closingDate, headquartersCode, registrar);
+            @RequestParam(required = false) String registrar,
+            @RequestParam(required = false, defaultValue = "") String mode) {
+        return commissionUploadService.executeCommissionCalculation(closingDate, headquartersCode, registrar, mode);
+    }
+
+    // 비교 조회: TEST_수수료상세_사원(신규) vs TEST_수수료상세_사원_기존(기존) 차이 반환
+    @GetMapping("/regulation/commission-calc/query-compare")
+    public Map<String, Object> queryCompareResult(@RequestParam String performanceMonth) {
+        return commissionUploadService.queryCompareResult(performanceMonth);
     }
 
     // TEST_수수료상세_사원 조회
@@ -725,6 +732,12 @@ public class CommissionController {
     @PostMapping("/regulation/test-tables/clear")
     public Map<String, Object> clearAllTestTables() {
         return commissionUploadService.clearAllTestTables();
+    }
+
+    // TEST 테이블 개별 초기화
+    @PostMapping("/regulation/test-tables/clear-single")
+    public Map<String, Object> clearSingleTestTable(@RequestParam String tableName) {
+        return commissionUploadService.clearSingleTestTable(tableName);
     }
 
     // 수수료규정등록(MCB) 지급규정등록 → 5_rule/2_CommissionRuleMCB
