@@ -34,6 +34,8 @@ public final class FcMatchPromptBuilder {
         sb.append("[잠재 고객 정보]\n")
           .append("- 이름: ").append(blankToUnknown(customer.getName())).append('\n')
           .append("- 생년월일: ").append(formatBirthLocal(customer.getBirthDate())).append('\n')
+          .append("- 음력/양력: ").append(blankToUnknown(customer.getCalendarType())).append('\n')
+          .append("- 태어난 시각: ").append(formatBirthTime(customer.getBirthHour(), customer.getBirthMinute())).append('\n')
           .append("- 성별: ").append(blankToUnknown(customer.getGender())).append('\n')
           .append("- 직업: ").append(blankToUnknown(customer.getOccupation())).append('\n')
           .append("- 지역: ").append(blankToUnknown(customer.getRegion())).append('\n')
@@ -105,5 +107,13 @@ public final class FcMatchPromptBuilder {
         if (d == null) return "미지정";
         int age = Period.between(d, LocalDate.now()).getYears();
         return d.format(DATE_FMT) + " (만 " + age + "세)";
+    }
+
+    /** 시/분 → "HH:mm". 둘 다 null 이면 "미지정". 한쪽만 있어도 다른 쪽 0 으로 채워 표기. */
+    private static String formatBirthTime(Integer hour, Integer minute) {
+        if (hour == null && minute == null) return "미지정";
+        int h = hour == null ? 0 : hour;
+        int m = minute == null ? 0 : minute;
+        return String.format("%02d:%02d", h, m);
     }
 }
