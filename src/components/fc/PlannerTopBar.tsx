@@ -327,6 +327,8 @@ export default function PlannerTopBar({
           onClick={() => {
             if (window.confirm('화면 선택으로 돌아가시겠습니까?')) {
               localStorage.removeItem('selectedRole');
+              // FC 자동 진입 1회 비활성화 — 사용자가 명시적으로 선택화면을 원함
+              sessionStorage.setItem('skipFcAutoEntry', '1');
               window.location.reload();
             }
           }}

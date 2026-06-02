@@ -145,10 +145,14 @@ function AppRouter() {
   );
 
   // FC 권한(FC_USER / FC_ADMIN)은 RoleSelect 건너뛰고 자동으로 planner 진입.
-  // 단, 세션당 1회만 — 사용자가 명시적으로 "선택화면으로 가기" 누르면 다시 RoleSelect 표시.
-  // (그 후 다시 planner 가고 싶으면 사용자가 직접 카드 클릭)
-  const fcAutoEnteredRef = useRef(false);
+  // PlannerTopBar 의 "화면 선택으로" 버튼은 sessionStorage.skipFcAutoEntry='1' set + reload.
+  // 이 플래그가 있으면 mount 시 1회 skip 후 즉시 지움 (다음 새로고침/세션부터는 다시 자동 진입).
+  const fcAutoEnteredRef = useRef(sessionStorage.getItem('skipFcAutoEntry') === '1');
   useEffect(() => {
+    if (sessionStorage.getItem('skipFcAutoEntry') === '1') {
+      sessionStorage.removeItem('skipFcAutoEntry');
+      return;
+    }
     if (isLoggedIn && !roleSelected && !fcAutoEnteredRef.current
         && typeof user?.authority === 'string' && user.authority.startsWith('FC_')) {
       fcAutoEnteredRef.current = true;
