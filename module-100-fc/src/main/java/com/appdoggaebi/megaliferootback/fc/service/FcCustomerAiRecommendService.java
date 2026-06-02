@@ -189,6 +189,14 @@ public class FcCustomerAiRecommendService {
                 sb.append(", ").append(age).append("세)");
             }
             sb.append("\n");
+            // 사주풀이용 — 입력된 경우만 노출 (선택 입력 필드)
+            if (c.getCalendarType() != null && !c.getCalendarType().isBlank())
+                sb.append("  음력/양력: ").append(c.getCalendarType()).append("\n");
+            if (c.getBirthHour() != null || c.getBirthMinute() != null) {
+                int h = c.getBirthHour() == null ? 0 : c.getBirthHour();
+                int m = c.getBirthMinute() == null ? 0 : c.getBirthMinute();
+                sb.append("  태어난 시각: ").append(String.format("%02d:%02d", h, m)).append("\n");
+            }
             if (c.getOccupation() != null) sb.append("  직업: ").append(c.getOccupation()).append("\n");
             if (c.getRegion() != null) sb.append("  지역: ").append(c.getRegion()).append("\n");
             sb.append("  DB유형: ").append(DB_TYPE_LABELS.getOrDefault(c.getDbTypeCode(), c.getDbTypeCode())).append("\n");

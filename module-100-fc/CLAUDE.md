@@ -111,6 +111,7 @@ fc/
   - 엑셀 13컬럼 (상담예정일시 제외), DB유형 매칭 실패 → 기타db 폴백, 샘플 5건 자동 skip
   - 음성 분석: 두 가지 진입점 — (1) `FcCustomerVoice*` 음성탭의 영구 보관 + 분석(추천 스크립트 생성, S3 저장, 첫 분석 시 transcript를 접촉이력 자동 1줄로 추가, 재분석은 스크립트만 갱신) (2) 접촉 입력 옆 voice 버튼 `POST /contacts/voice-transcribe` 일회성 분석 — 음성 보관 X, transcript만 접촉이력 1줄로 INSERT
   - 음성 정책: 최대 20MB, mp3/wav/m4a/aac/mp4 MIME, Gemini multimodal(inlineData base64)
+  - **사주풀이용 필드** (2026-06-01 추가, 모두 선택 입력): `음력양력구분`/`태어난시`/`태어난분`. 영업궁합 + 고객 AI 추천 Gemini 프롬프트에 포함되어 매칭/추천 정확도 ↑. 결측은 "미지정"
   - 자세한 컨벤션/엔드포인트/스키마: 메모리 `reference_fc_customer_domain.md`
 - **공통 인프라**:
   - `security/` — `@CurrentFcUser` 파라미터 어노테이션 + `FcUserContext`(noEmp, authority, isAdmin) + Resolver
