@@ -195,10 +195,26 @@ src/components/fc/
 - **사이드바 메뉴 추가/삭제**: `PlannerSidebar.tsx`의 메뉴 배열을 수정 (현재 12개 항목, 서브메뉴 지원, 뱃지 표시).
 - **새 라우트 추가**: `App.tsx`의 `PlannerRoutes()` 안에 `<Route>` 추가.
 - **교육 섹션 추가 페이지**: `PlannerEducationLayout` 하위 중첩 라우트로 연결.
+- **PlannerTopBar.breadcrumb 자동 홈 prepend**: 컴포넌트 내부에서 모든 breadcrumb 앞에 `홈`(→`/planner/dashboard`)을 자동 추가. 호출처는 그 다음 단계만 넘기면 됨. 첫 항목이 이미 `홈`이면 중복 prepend X.
 
 ---
 
-## 6. FC 영역 작업 전 체크리스트
+## 6. 보험분석 보고서 출력 (PlannerInsuranceDesign → PlannerInsuranceReport)
+
+`/planner/claim/ai-analysis/design` → `/planner/claim/ai-analysis/report`. 자세한 흐름은 메모리 `reference_fc_insurance_report_flow.md`.
+
+핵심 패턴:
+- **좌측 고객정보 4종**(이름·생년월일·통신사·휴대전화) 미완성이면 NHIS/credit4u 인증 버튼 둘 다 `disabled` + 툴팁 안내
+- **고객 검색 모달**: `mobileCarrier`/`credit4uId`/`credit4uPassword`가 응답에 있으면 해당 폼 state 자동 세팅 (비번은 password type이라 dot으로 표시)
+- **자격증명 저장 트리거**:
+  - 통신사 — 보고서 생성하기 클릭 시 (navigate 직전 fire-and-forget)
+  - credit4u ID/PW — `CF-00000` 받은 직후 (1차 또는 resume) → 평문 전송 → 서버에서 AES 암호화 저장
+- **보고서 페이지**: `navigate state`로 `{health, treatment, contract, customer}` 전달 → `buildReport()` → `ReportPreviewPanel`(PDF) + 진료/투약 카드 화면 표시
+- **입력 누락 경고**: ID/비번 비었을 때 카드 안 inline 에러 X → `FcModal` 팝업 통일
+
+---
+
+## 7. FC 영역 작업 전 체크리스트
 
 루트 `CLAUDE.md`의 공통 체크리스트에 더해:
 

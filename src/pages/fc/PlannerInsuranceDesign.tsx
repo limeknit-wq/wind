@@ -5,9 +5,17 @@ import { plannerApi } from '../../api/100_planner';
 import { TrashIcon, PaperclipIcon } from '../../components/shared/icons';
 import {
   processNhisBundle,
+  requestContractInfo,
+  resumeContractInfo,
+  type ContractInfoAuthInput,
+  type ContractInfoData,
+  type ContractTelecom,
+  type ContractVerifyValue,
+  type HealthCheckupData,
   type NhisBundleAuthInput,
   type SimpleAuthProvider,
   type Telecom,
+  type TwoWayContext,
 } from '../../api/codef';
 
 const BIRTH_MONTHS = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'));
@@ -63,8 +71,40 @@ export default function PlannerInsuranceDesign() {
   const [healthStatus, setHealthStatus] = useState<HealthStatus>('idle');
   const [healthError, setHealthError] = useState<string | null>(null);
   const [healthSummary, setHealthSummary] = useState<string | null>(null);
+  // 보고서 생성용으로 보관 — NHIS healthCheckup.data, treatment.data, credit4u ContractInfoData
+  const [healthData, setHealthData] = useState<HealthCheckupData | null>(null);
+  const [treatmentData, setTreatmentData] = useState<unknown>(null);
+  const [contractData, setContractData] = useState<ContractInfoData | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
   const [authBusy, setAuthBusy] = useState(false);
+
+  // 보험계약 (credit4u) 2-way 인증 흐름.
+  //   1차: requestContractInfo → CF-12872(continue2Way) 추가인증 응답 + twoWay 컨텍스트
+  //   2차: SMS 인증번호 입력 또는 PASS 완료 후 resumeContractInfo → CF-00000 데이터
+  // 상태 머신:
+  //   idle → pending → (awaitingSms | awaitingPass) → verifying → (success | error)
+  type ContractStatus =
+    | 'idle' | 'pending' | 'awaitingSms' | 'awaitingPass' | 'verifying' | 'success' | 'error';
+  const [creditId, setCreditId] = useState('');
+  const [creditPassword, setCreditPassword] = useState('');
+  const [creditAuthMethod, setCreditAuthMethod] = useState<'0' | '1' | ''>('');
+  const [contractStatus, setContractStatus] = useState<ContractStatus>('idle');
+  const [contractError, setContractError] = useState<string | null>(null);
+  const [contractSummary, setContractSummary] = useState<string | null>(null);
+  const [contractBusy, setContractBusy] = useState(false);
+  // 2차 인증 컨텍스트 — 1차 응답에서 추출, resume 호출 시 그대로 전달
+  const [contractTwoWay, setContractTwoWay] = useState<TwoWayContext | null>(null);
+  const [contractPendingInput, setContractPendingInput] = useState<ContractInfoAuthInput | null>(null);
+  const [smsCode, setSmsCode] = useState('');
+  // 클라이언트 검증 실패 경고 팝업
+  const [alertOpen, setAlertOpen] = useState(false);
+  const [alertMessage, setAlertMessage] = useState('');
+  const showAlert = (msg: string) => { setAlertMessage(msg); setAlertOpen(true); };
+
+  // 좌측 고객정보 4종(이름/생년월일/통신사/휴대전화) 모두 채워졌는지.
+  // CODEF NHIS / credit4u 모두 본인인증에 이 4개를 필수로 요구하므로
+  // 비어 있으면 양쪽 카드의 인증요청/본인인증 버튼을 disabled 처리.
+  const customerInfoReady = Boolean(name && birth && carrier && phone);
 
   const openAuthModal = () => {
     setAuthError(null);
@@ -124,8 +164,11 @@ export default function PlannerInsuranceDesign() {
       }
 
       const tList = Array.isArray(res.treatment?.data) ? res.treatment!.data as unknown[] : [];
-      const hList = (res.healthCheckup?.data as { resResultList?: unknown[] } | undefined)?.resResultList ?? [];
+      const hData = res.healthCheckup?.data as HealthCheckupData | undefined;
+      const hList = hData?.resResultList ?? [];
       setHealthSummary(`건강검진 ${hList.length}건 · 진료/투약 ${tList.length}건`);
+      if (hOk && hData) setHealthData(hData);
+      if (tOk && res.treatment?.data != null) setTreatmentData(res.treatment.data);
       setHealthStatus('success');
     }).catch((e: any) => {
       setHealthError(e?.response?.data?.message || e?.message || '조회 중 오류가 발생했습니다.');
@@ -134,6 +177,162 @@ export default function PlannerInsuranceDesign() {
       setAuthBusy(false);
     });
   };
+  // ContractInfoData 에서 2차 인증에 필요한 twoWay 컨텍스트 추출
+  const extractContractTwoWay = (d: ContractInfoData | undefined): TwoWayContext | null => {
+    if (!d) return null;
+    if (d.jobIndex == null || d.threadIndex == null || !d.jti || d.twoWayTimestamp == null) return null;
+    return {
+      jobIndex: d.jobIndex,
+      threadIndex: d.threadIndex,
+      jti: d.jti,
+      twoWayTimestamp: d.twoWayTimestamp,
+    };
+  };
+
+  const countContracts = (d: ContractInfoData | undefined) => {
+    if (!d) return 0;
+    return (d.resActualLossContractList?.length ?? 0)
+      + (d.resFlatRateContractList?.length ?? 0)
+      + (d.resCarContractList?.length ?? 0)
+      + (d.resPropertyContractList?.length ?? 0)
+      + (d.resSavingsContractList?.length ?? 0);
+  };
+
+  // 보험계약 데이터 수신 성공 시 크레딧포유 ID/비번을 고객 DB에 저장 (AES 암호화).
+  // 본인 담당 고객 매칭 1건일 때만 갱신, 그 외 skip. fire-and-forget.
+  const persistCredit4uIfMatched = (id: string, password: string) => {
+    if (!name || !phone || !id || !password) return;
+    plannerApi.customer.upsertCredit4u({
+      name,
+      phone,
+      birthDate: birth || undefined,
+      credit4uId: id,
+      credit4uPassword: password,
+    }).catch(() => { /* 매칭 실패/네트워크 무시 — 보고서 흐름과 분리 */ });
+  };
+
+  // 보험계약 인증요청 — 좌측 고객정보 + 카드 입력값 검증 후 credit4u 1차 호출.
+  // 통신사는 좌측 고객정보에서 가져옴 (NHIS 와 동일 소스).
+  const handleContractAuthRequest = () => {
+    setContractError(null);
+    if (!name || !birth || !carrier || !phone) {
+      setContractError('좌측 고객정보를 먼저 입력해 주세요 (이름/생년월일/통신사/휴대전화).');
+      return;
+    }
+    if (!creditId && !creditPassword) {
+      showAlert('아이디와 비밀번호를 입력해 주세요.');
+      return;
+    }
+    if (!creditId) {
+      showAlert('아이디를 입력해 주세요.');
+      return;
+    }
+    if (!creditPassword) {
+      showAlert('비밀번호를 입력해 주세요.');
+      return;
+    }
+    if (!creditAuthMethod) {
+      setContractError('본인인증 방식을 선택해 주세요.');
+      return;
+    }
+    const telecomMap: Record<string, ContractTelecom> = {
+      SKT: '0', KT: '1', 'LG U+': '2', '알뜰폰': '3',
+    };
+    const input: ContractInfoAuthInput = {
+      id: creditId,
+      password: creditPassword,
+      userName: name,
+      birthDate: birthDigits(),
+      phoneNo: phoneDigits(),
+      telecom: telecomMap[carrier] ?? '0',
+      authMethod: creditAuthMethod,
+    };
+    setContractStatus('pending');
+    setContractSummary(null);
+    setContractTwoWay(null);
+    setContractPendingInput(null);
+    setSmsCode('');
+    setContractBusy(true);
+    requestContractInfo(input).then((res) => {
+      const code = res?.result?.code;
+      const data = res?.data;
+      if (code === 'CF-00000') {
+        setContractSummary(`보험계약 ${countContracts(data)}건`);
+        if (data) setContractData(data);
+        setContractStatus('success');
+        persistCredit4uIfMatched(creditId, creditPassword);
+        return;
+      }
+      if (code === 'CF-03002' || code === 'CF-12872' || data?.continue2Way === true) {
+        const tw = extractContractTwoWay(data);
+        if (!tw) {
+          setContractError('추가인증 컨텍스트를 받지 못했습니다. 잠시 후 다시 시도해 주세요.');
+          setContractStatus('error');
+          return;
+        }
+        setContractTwoWay(tw);
+        setContractPendingInput(input);
+        setContractStatus(creditAuthMethod === '0' ? 'awaitingSms' : 'awaitingPass');
+        return;
+      }
+      setContractError(res?.result?.message || `조회 실패 (${code ?? 'unknown'})`);
+      setContractStatus('error');
+    }).catch((e: any) => {
+      setContractError(e?.response?.data?.message || e?.message || '조회 중 오류가 발생했습니다.');
+      setContractStatus('error');
+    }).finally(() => {
+      setContractBusy(false);
+    });
+  };
+
+  // 2차 인증 — SMS 코드 제출 또는 PASS 완료 알림. resume 호출 후 결과 분기.
+  const handleContractVerify = (kind: 'sms' | 'simple') => {
+    if (!contractPendingInput || !contractTwoWay) {
+      setContractError('인증 컨텍스트가 만료되었습니다. 인증요청부터 다시 진행해 주세요.');
+      setContractStatus('error');
+      return;
+    }
+    if (kind === 'sms' && !smsCode.trim()) {
+      setContractError('SMS 인증번호를 입력해 주세요.');
+      return;
+    }
+    const verify: ContractVerifyValue = kind === 'sms'
+      ? { kind: 'sms', smsAuthNo: smsCode.trim() }
+      : { kind: 'simple', ok: true };
+    setContractError(null);
+    setContractStatus('verifying');
+    setContractBusy(true);
+    resumeContractInfo(contractPendingInput, contractTwoWay, verify).then((res) => {
+      const code = res?.result?.code;
+      const data = res?.data;
+      if (code === 'CF-00000') {
+        setContractSummary(`보험계약 ${countContracts(data)}건`);
+        if (data) setContractData(data);
+        setContractStatus('success');
+        persistCredit4uIfMatched(contractPendingInput.id, contractPendingInput.password);
+        setContractTwoWay(null);
+        setContractPendingInput(null);
+        setSmsCode('');
+        return;
+      }
+      // 일부 케이스에서 2차 응답이 또 추가인증 요구할 수 있음 (PASS 미완료 등)
+      if (code === 'CF-03002' || code === 'CF-12872' || data?.continue2Way === true) {
+        const tw = extractContractTwoWay(data);
+        if (tw) setContractTwoWay(tw);
+        setContractError('아직 인증이 확인되지 않았습니다. 휴대폰 인증 완료 후 다시 시도해 주세요.');
+        setContractStatus(kind === 'sms' ? 'awaitingSms' : 'awaitingPass');
+        return;
+      }
+      setContractError(res?.result?.message || `조회 실패 (${code ?? 'unknown'})`);
+      setContractStatus('error');
+    }).catch((e: any) => {
+      setContractError(e?.response?.data?.message || e?.message || '조회 중 오류가 발생했습니다.');
+      setContractStatus('error');
+    }).finally(() => {
+      setContractBusy(false);
+    });
+  };
+
   const [bdYear, setBdYear] = useState(() => String(new Date().getFullYear() - 30));
   const [bdMonth, setBdMonth] = useState('01');
   const [bdDay, setBdDay] = useState('01');
@@ -284,7 +483,13 @@ export default function PlannerInsuranceDesign() {
                 style={{ display: 'none' }}
                 onChange={onFilesPicked}
               />
-              <button type="button" className="fcid-health-item" onClick={openAuthModal}>
+              <button
+                type="button"
+                className="fcid-health-item"
+                onClick={openAuthModal}
+                disabled={!customerInfoReady}
+                title={!customerInfoReady ? '좌측 고객정보를 먼저 입력해 주세요.' : undefined}
+              >
                 <img src="/insurance-analysis/gookmin.png" alt="" className="fcid-health-item-icon" />
                 <div className="fcid-health-item-text">
                   <div className="fcid-health-item-title">국민건강공단 본인인증</div>
@@ -323,27 +528,129 @@ export default function PlannerInsuranceDesign() {
           {/* 보험계약 데이터 연결 (선택) */}
           <div className="fcid-card fcid-card--contract">
             <div className="fcid-card-header">
-              <h2 className="fcid-card-title">보험계약 데이터 연결</h2>
-              <span className="fcid-credit-badge">선택</span>
+              <div className="fcid-card-header-left">
+                <h2 className="fcid-card-title">보험계약 데이터 연결</h2>
+                <span className="fcid-credit-badge">선택</span>
+              </div>
+              <button
+                type="button"
+                className="fcid-credit-auth-btn fcid-credit-auth-btn--header"
+                onClick={handleContractAuthRequest}
+                disabled={contractBusy || !customerInfoReady}
+                title={!customerInfoReady ? '좌측 고객정보를 먼저 입력해 주세요.' : undefined}
+              >
+                {contractBusy ? '요청 중...' : '인증요청'}
+              </button>
             </div>
             <p className="fcid-credit-desc">
               크레딧포유(한국신용정보원) 자체 ID/비밀번호가 필요합니다. 비워두면 건강검진만 조회됩니다.
             </p>
+
+            {contractStatus === 'pending' && (
+              <div className="fcid-status-banner fcid-status-banner--loading">
+                <span className="fcid-status-spinner" />
+                <span>인증 요청 처리 중입니다...</span>
+              </div>
+            )}
+            {contractStatus === 'awaitingSms' && (
+              <div className="fcid-status-banner fcid-status-banner--awaiting">
+                <div className="fcid-credit-verify">
+                  <span className="fcid-credit-verify-text">
+                    휴대폰으로 받은 인증번호를 입력해 주세요.
+                  </span>
+                  <div className="fcid-credit-verify-row">
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      className="fcid-form-input fcid-credit-verify-input"
+                      placeholder="인증번호"
+                      value={smsCode}
+                      onChange={(e) => setSmsCode(e.target.value.replace(/\D/g, ''))}
+                      maxLength={8}
+                    />
+                    <button
+                      type="button"
+                      className="fcid-credit-auth-btn fcid-credit-auth-btn--header"
+                      onClick={() => handleContractVerify('sms')}
+                      disabled={contractBusy}
+                    >
+                      확인
+                    </button>
+                  </div>
+                  {contractError && (
+                    <span className="fcid-credit-verify-error">{contractError}</span>
+                  )}
+                </div>
+              </div>
+            )}
+            {contractStatus === 'awaitingPass' && (
+              <div className="fcid-status-banner fcid-status-banner--awaiting">
+                <div className="fcid-credit-verify">
+                  <span className="fcid-credit-verify-text">
+                    PASS 앱에서 본인인증을 완료한 뒤 [인증 완료] 버튼을 눌러주세요.
+                  </span>
+                  <button
+                    type="button"
+                    className="fcid-credit-auth-btn fcid-credit-auth-btn--header"
+                    onClick={() => handleContractVerify('simple')}
+                    disabled={contractBusy}
+                  >
+                    인증 완료
+                  </button>
+                  {contractError && (
+                    <span className="fcid-credit-verify-error">{contractError}</span>
+                  )}
+                </div>
+              </div>
+            )}
+            {contractStatus === 'verifying' && (
+              <div className="fcid-status-banner fcid-status-banner--loading">
+                <span className="fcid-status-spinner" />
+                <span>인증 확인 중입니다...</span>
+              </div>
+            )}
+            {contractStatus === 'success' && (
+              <div className="fcid-status-banner fcid-status-banner--success">
+                <span>✓ 보험계약 데이터를 가져왔습니다.</span>
+                {contractSummary && <span className="fcid-status-summary">{contractSummary}</span>}
+              </div>
+            )}
+            {contractStatus === 'error' && (
+              <div className="fcid-status-banner fcid-status-banner--error">
+                <span>{contractError ?? '조회에 실패했어요'}</span>
+              </div>
+            )}
+
             <div className="fcid-contract-form">
               <div className="fcid-form-field">
                 <label className="fcid-form-label">크레딧포유 ID</label>
-                <input type="text" className="fcid-form-input" placeholder="아이디" />
+                <input
+                  type="text"
+                  className="fcid-form-input"
+                  placeholder="아이디"
+                  value={creditId}
+                  onChange={(e) => setCreditId(e.target.value)}
+                />
               </div>
               <div className="fcid-form-field">
                 <label className="fcid-form-label">비밀번호</label>
-                <input type="password" className="fcid-form-input" placeholder="비밀번호" />
+                <input
+                  type="password"
+                  className="fcid-form-input"
+                  placeholder="비밀번호"
+                  value={creditPassword}
+                  onChange={(e) => setCreditPassword(e.target.value)}
+                />
               </div>
               <div className="fcid-form-field fcid-form-field--full">
                 <label className="fcid-form-label">본인인증 방식</label>
                 <FcSelect
-                  value=""
-                  onChange={() => {}}
-                  options={['카카오', '네이버', '토스', 'PASS']}
+                  value={creditAuthMethod}
+                  onChange={(v) => setCreditAuthMethod(v as '0' | '1')}
+                  options={[
+                    { value: '0', label: 'SMS 인증' },
+                    { value: '1', label: 'PASS 인증' },
+                  ]}
                   placeholder="선택"
                 />
               </div>
@@ -353,7 +660,35 @@ export default function PlannerInsuranceDesign() {
           <button
             type="button"
             className="fcid-generate-btn"
-            onClick={() => navigate('/planner/claim/ai-analysis/report')}
+            onClick={() => {
+              if (!healthData) {
+                showAlert('건강검진 데이터를 먼저 가져와주세요. (국민건강공단 본인인증 → 인증 완료 후)');
+                return;
+              }
+              // 통신사 upsert — 본인 담당 고객 매칭 1건일 때 갱신. 결과 무관 진행 (fire-and-forget).
+              // 다음에 같은 고객 검색해서 폼 채울 때 통신사가 자동으로 들어옴.
+              const carrierValue = carrier as 'SKT' | 'KT' | 'LG U+' | '알뜰폰' | '';
+              if (name && phone && carrierValue) {
+                plannerApi.customer.upsertCarrier({
+                  name,
+                  phone,
+                  birthDate: birth || undefined,
+                  mobileCarrier: carrierValue,
+                }).catch(() => { /* 매칭 실패/네트워크 무시 — 보고서 진행에 영향 X */ });
+              }
+              navigate('/planner/claim/ai-analysis/report', {
+                state: {
+                  health: healthData,
+                  treatment: treatmentData,
+                  contract: contractData,
+                  customer: {
+                    name: name || undefined,
+                    gender: gender === '남자' ? '남' : gender === '여자' ? '여' : undefined,
+                    birthDate: birthDigits() || undefined,
+                  },
+                },
+              });
+            }}
           >
             <img src="/insurance-analysis/create.svg" alt="" className="fcid-generate-btn-icon" />
             <span className="fcid-generate-btn-text">보고서 생성하기</span>
@@ -473,6 +808,25 @@ export default function PlannerInsuranceDesign() {
         )}
       </FcModal>
 
+      {/* 입력 누락 경고 팝업 */}
+      <FcModal
+        open={alertOpen}
+        onClose={() => setAlertOpen(false)}
+        title="입력 확인"
+        size="md"
+        footer={
+          <button
+            type="button"
+            className="fcia-modal-confirm"
+            onClick={() => setAlertOpen(false)}
+          >
+            확인
+          </button>
+        }
+      >
+        <p className="fcid-alert-message">{alertMessage}</p>
+      </FcModal>
+
       {/* 고객 검색 모달 — 영업궁합 변경 모달과 동일 컴포넌트 재사용 */}
       <PlannerCustomerPickerModal
         open={pickerOpen}
@@ -486,7 +840,11 @@ export default function PlannerInsuranceDesign() {
               setBirth(c.birthDate ?? '');                     // yyyy-MM-dd 그대로 호환
               setGender(c.gender === '남성' ? '남자' : c.gender === '여성' ? '여자' : '');
               setPhone(c.phone ?? '');
-              // carrier 는 고객 정보에 없어 채우지 않음
+              // 통신사 — 이전 인증 때 저장됐으면 자동 채움 (사용자가 다시 고를 필요 없음)
+              if (c.mobileCarrier) setCarrier(c.mobileCarrier);
+              // 크레딧포유 ID/비번 — 보험계약 인증 성공 후 저장된 게 있으면 폼 자동 채움
+              if (c.credit4uId) setCreditId(c.credit4uId);
+              if (c.credit4uPassword) setCreditPassword(c.credit4uPassword);
             })
             .catch(() => { /* 무시 — 사용자가 직접 입력 가능 */ });
         }}

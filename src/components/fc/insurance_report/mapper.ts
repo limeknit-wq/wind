@@ -50,6 +50,8 @@ import type {
   AlcoholItem,
   ContractType,
   BloodPressure,
+  TreatmentMedication,
+  TreatmentVisit,
 } from '../../../types/insurance_report';
 import { calculateAge, calculateInsuredAgeDate, formatYmdKor, joinYmd, todayKor } from './utils';
 import { computeBioAge } from './engines/bio-age-engine';
@@ -468,6 +470,8 @@ export function mapContracts(src: ContractInfoData, asOf: Date = new Date()): In
 export interface BuildReportInput {
   health: HealthCheckupData;
   contract?: ContractInfoData;
+  /** NHIS 진료/투약 응답 (top-level 배열). 안전한 unknown 으로 받아 mapTreatment 에서 정규화 */
+  treatment?: unknown;
   customer: {
     name?: string;
     gender?: '남' | '여';
@@ -477,7 +481,66 @@ export interface BuildReportInput {
   };
 }
 
-export function buildReport({ health, contract, customer }: BuildReportInput): InsuranceReport {
+// ───────────── 진료/투약 ─────────────
+// NHIS /nhis-treatment/information 응답 구조 (top-level 배열):
+//   [ { resHospitalName, resTreatStartDate, resTreatType, resVisitDays,
+//       resPrescribeCnt, resMedicationCnt, resType,
+//       resMediDetailList: [ { resTreatDate, resTreatTypeDet,
+//         resPrescribeDrugName, resPrescribeDrugEffect, resPrescribeDays,
+//         resBrand, resFormula, resCategorize, resMedicationDirection }, ... ] }, ... ]
+interface RawMed {
+  resTreatDate?: string;
+  resTreatTypeDet?: string;
+  resPrescribeDrugName?: string;
+  resPrescribeDrugEffect?: string;
+  resPrescribeDays?: string;
+  resBrand?: string;
+  resFormula?: string;
+  resCategorize?: string;
+  resMedicationDirection?: string;
+}
+interface RawVisit {
+  resHospitalName?: string;
+  resTreatStartDate?: string;
+  resTreatType?: string;
+  resVisitDays?: string;
+  resPrescribeCnt?: string;
+  resMedicationCnt?: string;
+  resType?: string;
+  resMediDetailList?: RawMed[];
+}
+
+function mapMedication(m: RawMed): TreatmentMedication {
+  return {
+    treatDate: clean(m.resTreatDate),
+    treatTypeDet: clean(m.resTreatTypeDet),
+    drugName: clean(m.resPrescribeDrugName),
+    drugEffect: clean(m.resPrescribeDrugEffect),
+    prescribeDays: num(m.resPrescribeDays),
+    brand: clean(m.resBrand),
+    formula: clean(m.resFormula),
+    categorize: clean(m.resCategorize),
+    medicationDirection: clean(m.resMedicationDirection),
+  };
+}
+
+export function mapTreatment(src: unknown): TreatmentVisit[] {
+  if (!Array.isArray(src)) return [];
+  const visits: TreatmentVisit[] = (src as RawVisit[]).map((v) => ({
+    hospitalName: clean(v.resHospitalName),
+    treatStartDate: clean(v.resTreatStartDate),
+    treatType: clean(v.resTreatType),
+    visitDays: num(v.resVisitDays),
+    prescribeCnt: num(v.resPrescribeCnt),
+    medicationCnt: num(v.resMedicationCnt),
+    ownerType: clean(v.resType),
+    medications: Array.isArray(v.resMediDetailList) ? v.resMediDetailList.map(mapMedication) : [],
+  }));
+  // 최신 진료가 위로
+  return visits.sort((a, b) => (b.treatStartDate ?? '').localeCompare(a.treatStartDate ?? ''));
+}
+
+export function buildReport({ health, contract, treatment, customer }: BuildReportInput): InsuranceReport {
   const asOf = new Date();
   const healthDomain = mapHealth(health);
   const insurance = contract
@@ -541,5 +604,7 @@ export function buildReport({ health, contract, customer }: BuildReportInput): I
     estimates.lifespan = computeLifespan({ customer: customerInfo, bioAge: estimates.bioAge });
   }
 
-  return { customer: customerInfo, health: healthDomain, insurance, estimates };
+  const treatments = treatment != null ? mapTreatment(treatment) : undefined;
+
+  return { customer: customerInfo, health: healthDomain, insurance, treatments, estimates };
 }

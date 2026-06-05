@@ -10,6 +10,8 @@ export interface InsuranceReport {
   customer: CustomerInfo;
   health: HealthData;
   insurance: InsuranceData;
+  /** NHIS 진료/투약 내역 — 병원 방문 단위로 묶음, 각 항목 안에 처방약 리스트 */
+  treatments?: TreatmentVisit[];
   /** 산출 엔진 결과 (생체나이 / 위험도 / 의료비 / 노후 등) */
   estimates: InsuranceEstimates;
 }
@@ -414,6 +416,38 @@ export interface PaymentDetail {
   reason?: string;          // "질병통원의료비(실손)" 등
   judgeResult?: string;     // "지급" / ...
   paidAmount?: number;
+}
+
+// ───────────── NHIS 진료/투약 (CODEF /nhis-treatment/information) ─────────────
+
+/**
+ * 처방약 1건 — 진료 1회차 안에 0개 이상 포함됨.
+ */
+export interface TreatmentMedication {
+  treatDate?: string;          // YYYYMMDD (약 처방일)
+  treatTypeDet?: string;       // 입원 / 외래
+  drugName?: string;
+  drugEffect?: string;
+  prescribeDays?: number;
+  brand?: string;
+  formula?: string;            // 정제 / 주사제 ...
+  categorize?: string;
+  medicationDirection?: string;
+}
+
+/**
+ * 진료 1회차 (병원 방문) — top-level 1행에 대응.
+ * 같은 진료일·병원에서 처방받은 약은 medications 에 묶여 들어옴.
+ */
+export interface TreatmentVisit {
+  hospitalName?: string;
+  treatStartDate?: string;     // YYYYMMDD
+  treatType?: string;          // 일반입원 / 외래 ...
+  visitDays?: number;
+  prescribeCnt?: number;
+  medicationCnt?: number;
+  ownerType?: string;          // 본인 / 가족
+  medications: TreatmentMedication[];
 }
 
 export interface CoverageAmountStat {

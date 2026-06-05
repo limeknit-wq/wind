@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useThemeContext } from '../../contexts/ThemeContext';
 import { XIcon, LayoutGridIcon } from '../shared/icons';
 
@@ -272,8 +273,17 @@ export default function PlannerTopBar({
 }: PlannerTopBarProps) {
   const isMay = new Date().getMonth() === 4;
   const { theme, toggleTheme } = useThemeContext();
+  const navigate = useNavigate();
   const [notifOpen, setNotifOpen] = useState(false);
   const notifWrapRef = useRef<HTMLDivElement>(null);
+
+  // 모든 페이지의 breadcrumb 앞에 '홈' 자동 prepend → 어디서든 한 번에 홈 복귀.
+  // 이미 첫 항목이 '홈'(예: Dashboard) 이면 onClick 만 보장하고 중복 prepend X.
+  const homeClick = () => navigate('/planner/dashboard');
+  const finalBreadcrumb: PlannerTopBarBreadcrumbItem[] =
+    breadcrumb[0]?.label === '홈'
+      ? [{ label: '홈', onClick: breadcrumb[0].onClick ?? homeClick }, ...breadcrumb.slice(1)]
+      : [{ label: '홈', onClick: homeClick }, ...breadcrumb];
 
   useEffect(() => {
     if (!notifOpen) return;
@@ -289,8 +299,8 @@ export default function PlannerTopBar({
     <div className="fc-topbar">
       {isMay && <MayFamilyMonthDecoration />}
       <div className="fc-topbar-breadcrumb">
-        {breadcrumb.map((item, idx) => {
-          const isLast = idx === breadcrumb.length - 1;
+        {finalBreadcrumb.map((item, idx) => {
+          const isLast = idx === finalBreadcrumb.length - 1;
           return (
             <Fragment key={`${item.label}-${idx}`}>
               {idx > 0 && <span className="fc-topbar-breadcrumb-sep">/</span>}

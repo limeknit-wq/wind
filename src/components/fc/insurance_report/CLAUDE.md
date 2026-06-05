@@ -27,6 +27,7 @@ insurance_report/
 ├── BioAgePage.tsx                    # INDEX2 — 생체나이
 ├── IndexOverallDisease/Cancer/Medical/Retirement.tsx  # INDEX3 — 종합 분석
 ├── HealthAnalysisPage.tsx            # INDEX4 — 건강분석 (정밀 검진 추천)
+├── TreatmentPage.tsx                 # INDEX4 직후 — 진료/투약 (NHIS /nhis-treatment, 진료 1건=카드, 내부 처방약 미니 테이블)
 ├── DiseasePage.tsx                   # INDEX5 — 질병 1종/페이지 (9종)
 ├── CancerPage.tsx                    # INDEX6 — 암 1종/페이지 (10종)
 ├── RecommendedProductsPage.tsx       # INDEX7 — 이번달 추천 상품
@@ -79,18 +80,23 @@ insurance_report/
         ↓
    src/api/codef.ts
         ↓
-   HealthCheckupData / ContractInfoData (CODEF 원본 응답)
+   HealthCheckupData / ContractInfoData / treatment(NHIS) (CODEF 원본 응답)
         ↓
-   mapper.ts → buildReport()
+   mapper.ts → buildReport({ health, contract, treatment, customer })
         ↓
-   InsuranceReport (도메인 모델)
+   InsuranceReport (도메인 모델, treatments?: TreatmentVisit[] 포함)
         ↓
    computeSaju() (비동기 Gemini 호출, 결과는 estimates.saju에 주입)
         ↓
-   Report.tsx → Cover/IntroPage/.../각 INDEX 페이지
+   Report.tsx → Cover/IntroPage/.../각 INDEX 페이지 (treatments 있으면 TreatmentPage 자동 삽입)
         ↓
    @react-pdf/renderer → PDFViewer + PDFDownloadLink
 ```
+
+진료/투약 도메인:
+- `types/insurance_report.ts`: `TreatmentMedication`, `TreatmentVisit`, `InsuranceReport.treatments?`
+- `mapper.ts`: `mapTreatment(unknown) → TreatmentVisit[]` (URL-decode/숫자변환/날짜 desc)
+- `TreatmentPage.tsx`: 진료 1회차=1블록(wrap=false), 상단 진료시작일·병원·진료유형 + 메타(내원/처방/투약 횟수) + 내부 처방약 미니 테이블 7컬럼
 
 ---
 
@@ -101,7 +107,7 @@ insurance_report/
 | 1 | 보유계약 리스트 | HoldingsSummary + OnePageCoverage + ContractDetailPage(다수) + HoldingsAppendix + PaymentHistoryPage |
 | 2 | 생체나이 분석 | BioAgePage |
 | 3 | 종합 분석 | IndexOverallDisease/Cancer/Medical/Retirement |
-| 4 | 건강분석 | HealthAnalysisPage |
+| 4 | 건강분석 | HealthAnalysisPage + TreatmentPage(treatments 있을 때만) |
 | 5 | 질병 위험도 | DiseasePage × 9 |
 | 6 | 암 위험도 | CancerPage × 10 |
 | 7 | 이번달 추천 상품 | RecommendedProductsPage (2페이지: 갭 매칭 + 신상품) |

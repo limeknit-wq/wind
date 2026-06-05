@@ -12,6 +12,7 @@ import PaymentHistoryPage from './PaymentHistoryPage';
 import HoldingsAppendix from './HoldingsAppendix';
 import BioAgePage from './BioAgePage';
 import HealthAnalysisPage from './HealthAnalysisPage';
+import TreatmentPage from './TreatmentPage';
 import IndexOverallDisease from './IndexOverallDisease';
 import IndexOverallCancer from './IndexOverallCancer';
 import IndexOverallMedical from './IndexOverallMedical';
@@ -123,6 +124,9 @@ export default function Report({ report }: ReportProps) {
         footnoteBody="국가암검진사업·대한심장학회 등 한국 표준 가이드라인을 기반으로, 본인의 위험도 등급에 따라 권장 검사·주기·우선순위를 자동 산출합니다. 정확한 검진 일정은 의료진과 상담 후 결정해 주세요."
       />
       <HealthAnalysisPage customer={customer} report={report} />
+      {report.treatments && report.treatments.length > 0 && (
+        <TreatmentPage customer={customer} treatments={report.treatments} />
+      )}
 
       {/* INDEX5 — 질병 위험도 9종 */}
       <IndexCover

@@ -506,6 +506,12 @@ export interface PlannerCustomerDetail {
   calendarType: '양력' | '음력' | null;
   birthHour: number | null;        // 0~23
   birthMinute: number | null;      // 0~59
+  /** 'SKT' / 'KT' / 'LG U+' / '알뜰폰' / null — 보고서 출력에서 인증 시 자동 채움 */
+  mobileCarrier: 'SKT' | 'KT' | 'LG U+' | '알뜰폰' | null;
+  /** 크레딧포유 ID 평문 (서버가 AES 복호화) — 보험계약 인증 시 자동 채움. 미저장 시 null. */
+  credit4uId: string | null;
+  /** 크레딧포유 비밀번호 평문 (서버가 AES 복호화) — 보험계약 인증 시 자동 채움. 미저장 시 null. */
+  credit4uPassword: string | null;
   registeredAt: string;
   modifiedAt: string;
 }

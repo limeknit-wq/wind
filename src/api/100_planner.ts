@@ -365,6 +365,32 @@ export const plannerApi = {
     update: (id: number, body: PlannerCustomerWriteRequest) =>
       apiClient.put<null>(`/v1/fc/customers/${id}`, body),
 
+    /**
+     * 통신사 upsert — 보고서 출력에서 본인인증 성공 시 통신사 정보를 고객 DB에 저장.
+     * 매칭: 이름 + 휴대전화(숫자만) → 다중이면 birthDate 추가 → 1건이면 갱신, 그 외 skip.
+     * fire-and-forget: 결과 무관 진행 가능 (실패해도 200).
+     */
+    upsertCarrier: (body: {
+      name: string;
+      phone: string;
+      birthDate?: string; // YYYY-MM-DD
+      mobileCarrier: 'SKT' | 'KT' | 'LG U+' | '알뜰폰';
+    }) =>
+      apiClient.post<{ updated: boolean }>('/v1/fc/customers/upsert-carrier', body),
+
+    /**
+     * 크레딧포유 자격증명 upsert — 보험계약 인증 성공(CF-00000) 시 호출.
+     * 매칭 규칙은 upsertCarrier 와 동일. 평문 ID/비번 전송 → 서버에서 AES 암호화 저장.
+     */
+    upsertCredit4u: (body: {
+      name: string;
+      phone: string;
+      birthDate?: string; // YYYY-MM-DD
+      credit4uId: string;
+      credit4uPassword: string;
+    }) =>
+      apiClient.post<{ updated: boolean }>('/v1/fc/customers/upsert-credit4u', body),
+
     /** 진행상태만 부분 변경. */
     changeStatus: (id: number, body: PlannerCustomerStatusRequest) =>
       apiClient.patch<null>(`/v1/fc/customers/${id}/status`, body),

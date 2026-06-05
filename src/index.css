@@ -26338,7 +26338,11 @@ input.has-value {
   transition: border-color 0.15s, background 0.15s;
   font-family: inherit;
 }
-.fcid-health-item:hover { border-color: #FF7033; }
+.fcid-health-item:hover:not(:disabled) { border-color: #FF7033; }
+.fcid-health-item:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
 .fcid-health-item-icon { width: 32px; height: 32px; flex-shrink: 0; display: block; }
 .fcid-health-item-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .fcid-health-item-title {
@@ -26504,6 +26508,37 @@ input.has-value {
 }
 .fcid-contract-form .fcid-form-field--full { grid-column: 1 / -1; }
 
+/* 카드 헤더 좌측 그룹 — 제목 + "선택" 칩 (제목 오른쪽 6px gap) */
+.fcid-card-header-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 인증요청 버튼 — 기본 풀너비 강조 (본문용) + 헤더용 컴팩트 modifier */
+.fcid-credit-auth-btn {
+  width: 100%;
+  height: 44px;
+  border-radius: 8px;
+  border: none;
+  background: var(--accent-primary, #2D62F2);
+  color: #FFFFFF;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.05s ease;
+}
+.fcid-credit-auth-btn--header {
+  width: auto;
+  height: 36px;
+  padding: 0 18px;
+  font-size: 13px;
+}
+.fcid-credit-auth-btn:hover:not(:disabled) { opacity: 0.9; }
+.fcid-credit-auth-btn:active:not(:disabled) { transform: translateY(1px); }
+.fcid-credit-auth-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
 /* NHIS 인증/조회 진행 상태 배너 (건강검진 카드 상단) */
 .fcid-status-banner {
   display: flex;
@@ -26540,6 +26575,122 @@ input.has-value {
   justify-content: space-between;
 }
 [data-theme="light"] .fcid-status-banner--error { color: #1C1C1C; }
+
+/* 추가인증 대기 배너 — SMS 코드 입력 / PASS 완료 버튼 영역 */
+.fcid-status-banner--awaiting {
+  background: rgba(108, 114, 255, 0.08);
+  border: 1px solid rgba(108, 114, 255, 0.25);
+  color: var(--text-primary);
+  align-items: stretch;
+  flex-direction: column;
+  padding: 14px 16px;
+}
+[data-theme="light"] .fcid-status-banner--awaiting {
+  background: rgba(45, 98, 242, 0.06);
+  border-color: rgba(45, 98, 242, 0.25);
+  color: #1C1C1C;
+}
+.fcid-credit-verify { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.fcid-credit-verify-text { font-size: 13px; line-height: 1.45; }
+.fcid-credit-verify-row { display: flex; align-items: center; gap: 8px; }
+.fcid-credit-verify-input { flex: 1; height: 36px; font-size: 13px; }
+.fcid-credit-verify-error {
+  font-size: 12px;
+  color: #D14343;
+  line-height: 1.4;
+}
+[data-theme="dark"] .fcid-credit-verify-error { color: #FF8A8A; }
+
+/* 입력 누락 경고 팝업 메시지 */
+.fcid-alert-message {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+/* 진료·투약 raw 테이블 — PDF 본체 통합 전 임시 표시 */
+.fcid-treatment-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border-primary);
+  border-radius: 8px;
+}
+.fcid-treatment-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-family: 'Pretendard', sans-serif;
+}
+.fcid-treatment-table th,
+.fcid-treatment-table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-primary);
+  color: var(--text-primary);
+  vertical-align: top;
+  white-space: nowrap;
+}
+.fcid-treatment-table td:nth-child(3),
+.fcid-treatment-table td:nth-child(4) {
+  white-space: normal;
+  min-width: 180px;
+}
+.fcid-treatment-table th {
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--text-muted);
+  background: rgba(0, 0, 0, 0.02);
+  border-bottom: 1px solid var(--border-primary);
+}
+[data-theme="dark"] .fcid-treatment-table th {
+  background: rgba(255, 255, 255, 0.03);
+}
+.fcid-treatment-table tbody tr:last-child td { border-bottom: none; }
+
+/* 진료 1회차 카드 — 병원 방문 + 그 안에 처방약 미니 테이블 */
+.fcid-visit-list { display: flex; flex-direction: column; gap: 18px; }
+.fcid-visit-card {
+  border-top: 2px solid var(--accent-primary, #2D62F2);
+  border-bottom: 1px solid var(--border-primary);
+  padding: 14px 0 4px;
+}
+.fcid-visit-header {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 6px;
+}
+.fcid-visit-date {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent-primary, #2D62F2);
+  min-width: 88px;
+}
+.fcid-visit-hospital {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.fcid-visit-type {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.fcid-visit-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+.fcid-visit-empty {
+  margin: 8px 0 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
 .fcid-status-summary {
   font-size: 12px;
   color: var(--text-muted);
