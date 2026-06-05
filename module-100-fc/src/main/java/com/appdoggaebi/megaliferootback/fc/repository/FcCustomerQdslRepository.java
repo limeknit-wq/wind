@@ -189,6 +189,30 @@ public class FcCustomerQdslRepository {
         return cnt == null ? 0L : cnt;
     }
 
+    /**
+     * 통신사 upsert 매칭 — 담당자 본인 소유 + 이름 + 휴대전화(숫자만) 정확 일치.
+     * phone 비교는 양쪽 모두 dash/공백 제거 후 비교 (DB 저장 포맷 무관).
+     * birthDate 가 주어지면 추가 매칭 (1차에 2건 이상 나올 때 사용).
+     */
+    public List<FcCustomer> findOwnedByNameAndPhone(String managerEmployeeCode,
+                                                     String name, String phoneDigits,
+                                                     LocalDate birthDate) {
+        // SQL Server REPLACE(REPLACE(REPLACE(휴대전화, '-', ''), ' ', ''), '.', '') = ?
+        var phoneNormalized = com.querydsl.core.types.dsl.Expressions.stringTemplate(
+                "REPLACE(REPLACE(REPLACE({0}, '-', ''), ' ', ''), '.', '')",
+                fcCustomer.phone
+        );
+        BooleanBuilder where = new BooleanBuilder();
+        where.and(notDeleted());
+        where.and(fcCustomer.managerEmployeeCode.eq(managerEmployeeCode));
+        where.and(fcCustomer.name.eq(name));
+        where.and(phoneNormalized.eq(phoneDigits));
+        if (birthDate != null) {
+            where.and(fcCustomer.birthDate.eq(birthDate));
+        }
+        return queryFactory.selectFrom(fcCustomer).where(where).fetch();
+    }
+
     /** DB스토어 출처 중복 등록 확인 (구매 자동 등록 흐름용). */
     public Optional<FcCustomer> findByDbStoreItemId(Long dbStoreItemId) {
         return Optional.ofNullable(queryFactory

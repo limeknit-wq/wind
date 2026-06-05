@@ -1,6 +1,8 @@
 package com.appdoggaebi.megaliferootback.fc.controller;
 
 import com.appdoggaebi.megaliferootback.fc.common.FcApiResponse;
+import com.appdoggaebi.megaliferootback.fc.domain.dto.FcCustomerCarrierUpsertRequest;
+import com.appdoggaebi.megaliferootback.fc.domain.dto.FcCustomerCredit4uUpsertRequest;
 import com.appdoggaebi.megaliferootback.fc.domain.dto.FcCustomerStatusRequest;
 import com.appdoggaebi.megaliferootback.fc.domain.dto.FcCustomerWriteRequest;
 import com.appdoggaebi.megaliferootback.fc.domain.response.FcCustomerAiRecommendation;
@@ -163,6 +165,47 @@ public class FcCustomerController {
     ) {
         customerService.update(id, fcUser.getNoEmp(), req);
         return ResponseEntity.ok(FcApiResponse.ok(null));
+    }
+
+    /**
+     * 통신사 upsert — 보고서 출력에서 CODEF 본인인증 성공 시 통신사 정보를 고객 DB에 저장.
+     * 매칭 규칙은 {@link FcCustomerService#upsertMobileCarrier} 참조.
+     * 응답: 매칭/갱신 성공 여부만 반환 (실패해도 200 — fire-and-forget).
+     */
+    @PostMapping("/upsert-carrier")
+    public ResponseEntity<?> upsertCarrier(
+            @CurrentFcUser FcUserContext fcUser,
+            @RequestBody FcCustomerCarrierUpsertRequest req
+    ) {
+        java.time.LocalDate birth = null;
+        if (req.birthDate() != null && !req.birthDate().isBlank()) {
+            try { birth = java.time.LocalDate.parse(req.birthDate()); } catch (Exception ignored) {}
+        }
+        boolean updated = customerService.upsertMobileCarrier(
+                fcUser.getNoEmp(), req.name(), req.phone(), birth, req.mobileCarrier()
+        );
+        return ResponseEntity.ok(FcApiResponse.ok(Map.of("updated", updated)));
+    }
+
+    /**
+     * 크레딧포유 자격증명 upsert — 보험계약 인증 성공(CF-00000) 시 호출.
+     * 평문 ID/비번을 받아 AES-256-GCM 으로 암호화 후 저장.
+     * fire-and-forget — 매칭 실패해도 200.
+     */
+    @PostMapping("/upsert-credit4u")
+    public ResponseEntity<?> upsertCredit4u(
+            @CurrentFcUser FcUserContext fcUser,
+            @RequestBody FcCustomerCredit4uUpsertRequest req
+    ) {
+        java.time.LocalDate birth = null;
+        if (req.birthDate() != null && !req.birthDate().isBlank()) {
+            try { birth = java.time.LocalDate.parse(req.birthDate()); } catch (Exception ignored) {}
+        }
+        boolean updated = customerService.upsertCredit4uCredentials(
+                fcUser.getNoEmp(), req.name(), req.phone(), birth,
+                req.credit4uId(), req.credit4uPassword()
+        );
+        return ResponseEntity.ok(FcApiResponse.ok(Map.of("updated", updated)));
     }
 
     /** 진행상태만 부분 변경. */

@@ -112,14 +112,17 @@ fc/
   - 음성 분석: 두 가지 진입점 — (1) `FcCustomerVoice*` 음성탭의 영구 보관 + 분석(추천 스크립트 생성, S3 저장, 첫 분석 시 transcript를 접촉이력 자동 1줄로 추가, 재분석은 스크립트만 갱신) (2) 접촉 입력 옆 voice 버튼 `POST /contacts/voice-transcribe` 일회성 분석 — 음성 보관 X, transcript만 접촉이력 1줄로 INSERT
   - 음성 정책: 최대 20MB, mp3/wav/m4a/aac/mp4 MIME, Gemini multimodal(inlineData base64)
   - **사주풀이용 필드** (2026-06-01 추가, 모두 선택 입력): `음력양력구분`/`태어난시`/`태어난분`. 영업궁합 + 고객 AI 추천 Gemini 프롬프트에 포함되어 매칭/추천 정확도 ↑. 결측은 "미지정"
+  - **자격증명 자동 채움** (2026-06-04): `통신사`/`크레딧포유ID_암호`/`크레딧포유비번_암호` 컬럼 추가. 보고서 출력에서 NHIS/credit4u 인증 성공 시 `POST /customers/upsert-{carrier,credit4u}` 호출 (fire-and-forget). 매칭 규칙: 이름+휴대전화 1차 → 2건 이상이면 birthDate 추가 → 1건이면 갱신, 그 외 skip. 비번은 **AES-256-GCM** 으로 암호화 저장(`fc.crypto.aes-key`), 검색 시 복호화 평문 반환. 자세한 흐름: 메모리 `reference_fc_insurance_report_flow.md`, AES 정책: `reference_fc_aes_credentials.md`
   - 자세한 컨벤션/엔드포인트/스키마: 메모리 `reference_fc_customer_domain.md`
+- **보험분석 보고서 출력** (`PlannerInsuranceDesign` → `PlannerInsuranceReport`): NHIS 다건요청(`processNhisBundle`) + credit4u 2-way 인증(`requestContractInfo` → CF-12872 → SMS 코드/PASS 완료 → `resumeContractInfo`). 결과를 `navigate state` 로 Report 페이지에 넘김 → `buildReport({health, treatment, contract, customer})` → PDF + 진료/투약 카드 화면 표시. PDF 본체에는 INDEX4(건강분석) 직후 `TreatmentPage` 자동 삽입. CODEF **데모(`development.codef.io`)** 는 본인인증 없이 즉시 더미 데이터 반환 — SMS 미수신은 정상
 - **공통 인프라**:
   - `security/` — `@CurrentFcUser` 파라미터 어노테이션 + `FcUserContext`(noEmp, authority, isAdmin) + Resolver
   - `common/FcApiResponse` — `{result, message, content, totalElements?, totalPages?, currentPage?, statusCounts?, ...}` 래퍼. 프론트 응답 인터셉터가 페이지 응답에서 표준 키 외 추가 메타(예: statusCounts)도 자동 전달
   - `common/FcS3CommonService` — keyPrefix로 도메인별 S3 분리(`notice/`, `inquiry/`, `customer-contact/`, `customer-voice/`)
 - 엔드포인트 prefix: **`/api/v1/fc/*`** (당초 후보 `/api/v1/planner/*`는 채택 안 함)
 - multipart/S3/권한 함정 메모: `~/.claude/.../memory/reference_fc_multipart_s3.md` 필독
-- **운영 시크릿은 SSM Parameter Store(`/megalife/beta/*`)에 일원화** — CODEF/Gemini/Maps/Toss/Datasource 모두 SSM. 로컬은 `secrets-fc.yml`(gitignored)
+- **운영 시크릿은 SSM Parameter Store(`/megalife/beta/*`)에 일원화** — CODEF/Gemini/Maps/Toss/Datasource/AES Crypto 모두 SSM. 로컬은 `secrets-fc.yml`(gitignored)
+  - **`fc.crypto.aes-key`**(AES-256-GCM 32B base64) — 외부 서비스 자격증명 저장 암호화용. **절대 변경 금지** (변경 시 기존 암호문 복호화 불가). SSM: `/megalife/beta/crypto/aes-key`
   - **JDBC URL 필수**: `sendStringParametersAsUnicode=false` (varchar 컬럼 인덱스·해시 매칭). 베타 SSM에도 적용 완료
   - **한글 NVARCHAR 컬럼 → 모든 entity 필드에 `@Nationalized` 적용** (sendStringParametersAsUnicode=false 환경에서 한글 ??? 변환 차단). 신규 엔티티 작성 시 잊지 말 것
   - **JVM 옵션 필수** (베타 deploy.sh): `-Duser.timezone=Asia/Seoul` (EC2 OS는 UTC, JVM은 KST 강제)

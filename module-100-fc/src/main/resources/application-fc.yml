@@ -41,3 +41,7 @@ fc:
     prepare-ttl-minutes: 30
     # 가상계좌 입금기한(시간) — 기본 168h(7일), 최대 720h(30일)
     virtual-account-valid-hours: 168
+  crypto:
+    # 외부 서비스 자격증명(크레딧포유 ID/PW 등) AES-256-GCM 저장 암호화 키.
+    # 한 번 정해지면 변경 금지 — 변경 시 기존 암호문 모두 복호화 불가.
+    aes-key: ${FC_CRYPTO_AES_KEY:${secrets.fc.crypto.aes-key:}}

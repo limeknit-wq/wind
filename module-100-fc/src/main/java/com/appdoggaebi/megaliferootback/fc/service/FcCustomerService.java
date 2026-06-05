@@ -67,6 +67,7 @@ public class FcCustomerService {
     private final FcCustomerContactQdslRepository contactRepository;
     private final FcScheduleQdslRepository scheduleRepository;
     private final AddressService addressService;
+    private final com.appdoggaebi.megaliferootback.fc.common.AesEncoder aesEncoder;
 
     @Transactional(readOnly = true)
     public Page<FcCustomerListItem> listCustomers(String managerCode,
@@ -400,9 +401,23 @@ public class FcCustomerService {
                 c.getCalendarType(),
                 c.getBirthHour(),
                 c.getBirthMinute(),
+                c.getMobileCarrier(),
+                safeDecrypt(c.getCredit4uIdEnc()),
+                safeDecrypt(c.getCredit4uPasswordEnc()),
                 DATETIME_FMT.format(c.getRegisteredAt()),
                 DATETIME_FMT.format(c.getModifiedAt())
         );
+    }
+
+    /** AES 복호화 실패해도 호출자 영향 없도록 null 반환 (예: 키 변경 등 비정상 상황). */
+    private String safeDecrypt(String enc) {
+        if (enc == null || enc.isBlank()) return null;
+        try {
+            return aesEncoder.decrypt(enc);
+        } catch (Exception e) {
+            log.warn("[safeDecrypt] AES 복호화 실패 — null 반환: {}", e.getMessage());
+            return null;
+        }
     }
 
     private static Integer clampHour(Integer h) {
@@ -474,5 +489,83 @@ public class FcCustomerService {
         String today = c.getTodayRecommendedContact();
         if (today == null || today.isBlank()) return "-";
         return today;
+    }
+
+    private static final Set<String> ALLOWED_CARRIERS = Set.of("SKT", "KT", "LG U+", "알뜰폰");
+
+    /**
+     * 이름+휴대전화(다중 시 birthDate 추가) 로 본인 소유 고객 1건 찾기.
+     * 통신사/크레딧포유 upsert 양쪽에서 공유.
+     * @return 매칭 정확히 1건이면 그 FcCustomer, 그 외(0건/다중/잘못된 입력) null
+     */
+    private FcCustomer findExactOwnedMatch(String managerEmployeeCode,
+                                            String name, String phone, LocalDate birthDate,
+                                            String logTag) {
+        if (managerEmployeeCode == null || managerEmployeeCode.isBlank()) return null;
+        if (name == null || name.isBlank()) return null;
+        if (phone == null || phone.isBlank()) return null;
+        String phoneDigits = phone.replaceAll("\\D", "");
+        if (phoneDigits.isEmpty()) return null;
+
+        List<FcCustomer> matches = customerRepository.findOwnedByNameAndPhone(
+                managerEmployeeCode, name.trim(), phoneDigits, null);
+        if (matches.isEmpty()) {
+            log.debug("[{}] no match (manager={}, name={}, phone=***)", logTag, managerEmployeeCode, name);
+            return null;
+        }
+        if (matches.size() > 1) {
+            if (birthDate == null) {
+                log.info("[{}] multi-match, no birthDate to disambiguate — skip", logTag);
+                return null;
+            }
+            matches = customerRepository.findOwnedByNameAndPhone(
+                    managerEmployeeCode, name.trim(), phoneDigits, birthDate);
+            if (matches.size() != 1) {
+                log.info("[{}] multi-match even with birthDate ({} rows) — skip", logTag, matches.size());
+                return null;
+            }
+        }
+        return matches.get(0);
+    }
+
+    /**
+     * 통신사 upsert — 보고서 출력에서 CODEF 본인인증에 사용한 통신사를 고객 DB에 저장.
+     * 매칭은 {@link #findExactOwnedMatch} 규칙 사용.
+     */
+    @Transactional
+    public boolean upsertMobileCarrier(String managerEmployeeCode,
+                                       String name, String phone,
+                                       LocalDate birthDate, String mobileCarrier) {
+        if (mobileCarrier == null || !ALLOWED_CARRIERS.contains(mobileCarrier)) {
+            log.warn("[upsertCarrier] invalid carrier ignored: {}", mobileCarrier);
+            return false;
+        }
+        FcCustomer c = findExactOwnedMatch(managerEmployeeCode, name, phone, birthDate, "upsertCarrier");
+        if (c == null) return false;
+        c.updateMobileCarrier(mobileCarrier);
+        customerRepository.save(c);
+        log.info("[upsertCarrier] updated id={} carrier={}", c.getId(), mobileCarrier);
+        return true;
+    }
+
+    /**
+     * 크레딧포유 ID/비번 upsert — 보험계약 인증 성공 직후 저장.
+     * 평문으로 받아 AES 암호화한 뒤 DB 저장. 외부 노출 절대 금지.
+     */
+    @Transactional
+    public boolean upsertCredit4uCredentials(String managerEmployeeCode,
+                                              String name, String phone,
+                                              LocalDate birthDate,
+                                              String credit4uId, String credit4uPassword) {
+        if (credit4uId == null || credit4uId.isBlank()) return false;
+        if (credit4uPassword == null || credit4uPassword.isBlank()) return false;
+        FcCustomer c = findExactOwnedMatch(managerEmployeeCode, name, phone, birthDate, "upsertCredit4u");
+        if (c == null) return false;
+        String idEnc = aesEncoder.encrypt(credit4uId);
+        String pwEnc = aesEncoder.encrypt(credit4uPassword);
+        c.updateCredit4uCredentials(idEnc, pwEnc);
+        customerRepository.save(c);
+        log.info("[upsertCredit4u] updated id={}", c.getId());
+        return true;
     }
 }

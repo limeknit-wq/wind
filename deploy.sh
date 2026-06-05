@@ -102,6 +102,7 @@ ssh -i "${PEM_KEY}" -o StrictHostKeyChecking=no "${EC2_USER}@${EC2_IP}" bash << 
       "$PREFIX/toss/client-key")      export TOSS_CLIENT_KEY="$value" ;;
       "$PREFIX/toss/secret-key")      export TOSS_SECRET_KEY="$value" ;;
       "$PREFIX/toss/webhook-secret-key") export TOSS_WEBHOOK_SECRET_KEY="$value" ;;
+      "$PREFIX/crypto/aes-key")       export FC_CRYPTO_AES_KEY="$value" ;;
     esac
   done < "$TMP" || true
   rm -f "$TMP"

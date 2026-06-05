@@ -9,6 +9,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @Configuration
 @EnableConfigurationProperties({
         FcCodefProperties.class,
+        FcCryptoProperties.class,
         FcGeminiProperties.class,
         FcMapsProperties.class,
         FcOpenWeatherProperties.class,
