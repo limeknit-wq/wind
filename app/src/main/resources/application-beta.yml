@@ -17,8 +17,8 @@ spring:
   # FC 첨부파일 업로드 제한 (Phase 5)
   servlet:
     multipart:
-      max-file-size: 50MB
-      max-request-size: 200MB
+      max-file-size: 200MB
+      max-request-size: 500MB
 
 cloud:
   aws:

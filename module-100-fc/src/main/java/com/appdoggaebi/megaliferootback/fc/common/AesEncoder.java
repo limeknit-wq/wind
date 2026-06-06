@@ -3,6 +3,9 @@ package com.appdoggaebi.megaliferootback.fc.common;
 import com.appdoggaebi.megaliferootback.fc.config.FcCryptoProperties;
 import org.springframework.stereotype.Component;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import javax.crypto.Cipher;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
@@ -23,6 +26,7 @@ import java.util.Base64;
 @Component
 public class AesEncoder {
 
+    private static final Logger log = LoggerFactory.getLogger(AesEncoder.class);
     private static final String ALG = "AES";
     private static final String TRANSFORMATION = "AES/GCM/NoPadding";
     private static final int IV_LEN = 12;       // GCM 권장 IV 길이
@@ -34,7 +38,9 @@ public class AesEncoder {
     public AesEncoder(FcCryptoProperties props) {
         String b64 = props.getAesKey();
         if (b64 == null || b64.isBlank()) {
-            throw new IllegalStateException("fc.crypto.aes-key 미설정 — AES 암호화 사용 불가");
+            log.warn("fc.crypto.aes-key 미설정 — AES 암호화 기능 비활성화 (encrypt/decrypt 호출 시 예외 발생)");
+            this.secretKey = null;
+            return;
         }
         byte[] keyBytes = Base64.getDecoder().decode(b64);
         if (keyBytes.length != 32) {
@@ -47,6 +53,7 @@ public class AesEncoder {
     /** 평문 → base64(iv || ciphertext+tag). null/빈문자열은 그대로 반환. */
     public String encrypt(String plain) {
         if (plain == null || plain.isEmpty()) return plain;
+        if (secretKey == null) throw new IllegalStateException("fc.crypto.aes-key 미설정 — AES 암호화 사용 불가");
         try {
             byte[] iv = new byte[IV_LEN];
             random.nextBytes(iv);
@@ -66,6 +73,7 @@ public class AesEncoder {
     /** base64(iv || ciphertext+tag) → 평문. null/빈문자열은 그대로 반환. */
     public String decrypt(String encoded) {
         if (encoded == null || encoded.isEmpty()) return encoded;
+        if (secretKey == null) throw new IllegalStateException("fc.crypto.aes-key 미설정 — AES 복호화 사용 불가");
         try {
             byte[] combined = Base64.getDecoder().decode(encoded);
             if (combined.length <= IV_LEN) {
