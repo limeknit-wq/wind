@@ -710,22 +710,24 @@ public class CommissionController {
         return commissionUploadService.queryCompareResult(performanceMonth);
     }
 
-    // TEST_수수료상세_사원 조회
+    // TEST_수수료상세_사원 조회 (mode='기존' → TEST_수수료상세_사원_기존)
     @GetMapping("/regulation/commission-calc/detail-test")
     public Map<String, Object> getCommissionDetailTest(
             @RequestParam(required = false) String performanceMonth,
-            @RequestParam(required = false) String employeeCode) {
-        return commissionUploadService.searchCommissionDetailTest(performanceMonth, employeeCode);
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String mode) {
+        return commissionUploadService.searchCommissionDetailTest(performanceMonth, employeeCode, mode);
     }
 
-    // TEST_수수료집계_사원 조회
+    // TEST_수수료집계_사원 조회 (mode='기존' → TEST_수수료집계_사원_기존)
     @GetMapping("/regulation/commission-calc/summary-test")
     public Map<String, Object> getCommissionSummaryTest(
             @RequestParam(required = false) String performanceMonth,
             @RequestParam(required = false) String employeeCode,
             @RequestParam(required = false) String storeCode,
-            @RequestParam(required = false) String activeOnly) {
-        return commissionUploadService.searchCommissionSummaryTest(performanceMonth, employeeCode, storeCode, activeOnly);
+            @RequestParam(required = false) String activeOnly,
+            @RequestParam(required = false) String mode) {
+        return commissionUploadService.searchCommissionSummaryTest(performanceMonth, employeeCode, storeCode, activeOnly, mode);
     }
 
     // TEST 테이블 전체 초기화

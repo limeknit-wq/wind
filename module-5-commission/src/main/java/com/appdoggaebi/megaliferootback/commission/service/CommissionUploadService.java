@@ -1143,6 +1143,62 @@ public class CommissionUploadService {
             result.put("legacyOvCount", legacyOV.get("cnt"));
             result.put("fcDiffs", diffs);
             result.put("fcDiffCount", diffs.size());
+
+            // 사원별 OV합계 차이
+            List<Map<String, Object>> ovDiffs = jdbcTemplate.queryForList(
+                    "SELECT ISNULL(a.사원코드, b.사원코드) as 사원코드, " +
+                    "  ISNULL(a.ov건수,0) as 신규건수, ISNULL(b.ov건수,0) as 기존건수, " +
+                    "  ISNULL(a.ov건수,0) - ISNULL(b.ov건수,0) as 건수차이, " +
+                    "  ISNULL(a.ov합계,0) as 신규OV, ISNULL(b.ov합계,0) as 기존OV, " +
+                    "  ISNULL(a.ov합계,0) - ISNULL(b.ov합계,0) as 금액차이 " +
+                    "FROM (SELECT 사원코드, COUNT(*) as ov건수, SUM(지급액) as ov합계 FROM TEST_수수료상세_사원 " +
+                    "      WHERE 업적년월 = ? AND 수수료구분 <> 'FC' GROUP BY 사원코드) a " +
+                    "FULL OUTER JOIN " +
+                    "     (SELECT 사원코드, COUNT(*) as ov건수, SUM(지급액) as ov합계 FROM TEST_수수료상세_사원_기존 " +
+                    "      WHERE 업적년월 = ? AND 수수료구분 <> 'FC' GROUP BY 사원코드) b " +
+                    "ON a.사원코드 = b.사원코드 " +
+                    "WHERE ISNULL(a.ov합계,0) <> ISNULL(b.ov합계,0) OR ISNULL(a.ov건수,0) <> ISNULL(b.ov건수,0) " +
+                    "ORDER BY ABS(ISNULL(a.ov합계,0) - ISNULL(b.ov합계,0)) DESC",
+                    yyyymm, yyyymm);
+            result.put("ovDiffs", ovDiffs);
+            result.put("ovDiffCount", ovDiffs.size());
+
+            // ── 수수료집계_사원 비교 (집계 테이블) ──
+            try {
+                int newSumCount = jdbcTemplate.queryForObject(
+                        "SELECT COUNT(*) FROM TEST_수수료집계_사원 WHERE 업적년월 = ?", Integer.class, yyyymm);
+                int legacySumCount = jdbcTemplate.queryForObject(
+                        "SELECT COUNT(*) FROM TEST_수수료집계_사원_기존 WHERE 업적년월 = ?", Integer.class, yyyymm);
+                result.put("newSummaryCount", newSumCount);
+                result.put("legacySummaryCount", legacySumCount);
+
+                // 사원별 실지급액 차이 (FULL OUTER JOIN)
+                List<Map<String, Object>> summaryDiffs = jdbcTemplate.queryForList(
+                        "SELECT ISNULL(a.사원코드, b.사원코드) as 사원코드, " +
+                        "  ISNULL(a.실지급액,0) as 신규실지급액, ISNULL(b.실지급액,0) as 기존실지급액, " +
+                        "  ISNULL(a.실지급액,0) - ISNULL(b.실지급액,0) as 실지급액차이, " +
+                        "  ISNULL(a.지급수수료,0) as 신규지급수수료, ISNULL(b.지급수수료,0) as 기존지급수수료, " +
+                        "  ISNULL(a.지급수수료,0) - ISNULL(b.지급수수료,0) as 지급수수료차이, " +
+                        "  ISNULL(a.환수수수료,0) as 신규환수수수료, ISNULL(b.환수수수료,0) as 기존환수수수료, " +
+                        "  ISNULL(a.환수수수료,0) - ISNULL(b.환수수수료,0) as 환수수수료차이, " +
+                        "  CASE WHEN a.사원코드 IS NULL THEN '기존만' WHEN b.사원코드 IS NULL THEN '신규만' ELSE '양쪽' END as 존재구분 " +
+                        "FROM (SELECT 사원코드, 실지급액, 지급수수료, 환수수수료 FROM TEST_수수료집계_사원 WHERE 업적년월 = ?) a " +
+                        "FULL OUTER JOIN " +
+                        "     (SELECT 사원코드, 실지급액, 지급수수료, 환수수수료 FROM TEST_수수료집계_사원_기존 WHERE 업적년월 = ?) b " +
+                        "ON a.사원코드 = b.사원코드 " +
+                        "WHERE ISNULL(a.실지급액,0) <> ISNULL(b.실지급액,0) " +
+                        "   OR ISNULL(a.지급수수료,0) <> ISNULL(b.지급수수료,0) " +
+                        "   OR ISNULL(a.환수수수료,0) <> ISNULL(b.환수수수료,0) " +
+                        "   OR a.사원코드 IS NULL OR b.사원코드 IS NULL " +
+                        "ORDER BY ABS(ISNULL(a.실지급액,0) - ISNULL(b.실지급액,0)) DESC",
+                        yyyymm, yyyymm);
+                result.put("summaryDiffs", summaryDiffs);
+                result.put("summaryDiffCount", summaryDiffs.size());
+            } catch (Exception ex) {
+                log.warn("[QueryCompare] 집계 비교 실패 (테이블 없을 수 있음): {}", ex.getMessage());
+                result.put("summaryDiffs", List.of());
+                result.put("summaryDiffCount", 0);
+            }
         } catch (Exception e) {
             log.error("[QueryCompare] 실패", e);
             result.put("result", false);
@@ -1151,10 +1207,11 @@ public class CommissionUploadService {
         return result;
     }
 
-    public Map<String, Object> searchCommissionDetailTest(String performanceMonth, String employeeCode) {
+    public Map<String, Object> searchCommissionDetailTest(String performanceMonth, String employeeCode, String mode) {
         Map<String, Object> response = new LinkedHashMap<>();
+        String tableName = "기존".equals(mode) ? "TEST_수수료상세_사원_기존" : "TEST_수수료상세_사원";
         try {
-            StringBuilder sql = new StringBuilder("SELECT TOP 5000 * FROM TEST_수수료상세_사원 WHERE 1=1");
+            StringBuilder sql = new StringBuilder("SELECT * FROM " + tableName + " WHERE 1=1");
             List<Object> params = new ArrayList<>();
             if (performanceMonth != null && !performanceMonth.isBlank()) { sql.append(" AND 업적년월 = ?"); params.add(performanceMonth); }
             if (employeeCode != null && !employeeCode.isBlank()) { sql.append(" AND 사원코드 = ?"); params.add(employeeCode); }
@@ -1176,10 +1233,19 @@ public class CommissionUploadService {
                                                             String employeeCode,
                                                             String storeCode,
                                                             String activeOnly) {
+        return searchCommissionSummaryTest(performanceMonth, employeeCode, storeCode, activeOnly, null);
+    }
+
+    public Map<String, Object> searchCommissionSummaryTest(String performanceMonth,
+                                                            String employeeCode,
+                                                            String storeCode,
+                                                            String activeOnly,
+                                                            String mode) {
         Map<String, Object> response = new LinkedHashMap<>();
+        String tableName = "기존".equals(mode) ? "TEST_수수료집계_사원_기존" : "TEST_수수료집계_사원";
         try {
             StringBuilder sql = new StringBuilder(
-                    "SELECT t.*, e.사원명, e.재직구분 FROM TEST_수수료집계_사원 t " +
+                    "SELECT t.*, e.사원명, e.재직구분 FROM " + tableName + " t " +
                     "LEFT JOIN 사원마스터 e ON t.사원코드 = e.사원코드 COLLATE Korean_Wansung_CI_AS WHERE 1=1");
             List<Object> params = new ArrayList<>();
             if (performanceMonth != null && !performanceMonth.isBlank()) { sql.append(" AND t.업적년월 = ?"); params.add(performanceMonth); }
