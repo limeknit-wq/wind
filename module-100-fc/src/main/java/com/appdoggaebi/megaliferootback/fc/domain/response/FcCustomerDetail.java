@@ -39,6 +39,12 @@ public record FcCustomerDetail(
         String calendarType,
         Integer birthHour,
         Integer birthMinute,
+        /** 'SKT' / 'KT' / 'LG U+' / '알뜰폰' / null — 보고서 출력에서 인증 시 자동 채움용 */
+        String mobileCarrier,
+        /** 크레딧포유 ID 평문 (서버에서 AES 복호화). 없으면 null. */
+        String credit4uId,
+        /** 크레딧포유 비밀번호 평문 (서버에서 AES 복호화). 없으면 null. */
+        String credit4uPassword,
         String registeredAt,
         String modifiedAt
 ) {}

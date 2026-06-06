@@ -170,6 +170,29 @@ public class FcCustomer {
     @Column(name = "태어난분")
     private Integer birthMinute;
 
+    /**
+     * 이동통신사 — 'SKT' / 'KT' / 'LG U+' / '알뜰폰' / null.
+     * 보고서 출력에서 CODEF 본인인증 시 입력한 통신사 값을 보고서 생성 성공 시 upsert.
+     * 다음 인증 시 고객 검색으로 폼 자동 채움.
+     */
+    @Nationalized
+    @Column(name = "통신사", length = 10)
+    private String mobileCarrier;
+
+    /**
+     * 크레딧포유(보험계약조회) ID — AES-256-GCM 암호화된 base64 문자열로 저장.
+     * 보험계약 인증 성공(CF-00000) 시 저장, 검색 시 복호화해서 폼에 채움.
+     */
+    @Column(name = "크레딧포유ID_암호", length = 200)
+    private String credit4uIdEnc;
+
+    /**
+     * 크레딧포유 비밀번호 — AES-256-GCM 암호화된 base64 문자열로 저장.
+     * 외부 서비스 비밀번호이므로 평문 저장 금지.
+     */
+    @Column(name = "크레딧포유비번_암호", length = 200)
+    private String credit4uPasswordEnc;
+
     /** 수동 등록 팩토리 (PlannerCustomers 등록 모달). */
     public static FcCustomer createManual(String managerEmployeeCode,
                                           String name, String phone, LocalDate birthDate,
@@ -314,6 +337,19 @@ public class FcCustomer {
 
     public boolean isFavorite() {
         return "T".equals(this.favoriteYn);
+    }
+
+    /** 통신사 갱신 (보고서 출력에서 본인인증 시 사용한 통신사를 기억). */
+    public void updateMobileCarrier(String mobileCarrier) {
+        this.mobileCarrier = mobileCarrier;
+        this.modifiedAt = LocalDateTime.now();
+    }
+
+    /** 크레딧포유 ID/비번 갱신 — 호출자는 평문이 아닌 AES 암호문(base64)을 넘겨야 함. */
+    public void updateCredit4uCredentials(String credit4uIdEnc, String credit4uPasswordEnc) {
+        this.credit4uIdEnc = credit4uIdEnc;
+        this.credit4uPasswordEnc = credit4uPasswordEnc;
+        this.modifiedAt = LocalDateTime.now();
     }
 
     /** 접촉이력 변경 시 추천 캐시 무효화 (계산일자 NULL). */
