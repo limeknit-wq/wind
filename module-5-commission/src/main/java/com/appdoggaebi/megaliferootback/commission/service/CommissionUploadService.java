@@ -1229,6 +1229,104 @@ public class CommissionUploadService {
         return response;
     }
 
+    /**
+     * 수수료상세 피벗 조회: FC행 기준으로 OV(팀장/지점장/본부장)를 한 행으로 합침.
+     * 엑셀 출력용 — 증권번호별 1행.
+     */
+    public Map<String, Object> searchCommissionDetailPivot(String performanceMonth, String mode) {
+        Map<String, Object> response = new LinkedHashMap<>();
+        String tableName = "기존".equals(mode) ? "TEST_수수료상세_사원_기존" : "TEST_수수료상세_사원";
+        try {
+            String sql = """
+                WITH fc AS (
+                    SELECT 수금사원코드, 증권번호,
+                           MAX(회차) as 회차,
+                           SUM(지급액) as FC지급합계,
+                           MAX(제휴사) as 제휴사,
+                           MAX(상품명) as 상품명,
+                           MAX(계약일자) as 계약일자,
+                           MAX(납입보험료) as 납입보험료,
+                           MAX(환산보험료) as 환산보험료,
+                           MAX(계약자) as 계약자,
+                           MAX(상품종류) as 상품종류,
+                           MAX(지급구분) as 지급구분,
+                           MAX(계약상태) as 계약상태,
+                           MAX(비고) as 비고,
+                           MAX(수수료구분명) as 수수료구분명,
+                           MAX(지사코드) as 지사코드,
+                           MAX(지점코드) as 지점코드,
+                           MAX(센터코드) as 센터코드,
+                           MAX(팀코드) as 팀코드
+                    FROM """ + tableName + """
+                     WHERE 업적년월 = ? AND 사원코드 = 수금사원코드
+                    GROUP BY 수금사원코드, 증권번호
+                ),
+                ov AS (
+                    SELECT 수금사원코드, 증권번호, 수수료구분명,
+                           MAX(사원코드) as OV코드, SUM(지급액) as OV합계
+                    FROM """ + tableName + """
+                     WHERE 업적년월 = ? AND 사원코드 <> 수금사원코드
+                    GROUP BY 수금사원코드, 증권번호, 수수료구분명
+                )
+                SELECT
+                    fc.수금사원코드 AS 사원코드,
+                    e_fc.사원명,
+                    h.NM_CODE AS 보험사,
+                    fc.증권번호,
+                    fc.계약일자,
+                    fc.상품명,
+                    fc.납입보험료 AS 보험료,
+                    fc.환산보험료,
+                    fc.회차 AS 지급회차,
+                    fc.FC지급합계 AS 지급수수료,
+                    NULL AS 사업단장코드,
+                    NULL AS 사업단장명,
+                    ov_hq.OV코드 AS 지사장코드,
+                    e_hq.사원명 AS 지사장명,
+                    ov_pt.OV코드 AS 지점장코드,
+                    e_pt.사원명 AS 지점장명,
+                    ov_tm.OV코드 AS 팀장코드,
+                    e_tm.사원명 AS 팀장명,
+                    NULL AS 사업단장수수료,
+                    ov_hq.OV합계 AS 지사장수수료,
+                    ov_pt.OV합계 AS 지점장수수료,
+                    ov_tm.OV합계 AS 팀장수수료,
+                    fc.계약자 AS 계약자명,
+                    fc.상품종류,
+                    fc.수수료구분명 AS 구분,
+                    fc.계약상태 AS 상태,
+                    fc.비고,
+                    s_hq.점포명 AS 본부,
+                    s_pt.점포명 AS 지점,
+                    COALESCE(s_ct.점포명, s_tm.점포명) AS 팀
+                FROM fc
+                LEFT JOIN ov ov_tm ON ov_tm.수금사원코드=fc.수금사원코드 AND ov_tm.증권번호=fc.증권번호 AND ov_tm.수수료구분명=N'팀장수수료'
+                LEFT JOIN ov ov_pt ON ov_pt.수금사원코드=fc.수금사원코드 AND ov_pt.증권번호=fc.증권번호 AND ov_pt.수수료구분명=N'지점장수수료'
+                LEFT JOIN ov ov_hq ON ov_hq.수금사원코드=fc.수금사원코드 AND ov_hq.증권번호=fc.증권번호 AND ov_hq.수수료구분명=N'본부장수수료'
+                LEFT JOIN 사원마스터 e_fc ON fc.수금사원코드=e_fc.사원코드 COLLATE Korean_Wansung_CI_AS
+                LEFT JOIN 사원마스터 e_tm ON ov_tm.OV코드=e_tm.사원코드 COLLATE Korean_Wansung_CI_AS
+                LEFT JOIN 사원마스터 e_pt ON ov_pt.OV코드=e_pt.사원코드 COLLATE Korean_Wansung_CI_AS
+                LEFT JOIN 사원마스터 e_hq ON ov_hq.OV코드=e_hq.사원코드 COLLATE Korean_Wansung_CI_AS
+                LEFT JOIN SY_HRCODE h ON fc.제휴사=h.CD_CODE COLLATE Korean_Wansung_CI_AS AND h.CL_CODE='IS01'
+                LEFT JOIN 점포마스터 s_hq ON fc.지사코드=s_hq.점포코드 COLLATE Korean_Wansung_CI_AS
+                LEFT JOIN 점포마스터 s_pt ON fc.지점코드=s_pt.점포코드 COLLATE Korean_Wansung_CI_AS
+                LEFT JOIN 점포마스터 s_ct ON fc.센터코드=s_ct.점포코드 COLLATE Korean_Wansung_CI_AS
+                LEFT JOIN 점포마스터 s_tm ON fc.팀코드=s_tm.점포코드 COLLATE Korean_Wansung_CI_AS
+                ORDER BY fc.수금사원코드, fc.증권번호
+                """;
+            List<Map<String, Object>> rows = jdbcTemplate.queryForList(sql, performanceMonth, performanceMonth);
+            response.put("result", true);
+            response.put("content", rows);
+            response.put("totalElements", rows.size());
+        } catch (Exception e) {
+            response.put("result", false);
+            response.put("message", e.getMessage());
+            response.put("content", List.of());
+            response.put("totalElements", 0);
+        }
+        return response;
+    }
+
     public Map<String, Object> searchCommissionSummaryTest(String performanceMonth,
                                                             String employeeCode,
                                                             String storeCode,

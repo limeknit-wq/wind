@@ -719,6 +719,14 @@ public class CommissionController {
         return commissionUploadService.searchCommissionDetailTest(performanceMonth, employeeCode, mode);
     }
 
+    // TEST_수수료상세_사원 피벗 조회 (FC+OV 한 행 합침, 엑셀 다운로드용)
+    @GetMapping("/regulation/commission-calc/detail-pivot")
+    public Map<String, Object> getCommissionDetailPivot(
+            @RequestParam(required = false) String performanceMonth,
+            @RequestParam(required = false) String mode) {
+        return commissionUploadService.searchCommissionDetailPivot(performanceMonth, mode);
+    }
+
     // TEST_수수료집계_사원 조회 (mode='기존' → TEST_수수료집계_사원_기존)
     @GetMapping("/regulation/commission-calc/summary-test")
     public Map<String, Object> getCommissionSummaryTest(
