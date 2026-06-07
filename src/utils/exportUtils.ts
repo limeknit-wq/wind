@@ -85,6 +85,39 @@ export function exportToExcel(
   saveAs(new Blob([buf], { type: 'application/octet-stream' }), `${filename}.xlsx`);
 }
 
+/**
+ * 여러 시트를 하나의 Excel 파일로 내보내기
+ * @param sheets  { name: 시트명, data: 행 배열, columns: 컬럼 정의 }[]
+ * @param filename 저장 파일명 (확장자 제외)
+ */
+export function exportToExcelMultiSheet(
+  sheets: { name: string; data: Record<string, any>[]; columns: ExportColumn[] }[],
+  filename: string,
+) {
+  const wb = XLSX.utils.book_new();
+  for (const sheet of sheets) {
+    const headers = sheet.columns.map((c) => c.label);
+    const rows = sheet.data.map((row) =>
+      sheet.columns.map((c) => row[c.key] ?? '')
+    );
+    const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+    ws['!cols'] = sheet.columns.map((c, idx) => {
+      const headerW = displayWidth(c.label);
+      let dataW = 0;
+      for (const r of rows) {
+        const w = displayWidth(r[idx]);
+        if (w > dataW) dataW = w;
+      }
+      const wch = Math.min(50, Math.max(10, Math.max(headerW, dataW) + 2));
+      return { wch };
+    });
+    ws['!rows'] = [{ hpt: 22 }, ...rows.map(() => ({ hpt: 20 }))];
+    XLSX.utils.book_append_sheet(wb, ws, sheet.name);
+  }
+  const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+  saveAs(new Blob([buf], { type: 'application/octet-stream' }), `${filename}.xlsx`);
+}
+
 export function exportToCsv(
   data: Record<string, any>[],
   columns: ExportColumn[],

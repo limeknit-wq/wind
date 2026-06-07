@@ -422,14 +422,19 @@ export const commissionApi = {
   queryCompareResult: (params: { performanceMonth: string }) =>
     apiClient.get('/v1/commission/regulation/commission-calc/query-compare', { params }),
 
-  /** TEST_수수료상세_사원 조회 */
+  /** TEST_수수료상세_사원 조회 (mode='기존' → TEST_수수료상세_사원_기존) */
   getCommissionDetailTest: (params?: {
-    performanceMonth?: string; employeeCode?: string;
+    performanceMonth?: string; employeeCode?: string; mode?: string;
   }) => apiClient.get('/v1/commission/regulation/commission-calc/detail-test', { params }),
 
-  /** TEST_수수료집계_사원 조회 */
+  /** TEST_수수료상세_사원 피벗 조회 (FC+OV 한 행 합침, 엑셀 다운로드용) */
+  getCommissionDetailPivot: (params?: {
+    performanceMonth?: string; mode?: string;
+  }) => apiClient.get('/v1/commission/regulation/commission-calc/detail-pivot', { params }),
+
+  /** TEST_수수료집계_사원 조회 (mode='기존' → TEST_수수료집계_사원_기존) */
   getCommissionSummaryTest: (params?: {
-    performanceMonth?: string; employeeCode?: string; storeCode?: string; activeOnly?: string;
+    performanceMonth?: string; employeeCode?: string; storeCode?: string; activeOnly?: string; mode?: string;
   }) => apiClient.get('/v1/commission/regulation/commission-calc/summary-test', { params }),
 
   /** TEST 테이블 전체 초기화 */

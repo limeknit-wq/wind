@@ -7,7 +7,7 @@ import {
   OrgFilter, MonthFilter, InsurerFilter, RadioFilter, ComboFilter, SearchInput, DateRangeFilter, getStoreCode,
 } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
-import { exportToExcel, exportToCsv } from '../../../../utils/exportUtils';
+import { exportToExcel, exportToExcelMultiSheet, exportToCsv } from '../../../../utils/exportUtils';
 import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
 import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
 
@@ -193,6 +193,116 @@ export default function IncomePayment() {
 
   // ── 비교 조회 ──
   const [compareResult, setCompareResult] = useState<any>(null);
+  const [excelDownloading, setExcelDownloading] = useState<string | null>(null);
+
+  const summaryTestColumns = [
+    { key: 'performanceMonth', label: '업적년월' },
+    { key: 'employeeCode', label: '사원코드' },
+    { key: 'employeeName', label: '사원명' },
+    { key: 'employmentStatus', label: '재직구분' },
+    { key: 'headquartersCode', label: '본부코드' },
+    { key: 'branchCode', label: '지사코드' },
+    { key: 'subBranchCode', label: '지점코드' },
+    { key: 'centerCode', label: '센터코드' },
+    { key: 'teamCode', label: '팀코드' },
+    { key: 'paymentType', label: '지급구분' },
+    { key: 'newContractCount', label: '신계약건수' },
+    { key: 'newContractPremium', label: '신계약보험료' },
+    { key: 'maintenanceContractCount', label: '유지계약건수' },
+    { key: 'maintenanceContractPremium', label: '유지계약보험료' },
+    { key: 'cancellationCount', label: '해약건수' },
+    { key: 'paidCommission', label: '지급수수료' },
+    { key: 'refundCommission', label: '환수수수료' },
+    { key: 'preTaxPayment', label: '세전지급액' },
+    { key: 'incomeTax', label: '소득세' },
+    { key: 'residentTax', label: '주민세' },
+    { key: 'afterTaxPayment', label: '세후지급액' },
+    { key: 'otherPaymentAfterTax', label: '기타지급세후' },
+    { key: 'otherDeductionAfterTax', label: '기타공제세후' },
+    { key: 'holdPayment', label: '지급보류액' },
+    { key: 'heldPayment', label: '보류지급액' },
+    { key: 'actualPayment', label: '실지급액' },
+    { key: 'previousMonthUnrecoveredBalance', label: '전월미환수잔액' },
+    { key: 'currentMonthRefundAmount', label: '당월환수금액' },
+    { key: 'currentMonthUnrecoveredBalance', label: '당월미환수잔액' },
+  ];
+
+  const handleSummaryExcelDownload = async () => {
+    setExcelDownloading('집계');
+    try {
+      const month = calcMonth?.replace(/-/g, '') || '';
+      const [resNew, resLegacy] = await Promise.all([
+        commissionApi.getCommissionSummaryTest({ performanceMonth: month || undefined }),
+        commissionApi.getCommissionSummaryTest({ performanceMonth: month || undefined, mode: '기존' }),
+      ]);
+      const newItems = (resNew.data as any)?.content ?? [];
+      const legacyItems = (resLegacy.data as any)?.content ?? [];
+      if (!newItems.length && !legacyItems.length) { alert('데이터가 없습니다.'); return; }
+      exportToExcelMultiSheet([
+        { name: '현재(상세)', data: newItems, columns: summaryTestColumns },
+        { name: '비교(복사)', data: legacyItems, columns: summaryTestColumns },
+      ], `수수료집계_사원_${month}`);
+    } catch (err: any) {
+      alert('엑셀 다운로드 실패: ' + (err?.response?.data?.message || err?.message || '알 수 없는 오류'));
+    } finally {
+      setExcelDownloading(null);
+    }
+  };
+
+  const detailPivotColumns = [
+    { key: '사원코드', label: '사원코드' },
+    { key: '사원명', label: '사원명' },
+    { key: '보험사', label: '보험사' },
+    { key: '증권번호', label: '증권번호' },
+    { key: '계약일자', label: '계약일자' },
+    { key: '상품명', label: '상품명' },
+    { key: '보험료', label: '보험료' },
+    { key: '환산보험료', label: '환산보험료' },
+    { key: '지급회차', label: '지급회차' },
+    { key: '지급수수료', label: '지급수수료' },
+    { key: '사업단장코드', label: '사업단장코드' },
+    { key: '사업단장명', label: '사업단장명' },
+    { key: '지사장코드', label: '지사장코드' },
+    { key: '지사장명', label: '지사장명' },
+    { key: '지점장코드', label: '지점장코드' },
+    { key: '지점장명', label: '지점장명' },
+    { key: '팀장코드', label: '팀장코드' },
+    { key: '팀장명', label: '팀장명' },
+    { key: '사업단장수수료', label: '사업단장수수료' },
+    { key: '지사장수수료', label: '지사장수수료' },
+    { key: '지점장수수료', label: '지점장수수료' },
+    { key: '팀장수수료', label: '팀장수수료' },
+    { key: '계약자명', label: '계약자명' },
+    { key: '상품종류', label: '상품종류' },
+    { key: '구분', label: '구분' },
+    { key: '상태', label: '상태' },
+    { key: '비고', label: '비고' },
+    { key: '본부', label: '본부' },
+    { key: '지점', label: '지점' },
+    { key: '팀', label: '팀' },
+  ];
+
+  const handleDetailExcelDownload = async () => {
+    setExcelDownloading('상세');
+    try {
+      const month = calcMonth?.replace(/-/g, '') || '';
+      const [resNew, resLegacy] = await Promise.all([
+        commissionApi.getCommissionDetailPivot({ performanceMonth: month || undefined }),
+        commissionApi.getCommissionDetailPivot({ performanceMonth: month || undefined, mode: '기존' }),
+      ]);
+      const newItems = (resNew.data as any)?.content ?? [];
+      const legacyItems = (resLegacy.data as any)?.content ?? [];
+      if (!newItems.length && !legacyItems.length) { alert('데이터가 없습니다.'); return; }
+      exportToExcelMultiSheet([
+        { name: '신규', data: newItems, columns: detailPivotColumns },
+        { name: '기존', data: legacyItems, columns: detailPivotColumns },
+      ], `수수료상세_사원_${month}`);
+    } catch (err: any) {
+      alert('엑셀 다운로드 실패: ' + (err?.response?.data?.message || err?.message || '알 수 없는 오류'));
+    } finally {
+      setExcelDownloading(null);
+    }
+  };
 
   const handleQueryCompare = async () => {
     if (!calcMonth) { alert('마감일자를 선택해주세요.'); return; }
@@ -487,12 +597,12 @@ export default function IncomePayment() {
       {/* ── 수수료집계 실행 다이얼로그 ── */}
       {calcDialogOpen && (
         <div className="modal-overlay" onClick={() => !calcLoading && setCalcDialogOpen(false)}>
-          <div className="modal-dialog" style={{ maxWidth: 440, width: '90vw', padding: 0 }}
+          <div className="modal-dialog" style={{ maxWidth: 900, width: '95vw', maxHeight: '85vh', padding: 0, display: 'flex', flexDirection: 'column' }}
             onClick={(e) => e.stopPropagation()}>
-            <div style={{ padding: '14px 20px', borderBottom: '1px solid #e5e7eb', fontWeight: 600, fontSize: 15 }}>
+            <div style={{ padding: '14px 20px', borderBottom: '1px solid #e5e7eb', fontWeight: 600, fontSize: 15, flexShrink: 0 }}>
               수수료집계 실행 (TEST_P_지급수수료계산_통합)
             </div>
-            <div style={{ padding: '20px' }}>
+            <div style={{ padding: '20px', overflowY: 'auto', flex: 1 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
                 <MonthFilter label="마감일자" value={calcMonth} onChange={setCalcMonth} />
               </div>
@@ -589,6 +699,8 @@ export default function IncomePayment() {
                               <thead>
                                 <tr style={{ borderBottom: '1px solid #ddd' }}>
                                   <th style={{ textAlign: 'left', padding: '2px 4px' }}>사원코드</th>
+                                  <th style={{ textAlign: 'left', padding: '2px 4px' }}>사원명</th>
+                                  <th style={{ textAlign: 'left', padding: '2px 4px' }}>조직</th>
                                   <th style={{ textAlign: 'right', padding: '2px 4px' }}>신규FC</th>
                                   <th style={{ textAlign: 'right', padding: '2px 4px' }}>기존FC</th>
                                   <th style={{ textAlign: 'right', padding: '2px 4px' }}>차이</th>
@@ -598,6 +710,8 @@ export default function IncomePayment() {
                                 {(compareResult.fcDiffs || []).map((d: any, i: number) => (
                                   <tr key={i} style={{ borderBottom: '1px solid #f0f0f0' }}>
                                     <td style={{ padding: '2px 4px' }}>{d['사원코드'] || d.사원코드}</td>
+                                    <td style={{ padding: '2px 4px' }}>{d['사원명'] || ''}</td>
+                                    <td style={{ padding: '2px 4px', fontSize: 10 }}>{d['조직'] || ''}</td>
                                     <td style={{ padding: '2px 4px', textAlign: 'right' }}>{Number(d['신규FC'] || d.신규FC)?.toLocaleString()}</td>
                                     <td style={{ padding: '2px 4px', textAlign: 'right' }}>{Number(d['기존FC'] || d.기존FC)?.toLocaleString()}</td>
                                     <td style={{ padding: '2px 4px', textAlign: 'right', color: '#dc2626' }}>{Number(d['차이'] || d.차이)?.toLocaleString()}</td>
@@ -611,26 +725,133 @@ export default function IncomePayment() {
                       {compareResult.fcDiffCount === 0 && (
                         <div style={{ fontSize: 12, color: '#166534', fontWeight: 600 }}>FC 금액 차이 없음 (100% 일치)</div>
                       )}
+
+                      {/* ── OV 사원별 비교 ── */}
+                      {compareResult.ovDiffCount > 0 ? (
+                        <details style={{ marginTop: 6 }}>
+                          <summary style={{ cursor: 'pointer', fontSize: 12, color: '#dc2626' }}>
+                            OV 차이 사원: {compareResult.ovDiffCount}명
+                          </summary>
+                          <div style={{ maxHeight: 250, overflow: 'auto', marginTop: 4 }}>
+                            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 11 }}>
+                              <thead>
+                                <tr style={{ borderBottom: '1px solid #ddd' }}>
+                                  <th style={{ textAlign: 'left', padding: '2px 4px' }}>사원코드</th>
+                                  <th style={{ textAlign: 'left', padding: '2px 4px' }}>사원명</th>
+                                  <th style={{ textAlign: 'left', padding: '2px 4px' }}>조직</th>
+                                  <th style={{ textAlign: 'right', padding: '2px 4px' }}>신규건수</th>
+                                  <th style={{ textAlign: 'right', padding: '2px 4px' }}>기존건수</th>
+                                  <th style={{ textAlign: 'right', padding: '2px 4px' }}>건수차이</th>
+                                  <th style={{ textAlign: 'right', padding: '2px 4px' }}>신규OV</th>
+                                  <th style={{ textAlign: 'right', padding: '2px 4px' }}>기존OV</th>
+                                  <th style={{ textAlign: 'right', padding: '2px 4px' }}>금액차이</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {(compareResult.ovDiffs || []).map((d: any, i: number) => (
+                                  <tr key={i} style={{ borderBottom: '1px solid #f0f0f0' }}>
+                                    <td style={{ padding: '2px 4px' }}>{d['사원코드']}</td>
+                                    <td style={{ padding: '2px 4px' }}>{d['사원명'] || ''}</td>
+                                    <td style={{ padding: '2px 4px', fontSize: 10 }}>{d['조직'] || ''}</td>
+                                    <td style={{ padding: '2px 4px', textAlign: 'right' }}>{Number(d['신규건수'])?.toLocaleString()}</td>
+                                    <td style={{ padding: '2px 4px', textAlign: 'right' }}>{Number(d['기존건수'])?.toLocaleString()}</td>
+                                    <td style={{ padding: '2px 4px', textAlign: 'right', color: Number(d['건수차이']) !== 0 ? '#dc2626' : undefined }}>{Number(d['건수차이'])?.toLocaleString()}</td>
+                                    <td style={{ padding: '2px 4px', textAlign: 'right' }}>{Number(d['신규OV'])?.toLocaleString()}</td>
+                                    <td style={{ padding: '2px 4px', textAlign: 'right' }}>{Number(d['기존OV'])?.toLocaleString()}</td>
+                                    <td style={{ padding: '2px 4px', textAlign: 'right', color: '#dc2626' }}>{Number(d['금액차이'])?.toLocaleString()}</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        </details>
+                      ) : compareResult.ovDiffCount === 0 ? (
+                        <div style={{ fontSize: 12, color: '#166534', fontWeight: 600, marginTop: 4 }}>OV 차이 없음 (100% 일치)</div>
+                      ) : null}
+
+                      {/* ── 수수료집계_사원 비교 ── */}
+                      {(compareResult.summaryDiffCount != null) && (
+                        <div style={{ marginTop: 10, paddingTop: 8, borderTop: '1px solid #ddd' }}>
+                          <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
+                            수수료집계_사원 — 신규 {compareResult.newSummaryCount}건 vs 기존 {compareResult.legacySummaryCount}건
+                          </div>
+                          {compareResult.summaryDiffCount > 0 ? (
+                            <details open>
+                              <summary style={{ cursor: 'pointer', fontSize: 12, color: '#dc2626' }}>
+                                집계 차이 사원: {compareResult.summaryDiffCount}명
+                              </summary>
+                              <div style={{ maxHeight: 300, overflow: 'auto', marginTop: 4 }}>
+                                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 11 }}>
+                                  <thead>
+                                    <tr style={{ borderBottom: '1px solid #ddd' }}>
+                                      <th style={{ textAlign: 'left', padding: '2px 4px' }}>사원코드</th>
+                                      <th style={{ textAlign: 'left', padding: '2px 4px' }}>사원명</th>
+                                      <th style={{ textAlign: 'left', padding: '2px 4px' }}>조직</th>
+                                      <th style={{ textAlign: 'center', padding: '2px 4px' }}>구분</th>
+                                      <th style={{ textAlign: 'right', padding: '2px 4px' }}>신규실지급액</th>
+                                      <th style={{ textAlign: 'right', padding: '2px 4px' }}>기존실지급액</th>
+                                      <th style={{ textAlign: 'right', padding: '2px 4px' }}>차이</th>
+                                      <th style={{ textAlign: 'right', padding: '2px 4px' }}>지급수수료차이</th>
+                                      <th style={{ textAlign: 'right', padding: '2px 4px' }}>환수수수료차이</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {(compareResult.summaryDiffs || []).map((d: any, i: number) => (
+                                      <tr key={i} style={{ borderBottom: '1px solid #f0f0f0' }}>
+                                        <td style={{ padding: '2px 4px' }}>{d['사원코드']}</td>
+                                        <td style={{ padding: '2px 4px' }}>{d['사원명'] || ''}</td>
+                                        <td style={{ padding: '2px 4px', fontSize: 10 }}>{d['조직'] || ''}</td>
+                                        <td style={{ padding: '2px 4px', textAlign: 'center', color: d['존재구분'] !== '양쪽' ? '#7c3aed' : undefined }}>{d['존재구분']}</td>
+                                        <td style={{ padding: '2px 4px', textAlign: 'right' }}>{Number(d['신규실지급액'])?.toLocaleString()}</td>
+                                        <td style={{ padding: '2px 4px', textAlign: 'right' }}>{Number(d['기존실지급액'])?.toLocaleString()}</td>
+                                        <td style={{ padding: '2px 4px', textAlign: 'right', color: '#dc2626' }}>{Number(d['실지급액차이'])?.toLocaleString()}</td>
+                                        <td style={{ padding: '2px 4px', textAlign: 'right', color: Number(d['지급수수료차이']) !== 0 ? '#dc2626' : undefined }}>{Number(d['지급수수료차이'])?.toLocaleString()}</td>
+                                        <td style={{ padding: '2px 4px', textAlign: 'right', color: Number(d['환수수수료차이']) !== 0 ? '#dc2626' : undefined }}>{Number(d['환수수수료차이'])?.toLocaleString()}</td>
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </div>
+                            </details>
+                          ) : (
+                            <div style={{ fontSize: 12, color: '#166534', fontWeight: 600 }}>집계 차이 없음 (100% 일치)</div>
+                          )}
+                        </div>
+                      )}
                     </>
                   )}
                 </div>
               )}
             </div>
-            <div style={{ padding: '12px 20px', borderTop: '1px solid #e5e7eb', display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-              <button type="button" className="btn" onClick={() => setCalcDialogOpen(false)} disabled={calcLoading}
-                style={{ padding: '6px 16px', fontSize: 13 }}>닫기</button>
-              <button type="button" className="btn" onClick={() => handleCalcExecute('기존')} disabled={calcLoading}
-                style={{ padding: '6px 16px', fontSize: 13, backgroundColor: '#f59e0b', color: '#fff', border: 'none' }}>
-                {calcLoading ? '실행 중...' : '수수료집계(기존)'}
-              </button>
-              <button type="button" className="btn btn-primary" onClick={() => handleCalcExecute('')} disabled={calcLoading}
-                style={{ padding: '6px 16px', fontSize: 13 }}>
-                {calcLoading ? '실행 중...' : '수수료집계(신규)'}
-              </button>
-              <button type="button" className="btn" onClick={handleQueryCompare} disabled={calcLoading}
-                style={{ padding: '6px 16px', fontSize: 13, backgroundColor: '#7c3aed', color: '#fff', border: 'none' }}>
-                비교 조회
-              </button>
+            <div style={{ padding: '12px 20px', borderTop: '1px solid #e5e7eb', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
+              <div style={{ display: 'flex', gap: 6 }}>
+                <button type="button" className="btn" onClick={handleSummaryExcelDownload}
+                  disabled={calcLoading || excelDownloading !== null}
+                  style={{ padding: '6px 12px', fontSize: 12, backgroundColor: '#059669', color: '#fff', border: 'none', borderRadius: 3 }}>
+                  {excelDownloading === '집계' ? '다운로드중...' : '집계 Excel'}
+                </button>
+                <button type="button" className="btn" onClick={handleDetailExcelDownload}
+                  disabled={calcLoading || excelDownloading !== null}
+                  style={{ padding: '6px 12px', fontSize: 12, backgroundColor: '#2563eb', color: '#fff', border: 'none', borderRadius: 3 }}>
+                  {excelDownloading === '상세' ? '다운로드중...' : '상세 Excel'}
+                </button>
+              </div>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button type="button" className="btn" onClick={() => setCalcDialogOpen(false)} disabled={calcLoading}
+                  style={{ padding: '6px 16px', fontSize: 13 }}>닫기</button>
+                <button type="button" className="btn" onClick={() => handleCalcExecute('기존')} disabled={calcLoading}
+                  style={{ padding: '6px 16px', fontSize: 13, backgroundColor: '#f59e0b', color: '#fff', border: 'none' }}>
+                  {calcLoading ? '실행 중...' : '수수료집계(기존)'}
+                </button>
+                <button type="button" className="btn btn-primary" onClick={() => handleCalcExecute('')} disabled={calcLoading}
+                  style={{ padding: '6px 16px', fontSize: 13 }}>
+                  {calcLoading ? '실행 중...' : '수수료집계(신규)'}
+                </button>
+                <button type="button" className="btn" onClick={handleQueryCompare} disabled={calcLoading}
+                  style={{ padding: '6px 16px', fontSize: 13, backgroundColor: '#7c3aed', color: '#fff', border: 'none' }}>
+                  비교 조회
+                </button>
+              </div>
             </div>
           </div>
         </div>
