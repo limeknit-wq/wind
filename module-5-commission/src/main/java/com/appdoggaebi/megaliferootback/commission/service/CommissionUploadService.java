@@ -22,6 +22,7 @@ import java.sql.Connection;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -1199,12 +1200,66 @@ public class CommissionUploadService {
                 result.put("summaryDiffs", List.of());
                 result.put("summaryDiffCount", 0);
             }
+
+            // 사원명 + 조직 enrichment
+            enrichDiffsWithEmployeeInfo(diffs, yyyymm);
+            enrichDiffsWithEmployeeInfo(ovDiffs, yyyymm);
+            @SuppressWarnings("unchecked")
+            List<Map<String, Object>> sDiffs = (List<Map<String, Object>>) result.get("summaryDiffs");
+            if (sDiffs != null && !sDiffs.isEmpty()) {
+                enrichDiffsWithEmployeeInfo(sDiffs, yyyymm);
+            }
         } catch (Exception e) {
             log.error("[QueryCompare] 실패", e);
             result.put("result", false);
             result.put("message", "비교 조회 실패: " + e.getMessage());
         }
         return result;
+    }
+
+    /**
+     * diff 리스트의 각 행에 사원명/조직 추가.
+     * 사원마스터에서 사원명, SY_마감_점포마스터(최신월도)에서 점포명을 조회하여 enrichment.
+     */
+    private void enrichDiffsWithEmployeeInfo(List<Map<String, Object>> diffs, String yyyymm) {
+        if (diffs == null || diffs.isEmpty()) return;
+        try {
+            Set<String> empCodes = diffs.stream()
+                    .map(d -> (String) d.get("사원코드"))
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toSet());
+            if (empCodes.isEmpty()) return;
+
+            String placeholders = empCodes.stream().map(c -> "?").collect(Collectors.joining(","));
+            List<Object> params = new ArrayList<>();
+            params.add(yyyymm);
+            params.addAll(empCodes);
+
+            // SY_마감_사원마스터 우선, 없으면 사원마스터 폴백
+            List<Map<String, Object>> emps = jdbcTemplate.queryForList(
+                    "SELECT e.사원코드, e.사원명, ISNULL(s.점포명,'') as 조직 " +
+                    "FROM 사원마스터$$ e " +
+                    "LEFT JOIN SY_마감_점포마스터 s ON e.직상점포 = s.점포코드 AND s.업적년월 = ? " +
+                    "WHERE e.사원코드 IN (" + placeholders + ")",
+                    params.toArray());
+
+            Map<String, String[]> empInfo = new HashMap<>();
+            for (Map<String, Object> emp : emps) {
+                String code = (String) emp.get("사원코드");
+                String name = emp.get("사원명") != null ? emp.get("사원명").toString() : "";
+                String org = emp.get("조직") != null ? emp.get("조직").toString() : "";
+                empInfo.put(code, new String[]{name, org});
+            }
+
+            for (Map<String, Object> d : diffs) {
+                String code = (String) d.get("사원코드");
+                String[] info = empInfo.getOrDefault(code, new String[]{"", ""});
+                d.put("사원명", info[0]);
+                d.put("조직", info[1]);
+            }
+        } catch (Exception ex) {
+            log.warn("[QueryCompare] 사원명/조직 enrichment 실패: {}", ex.getMessage());
+        }
     }
 
     public Map<String, Object> searchCommissionDetailTest(String performanceMonth, String employeeCode, String mode) {
