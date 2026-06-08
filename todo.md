@@ -1,5 +1,27 @@
 # FC 모듈 — 향후 작업 todo
 
+## 진행 중 (보험 청구 + 보고서 보관)
+
+### 팩스 전송 (보험 청구)
+- [x] FC_보험사번호 / FC_팩스전송이력 / FC_팩스전송_첨부 DDL + Entity/Repo/Service/Controller
+- [x] PDFBox 3.x 병합 (이미지 → A4 PDF, 단일 PDF 합치기)
+- [x] 비동기 처리(`CompletableFuture` + `TransactionTemplate`)로 PDF 병합 + 팝빌 호출
+- [x] 프론트 PlannerClaimRequest / PlannerClaim / PlannerClaimInsurerNumbers 완성
+- [x] 자동완성 고객 검색 + 미리보기 카드(이미지/PDF 직접 렌더) + 드롭존
+- [ ] **팝빌 키 받으면 `PopbillFaxClient` stub → 실제 popbill-java SDK 호출 교체** (LinkID/SecretKey/사업자번호/발신팩스번호 4종)
+- [ ] 팩스 전송 후 서버 저장/상태 갱신 end-to-end 검증
+- [ ] 전체 청구 내역 상태 필터 칩 + 엑셀 다운로드 endpoint
+- [ ] 청구 상세 페이지 `/planner/claim/{id}` 신규 (병합 PDF presigned URL 미리보기 + 원본 첨부 다운로드 + 재발송)
+
+### AI 보험 분석 보고서 보관 (자산 데이터)
+- [x] FC_보고서이력 DDL + Entity/Repo/Service/Controller (베타 RDS 적용)
+- [x] 매칭 정책: customerId 우선 + (고객명+휴대전화 normalize) 보조 — `linkedById` 플래그로 매칭 방식 표시
+- [x] 사주 완료(또는 15초 timeout) 후 1회만 ReportPreviewPanel 렌더 → 자동 저장 (3초 지연으로 PDFViewer 자리 잡은 뒤)
+- [x] PlannerCustomerDetail 메모 카드 밑에 보고서 카드 (미리보기/다운로드/삭제 + presigned URL)
+- [x] PlannerInsuranceDesign navigate state에 customerId + phone 추가
+- [x] TreatmentPage `fontStyle: 'italic'` 제거 — Pretendard italic 미등록으로 react-pdf throw 원인이었음
+- [ ] 보고서 종류 다양화 (현재 'AI보험분석' 고정) — 향후 다른 종류 보고서 추가 시 확장
+
 ## 완료된 사이클
 - [x] α. 검색·필터 UI 노출 (다중 태그 칩 + 등록일 범위 picker)
 - [x] β. AI 캐시·실패 UX 폴리시 (로딩 인디케이터 + 취소 고객 분기)

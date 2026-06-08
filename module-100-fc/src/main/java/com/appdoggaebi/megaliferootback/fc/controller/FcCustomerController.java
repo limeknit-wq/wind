@@ -203,7 +203,7 @@ public class FcCustomerController {
         }
         boolean updated = customerService.upsertCredit4uCredentials(
                 fcUser.getNoEmp(), req.name(), req.phone(), birth,
-                req.credit4uId(), req.credit4uPassword()
+                req.credit4uId(), req.credit4uPassword(), req.credit4uAuthMethod()
         );
         return ResponseEntity.ok(FcApiResponse.ok(Map.of("updated", updated)));
     }

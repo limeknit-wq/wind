@@ -45,6 +45,8 @@ public record FcCustomerDetail(
         String credit4uId,
         /** 크레딧포유 비밀번호 평문 (서버에서 AES 복호화). 없으면 null. */
         String credit4uPassword,
+        /** 크레딧포유 본인인증 방식 — 'SMS' / 'PASS' / null. */
+        String credit4uAuthMethod,
         String registeredAt,
         String modifiedAt
 ) {}

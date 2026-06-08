@@ -193,6 +193,14 @@ public class FcCustomer {
     @Column(name = "크레딧포유비번_암호", length = 200)
     private String credit4uPasswordEnc;
 
+    /**
+     * 크레딧포유 본인인증 방식 — 'SMS' / 'PASS' / null (평문 라벨).
+     * CODEF 호출 직전 '0'(SMS)/'1'(PASS) 코드로 변환. 보험계약 인증 성공 시 저장.
+     */
+    @Nationalized
+    @Column(name = "크레딧포유인증방식", length = 10)
+    private String credit4uAuthMethod;
+
     /** 수동 등록 팩토리 (PlannerCustomers 등록 모달). */
     public static FcCustomer createManual(String managerEmployeeCode,
                                           String name, String phone, LocalDate birthDate,
@@ -345,10 +353,16 @@ public class FcCustomer {
         this.modifiedAt = LocalDateTime.now();
     }
 
-    /** 크레딧포유 ID/비번 갱신 — 호출자는 평문이 아닌 AES 암호문(base64)을 넘겨야 함. */
-    public void updateCredit4uCredentials(String credit4uIdEnc, String credit4uPasswordEnc) {
+    /**
+     * 크레딧포유 ID/비번/인증방식 갱신.
+     * @param credit4uIdEnc          AES 암호문 (base64)
+     * @param credit4uPasswordEnc    AES 암호문 (base64)
+     * @param credit4uAuthMethod     'SMS' / 'PASS' / null (평문 라벨)
+     */
+    public void updateCredit4uCredentials(String credit4uIdEnc, String credit4uPasswordEnc, String credit4uAuthMethod) {
         this.credit4uIdEnc = credit4uIdEnc;
         this.credit4uPasswordEnc = credit4uPasswordEnc;
+        this.credit4uAuthMethod = credit4uAuthMethod;
         this.modifiedAt = LocalDateTime.now();
     }
 

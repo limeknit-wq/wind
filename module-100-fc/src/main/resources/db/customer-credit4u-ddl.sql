@@ -5,3 +5,7 @@
 ALTER TABLE FC_고객
     ADD 크레딧포유ID_암호 NVARCHAR(200) NULL,
         크레딧포유비번_암호 NVARCHAR(200) NULL;
+
+-- 본인인증 방식 — 평문 라벨 'SMS' / 'PASS' / NULL (CODEF 호출 직전 '0'/'1' 코드로 변환)
+ALTER TABLE FC_고객
+    ADD 크레딧포유인증방식 NVARCHAR(10) NULL;

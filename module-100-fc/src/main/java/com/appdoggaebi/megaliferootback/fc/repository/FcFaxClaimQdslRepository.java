@@ -1,0 +1,91 @@
+package com.appdoggaebi.megaliferootback.fc.repository;
+
+import com.appdoggaebi.megaliferootback.fc.domain.entity.FcFaxClaim;
+import com.appdoggaebi.megaliferootback.fc.domain.entity.FcFaxClaimAttachment;
+import com.querydsl.core.BooleanBuilder;
+import com.querydsl.jpa.impl.JPAQueryFactory;
+import jakarta.persistence.EntityManager;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Optional;
+
+import static com.appdoggaebi.megaliferootback.fc.domain.entity.QFcFaxClaim.fcFaxClaim;
+import static com.appdoggaebi.megaliferootback.fc.domain.entity.QFcFaxClaimAttachment.fcFaxClaimAttachment;
+
+@Repository
+public class FcFaxClaimQdslRepository {
+
+    private final JPAQueryFactory queryFactory;
+    private final EntityManager em;
+
+    public FcFaxClaimQdslRepository(EntityManager em) {
+        this.queryFactory = new JPAQueryFactory(em);
+        this.em = em;
+    }
+
+    public FcFaxClaim save(FcFaxClaim e) {
+        if (e.getId() == null) { em.persist(e); return e; }
+        return em.merge(e);
+    }
+
+    public FcFaxClaimAttachment saveAttachment(FcFaxClaimAttachment a) {
+        if (a.getId() == null) { em.persist(a); return a; }
+        return em.merge(a);
+    }
+
+    /** ID 만으로 조회 — 비동기 백그라운드 갱신 전용 (담당자 검증 우회). 외부 노출 금지. */
+    public Optional<FcFaxClaim> findByIdSystem(Long id) {
+        return Optional.ofNullable(em.find(FcFaxClaim.class, id));
+    }
+
+    public Optional<FcFaxClaim> findOwnedById(Long id, String managerEmployeeCode) {
+        return Optional.ofNullable(queryFactory.selectFrom(fcFaxClaim)
+                .where(
+                        fcFaxClaim.id.eq(id),
+                        fcFaxClaim.managerEmployeeCode.eq(managerEmployeeCode),
+                        fcFaxClaim.deletedYn.eq("F")
+                )
+                .fetchOne());
+    }
+
+    /** 본인 소유 + 미삭제 페이지. keyword 는 고객명/수신처 contains. 정렬: 등록일시 DESC. */
+    public Page<FcFaxClaim> search(String managerEmployeeCode, String keyword, Pageable pageable) {
+        BooleanBuilder where = new BooleanBuilder();
+        where.and(fcFaxClaim.deletedYn.eq("F"));
+        where.and(fcFaxClaim.managerEmployeeCode.eq(managerEmployeeCode));
+        if (keyword != null && !keyword.isBlank()) {
+            String kw = keyword.trim();
+            where.and(fcFaxClaim.customerName.contains(kw).or(fcFaxClaim.recipient.contains(kw)));
+        }
+        Long totalBoxed = queryFactory.select(fcFaxClaim.count())
+                .from(fcFaxClaim).where(where).fetchOne();
+        long total = totalBoxed == null ? 0L : totalBoxed;
+
+        List<FcFaxClaim> content = queryFactory.selectFrom(fcFaxClaim)
+                .where(where)
+                .orderBy(fcFaxClaim.registeredAt.desc())
+                .offset(pageable.getOffset())
+                .limit(pageable.getPageSize())
+                .fetch();
+        return new PageImpl<>(content, pageable, total);
+    }
+
+    public List<FcFaxClaimAttachment> findAttachments(Long faxClaimId) {
+        return queryFactory.selectFrom(fcFaxClaimAttachment)
+                .where(fcFaxClaimAttachment.faxClaimId.eq(faxClaimId))
+                .orderBy(fcFaxClaimAttachment.orderNo.asc())
+                .fetch();
+    }
+
+    public int countAttachments(Long faxClaimId) {
+        Long c = queryFactory.select(fcFaxClaimAttachment.count())
+                .from(fcFaxClaimAttachment)
+                .where(fcFaxClaimAttachment.faxClaimId.eq(faxClaimId))
+                .fetchOne();
+        return c == null ? 0 : c.intValue();
+    }
+}

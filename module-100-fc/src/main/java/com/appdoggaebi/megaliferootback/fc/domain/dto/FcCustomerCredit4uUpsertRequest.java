@@ -19,5 +19,7 @@ public record FcCustomerCredit4uUpsertRequest(
         /** 크레딧포유 사이트 ID (평문) */
         String credit4uId,
         /** 크레딧포유 사이트 비밀번호 (평문, 서버에서 즉시 AES 암호화) */
-        String credit4uPassword
+        String credit4uPassword,
+        /** 본인인증 방식 — 'SMS' / 'PASS' (라벨 평문). 잘못된 값은 무시 (null 저장). */
+        String credit4uAuthMethod
 ) {}
