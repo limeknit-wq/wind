@@ -17149,7 +17149,7 @@ input.has-value {
   padding: 36px 36px 40px;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 0;
 }
 
 /* Page header */
@@ -17404,7 +17404,8 @@ input.has-value {
 .fcclm-thead,
 .fcclm-tr {
   display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr 1.5fr 1.4fr 1.5fr 1.5fr 0.7fr;
+  /* 청구일시 / 고객명 / 수신처 / 청구 금액 / 첨부파일 / 관리 */
+  grid-template-columns: 1.6fr 1fr 1.2fr 1.4fr 1fr 0.7fr;
   align-items: center;
 }
 .fcclm-thead {
@@ -17443,6 +17444,19 @@ input.has-value {
 .fcclm-thead .fcclm-col-amount { text-align: right; padding-right: 28px; }
 .fcclm-thead .fcclm-col-date { text-align: center; padding-left: 0; padding-right: 0; }
 .fcclm-thead .fcclm-col-more { text-align: center; padding: 0; }
+
+/* 첨부파일 셀 — 아이콘 + 개수 */
+.fcclm-col-attach { display: flex; justify-content: center; }
+.fcclm-thead .fcclm-col-attach { text-align: center; padding: 0; }
+.fcclm-attach-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  color: inherit;
+}
+.fcclm-attach-icon { font-size: 18px; color: var(--text-muted); }
+[data-theme="light"] .fcclm-attach-icon { color: #696969; }
 
 /* Status badge */
 .fcclm-badge {
@@ -17535,9 +17549,8 @@ input.has-value {
 
 /* Responsive */
 @media (max-width: 1200px) {
-  .fcclm-stats { grid-template-columns: repeat(2, 1fr); }
   .fcclm-thead, .fcclm-tr {
-    grid-template-columns: 1.5fr 1fr 1fr 1.5fr 1.4fr 1.5fr 1.5fr 0.7fr;
+    grid-template-columns: 1.6fr 1fr 1.2fr 1.4fr 1fr 0.7fr;
   }
 }
 @media (max-width: 900px) {
@@ -18336,10 +18349,643 @@ input.has-value {
 [data-theme="light"] .fcclm-page,
 [data-theme="light"] .fccl-page,
 [data-theme="light"] .fcr-page,
-[data-theme="light"] .fch-page {
+[data-theme="light"] .fch-page,
+[data-theme="light"] .fcsub-page {
   background: #F8F9FA;
   color: #1C1C1C;
 }
+
+/* 구독 관리 페이지 셸 — 다크 기본 + 컨텐츠 padding (fcc-page 패턴 미러) */
+.fcsub-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background: #101015;
+  font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+}
+.fcsub-content { padding: 24px 36px; }
+.fcsub-tabs { gap: 8px; align-items: center; }
+.fcsub-tabs .fcdd-tab { padding: 12px 10px; }
+.fcsub-tab-panel { margin-top: 24px; }
+
+/* 구독 정보 / 결제 상세 정보 — 2열 가로 카드 */
+.fcsub-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+@media (max-width: 1100px) {
+  .fcsub-grid { grid-template-columns: 1fr; }
+}
+
+.fcsub-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 24px 28px;
+  display: flex;
+  flex-direction: column;
+  min-height: 280px;
+}
+[data-theme="light"] .fcsub-card {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+}
+.fcsub-card-title {
+  margin: 0 0 18px;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+[data-theme="light"] .fcsub-card-title { color: #1C1C1C; }
+
+/* 플랜명 + 이용중 뱃지 (구독 정보 카드만) */
+.fcsub-plan-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.fcsub-plan-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+[data-theme="light"] .fcsub-plan-name { color: #1C1C1C; }
+.fcsub-plan-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: rgba(76, 175, 80, 0.18);
+  color: #4CAF50;
+  font-size: 12px;
+  font-weight: 600;
+}
+[data-theme="light"] .fcsub-plan-badge {
+  background: #E8F5E9;
+  color: #2E7D32;
+}
+
+/* 라벨 + 값 라인 */
+.fcsub-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.fcsub-info-row {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  align-items: baseline;
+  gap: 16px;
+}
+.fcsub-info-label {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+[data-theme="light"] .fcsub-info-label { color: #696969; }
+.fcsub-info-value {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+[data-theme="light"] .fcsub-info-value { color: #1C1C1C; }
+
+/* 카드 하단 우측 버튼 영역 */
+.fcsub-actions {
+  margin-top: auto;
+  padding-top: 24px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.fcsub-btn {
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 8px;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease, background 0.15s ease;
+}
+.fcsub-btn--primary {
+  background: #FF7033;
+  border: 1px solid #FF7033;
+  color: #FFFFFF;
+}
+.fcsub-btn--primary:hover { opacity: 0.9; }
+.fcsub-btn--outline {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: var(--text-primary);
+}
+.fcsub-btn--outline:hover { background: rgba(255, 255, 255, 0.05); }
+[data-theme="light"] .fcsub-btn--outline {
+  border-color: #D6D6D6;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcsub-btn--outline:hover { background: #F0F0F3; }
+
+/* === 결제 내역 탭 === */
+.fcsub-pay { display: flex; flex-direction: column; gap: 18px; }
+
+/* 상단 필터 row */
+.fcsub-pay-filter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.fcsub-pay-chips { display: inline-flex; gap: 8px; flex-wrap: wrap; }
+.fcsub-pay-chip {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  border: 1px solid var(--border-primary);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: 'Pretendard', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.fcsub-pay-chip:hover { color: var(--text-primary); }
+.fcsub-pay-chip.is-active {
+  background: #FF7033;
+  border-color: #FF7033;
+  color: #FFFFFF;
+}
+[data-theme="light"] .fcsub-pay-chip {
+  border-color: #E3E3E3;
+  color: #696969;
+}
+[data-theme="light"] .fcsub-pay-chip:hover { color: #1C1C1C; background: #F5F5F5; }
+
+.fcsub-pay-filter-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.fcsub-pay-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.fcsub-pay-date input[type="date"] {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-primary);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: 'Pretendard', sans-serif;
+  font-size: 13px;
+}
+[data-theme="light"] .fcsub-pay-date input[type="date"] {
+  border-color: #E3E3E3;
+  color: #1C1C1C;
+  background: #FFFFFF;
+}
+.fcsub-pay-date-sep { color: var(--text-muted); font-size: 13px; }
+
+.fcsub-pay-csv {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-primary);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: 'Pretendard', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.fcsub-pay-csv:hover { background: rgba(255, 255, 255, 0.05); }
+.fcsub-pay-csv-icon {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  background-color: currentColor;
+  -webkit-mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m6 9 6 6 6-6"/><path d="M5 21h14"/></svg>') center / contain no-repeat;
+  mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m6 9 6 6 6-6"/><path d="M5 21h14"/></svg>') center / contain no-repeat;
+}
+[data-theme="light"] .fcsub-pay-csv {
+  border-color: #E3E3E3;
+  color: #1C1C1C;
+  background: #FFFFFF;
+}
+[data-theme="light"] .fcsub-pay-csv:hover { background: #F0F0F3; }
+
+/* 테이블 */
+.fcsub-pay-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border-primary);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+}
+[data-theme="light"] .fcsub-pay-table-wrap {
+  border-color: #E3E3E3;
+  background: #FFFFFF;
+}
+.fcsub-pay-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 13px;
+}
+.fcsub-pay-table thead {
+  background: rgba(255, 255, 255, 0.03);
+}
+[data-theme="light"] .fcsub-pay-table thead {
+  background: #F5F7FA;
+}
+.fcsub-pay-table th {
+  padding: 12px 14px;
+  text-align: left;
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-primary);
+  white-space: nowrap;
+}
+[data-theme="light"] .fcsub-pay-table th { color: #696969; border-bottom-color: #E3E3E3; }
+.fcsub-pay-th-sort { display: inline-flex; align-items: center; gap: 4px; }
+.fcsub-pay-sort-icon {
+  display: inline-block;
+  width: 10px;
+  height: 12px;
+  background-color: currentColor;
+  -webkit-mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 12"><path d="M5 0l3 3H2zM5 12l3-3H2z" fill="currentColor"/></svg>') center / contain no-repeat;
+  mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 12"><path d="M5 0l3 3H2zM5 12l3-3H2z" fill="currentColor"/></svg>') center / contain no-repeat;
+  opacity: 0.5;
+}
+.fcsub-pay-table td {
+  padding: 14px;
+  border-bottom: 1px solid var(--border-primary);
+  color: var(--text-primary);
+  vertical-align: middle;
+}
+[data-theme="light"] .fcsub-pay-table td { color: #1C1C1C; border-bottom-color: #F1F1F1; }
+.fcsub-pay-table tbody tr:last-child td { border-bottom: none; }
+
+.fcsub-pay-item-name { font-size: 13px; font-weight: 500; color: var(--text-primary); }
+[data-theme="light"] .fcsub-pay-item-name { color: #1C1C1C; }
+.fcsub-pay-item-method { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+[data-theme="light"] .fcsub-pay-item-method { color: #989898; }
+
+/* 상태 chip */
+.fcsub-pay-status {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.fcsub-pay-status--done { background: rgba(76, 175, 80, 0.18); color: #4CAF50; }
+.fcsub-pay-status--fail { background: rgba(229, 115, 115, 0.18); color: #E57373; }
+.fcsub-pay-status--pending { background: rgba(148, 163, 184, 0.18); color: #94A3B8; }
+[data-theme="light"] .fcsub-pay-status--done { background: #E8F5E9; color: #2E7D32; }
+[data-theme="light"] .fcsub-pay-status--fail { background: #FFEBEE; color: #C62828; }
+[data-theme="light"] .fcsub-pay-status--pending { background: #ECEFF1; color: #607D8B; }
+
+/* 영수증/세금계산서 버튼 */
+.fcsub-pay-actions { display: inline-flex; gap: 6px; }
+.fcsub-pay-action-btn {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border-primary);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: 'Pretendard', sans-serif;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.fcsub-pay-action-btn:hover { background: rgba(255, 255, 255, 0.05); }
+[data-theme="light"] .fcsub-pay-action-btn {
+  border-color: #D6D6D6;
+  color: #1C1C1C;
+  background: #FFFFFF;
+}
+[data-theme="light"] .fcsub-pay-action-btn:hover { background: #F5F5F5; }
+
+/* 페이지네이션 */
+.fcsub-pay-pager {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 0;
+}
+.fcsub-pay-pager-btn,
+.fcsub-pay-pager-num {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: 'Pretendard', sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+}
+.fcsub-pay-pager-btn:hover,
+.fcsub-pay-pager-num:hover { background: rgba(255, 255, 255, 0.05); }
+.fcsub-pay-pager-num.is-active {
+  background: #FF7033;
+  color: #FFFFFF;
+  font-weight: 600;
+}
+[data-theme="light"] .fcsub-pay-pager-btn,
+[data-theme="light"] .fcsub-pay-pager-num { color: #1C1C1C; }
+[data-theme="light"] .fcsub-pay-pager-btn:hover,
+[data-theme="light"] .fcsub-pay-pager-num:not(.is-active):hover { background: #F0F0F3; }
+.fcsub-pay-pager-ellipsis { color: var(--text-muted); padding: 0 4px; }
+
+/* === 플랜 업그레이드 페이지 === */
+.fcsubu-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background: #101015;
+  font-family: 'Pretendard', sans-serif;
+}
+[data-theme="light"] .fcsubu-page {
+  background: #F8F9FA;
+  color: #1C1C1C;
+}
+.fcsubu-content { padding: 40px 36px 60px; }
+
+/* Hero */
+.fcsubu-hero { text-align: center; max-width: 760px; margin: 0 auto 40px; }
+.fcsubu-title {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 12px;
+}
+[data-theme="light"] .fcsubu-title { color: #1C1C1C; }
+.fcsubu-subtitle {
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.6;
+  margin: 0 0 28px;
+}
+[data-theme="light"] .fcsubu-subtitle { color: #696969; }
+.fcsubu-subtitle strong { color: var(--text-primary); font-weight: 600; }
+[data-theme="light"] .fcsubu-subtitle strong { color: #1C1C1C; }
+
+/* 결제 주기 토글 */
+.fcsubu-cycle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.06);
+}
+[data-theme="light"] .fcsubu-cycle { background: #EDEEF1; }
+.fcsubu-cycle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 9999px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+[data-theme="light"] .fcsubu-cycle-btn { color: #696969; }
+.fcsubu-cycle-btn.is-active {
+  background: #FFFFFF;
+  color: #1C1C1C;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+[data-theme="light"] .fcsubu-cycle-btn.is-active { background: #FFFFFF; }
+.fcsubu-cycle-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 9999px;
+  background: #FF7033;
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* 플랜 카드 그리드 */
+.fcsubu-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  max-width: 1240px;
+  margin: 0 auto;
+}
+@media (max-width: 1100px) {
+  .fcsubu-grid { grid-template-columns: 1fr; }
+}
+
+.fcsubu-card {
+  position: relative;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 28px 26px;
+  display: flex;
+  flex-direction: column;
+}
+[data-theme="light"] .fcsubu-card {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+}
+.fcsubu-card.is-highlight {
+  border: 2px solid #FF7033;
+}
+
+.fcsubu-card-badge {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  background: #FFE7D6;
+  color: #FF7033;
+  font-size: 12px;
+  font-weight: 600;
+}
+.fcsubu-card-name {
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0 0 8px;
+  color: var(--text-primary);
+}
+[data-theme="light"] .fcsubu-card-name { color: #1C1C1C; }
+.fcsubu-card-desc {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 0 0 28px;
+  line-height: 1.5;
+}
+[data-theme="light"] .fcsubu-card-desc { color: #696969; }
+
+.fcsubu-card-price {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.fcsubu-card-price-amount {
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.5px;
+}
+[data-theme="light"] .fcsubu-card-price-amount { color: #1C1C1C; }
+.fcsubu-card-price-unit {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.4;
+  max-width: 160px;
+}
+[data-theme="light"] .fcsubu-card-price-unit { color: #989898; }
+
+/* CTA 버튼 */
+.fcsubu-card-cta {
+  height: 48px;
+  border-radius: 10px;
+  border: none;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s, background 0.15s;
+}
+.fcsubu-card-cta--primary {
+  background: #FF7033;
+  color: #FFFFFF;
+}
+.fcsubu-card-cta--primary:hover { opacity: 0.92; }
+.fcsubu-card-cta--soft {
+  background: #FFE7D6;
+  color: #FF7033;
+}
+.fcsubu-card-cta--soft:hover { background: #FFD8BD; }
+.fcsubu-card-cta--disabled {
+  background: transparent;
+  border: 1px solid var(--border-primary);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+[data-theme="light"] .fcsubu-card-cta--disabled {
+  border-color: #E3E3E3;
+  color: #989898;
+}
+
+.fcsubu-card-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  margin: 28px 0 22px;
+}
+[data-theme="light"] .fcsubu-card-divider { background: #EDEEF1; }
+
+/* features */
+.fcsubu-card-features-prefix {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 14px;
+}
+[data-theme="light"] .fcsubu-card-features-prefix { color: #1C1C1C; }
+.fcsubu-card-features {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.fcsubu-card-feature {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--text-primary);
+}
+[data-theme="light"] .fcsubu-card-feature { color: #1C1C1C; }
+.fcsubu-feature-icon {
+  font-size: 20px;
+  color: var(--text-muted);
+}
+[data-theme="light"] .fcsubu-feature-icon { color: #696969; }
+
+/* === 보험사 번호 추가 모달 폼 === */
+.fcinm-form { display: flex; flex-direction: column; gap: 16px; }
+.fcinm-field { display: flex; flex-direction: column; gap: 6px; }
+.fcinm-label {
+  font-family: 'Pretendard', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+[data-theme="light"] .fcinm-label { color: #1C1C1C; }
+.fcinm-required { color: #FF7033; margin-left: 2px; }
+.fcinm-input {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-primary);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: 'Pretendard', sans-serif;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.15s;
+  box-sizing: border-box;
+}
+.fcinm-input:focus { border-color: #FF7033; }
+.fcinm-input--textarea {
+  height: auto;
+  padding: 10px 12px;
+  resize: vertical;
+  min-height: 72px;
+  line-height: 1.5;
+}
+[data-theme="light"] .fcinm-input {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+  color: #1C1C1C;
+}
+.fcinm-error {
+  margin: 0;
+  font-size: 12px;
+  color: #E57373;
+}
+[data-theme="light"] .fcinm-error { color: #C62828; }
 
 /* === FC Pages: common patterns (cards, tables, tabs) ================= */
 /* Card backgrounds (dark → white) */
@@ -27160,6 +27806,335 @@ input.has-value {
   align-items: start;
 }
 
+/* split — 좌/우 1:1 가로 분할 */
+.fccl-layout--split {
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.fccl-layout--split .fccl-side-col { position: static; }
+
+/* 미리보기 카드 — 점선 박스 + 가운데 정렬 콘텐츠 */
+.fccl-preview-card {
+  border: 2px dashed #DBDBDE;
+  border-radius: 16px;
+  background: transparent;
+  min-height: 560px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+}
+[data-theme="light"] .fccl-preview-card {
+  border-color: #DBDBDE;
+  background: #FFFFFF;
+}
+[data-theme="dark"] .fccl-preview-card {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.02);
+}
+.fccl-preview-card-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  color: var(--text-muted);
+}
+.fccl-preview-icon {
+  font-size: 56px;
+  color: var(--text-muted);
+  opacity: 0.55;
+}
+.fccl-preview-label {
+  margin: 0;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+[data-theme="light"] .fccl-preview-label { color: #989898; }
+
+/* 미리보기 안내문 — 카드 아래 베이지 박스 */
+.fccl-preview-warning {
+  margin: 0;
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: rgba(255, 112, 51, 0.08);
+  color: #696969;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+}
+[data-theme="light"] .fccl-preview-warning {
+  background: #FFF6EC;
+  color: #696969;
+}
+[data-theme="dark"] .fccl-preview-warning {
+  background: rgba(255, 112, 51, 0.10);
+  color: var(--text-muted);
+}
+
+/* 미리보기 카드 — 첨부파일 있을 때 (사진/PDF 내용 렌더) */
+.fccl-preview-card.has-content {
+  align-items: stretch;
+  justify-content: flex-start;
+  padding: 18px;
+  min-height: 560px;
+}
+.fccl-preview-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+.fccl-preview-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fccl-preview-item-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+[data-theme="light"] .fccl-preview-item-head { color: #1C1C1C; }
+.fccl-preview-item-no {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: #FF7033;
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 700;
+}
+.fccl-preview-item-name {
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fccl-preview-image {
+  width: 100%;
+  max-height: 480px;
+  object-fit: contain;
+  border: 1px solid var(--border-primary);
+  border-radius: 8px;
+  background: #FFFFFF;
+}
+[data-theme="light"] .fccl-preview-image { border-color: #E3E3E3; }
+.fccl-preview-pdf {
+  width: 100%;
+  height: 480px;
+  border: 1px solid var(--border-primary);
+  border-radius: 8px;
+  background: #FFFFFF;
+}
+[data-theme="light"] .fccl-preview-pdf { border-color: #E3E3E3; }
+.fccl-preview-fallback {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 24px;
+  border: 1px solid var(--border-primary);
+  border-radius: 8px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+[data-theme="light"] .fccl-preview-fallback { border-color: #E3E3E3; color: #696969; }
+
+/* === 수신자료 첨부 — Dropzone + 파일 목록 === */
+.fccl-dropzone {
+  margin-top: 8px;
+  height: 180px;
+  padding: 0 24px;
+  border: 2px dashed #DBDBDE;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+  text-align: center;
+  transition: background 0.15s, border-color 0.15s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+[data-theme="light"] .fccl-dropzone {
+  background: #FAFAFA;
+  border-color: #E3E3E3;
+}
+.fccl-dropzone.is-dragover {
+  border-color: #FF7033;
+  background: rgba(255, 112, 51, 0.06);
+}
+.fccl-dropzone-title {
+  margin: 0;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  color: #1C1C1C;
+}
+[data-theme="dark"] .fccl-dropzone-title { color: var(--text-primary); }
+.fccl-dropzone-sub {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 400;
+  color: #989898;
+}
+[data-theme="dark"] .fccl-dropzone-sub { color: var(--text-muted); }
+/* JPG·PNG 등 안내 텍스트 line-height 를 폰트 높이와 맞춰 줄 사이 추가 여백 제거 */
+.fccl-dropzone-title,
+.fccl-dropzone-sub { line-height: 1.2; }
+.fccl-dropzone-btn {
+  height: 36px;
+  padding: 0 22px;
+  border-radius: 8px;
+  border: 1px solid var(--border-primary);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: 'Pretendard', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.fccl-dropzone-btn:hover { background: rgba(255, 255, 255, 0.05); }
+[data-theme="light"] .fccl-dropzone-btn {
+  border-color: #D6D6D6;
+  background: #FFFFFF;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fccl-dropzone-btn:hover { background: #F5F5F5; }
+
+/* 파일 목록 */
+.fccl-file-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+.fccl-file-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid var(--border-primary);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+}
+[data-theme="light"] .fccl-file-row {
+  border-color: #E3E3E3;
+  background: #FFFFFF;
+}
+/* 파일 썸네일 — PDF 는 디자인 레퍼런스 아이콘, 이미지는 실제 썸네일 미리보기 */
+.fccl-file-thumb-img {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  object-fit: contain;
+  display: block;
+}
+.fccl-file-thumb-img--photo {
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--border-primary);
+}
+[data-theme="light"] .fccl-file-thumb-img--photo { border-color: #E3E3E3; }
+.fccl-file-thumb-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: #9E9E9E;
+  color: #FFFFFF;
+}
+.fccl-file-thumb-icon .material-symbols-rounded { font-size: 22px; }
+
+/* 카드 하단 액션 row — 초기화 (좌) + 팩스 전송 (우) */
+.fccl-section-actions {
+  margin-top: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.fccl-reset-btn {
+  height: 40px;
+  padding: 0 6px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: 'Pretendard', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+.fccl-reset-btn:hover { color: var(--text-primary); }
+[data-theme="light"] .fccl-reset-btn { color: #696969; }
+[data-theme="light"] .fccl-reset-btn:hover { color: #1C1C1C; }
+.fccl-send-btn {
+  height: 44px;
+  padding: 0 36px;
+  border-radius: 8px;
+  border: none;
+  background: #FF7033;
+  color: #FFFFFF;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s, transform 0.05s;
+}
+.fccl-send-btn:hover { opacity: 0.92; }
+.fccl-send-btn:active { transform: translateY(1px); }
+.fccl-file-meta { flex: 1; min-width: 0; }
+.fccl-file-name {
+  font-family: 'Pretendard', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+[data-theme="light"] .fccl-file-name { color: #1C1C1C; }
+.fccl-file-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+[data-theme="light"] .fccl-file-sub { color: #989898; }
+.fccl-file-remove {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.fccl-file-remove:hover { background: rgba(255, 255, 255, 0.05); color: #E57373; }
+[data-theme="light"] .fccl-file-remove:hover { background: #FFEBEE; color: #C62828; }
+.fccl-file-total {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: left;
+  margin-top: 4px;
+}
+[data-theme="light"] .fccl-file-total { color: #989898; }
+
 .fccl-side-col {
   display: flex;
   flex-direction: column;
@@ -27385,6 +28360,56 @@ input.has-value {
 }
 .fccl-input::placeholder { color: #989898; }
 .fccl-input:focus { border-color: #FF7033; }
+
+/* FcSelect placeholder 톤을 동일 폼의 input placeholder 와 맞춤 (fccl- 영역) */
+.fccl-field .fcdd-select--placeholder {
+  color: #93969e;
+  font-weight: 400;
+}
+[data-theme="light"] .fccl-field .fcdd-select--placeholder {
+  color: #989898;
+  font-weight: 400;
+}
+
+/* 성함 자동완성 — PlannerSchedule 고객 검색 패턴 미러 */
+.fccl-customer-wrap { position: relative; }
+.fccl-customer-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 10;
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  max-height: 220px;
+  overflow-y: auto;
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+  border-radius: 6px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+.fccl-customer-item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.fccl-customer-item:hover,
+.fccl-customer-item.is-active { background: #F5F5F5; }
+.fccl-customer-name { font-size: 14px; font-weight: 500; color: #1C1C1C; }
+.fccl-customer-sub  { font-size: 14px; font-weight: 400; color: #989898; }
+[data-theme="dark"] .fccl-customer-list {
+  background: #25272e;
+  border-color: #464651;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+[data-theme="dark"] .fccl-customer-item { color: #FFFFFF; }
+[data-theme="dark"] .fccl-customer-item:hover,
+[data-theme="dark"] .fccl-customer-item.is-active { background: rgba(255, 255, 255, 0.06); }
+[data-theme="dark"] .fccl-customer-name { color: #FFFFFF; }
 
 .fccl-form-actions { display: flex; gap: 8px; margin-top: 32px !important; padding-top: 0 !important; border-top: none !important; justify-content: flex-end; align-items: center; }
 .fccl-form-actions .fccl-btn--ghost:first-child { margin-right: auto; }

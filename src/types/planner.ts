@@ -512,6 +512,8 @@ export interface PlannerCustomerDetail {
   credit4uId: string | null;
   /** 크레딧포유 비밀번호 평문 (서버가 AES 복호화) — 보험계약 인증 시 자동 채움. 미저장 시 null. */
   credit4uPassword: string | null;
+  /** 본인인증 방식 — 'SMS' / 'PASS' / null. CODEF 호출 직전 '0'/'1' 코드로 변환. */
+  credit4uAuthMethod: 'SMS' | 'PASS' | null;
   registeredAt: string;
   modifiedAt: string;
 }
@@ -708,4 +710,42 @@ export interface PlannerCustomerVoiceItem {
   aiAnalysisResult: string | null;
   analyzedAt: string | null;         // yyyy-MM-dd HH:mm or null
   registeredAt: string;              // yyyy-MM-dd HH:mm
+}
+
+// ── 보험사 번호 (보험 청구 > 보험사 번호) ──
+
+/** 보험사 번호 목록/상세. 전화번호는 숫자만 — formatPhoneNumber 로 표시. */
+export interface PlannerInsurerNumberListItem {
+  id: number;
+  insurer: string;
+  fax: string;                       // 숫자만
+  managerPhone: string | null;       // 숫자만
+  memo: string | null;
+  registeredAt: string;              // yyyy-MM-dd HH:mm
+  modifiedAt: string;
+}
+
+/** 등록/수정 요청. 전화번호는 임의 형식 (서버에서 숫자만 추출). */
+export interface PlannerInsurerNumberWriteRequest {
+  insurer: string;
+  fax: string;
+  managerPhone?: string | null;
+  memo?: string | null;
+}
+
+// ── 팩스 전송 (보험 청구) ──
+
+/** 팩스 전송 이력 항목 — 전체 청구 내역 테이블 + 상세 공용. */
+export interface PlannerFaxClaimItem {
+  id: number;
+  registeredAt: string;             // yyyy-MM-dd HH:mm
+  customerName: string;
+  customerId: number | null;        // 자동완성 선택 시 FC_고객 FK, 자유 입력은 null
+  recipient: string;                // 보험사명
+  faxNumber: string;                // 숫자만
+  status: '대기' | '전송중' | '성공' | '실패';
+  pageCount: number | null;
+  attachmentCount: number;
+  failureReason: string | null;
+  completedAt: string | null;
 }

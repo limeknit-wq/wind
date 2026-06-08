@@ -87,7 +87,8 @@ export default function PlannerInsuranceDesign() {
     | 'idle' | 'pending' | 'awaitingSms' | 'awaitingPass' | 'verifying' | 'success' | 'error';
   const [creditId, setCreditId] = useState('');
   const [creditPassword, setCreditPassword] = useState('');
-  const [creditAuthMethod, setCreditAuthMethod] = useState<'0' | '1' | ''>('');
+  // 'SMS'/'PASS' 라벨로 보관 (DB 저장 형식과 동일). CODEF 호출 직전 '0'/'1' 로 변환.
+  const [creditAuthMethod, setCreditAuthMethod] = useState<'SMS' | 'PASS' | ''>('');
   const [contractStatus, setContractStatus] = useState<ContractStatus>('idle');
   const [contractError, setContractError] = useState<string | null>(null);
   const [contractSummary, setContractSummary] = useState<string | null>(null);
@@ -208,6 +209,7 @@ export default function PlannerInsuranceDesign() {
       birthDate: birth || undefined,
       credit4uId: id,
       credit4uPassword: password,
+      credit4uAuthMethod: creditAuthMethod || undefined,
     }).catch(() => { /* 매칭 실패/네트워크 무시 — 보고서 흐름과 분리 */ });
   };
 
@@ -245,7 +247,8 @@ export default function PlannerInsuranceDesign() {
       birthDate: birthDigits(),
       phoneNo: phoneDigits(),
       telecom: telecomMap[carrier] ?? '0',
-      authMethod: creditAuthMethod,
+      // CODEF 표준 코드값 변환 — UI/DB 는 'SMS'/'PASS' 라벨, CODEF 호출은 '0'/'1'
+      authMethod: creditAuthMethod === 'SMS' ? '0' : '1',
     };
     setContractStatus('pending');
     setContractSummary(null);
@@ -272,7 +275,7 @@ export default function PlannerInsuranceDesign() {
         }
         setContractTwoWay(tw);
         setContractPendingInput(input);
-        setContractStatus(creditAuthMethod === '0' ? 'awaitingSms' : 'awaitingPass');
+        setContractStatus(creditAuthMethod === 'SMS' ? 'awaitingSms' : 'awaitingPass');
         return;
       }
       setContractError(res?.result?.message || `조회 실패 (${code ?? 'unknown'})`);
@@ -646,10 +649,10 @@ export default function PlannerInsuranceDesign() {
                 <label className="fcid-form-label">본인인증 방식</label>
                 <FcSelect
                   value={creditAuthMethod}
-                  onChange={(v) => setCreditAuthMethod(v as '0' | '1')}
+                  onChange={(v) => setCreditAuthMethod(v as 'SMS' | 'PASS')}
                   options={[
-                    { value: '0', label: 'SMS 인증' },
-                    { value: '1', label: 'PASS 인증' },
+                    { value: 'SMS', label: 'SMS 인증' },
+                    { value: 'PASS', label: 'PASS 인증' },
                   ]}
                   placeholder="선택"
                 />
@@ -788,12 +791,9 @@ export default function PlannerInsuranceDesign() {
             options={[
               { value: '1', label: '카카오톡' },
               { value: '3', label: '삼성패스' },
-              { value: '4', label: 'KB모바일' },
               { value: '5', label: '통신사(PASS)' },
               { value: '6', label: '네이버' },
-              { value: '7', label: '신한인증서' },
               { value: '8', label: 'toss' },
-              { value: '10', label: 'NH인증서' },
             ]}
             placeholder="인증사 선택"
           />
@@ -842,9 +842,10 @@ export default function PlannerInsuranceDesign() {
               setPhone(c.phone ?? '');
               // 통신사 — 이전 인증 때 저장됐으면 자동 채움 (사용자가 다시 고를 필요 없음)
               if (c.mobileCarrier) setCarrier(c.mobileCarrier);
-              // 크레딧포유 ID/비번 — 보험계약 인증 성공 후 저장된 게 있으면 폼 자동 채움
+              // 크레딧포유 ID/비번/인증방식 — 보험계약 인증 성공 후 저장된 게 있으면 폼 자동 채움
               if (c.credit4uId) setCreditId(c.credit4uId);
               if (c.credit4uPassword) setCreditPassword(c.credit4uPassword);
+              if (c.credit4uAuthMethod) setCreditAuthMethod(c.credit4uAuthMethod);
             })
             .catch(() => { /* 무시 — 사용자가 직접 입력 가능 */ });
         }}

@@ -119,6 +119,20 @@ const PRODUCT_CATEGORIES = [
 
 기존 디자인에 필요한 색상이 CSS 변수로 없으면 먼저 `index.css`에 변수로 추가 후 사용하세요.
 
+### 4-2-1. FcSelect placeholder 톤은 같은 폼 input::placeholder 와 일치 ★ 자주 까먹음
+
+같은 폼 안에 텍스트 input 과 FcSelect 가 섞여 있으면 placeholder 색을 명시적으로 통일하세요. FcSelect 의 기본 placeholder 톤이 다르면 시각적으로 어색해 보입니다.
+
+```css
+/* 영역별 wrapper 또는 부모 자손 셀렉터로 명시 */
+.fcc-reg-select-wrap .fcdd-select--placeholder { color: #b2b5bd; font-weight: 400; }
+.fccl-field         .fcdd-select--placeholder { color: #93969e; font-weight: 400; }
+[data-theme="light"] .fcc-reg-select-wrap .fcdd-select--placeholder { color: #989898; }
+[data-theme="light"] .fccl-field         .fcdd-select--placeholder { color: #989898; }
+```
+
+새 폼 페이지 만들 때: input placeholder 색 정한 직후 같은 폼의 FcSelect placeholder 색도 함께 매칭. 메모리 `feedback_select_placeholder_match_input.md` 참조.
+
 ### 4-3. mock → API 연동
 ```tsx
 // ❌ 페이지 안 const CUSTOMERS = [{...}, {...}]
@@ -211,6 +225,26 @@ src/components/fc/
   - credit4u ID/PW — `CF-00000` 받은 직후 (1차 또는 resume) → 평문 전송 → 서버에서 AES 암호화 저장
 - **보고서 페이지**: `navigate state`로 `{health, treatment, contract, customer}` 전달 → `buildReport()` → `ReportPreviewPanel`(PDF) + 진료/투약 카드 화면 표시
 - **입력 누락 경고**: ID/비번 비었을 때 카드 안 inline 에러 X → `FcModal` 팝업 통일
+
+---
+
+## 6-1. 보험 청구 (팩스 전송 / 전체 청구 내역 / 보험사 번호)
+
+서브메뉴 3종 — 모두 `/planner/claim/*` prefix.
+
+| 경로 | 페이지 | 역할 |
+|---|---|---|
+| `/planner/claim` | `PlannerClaim` | 전체 청구 내역 — `GET /api/v1/fc/fax-claims` 페이지 조회 + 상태 chip(대기/전송중/성공/실패) |
+| `/planner/claim/request` | `PlannerClaimRequest` | 팩스 전송 — 좌(미리보기 카드) + 우(수신처/성함/첨부) 1:1 |
+| `/planner/claim/insurer-numbers` | `PlannerClaimInsurerNumbers` | 보험사 번호 관리 — 보험사·팩스번호·담당자번호·비고 CRUD, 행 클릭 → 수정 모달 |
+
+**팩스 전송 핵심 패턴**:
+- 수신처(원수사) 옵션 = `plannerApi.insurerNumber.getList()` 결과 (등록 0건이면 안내 placeholder)
+- 성함 input = 고객 자동완성 (PlannerSchedule 고객 미팅 검색 패턴 미러, `plannerApi.customer.getList({keyword,size,sort})` 250ms debounce)
+- 미리보기 카드: 첨부파일 있으면 이미지/PDF 직접 렌더 (`URL.createObjectURL` + `<iframe>` PDF), 없으면 placeholder
+- 드롭존: dashed border, 높이 180, 안내 텍스트 14/regular/#1C1C1C + 13/regular/#989898
+- 파일 썸네일: PDF는 `public/icons/pdf-icon.png`, 이미지는 실제 썸네일, 기타는 material-symbols `draft`
+- 전송: multipart POST `/api/v1/fc/fax-claims` (files[]) → 즉시 응답, 발송은 백그라운드 — 성공 후 `/planner/claim` 으로 navigate
 
 ---
 

@@ -51,6 +51,9 @@ import type {
   PlannerFortuneDetail,
   PlannerMatchDetail,
   PlannerWeatherDetail,
+  PlannerInsurerNumberListItem,
+  PlannerInsurerNumberWriteRequest,
+  PlannerFaxClaimItem,
 } from '../types';
 
 /** metadata(JSON) + files(File[])를 multipart FormData로 묶음. */
@@ -388,6 +391,7 @@ export const plannerApi = {
       birthDate?: string; // YYYY-MM-DD
       credit4uId: string;
       credit4uPassword: string;
+      credit4uAuthMethod?: 'SMS' | 'PASS';
     }) =>
       apiClient.post<{ updated: boolean }>('/v1/fc/customers/upsert-credit4u', body),
 
@@ -556,5 +560,57 @@ export const plannerApi = {
         params: { lat, lon },
         skipLoading: true,
       } as any),
+  },
+
+  // ── 팩스 전송 (보험 청구 > 팩스 전송 + 전체 청구 내역) ──
+  faxClaim: {
+    /** 본인 소유 팩스 전송 이력 페이지. keyword 는 고객명/수신처 contains. */
+    getList: (params?: { keyword?: string; page?: number; size?: number }) =>
+      apiClient.get<PageResponse<PlannerFaxClaimItem>>('/v1/fc/fax-claims', { params }),
+
+    /** 상세 */
+    getOne: (id: number) =>
+      apiClient.get<PlannerFaxClaimItem>(`/v1/fc/fax-claims/${id}`),
+
+    /** 신규 전송 — multipart. 응답: { id }. 발송은 백그라운드. */
+    create: (params: {
+      recipient: string;
+      customerName: string;
+      customerId?: number | null;
+      files: File[];
+    }) => {
+      const fd = new FormData();
+      fd.append('recipient', params.recipient);
+      fd.append('customerName', params.customerName);
+      if (params.customerId != null) fd.append('customerId', String(params.customerId));
+      for (const f of params.files) fd.append('files', f);
+      return apiClient.post<{ id: number }>('/v1/fc/fax-claims', fd);
+    },
+
+    /** 소프트 삭제 */
+    remove: (id: number) =>
+      apiClient.delete<null>(`/v1/fc/fax-claims/${id}`),
+  },
+
+  // ── 보험사 번호 (보험 청구 > 보험사 번호) ──
+  insurerNumber: {
+    /** 본인 소유 보험사 번호 목록 (페이지네이션). keyword 는 보험사 contains. */
+    getList: (params?: { keyword?: string; page?: number; size?: number }) =>
+      apiClient.get<PageResponse<PlannerInsurerNumberListItem>>(
+        '/v1/fc/insurer-numbers',
+        { params },
+      ),
+
+    /** 보험사 번호 신규 등록 (팩스/담당자번호는 서버에서 숫자만 normalize). 응답: { id }. */
+    create: (body: PlannerInsurerNumberWriteRequest) =>
+      apiClient.post<{ id: number }>('/v1/fc/insurer-numbers', body),
+
+    /** 보험사 번호 수정. */
+    update: (id: number, body: PlannerInsurerNumberWriteRequest) =>
+      apiClient.put<null>(`/v1/fc/insurer-numbers/${id}`, body),
+
+    /** 보험사 번호 소프트 삭제. */
+    remove: (id: number) =>
+      apiClient.delete<null>(`/v1/fc/insurer-numbers/${id}`),
   },
 };

@@ -56,8 +56,9 @@ const menuItems: MenuItem[] = [
     label: '보험 청구',
     path: '/planner/claim',
     subItems: [
-      { label: '보험금 청구', key: 'request', path: '/planner/claim/request' },
+      { label: '팩스 전송', key: 'request', path: '/planner/claim/request' },
       { label: '전체 청구 내역', key: 'list', path: '/planner/claim' },
+      { label: '보험사 번호', key: 'insurer-numbers', path: '/planner/claim/insurer-numbers' },
     ],
   },
   { icon: '/sidebar/report.svg', label: '실적 리포트', path: '/planner/report' },
@@ -70,6 +71,7 @@ const menuItems: MenuItem[] = [
       { label: '상담 경로 최적화', key: 'consultation', path: '/planner/dev-test/consultation' },
     ],
   },
+  { icon: '/sidebar/subscription.svg', label: '구독 관리', path: '/planner/subscription' },
   { icon: '/sidebar/settings.svg', label: '환경 설정', path: '/planner/settings' },
 ];
 
@@ -312,7 +314,9 @@ export default function PlannerSidebar() {
                 );
               })()}
 
-              {item.path === '/planner/db-store' && <div className="ps-divider" />}
+              {(item.path === '/planner/db-store' || item.path === '/planner/report') && (
+                <div className="ps-divider" />
+              )}
             </div>
           );
         })}
