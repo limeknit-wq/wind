@@ -18,6 +18,12 @@ BEGIN
     SET @업적년월말일자 = CONVERT(VARCHAR(8),DATEADD(DD,-1,DATEADD(MM,1,@업적년월+'01')),112);
     SET @마감일자 = @업적년월말일자;
 
+    IF OBJECT_ID('tempdb..#임시_사원마스터') IS NOT NULL DROP TABLE #임시_사원마스터;
+    IF OBJECT_ID('tempdb..#임시_계약마스터') IS NOT NULL DROP TABLE #임시_계약마스터;
+    IF OBJECT_ID('tempdb..#임시_수수료상세_사원') IS NOT NULL DROP TABLE #임시_수수료상세_사원;
+    IF OBJECT_ID('tempdb..#tmp기초계약정보') IS NOT NULL DROP TABLE #tmp기초계약정보;
+    IF OBJECT_ID('tempdb..#tmp수수료공유') IS NOT NULL DROP TABLE #tmp수수료공유;
+    IF OBJECT_ID('tempdb..#규정캐시') IS NOT NULL DROP TABLE #규정캐시;
 
     create table #임시_사원마스터(
          사원코드        varchar(10) COLLATE DATABASE_DEFAULT
@@ -104,6 +110,7 @@ BEGIN
         ,정률OV비율         numeric(5,2) default 0
         ,정률OV기준         varchar(10) COLLATE DATABASE_DEFAULT
         ,정률규정SEQ         int default 0
+        ,정률OV규정타입      varchar(10) COLLATE DATABASE_DEFAULT
     )
 
     CREATE TABLE #임시_수수료상세_사원(
@@ -270,7 +277,8 @@ BEGIN
            a.정률OV수령자코드 = r.OV수령자코드,
            a.정률OV비율       = r.OV비율,
            a.정률OV기준       = r.OV기준,
-           a.정률규정SEQ      = r.SEQ
+           a.정률규정SEQ      = r.SEQ,
+           a.정률OV규정타입   = r.규정타입
     FROM   #임시_계약마스터 a
            INNER JOIN TEST_OV_정률규정 r
              ON  r.사용여부   = 'Y'
@@ -292,7 +300,8 @@ BEGIN
            a.정률OV수령자코드 = r.OV수령자코드,
            a.정률OV비율       = r.OV비율,
            a.정률OV기준       = r.OV기준,
-           a.정률규정SEQ      = r.SEQ
+           a.정률규정SEQ      = r.SEQ,
+           a.정률OV규정타입   = r.규정타입
     FROM   #임시_계약마스터 a
            INNER JOIN TEST_OV_정률규정 r
              ON  r.사용여부   = 'Y'
@@ -314,7 +323,8 @@ BEGIN
            a.정률OV수령자코드 = r.OV수령자코드,
            a.정률OV비율       = r.OV비율,
            a.정률OV기준       = r.OV기준,
-           a.정률규정SEQ      = r.SEQ
+           a.정률규정SEQ      = r.SEQ,
+           a.정률OV규정타입   = r.규정타입
     FROM   #임시_계약마스터 a
            INNER JOIN TEST_OV_정률규정 r
              ON  r.사용여부   = 'Y'
@@ -336,7 +346,8 @@ BEGIN
            a.정률OV수령자코드 = r.OV수령자코드,
            a.정률OV비율       = r.OV비율,
            a.정률OV기준       = r.OV기준,
-           a.정률규정SEQ      = r.SEQ
+           a.정률규정SEQ      = r.SEQ,
+           a.정률OV규정타입   = r.규정타입
     FROM   #임시_계약마스터 a
            INNER JOIN TEST_OV_정률규정 r
              ON  r.사용여부   = 'Y'
@@ -742,12 +753,27 @@ BEGIN
 
 
 
+    -- ★ 해촉자 정률OV: 규정타입='해촉'인 FC의 차감OV를 정률OV수령자에게 redirect ★
+    UPDATE a
+    SET    팀장코드 = ISNULL(정률OV수령자코드, ''),
+           팀장금액 = ISNULL(팀장금액,0) + ISNULL(지점장금액,0) + ISNULL(본부장금액,0),
+           팀장기본지급율 = CASE WHEN ISNULL(지점장기본지급율,0) <> 0 THEN 지점장기본지급율
+                                 WHEN ISNULL(팀장기본지급율,0) <> 0 THEN 팀장기본지급율
+                                 ELSE 본부장기본지급율 END,
+           지점장코드 = '', 지점장금액 = 0, 지점장기본지급율 = 0,
+           본부장코드 = '', 본부장금액 = 0, 본부장기본지급율 = 0
+    FROM   #임시_계약마스터 a
+    WHERE  OV산출방식 = N'정률'
+    AND    정률OV규정타입 = N'해촉'
+
+    -- 정률OV 리셋 (해촉자 제외)
     UPDATE a
     SET    팀장코드 = '', 팀장금액 = 0, 팀장기본지급율 = 0,
            지점장코드 = '', 지점장금액 = 0, 지점장기본지급율 = 0,
            본부장코드 = '', 본부장금액 = 0, 본부장기본지급율 = 0
     FROM   #임시_계약마스터 a
     WHERE  OV산출방식 = N'정률'
+    AND    ISNULL(정률OV규정타입, '') <> N'해촉'
 
     UPDATE a
     SET    팀장코드 = ISNULL(정률OV수령자코드, ''),
