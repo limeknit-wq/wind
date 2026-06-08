@@ -422,6 +422,10 @@ export const commissionApi = {
   queryCompareResult: (params: { performanceMonth: string }) =>
     apiClient.get('/v1/commission/regulation/commission-calc/query-compare', { params }),
 
+  /** 비교 조회: 특정 사원의 row 단위 diff */
+  queryCompareEmployeeDetail: (params: { performanceMonth: string; employeeCode: string }) =>
+    apiClient.get('/v1/commission/regulation/commission-calc/query-compare/employee-detail', { params }),
+
   /** TEST_수수료상세_사원 조회 (mode='기존' → TEST_수수료상세_사원_기존) */
   getCommissionDetailTest: (params?: {
     performanceMonth?: string; employeeCode?: string; mode?: string;

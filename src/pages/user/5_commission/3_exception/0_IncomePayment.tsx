@@ -194,6 +194,66 @@ export default function IncomePayment() {
   // ── 비교 조회 ──
   const [compareResult, setCompareResult] = useState<any>(null);
   const [excelDownloading, setExcelDownloading] = useState<string | null>(null);
+  const [expandedEmp, setExpandedEmp] = useState<string | null>(null);
+  const [empDetailRows, setEmpDetailRows] = useState<any[]>([]);
+  const [empDetailLoading, setEmpDetailLoading] = useState(false);
+
+  const handleEmpClick = async (empCode: string) => {
+    if (expandedEmp === empCode) { setExpandedEmp(null); return; }
+    setExpandedEmp(empCode);
+    setEmpDetailLoading(true);
+    setEmpDetailRows([]);
+    try {
+      const res = await commissionApi.queryCompareEmployeeDetail({
+        performanceMonth: calcMonth.replace(/-/g, ''),
+        employeeCode: empCode,
+      });
+      const raw = res.data as any;
+      setEmpDetailRows(raw?.content ?? []);
+    } catch { setEmpDetailRows([]); }
+    finally { setEmpDetailLoading(false); }
+  };
+
+  const empDetailTable = (
+    empDetailLoading ? <div style={{ padding: 8, fontSize: 12, color: '#2563eb' }}>조회 중...</div> :
+    empDetailRows.length === 0 ? <div style={{ padding: 8, fontSize: 12, color: '#888' }}>차이 없음</div> :
+    <div style={{ maxHeight: 300, overflow: 'auto', margin: '4px 0 4px 20px', border: '1px solid #e5e7eb', borderRadius: 4 }}>
+      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 11 }}>
+        <thead>
+          <tr style={{ borderBottom: '1px solid #ddd', backgroundColor: '#f9fafb' }}>
+            <th style={{ textAlign: 'left', padding: '3px 4px' }}>집계구분</th>
+            <th style={{ textAlign: 'left', padding: '3px 4px' }}>사원</th>
+            <th style={{ textAlign: 'left', padding: '3px 4px' }}>수금사원</th>
+            <th style={{ textAlign: 'left', padding: '3px 4px' }}>증권번호</th>
+            <th style={{ textAlign: 'center', padding: '3px 4px' }}>회차</th>
+            <th style={{ textAlign: 'left', padding: '3px 4px' }}>구분</th>
+            <th style={{ textAlign: 'left', padding: '3px 4px' }}>구분명</th>
+            <th style={{ textAlign: 'right', padding: '3px 4px' }}>신규</th>
+            <th style={{ textAlign: 'right', padding: '3px 4px' }}>기존</th>
+            <th style={{ textAlign: 'right', padding: '3px 4px' }}>차이</th>
+            <th style={{ textAlign: 'center', padding: '3px 4px' }}>존재</th>
+          </tr>
+        </thead>
+        <tbody>
+          {empDetailRows.map((d: any, i: number) => (
+            <tr key={i} style={{ borderBottom: '1px solid #f0f0f0', backgroundColor: d['존재구분'] !== '양쪽' ? '#fef3c7' : undefined }}>
+              <td style={{ padding: '2px 4px', fontSize: 10 }}>{d['수수료집계구분']}</td>
+              <td style={{ padding: '2px 4px' }}>{d['사원코드']}</td>
+              <td style={{ padding: '2px 4px' }}>{d['수금사원코드']}</td>
+              <td style={{ padding: '2px 4px' }}>{d['증권번호']}</td>
+              <td style={{ padding: '2px 4px', textAlign: 'center' }}>{d['회차']}</td>
+              <td style={{ padding: '2px 4px' }}>{d['수수료구분']}</td>
+              <td style={{ padding: '2px 4px' }}>{d['수수료구분명']}</td>
+              <td style={{ padding: '2px 4px', textAlign: 'right' }}>{d['신규지급액'] != null ? Number(d['신규지급액']).toLocaleString() : '-'}</td>
+              <td style={{ padding: '2px 4px', textAlign: 'right' }}>{d['기존지급액'] != null ? Number(d['기존지급액']).toLocaleString() : '-'}</td>
+              <td style={{ padding: '2px 4px', textAlign: 'right', color: '#dc2626', fontWeight: 600 }}>{Number(d['지급액차이']).toLocaleString()}</td>
+              <td style={{ padding: '2px 4px', textAlign: 'center', color: d['존재구분'] !== '양쪽' ? '#7c3aed' : undefined }}>{d['존재구분']}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
 
   const summaryTestColumns = [
     { key: 'performanceMonth', label: '업적년월' },
@@ -707,16 +767,21 @@ export default function IncomePayment() {
                                 </tr>
                               </thead>
                               <tbody>
-                                {(compareResult.fcDiffs || []).map((d: any, i: number) => (
-                                  <tr key={i} style={{ borderBottom: '1px solid #f0f0f0' }}>
-                                    <td style={{ padding: '2px 4px' }}>{d['사원코드'] || d.사원코드}</td>
-                                    <td style={{ padding: '2px 4px' }}>{d['사원명'] || ''}</td>
-                                    <td style={{ padding: '2px 4px', fontSize: 10 }}>{d['조직'] || ''}</td>
-                                    <td style={{ padding: '2px 4px', textAlign: 'right' }}>{Number(d['신규FC'] || d.신규FC)?.toLocaleString()}</td>
-                                    <td style={{ padding: '2px 4px', textAlign: 'right' }}>{Number(d['기존FC'] || d.기존FC)?.toLocaleString()}</td>
-                                    <td style={{ padding: '2px 4px', textAlign: 'right', color: '#dc2626' }}>{Number(d['차이'] || d.차이)?.toLocaleString()}</td>
-                                  </tr>
-                                ))}
+                                {(compareResult.fcDiffs || []).map((d: any, i: number) => {
+                                  const code = d['사원코드'] || d.사원코드;
+                                  const isExpanded = expandedEmp === code;
+                                  return (<>
+                                    <tr key={i} style={{ borderBottom: '1px solid #f0f0f0', cursor: 'pointer', backgroundColor: isExpanded ? '#eff6ff' : undefined }} onClick={() => handleEmpClick(code)}>
+                                      <td style={{ padding: '2px 4px' }}>{isExpanded ? '▼' : '▶'} {code}</td>
+                                      <td style={{ padding: '2px 4px' }}>{d['사원명'] || ''}</td>
+                                      <td style={{ padding: '2px 4px', fontSize: 10 }}>{d['조직'] || ''}</td>
+                                      <td style={{ padding: '2px 4px', textAlign: 'right' }}>{Number(d['신규FC'] || d.신규FC)?.toLocaleString()}</td>
+                                      <td style={{ padding: '2px 4px', textAlign: 'right' }}>{Number(d['기존FC'] || d.기존FC)?.toLocaleString()}</td>
+                                      <td style={{ padding: '2px 4px', textAlign: 'right', color: '#dc2626' }}>{Number(d['차이'] || d.차이)?.toLocaleString()}</td>
+                                    </tr>
+                                    {isExpanded && <tr key={`${i}-detail`}><td colSpan={6}>{empDetailTable}</td></tr>}
+                                  </>);
+                                })}
                               </tbody>
                             </table>
                           </div>
@@ -748,19 +813,24 @@ export default function IncomePayment() {
                                 </tr>
                               </thead>
                               <tbody>
-                                {(compareResult.ovDiffs || []).map((d: any, i: number) => (
-                                  <tr key={i} style={{ borderBottom: '1px solid #f0f0f0' }}>
-                                    <td style={{ padding: '2px 4px' }}>{d['사원코드']}</td>
-                                    <td style={{ padding: '2px 4px' }}>{d['사원명'] || ''}</td>
-                                    <td style={{ padding: '2px 4px', fontSize: 10 }}>{d['조직'] || ''}</td>
-                                    <td style={{ padding: '2px 4px', textAlign: 'right' }}>{Number(d['신규건수'])?.toLocaleString()}</td>
-                                    <td style={{ padding: '2px 4px', textAlign: 'right' }}>{Number(d['기존건수'])?.toLocaleString()}</td>
-                                    <td style={{ padding: '2px 4px', textAlign: 'right', color: Number(d['건수차이']) !== 0 ? '#dc2626' : undefined }}>{Number(d['건수차이'])?.toLocaleString()}</td>
-                                    <td style={{ padding: '2px 4px', textAlign: 'right' }}>{Number(d['신규OV'])?.toLocaleString()}</td>
-                                    <td style={{ padding: '2px 4px', textAlign: 'right' }}>{Number(d['기존OV'])?.toLocaleString()}</td>
-                                    <td style={{ padding: '2px 4px', textAlign: 'right', color: '#dc2626' }}>{Number(d['금액차이'])?.toLocaleString()}</td>
-                                  </tr>
-                                ))}
+                                {(compareResult.ovDiffs || []).map((d: any, i: number) => {
+                                  const code = d['사원코드'];
+                                  const isExpanded = expandedEmp === code;
+                                  return (<>
+                                    <tr key={i} style={{ borderBottom: '1px solid #f0f0f0', cursor: 'pointer', backgroundColor: isExpanded ? '#eff6ff' : undefined }} onClick={() => handleEmpClick(code)}>
+                                      <td style={{ padding: '2px 4px' }}>{isExpanded ? '▼' : '▶'} {code}</td>
+                                      <td style={{ padding: '2px 4px' }}>{d['사원명'] || ''}</td>
+                                      <td style={{ padding: '2px 4px', fontSize: 10 }}>{d['조직'] || ''}</td>
+                                      <td style={{ padding: '2px 4px', textAlign: 'right' }}>{Number(d['신규건수'])?.toLocaleString()}</td>
+                                      <td style={{ padding: '2px 4px', textAlign: 'right' }}>{Number(d['기존건수'])?.toLocaleString()}</td>
+                                      <td style={{ padding: '2px 4px', textAlign: 'right', color: Number(d['건수차이']) !== 0 ? '#dc2626' : undefined }}>{Number(d['건수차이'])?.toLocaleString()}</td>
+                                      <td style={{ padding: '2px 4px', textAlign: 'right' }}>{Number(d['신규OV'])?.toLocaleString()}</td>
+                                      <td style={{ padding: '2px 4px', textAlign: 'right' }}>{Number(d['기존OV'])?.toLocaleString()}</td>
+                                      <td style={{ padding: '2px 4px', textAlign: 'right', color: '#dc2626' }}>{Number(d['금액차이'])?.toLocaleString()}</td>
+                                    </tr>
+                                    {isExpanded && <tr key={`${i}-detail`}><td colSpan={9}>{empDetailTable}</td></tr>}
+                                  </>);
+                                })}
                               </tbody>
                             </table>
                           </div>
@@ -796,19 +866,24 @@ export default function IncomePayment() {
                                     </tr>
                                   </thead>
                                   <tbody>
-                                    {(compareResult.summaryDiffs || []).map((d: any, i: number) => (
-                                      <tr key={i} style={{ borderBottom: '1px solid #f0f0f0' }}>
-                                        <td style={{ padding: '2px 4px' }}>{d['사원코드']}</td>
-                                        <td style={{ padding: '2px 4px' }}>{d['사원명'] || ''}</td>
-                                        <td style={{ padding: '2px 4px', fontSize: 10 }}>{d['조직'] || ''}</td>
-                                        <td style={{ padding: '2px 4px', textAlign: 'center', color: d['존재구분'] !== '양쪽' ? '#7c3aed' : undefined }}>{d['존재구분']}</td>
-                                        <td style={{ padding: '2px 4px', textAlign: 'right' }}>{Number(d['신규실지급액'])?.toLocaleString()}</td>
-                                        <td style={{ padding: '2px 4px', textAlign: 'right' }}>{Number(d['기존실지급액'])?.toLocaleString()}</td>
-                                        <td style={{ padding: '2px 4px', textAlign: 'right', color: '#dc2626' }}>{Number(d['실지급액차이'])?.toLocaleString()}</td>
-                                        <td style={{ padding: '2px 4px', textAlign: 'right', color: Number(d['지급수수료차이']) !== 0 ? '#dc2626' : undefined }}>{Number(d['지급수수료차이'])?.toLocaleString()}</td>
-                                        <td style={{ padding: '2px 4px', textAlign: 'right', color: Number(d['환수수수료차이']) !== 0 ? '#dc2626' : undefined }}>{Number(d['환수수수료차이'])?.toLocaleString()}</td>
-                                      </tr>
-                                    ))}
+                                    {(compareResult.summaryDiffs || []).map((d: any, i: number) => {
+                                      const code = d['사원코드'];
+                                      const isExpanded = expandedEmp === code;
+                                      return (<>
+                                        <tr key={i} style={{ borderBottom: '1px solid #f0f0f0', cursor: 'pointer', backgroundColor: isExpanded ? '#eff6ff' : undefined }} onClick={() => handleEmpClick(code)}>
+                                          <td style={{ padding: '2px 4px' }}>{isExpanded ? '▼' : '▶'} {code}</td>
+                                          <td style={{ padding: '2px 4px' }}>{d['사원명'] || ''}</td>
+                                          <td style={{ padding: '2px 4px', fontSize: 10 }}>{d['조직'] || ''}</td>
+                                          <td style={{ padding: '2px 4px', textAlign: 'center', color: d['존재구분'] !== '양쪽' ? '#7c3aed' : undefined }}>{d['존재구분']}</td>
+                                          <td style={{ padding: '2px 4px', textAlign: 'right' }}>{Number(d['신규실지급액'])?.toLocaleString()}</td>
+                                          <td style={{ padding: '2px 4px', textAlign: 'right' }}>{Number(d['기존실지급액'])?.toLocaleString()}</td>
+                                          <td style={{ padding: '2px 4px', textAlign: 'right', color: '#dc2626' }}>{Number(d['실지급액차이'])?.toLocaleString()}</td>
+                                          <td style={{ padding: '2px 4px', textAlign: 'right', color: Number(d['지급수수료차이']) !== 0 ? '#dc2626' : undefined }}>{Number(d['지급수수료차이'])?.toLocaleString()}</td>
+                                          <td style={{ padding: '2px 4px', textAlign: 'right', color: Number(d['환수수수료차이']) !== 0 ? '#dc2626' : undefined }}>{Number(d['환수수수료차이'])?.toLocaleString()}</td>
+                                        </tr>
+                                        {isExpanded && <tr key={`${i}-detail`}><td colSpan={9}>{empDetailTable}</td></tr>}
+                                      </>);
+                                    })}
                                   </tbody>
                                 </table>
                               </div>
