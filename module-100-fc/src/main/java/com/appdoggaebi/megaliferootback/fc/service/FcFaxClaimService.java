@@ -1,0 +1,257 @@
+package com.appdoggaebi.megaliferootback.fc.service;
+
+import com.appdoggaebi.megaliferootback.fc.common.FcS3CommonService;
+import com.appdoggaebi.megaliferootback.fc.domain.entity.FcFaxClaim;
+import com.appdoggaebi.megaliferootback.fc.domain.entity.FcFaxClaimAttachment;
+import com.appdoggaebi.megaliferootback.fc.domain.entity.FcInsurerNumber;
+import com.appdoggaebi.megaliferootback.fc.external.PdfMergeService;
+import com.appdoggaebi.megaliferootback.fc.external.PopbillFaxClient;
+import com.appdoggaebi.megaliferootback.fc.repository.FcFaxClaimQdslRepository;
+import com.appdoggaebi.megaliferootback.fc.repository.FcInsurerNumberQdslRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+import jakarta.annotation.PostConstruct;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
+import software.amazon.awssdk.core.sync.RequestBody;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.PutObjectRequest;
+
+import java.io.IOException;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+import org.springframework.beans.factory.annotation.Qualifier;
+
+/**
+ * 팩스 전송 흐름 — 동기 부분(원본 업로드 + 이력 INSERT)은 트랜잭션, 외부 팩스 호출은 비동기.
+ *
+ * 1. 검증 (수신처/고객명/파일 1개 이상)
+ * 2. FC_보험사번호 에서 수신팩스번호 조회 (담당자 본인 소유)
+ * 3. 이력 INSERT (status=대기) → 첨부 INSERT → S3 원본 업로드
+ * 4. PDF 병합 (이미지/PDF 합쳐 단일 PDF) → S3 업로드 → 이력 mergedPdfPath 갱신
+ * 5. (비동기) 팝빌 호출 → 성공/실패 상태 갱신
+ *
+ * 응답: 즉시 이력 ID 반환 — 프론트는 GET /{id} 로 상태 확인.
+ */
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class FcFaxClaimService {
+
+    private static final DateTimeFormatter DATETIME_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+
+    private final FcFaxClaimQdslRepository repository;
+    private final FcInsurerNumberQdslRepository insurerNumberRepository;
+    private final FcS3CommonService s3CommonService;
+    private final PdfMergeService pdfMergeService;
+    private final PopbillFaxClient popbillFaxClient;
+    private final PlatformTransactionManager transactionManager;
+    private TransactionTemplate txTemplate;
+
+    @PostConstruct
+    void initTx() { this.txTemplate = new TransactionTemplate(transactionManager); }
+
+    @Qualifier("fcS3Client")
+    private final S3Client s3Client;
+
+    @Value("${cloud.aws.s3.bucket}")
+    private String bucket;
+
+    private final ExecutorService asyncExecutor = Executors.newFixedThreadPool(2, r -> {
+        Thread t = new Thread(r, "fax-claim-send");
+        t.setDaemon(true);
+        return t;
+    });
+
+    /**
+     * 팩스 전송 요청 — 동기 부분 처리 후 이력 ID 반환. 발송 자체는 백그라운드.
+     */
+    @Transactional
+    public Long create(String managerEmployeeCode,
+                       String recipientInsurer, String customerName, Long customerId,
+                       List<MultipartFile> files) {
+        if (recipientInsurer == null || recipientInsurer.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "수신처를 선택해 주세요.");
+        }
+        if (customerName == null || customerName.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "고객명을 입력해 주세요.");
+        }
+        if (files == null || files.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "전송할 자료를 1개 이상 첨부해 주세요.");
+        }
+
+        // 수신팩스번호 조회 (담당자 본인 소유)
+        String faxNumber = lookupFaxNumber(managerEmployeeCode, recipientInsurer);
+
+        // 이력 INSERT (대기 상태)
+        FcFaxClaim claim = repository.save(
+                FcFaxClaim.create(managerEmployeeCode, recipientInsurer, faxNumber, customerName.trim(), customerId)
+        );
+
+        // 첨부 파일 S3 업로드 + 첨부 INSERT
+        String prefix = "fax-claim/" + claim.getId() + "/원본";
+        int order = 0;
+        for (MultipartFile f : files) {
+            FcS3CommonService.UploadResult ur = s3CommonService.upload(f, prefix);
+            repository.saveAttachment(
+                    FcFaxClaimAttachment.create(
+                            claim.getId(),
+                            f.getOriginalFilename() == null ? "file" : f.getOriginalFilename(),
+                            ur.storedName(), ur.key(), ur.size(), f.getContentType(), order++)
+            );
+        }
+
+        // 비동기 — PDF 병합 + 팩스 발송
+        final Long claimId = claim.getId();
+        final List<PdfMergeService.Input> mergeInputs = new ArrayList<>();
+        for (MultipartFile f : files) {
+            try {
+                mergeInputs.add(new PdfMergeService.Input(f.getBytes(), f.getContentType(), f.getOriginalFilename()));
+            } catch (IOException e) {
+                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "파일 읽기 실패: " + f.getOriginalFilename());
+            }
+        }
+        CompletableFuture.runAsync(() -> processSendAsync(claimId, customerName.trim(), faxNumber, mergeInputs), asyncExecutor);
+        return claimId;
+    }
+
+    /** 비동기 — PDF 병합 + S3 저장 + 팝빌 호출 + 상태 갱신. 별도 트랜잭션. */
+    private void processSendAsync(Long claimId, String recipientName, String faxNumber, List<PdfMergeService.Input> inputs) {
+        try {
+            // 1) PDF 병합
+            PdfMergeService.Result merged = pdfMergeService.merge(inputs);
+
+            // 2) 병합 PDF S3 업로드
+            String mergedKey = "fax-claim/" + claimId + "/merged/" + UUID.randomUUID() + ".pdf";
+            PutObjectRequest put = PutObjectRequest.builder()
+                    .bucket(bucket).key(mergedKey)
+                    .contentType("application/pdf")
+                    .contentLength((long) merged.mergedPdfBytes.length)
+                    .build();
+            s3Client.putObject(put, RequestBody.fromBytes(merged.mergedPdfBytes));
+
+            // 3) 이력에 병합 PDF 정보 저장
+            applyAsync(claimId, c -> c.attachMergedPdf(mergedKey, (long) merged.mergedPdfBytes.length));
+
+            // 4) 팝빌 호출 (stub — 키 없으면 throw)
+            String receiptNum;
+            try {
+                receiptNum = popbillFaxClient.send(recipientName, faxNumber, merged.mergedPdfBytes, "claim.pdf");
+            } catch (Exception e) {
+                applyAsync(claimId, c -> c.markFailed(e.getMessage()));
+                log.warn("[fax-claim async] 팝빌 발송 실패 claimId={} reason={}", claimId, e.getMessage());
+                return;
+            }
+            applyAsync(claimId, c -> c.markSending(receiptNum));
+
+            // 5) 결과 확인 — 단순 폴링 (3회). 운영은 webhook 으로 대체.
+            PopbillFaxClient.Status status = PopbillFaxClient.Status.PENDING;
+            for (int i = 0; i < 3 && status == PopbillFaxClient.Status.PENDING; i++) {
+                try { Thread.sleep(2000L); } catch (InterruptedException ignored) { Thread.currentThread().interrupt(); }
+                status = popbillFaxClient.getResult(receiptNum);
+            }
+            final PopbillFaxClient.Status finalStatus = status;
+            final int pages = merged.totalPages;
+            applyAsync(claimId, c -> {
+                switch (finalStatus) {
+                    case SUCCESS -> c.markSuccess(pages);
+                    case FAILED  -> c.markFailed("팝빌 응답 실패");
+                    default -> { /* PENDING — 추후 별도 폴링 endpoint 에서 마무리 */ }
+                }
+            });
+        } catch (Exception e) {
+            log.error("[fax-claim async] 발송 실패 claimId={} : {}", claimId, e.toString(), e);
+            applyAsync(claimId, c -> c.markFailed(e.getMessage()));
+        }
+    }
+
+    /** 별도 트랜잭션으로 이력 row 단위 update. 담당자 검증 우회 — system 권한. */
+    private void applyAsync(Long claimId, java.util.function.Consumer<FcFaxClaim> mutator) {
+        txTemplate.executeWithoutResult(s -> {
+            FcFaxClaim c = repository.findByIdSystem(claimId).orElse(null);
+            if (c == null) {
+                log.warn("[fax-claim async] not found id={}", claimId);
+                return;
+            }
+            mutator.accept(c);
+            repository.save(c);
+        });
+    }
+
+    @Transactional(readOnly = true)
+    public Page<FaxClaimItem> search(String managerEmployeeCode, String keyword, Pageable pageable) {
+        return repository.search(managerEmployeeCode, keyword, pageable)
+                .map(c -> toItem(c, repository.countAttachments(c.getId())));
+    }
+
+    @Transactional(readOnly = true)
+    public FaxClaimItem getOne(Long id, String managerEmployeeCode) {
+        FcFaxClaim c = repository.findOwnedById(id, managerEmployeeCode)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        return toItem(c, repository.countAttachments(c.getId()));
+    }
+
+    @Transactional
+    public void delete(Long id, String managerEmployeeCode) {
+        FcFaxClaim c = repository.findOwnedById(id, managerEmployeeCode)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        c.markDeleted();
+        repository.save(c);
+    }
+
+    private String lookupFaxNumber(String managerEmployeeCode, String insurer) {
+        // FC_보험사번호 에서 동일 insurer 첫 행의 팩스번호 사용
+        List<FcInsurerNumber> matches = insurerNumberRepository.search(managerEmployeeCode, insurer,
+                Pageable.unpaged()).getContent();
+        FcInsurerNumber matched = matches.stream().filter(r -> r.getInsurer().equals(insurer)).findFirst().orElse(null);
+        if (matched == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "수신처 '" + insurer + "' 가 등록되어 있지 않습니다. 보험사 번호 메뉴에서 먼저 등록해 주세요.");
+        }
+        return matched.getFax();
+    }
+
+    private FaxClaimItem toItem(FcFaxClaim c, int attachmentCount) {
+        return new FaxClaimItem(
+                c.getId(),
+                DATETIME_FMT.format(c.getRegisteredAt()),
+                c.getCustomerName(),
+                c.getCustomerId(),
+                c.getRecipient(),
+                c.getFaxNumber(),
+                c.getStatusKor(),
+                c.getPageCount(),
+                attachmentCount,
+                c.getFailureReason(),
+                c.getCompletedAt() == null ? null : DATETIME_FMT.format(c.getCompletedAt())
+        );
+    }
+
+    public record FaxClaimItem(
+            Long id,
+            String registeredAt,
+            String customerName,
+            Long customerId,
+            String recipient,
+            String faxNumber,
+            String status,           // 대기/전송중/성공/실패
+            Integer pageCount,
+            int attachmentCount,
+            String failureReason,
+            String completedAt
+    ) {}
+}

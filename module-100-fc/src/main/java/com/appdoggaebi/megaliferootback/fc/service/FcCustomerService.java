@@ -404,6 +404,7 @@ public class FcCustomerService {
                 c.getMobileCarrier(),
                 safeDecrypt(c.getCredit4uIdEnc()),
                 safeDecrypt(c.getCredit4uPasswordEnc()),
+                c.getCredit4uAuthMethod(),
                 DATETIME_FMT.format(c.getRegisteredAt()),
                 DATETIME_FMT.format(c.getModifiedAt())
         );
@@ -548,24 +549,30 @@ public class FcCustomerService {
         return true;
     }
 
+    private static final Set<String> ALLOWED_AUTH_METHODS = Set.of("SMS", "PASS");
+
     /**
-     * 크레딧포유 ID/비번 upsert — 보험계약 인증 성공 직후 저장.
-     * 평문으로 받아 AES 암호화한 뒤 DB 저장. 외부 노출 절대 금지.
+     * 크레딧포유 ID/비번/인증방식 upsert — 보험계약 인증 성공 직후 저장.
+     * 평문으로 받은 ID/비번은 AES 암호화한 뒤 DB 저장. 인증방식은 'SMS'/'PASS' 라벨 평문.
      */
     @Transactional
     public boolean upsertCredit4uCredentials(String managerEmployeeCode,
                                               String name, String phone,
                                               LocalDate birthDate,
-                                              String credit4uId, String credit4uPassword) {
+                                              String credit4uId, String credit4uPassword,
+                                              String credit4uAuthMethod) {
         if (credit4uId == null || credit4uId.isBlank()) return false;
         if (credit4uPassword == null || credit4uPassword.isBlank()) return false;
         FcCustomer c = findExactOwnedMatch(managerEmployeeCode, name, phone, birthDate, "upsertCredit4u");
         if (c == null) return false;
         String idEnc = aesEncoder.encrypt(credit4uId);
         String pwEnc = aesEncoder.encrypt(credit4uPassword);
-        c.updateCredit4uCredentials(idEnc, pwEnc);
+        // 인증방식은 정확한 라벨만 저장 — 잘못된 값이면 null 저장 (덮어쓰기)
+        String authMethod = (credit4uAuthMethod != null && ALLOWED_AUTH_METHODS.contains(credit4uAuthMethod))
+                ? credit4uAuthMethod : null;
+        c.updateCredit4uCredentials(idEnc, pwEnc, authMethod);
         customerRepository.save(c);
-        log.info("[upsertCredit4u] updated id={}", c.getId());
+        log.info("[upsertCredit4u] updated id={} authMethod={}", c.getId(), authMethod);
         return true;
     }
 }
