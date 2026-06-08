@@ -1158,11 +1158,13 @@ public class CommissionUploadService {
                     "     (SELECT 사원코드, COUNT(*) as ov건수, SUM(지급액) as ov합계 FROM TEST_수수료상세_사원_기존 " +
                     "      WHERE 업적년월 = ? AND 수수료구분 <> 'FC' GROUP BY 사원코드) b " +
                     "ON a.사원코드 = b.사원코드 " +
-                    "WHERE ISNULL(a.ov합계,0) <> ISNULL(b.ov합계,0) OR ISNULL(a.ov건수,0) <> ISNULL(b.ov건수,0) " +
+                    "WHERE ISNULL(a.ov합계,0) <> ISNULL(b.ov합계,0) " +
                     "ORDER BY ABS(ISNULL(a.ov합계,0) - ISNULL(b.ov합계,0)) DESC",
                     yyyymm, yyyymm);
             result.put("ovDiffs", ovDiffs);
             result.put("ovDiffCount", ovDiffs.size());
+
+            // row 단위 diff는 사원 클릭 시 개별 조회 (queryCompareEmployeeDetail)
 
             // ── 수수료집계_사원 비교 (집계 테이블) ──
             try {
@@ -1188,8 +1190,6 @@ public class CommissionUploadService {
                         "     (SELECT 사원코드, 실지급액, 지급수수료, 환수수수료 FROM TEST_수수료집계_사원_기존 WHERE 업적년월 = ?) b " +
                         "ON a.사원코드 = b.사원코드 " +
                         "WHERE ISNULL(a.실지급액,0) <> ISNULL(b.실지급액,0) " +
-                        "   OR ISNULL(a.지급수수료,0) <> ISNULL(b.지급수수료,0) " +
-                        "   OR ISNULL(a.환수수수료,0) <> ISNULL(b.환수수수료,0) " +
                         "   OR a.사원코드 IS NULL OR b.사원코드 IS NULL " +
                         "ORDER BY ABS(ISNULL(a.실지급액,0) - ISNULL(b.실지급액,0)) DESC",
                         yyyymm, yyyymm);
@@ -1215,6 +1215,64 @@ public class CommissionUploadService {
             result.put("message", "비교 조회 실패: " + e.getMessage());
         }
         return result;
+    }
+
+    /**
+     * 특정 사원의 수수료상세 row 단위 diff.
+     * 수수료집계구분은 SP 실행마다 달라지므로 매칭 키로 사용 불가.
+     * 매칭 키: 사원코드 + 증권번호 + 회차 + 수수료구분명 + ROW_NUMBER(지급액순)
+     */
+    public Map<String, Object> queryCompareEmployeeDetail(String performanceMonth, String employeeCode) {
+        Map<String, Object> response = new LinkedHashMap<>();
+        String yyyymm = performanceMonth != null ? performanceMonth.replace("-", "") : "";
+        if (yyyymm.length() < 6 || employeeCode == null || employeeCode.isBlank()) {
+            response.put("result", false);
+            response.put("message", "업적년월/사원코드 필수");
+            return response;
+        }
+        yyyymm = yyyymm.substring(0, 6);
+        try {
+            String filterCond = "(사원코드 = @emp OR 수금사원코드 = @emp)";
+            // CTE: ROW_NUMBER로 같은 (사원+증번+회차+구분명) 내 행 순서 부여
+            String sql =
+                    "DECLARE @ym VARCHAR(6) = ?, @emp VARCHAR(20) = ?; " +
+                    "WITH a AS (" +
+                    "  SELECT 사원코드, 수금사원코드, 증권번호, 회차, 수수료구분, 수수료구분명, 지급액, 지급율," +
+                    "    ROW_NUMBER() OVER (PARTITION BY 사원코드, 증권번호, 회차, 수수료구분명 ORDER BY 지급액) as rn" +
+                    "  FROM TEST_수수료상세_사원 WHERE 업적년월 = @ym AND " + filterCond +
+                    "), b AS (" +
+                    "  SELECT 사원코드, 수금사원코드, 증권번호, 회차, 수수료구분, 수수료구분명, 지급액, 지급율," +
+                    "    ROW_NUMBER() OVER (PARTITION BY 사원코드, 증권번호, 회차, 수수료구분명 ORDER BY 지급액) as rn" +
+                    "  FROM TEST_수수료상세_사원_기존 WHERE 업적년월 = @ym AND " + filterCond +
+                    ") " +
+                    // 신규 기준 LEFT JOIN
+                    "SELECT a.사원코드, a.수금사원코드, a.증권번호, a.회차," +
+                    "  a.수수료구분, a.수수료구분명, a.지급액 as 신규지급액, b.지급액 as 기존지급액," +
+                    "  ISNULL(a.지급액,0) - ISNULL(b.지급액,0) as 지급액차이," +
+                    "  a.지급율 as 신규지급율, b.지급율 as 기존지급율," +
+                    "  CASE WHEN b.rn IS NULL THEN '신규만' ELSE '양쪽' END as 존재구분 " +
+                    "FROM a LEFT JOIN b ON a.사원코드=b.사원코드 AND a.증권번호=b.증권번호 AND a.회차=b.회차 AND a.수수료구분명=b.수수료구분명 AND a.rn=b.rn " +
+                    "WHERE b.rn IS NULL OR a.지급액 <> b.지급액 " +
+                    "UNION ALL " +
+                    // 기존에만 있는 row
+                    "SELECT b.사원코드, b.수금사원코드, b.증권번호, b.회차," +
+                    "  b.수수료구분, b.수수료구분명, NULL as 신규지급액, b.지급액 as 기존지급액," +
+                    "  0 - ISNULL(b.지급액,0) as 지급액차이," +
+                    "  NULL as 신규지급율, b.지급율 as 기존지급율," +
+                    "  '기존만' as 존재구분 " +
+                    "FROM b " +
+                    "WHERE NOT EXISTS (SELECT 1 FROM a WHERE a.사원코드=b.사원코드 AND a.증권번호=b.증권번호 AND a.회차=b.회차 AND a.수수료구분명=b.수수료구분명 AND a.rn=b.rn) " +
+                    "ORDER BY 증권번호, 회차, 수수료구분명";
+            List<Map<String, Object>> rows = jdbcTemplate.queryForList(sql, yyyymm, employeeCode);
+            response.put("result", true);
+            response.put("content", rows);
+            response.put("totalElements", rows.size());
+        } catch (Exception e) {
+            log.error("[QueryCompareEmpDetail] 실패", e);
+            response.put("result", false);
+            response.put("message", e.getMessage());
+        }
+        return response;
     }
 
     /**
@@ -1292,12 +1350,15 @@ public class CommissionUploadService {
         Map<String, Object> response = new LinkedHashMap<>();
         String tableName = "기존".equals(mode) ? "TEST_수수료상세_사원_기존" : "TEST_수수료상세_사원";
         try {
-            String sql = "WITH ov AS ("
-                + " SELECT 수금사원코드, 증권번호, 회차, 수수료구분명,"
-                + " MAX(사원코드) as OV코드, SUM(지급액) as OV합계"
+            // FC행과 OV행을 ROW_NUMBER로 1:1 매칭 (같은 증번+회차에 여러 건일 때 SUM 방지)
+            String sql = "WITH fc_rn AS ("
+                + " SELECT *, ROW_NUMBER() OVER (PARTITION BY 수금사원코드, 증권번호, 회차 ORDER BY 수수료집계구분) as rn"
+                + " FROM " + tableName
+                + " WHERE 업적년월 = ? AND 사원코드 = 수금사원코드"
+                + "), ov_rn AS ("
+                + " SELECT *, ROW_NUMBER() OVER (PARTITION BY 수금사원코드, 증권번호, 회차, 수수료구분명 ORDER BY 수수료집계구분) as rn"
                 + " FROM " + tableName
                 + " WHERE 업적년월 = ? AND 사원코드 <> 수금사원코드"
-                + " GROUP BY 수금사원코드, 증권번호, 회차, 수수료구분명"
                 + ")"
                 + " SELECT"
                 + " fc.수금사원코드 AS 사원코드, e_fc.사원명,"
@@ -1305,30 +1366,29 @@ public class CommissionUploadService {
                 + " fc.납입보험료 AS 보험료, fc.환산보험료,"
                 + " fc.회차 AS 지급회차, fc.지급액 AS 지급수수료,"
                 + " NULL AS 사업단장코드, NULL AS 사업단장명,"
-                + " ov_hq.OV코드 AS 지사장코드, e_hq.사원명 AS 지사장명,"
-                + " ov_pt.OV코드 AS 지점장코드, e_pt.사원명 AS 지점장명,"
-                + " ov_tm.OV코드 AS 팀장코드, e_tm.사원명 AS 팀장명,"
+                + " ov_hq.사원코드 AS 지사장코드, e_hq.사원명 AS 지사장명,"
+                + " ov_pt.사원코드 AS 지점장코드, e_pt.사원명 AS 지점장명,"
+                + " ov_tm.사원코드 AS 팀장코드, e_tm.사원명 AS 팀장명,"
                 + " NULL AS 사업단장수수료,"
-                + " ov_hq.OV합계 AS 지사장수수료, ov_pt.OV합계 AS 지점장수수료, ov_tm.OV합계 AS 팀장수수료,"
+                + " ov_hq.지급액 AS 지사장수수료, ov_pt.지급액 AS 지점장수수료, ov_tm.지급액 AS 팀장수수료,"
                 + " fc.계약자 AS 계약자명, fc.상품종류,"
                 + " fc.수수료구분명 AS 구분, fc.계약상태 AS 상태, fc.비고,"
                 + " s_hq.점포명 AS 본부, s_pt.점포명 AS 지점,"
                 + " COALESCE(s_ct.점포명, s_tm.점포명) AS 팀"
-                + " FROM " + tableName + " fc"
-                + " LEFT JOIN ov ov_tm ON ov_tm.수금사원코드=fc.수금사원코드 AND ov_tm.증권번호=fc.증권번호 AND ov_tm.회차=fc.회차 AND ov_tm.수수료구분명=N'팀장수수료'"
-                + " LEFT JOIN ov ov_pt ON ov_pt.수금사원코드=fc.수금사원코드 AND ov_pt.증권번호=fc.증권번호 AND ov_pt.회차=fc.회차 AND ov_pt.수수료구분명=N'지점장수수료'"
-                + " LEFT JOIN ov ov_hq ON ov_hq.수금사원코드=fc.수금사원코드 AND ov_hq.증권번호=fc.증권번호 AND ov_hq.회차=fc.회차 AND ov_hq.수수료구분명=N'본부장수수료'"
+                + " FROM fc_rn fc"
+                + " LEFT JOIN ov_rn ov_tm ON ov_tm.수금사원코드=fc.수금사원코드 AND ov_tm.증권번호=fc.증권번호 AND ov_tm.회차=fc.회차 AND ov_tm.수수료구분명=N'팀장수수료' AND ov_tm.rn=fc.rn"
+                + " LEFT JOIN ov_rn ov_pt ON ov_pt.수금사원코드=fc.수금사원코드 AND ov_pt.증권번호=fc.증권번호 AND ov_pt.회차=fc.회차 AND ov_pt.수수료구분명=N'지점장수수료' AND ov_pt.rn=fc.rn"
+                + " LEFT JOIN ov_rn ov_hq ON ov_hq.수금사원코드=fc.수금사원코드 AND ov_hq.증권번호=fc.증권번호 AND ov_hq.회차=fc.회차 AND ov_hq.수수료구분명=N'본부장수수료' AND ov_hq.rn=fc.rn"
                 + " LEFT JOIN 사원마스터 e_fc ON fc.수금사원코드=e_fc.사원코드 COLLATE Korean_Wansung_CI_AS"
-                + " LEFT JOIN 사원마스터 e_tm ON ov_tm.OV코드=e_tm.사원코드 COLLATE Korean_Wansung_CI_AS"
-                + " LEFT JOIN 사원마스터 e_pt ON ov_pt.OV코드=e_pt.사원코드 COLLATE Korean_Wansung_CI_AS"
-                + " LEFT JOIN 사원마스터 e_hq ON ov_hq.OV코드=e_hq.사원코드 COLLATE Korean_Wansung_CI_AS"
+                + " LEFT JOIN 사원마스터 e_tm ON ov_tm.사원코드=e_tm.사원코드 COLLATE Korean_Wansung_CI_AS"
+                + " LEFT JOIN 사원마스터 e_pt ON ov_pt.사원코드=e_pt.사원코드 COLLATE Korean_Wansung_CI_AS"
+                + " LEFT JOIN 사원마스터 e_hq ON ov_hq.사원코드=e_hq.사원코드 COLLATE Korean_Wansung_CI_AS"
                 + " LEFT JOIN SY_HRCODE h ON fc.제휴사=h.CD_CODE COLLATE Korean_Wansung_CI_AS AND h.CL_CODE='IS01'"
                 + " LEFT JOIN 점포마스터 s_hq ON fc.지사코드=s_hq.점포코드 COLLATE Korean_Wansung_CI_AS"
                 + " LEFT JOIN 점포마스터 s_pt ON fc.지점코드=s_pt.점포코드 COLLATE Korean_Wansung_CI_AS"
                 + " LEFT JOIN 점포마스터 s_ct ON fc.센터코드=s_ct.점포코드 COLLATE Korean_Wansung_CI_AS"
                 + " LEFT JOIN 점포마스터 s_tm ON fc.팀코드=s_tm.점포코드 COLLATE Korean_Wansung_CI_AS"
-                + " WHERE fc.업적년월 = ? AND fc.사원코드 = fc.수금사원코드"
-                + " ORDER BY fc.수금사원코드, fc.증권번호, fc.회차";
+                + " ORDER BY fc.수금사원코드, fc.증권번호, fc.회차, fc.rn";
             List<Map<String, Object>> rows = jdbcTemplate.queryForList(sql, performanceMonth, performanceMonth);
             response.put("result", true);
             response.put("content", rows);

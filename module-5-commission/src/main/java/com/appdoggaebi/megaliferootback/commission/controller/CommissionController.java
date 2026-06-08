@@ -710,6 +710,14 @@ public class CommissionController {
         return commissionUploadService.queryCompareResult(performanceMonth);
     }
 
+    // 비교 조회: 특정 사원의 row 단위 diff
+    @GetMapping("/regulation/commission-calc/query-compare/employee-detail")
+    public Map<String, Object> queryCompareEmployeeDetail(
+            @RequestParam String performanceMonth,
+            @RequestParam String employeeCode) {
+        return commissionUploadService.queryCompareEmployeeDetail(performanceMonth, employeeCode);
+    }
+
     // TEST_수수료상세_사원 조회 (mode='기존' → TEST_수수료상세_사원_기존)
     @GetMapping("/regulation/commission-calc/detail-test")
     public Map<String, Object> getCommissionDetailTest(
