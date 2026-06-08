@@ -17,11 +17,18 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.sql.DataSource;
 import java.io.InputStream;
+import java.io.IOException;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.sql.Connection;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service
@@ -1023,6 +1030,14 @@ public class CommissionUploadService {
     //  수수료 계산 SP 실행 + 결과 조회
     // ═══════════════════════════════════════════════════════════════
 
+    /**
+     * 로컬 SQL 파일 기반 수수료 집계 실행.
+     * sp/ 디렉토리의 SQL 파일을 읽어서 CREATE PROCEDURE 래퍼를 벗긴 뒤
+     * 파라미터를 DECLARE로 주입하여 inline 실행한다.
+     */
+    private static final Path SP_DIR = Paths.get(
+            "module-0-common/src/main/java/com/appdoggaebi/megaliferootback/common/testEntity/sp");
+
     public Map<String, Object> executeCommissionCalculation(String closingDate,
                                                              String headquartersCode,
                                                              String registrar,
@@ -1034,22 +1049,78 @@ public class CommissionUploadService {
             if (effectiveDate.length() == 6) effectiveDate = effectiveDate + "01";
             String yyyymm = effectiveDate.substring(0, 6);
             String effectiveMode = (mode != null && !mode.isBlank()) ? mode : "";
+            String reg = registrar != null ? registrar : "";
 
-            log.info("[CommissionCalc] SP 호출: closingDate={}, hqCode={}, mode={}",
+            log.info("[CommissionCalc] 로컬SQL 실행: closingDate={}, hqCode={}, mode={}",
                     effectiveDate, headquartersCode, effectiveMode);
 
+            // 메인 테이블 클리어
             jdbcTemplate.update("DELETE FROM TEST_수수료상세_사원 WHERE 업적년월 = ?", yyyymm);
             jdbcTemplate.update("DELETE FROM TEST_수수료집계_사원 WHERE 업적년월 = ?", yyyymm);
 
+            // 말일자 셋팅 (통합 SP 로직과 동일)
+            String finalDate = effectiveDate; // SP 내부에서 말일자로 재설정됨
+
             long spStart = System.currentTimeMillis();
-            jdbcTemplate.update("EXEC TEST_P_지급수수료계산_통합 ?, ?, ?, ?",
-                    effectiveDate, headquartersCode, registrar != null ? registrar : "", effectiveMode);
+
+            // Step 1: 예외집계 (DB SP 호출 — 변경 불필요)
+            log.info("[CommissionCalc] Step 1: 예외집계");
+            jdbcTemplate.update("EXEC TEST_P_Pay_증권번호별수수료집계 ?, ?, ?, ?",
+                    finalDate, "예외집계", headquartersCode, reg);
+
+            if ("기존".equals(effectiveMode)) {
+                // ── 기존(차감OV) ──
+                log.info("[CommissionCalc] Step 2: 기존 수수료상세 (로컬SQL)");
+                executeLocalSp("TEST_P_수수료상세_사원_CJLIFE_기존.sql",
+                        finalDate, headquartersCode, reg);
+
+                log.info("[CommissionCalc] Step 3: 기유지지급액업로드 (DB SP)");
+                jdbcTemplate.update("EXEC TEST_P_수수료상세_기유지지급액업로드_MCB ?, ?, ?",
+                        finalDate, headquartersCode, reg);
+
+                log.info("[CommissionCalc] Step 4: 집계 (DB SP)");
+                jdbcTemplate.update("EXEC TEST_P_수수료집계_사원_백분율방식 ?, ?, ?",
+                        finalDate, headquartersCode, reg);
+
+                // _기존 테이블로 복사
+                jdbcTemplate.update("DELETE FROM TEST_수수료상세_사원_기존 WHERE 업적년월 = ?", yyyymm);
+                jdbcTemplate.update("INSERT INTO TEST_수수료상세_사원_기존 SELECT * FROM TEST_수수료상세_사원 WHERE 업적년월 = ?", yyyymm);
+                jdbcTemplate.update("DELETE FROM TEST_수수료집계_사원_기존 WHERE 업적년월 = ?", yyyymm);
+                jdbcTemplate.update("INSERT INTO TEST_수수료집계_사원_기존 SELECT * FROM TEST_수수료집계_사원 WHERE 업적년월 = ?", yyyymm);
+                // 메인 테이블 클리어 (기존 결과는 _기존에 보관)
+                jdbcTemplate.update("DELETE FROM TEST_수수료상세_사원 WHERE 업적년월 = ?", yyyymm);
+                jdbcTemplate.update("DELETE FROM TEST_수수료집계_사원 WHERE 업적년월 = ?", yyyymm);
+            } else {
+                // ── 신규(정률OV) ──
+                log.info("[CommissionCalc] Step 2: 신규 수수료상세 (로컬SQL)");
+                executeLocalSp("TEST_P_수수료상세_사원_CJLIFE.sql",
+                        finalDate, headquartersCode, reg);
+
+                log.info("[CommissionCalc] Step 3: 기유지지급액업로드 (DB SP)");
+                jdbcTemplate.update("EXEC TEST_P_수수료상세_기유지지급액업로드_MCB ?, ?, ?",
+                        finalDate, headquartersCode, reg);
+
+                log.info("[CommissionCalc] Step 4: 집계 (DB SP)");
+                jdbcTemplate.update("EXEC TEST_P_수수료집계_사원_백분율방식 ?, ?, ?",
+                        finalDate, headquartersCode, reg);
+            }
+
             long spElapsed = System.currentTimeMillis() - spStart;
 
             int detailCount = jdbcTemplate.queryForObject(
                     "SELECT COUNT(*) FROM TEST_수수료상세_사원 WHERE 업적년월 = ?", Integer.class, yyyymm);
             int summaryCount = jdbcTemplate.queryForObject(
                     "SELECT COUNT(*) FROM TEST_수수료집계_사원 WHERE 업적년월 = ?", Integer.class, yyyymm);
+
+            // 기존 모드면 _기존 테이블 건수도 반환
+            if ("기존".equals(effectiveMode)) {
+                int legacyDetail = jdbcTemplate.queryForObject(
+                        "SELECT COUNT(*) FROM TEST_수수료상세_사원_기존 WHERE 업적년월 = ?", Integer.class, yyyymm);
+                int legacySummary = jdbcTemplate.queryForObject(
+                        "SELECT COUNT(*) FROM TEST_수수료집계_사원_기존 WHERE 업적년월 = ?", Integer.class, yyyymm);
+                result.put("legacyDetailCount", legacyDetail);
+                result.put("legacySummaryCount", legacySummary);
+            }
 
             long elapsed = System.currentTimeMillis() - t0;
             log.info("[CommissionCalc] 완료: 상세={}건, 집계={}건, SP={}ms",
@@ -1070,6 +1141,71 @@ public class CommissionUploadService {
             result.put("totalElapsedMs", elapsed);
         }
         return result;
+    }
+
+    /**
+     * 로컬 SQL 파일을 읽어서 SP 본문만 추출 후 파라미터를 DECLARE로 주입하여 실행.
+     * CREATE PROCEDURE ... AS BEGIN ... END 래퍼를 벗기고 본문만 실행한다.
+     */
+    private void executeLocalSp(String fileName, String closingDate, String headquartersCode, String registrar) {
+        Path filePath = SP_DIR.resolve(fileName);
+        log.info("[CommissionCalc] 로컬SQL 로드: {}", filePath.toAbsolutePath());
+
+        String rawSql;
+        try {
+            rawSql = Files.readString(filePath, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new RuntimeException("SQL 파일 로드 실패: " + filePath.toAbsolutePath(), e);
+        }
+
+        // SP 본문 추출: CREATE PROCEDURE ... AS BEGIN 이후 ~ 마지막 END 이전
+        String body = extractSpBody(rawSql);
+
+        // 파라미터 주입 (DECLARE + SET)
+        String paramDecl = String.format(
+                "DECLARE @마감일자 VARCHAR(8) = '%s', @본부코드 VARCHAR(10) = '%s', @등록자 VARCHAR(15) = '%s';\n",
+                closingDate.replace("'", "''"),
+                headquartersCode.replace("'", "''"),
+                registrar.replace("'", "''"));
+
+        String execSql = paramDecl + body;
+        log.info("[CommissionCalc] SQL 길이: {}자", execSql.length());
+
+        long t0 = System.currentTimeMillis();
+        jdbcTemplate.execute(execSql);
+        log.info("[CommissionCalc] {} 실행 완료: {}ms", fileName, System.currentTimeMillis() - t0);
+    }
+
+    /**
+     * CREATE PROCEDURE ... AS BEGIN ... END 에서 본문(BEGIN~END 사이)만 추출.
+     * )\nAS\nBEGIN 패턴을 찾아서 BEGIN 이후 ~ 마지막 END 이전을 반환.
+     */
+    private String extractSpBody(String sql) {
+        String upper = sql.toUpperCase();
+
+        // 1) 파라미터 닫는 ')' 이후 AS 찾기
+        //    패턴: ) 공백/줄바꿈 AS 공백/줄바꿈 BEGIN
+        int parenClose = -1;
+        // CREATE PROC 이후의 첫 번째 독립 AS 를 찾기 위해, ')' 다음에 오는 AS를 탐색
+        Pattern asPattern = Pattern.compile("\\)\\s*\\bAS\\b\\s*\\bBEGIN\\b", Pattern.CASE_INSENSITIVE);
+        Matcher asMatcher = asPattern.matcher(sql);
+        int bodyStart;
+        if (asMatcher.find()) {
+            bodyStart = asMatcher.end(); // BEGIN 바로 다음
+        } else {
+            // 폴백: 첫 번째 BEGIN 이후
+            int beginIdx = upper.indexOf("\nBEGIN");
+            if (beginIdx < 0) beginIdx = upper.indexOf("BEGIN");
+            bodyStart = beginIdx + (upper.charAt(beginIdx) == '\n' ? 6 : 5);
+        }
+
+        // 2) 마지막 END 찾기 (SP 최외곽 END)
+        //    줄 시작 또는 줄바꿈 뒤에 오는 마지막 END
+        int lastEnd = upper.lastIndexOf("\nEND");
+        if (lastEnd < 0) lastEnd = upper.length();
+
+        String body = sql.substring(bodyStart, lastEnd);
+        return body;
     }
 
     /**
