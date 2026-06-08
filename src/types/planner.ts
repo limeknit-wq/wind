@@ -749,3 +749,16 @@ export interface PlannerFaxClaimItem {
   failureReason: string | null;
   completedAt: string | null;
 }
+
+// ── 보고서 보관 (AI 보험 분석 PDF) ──
+
+/** 발급된 보고서 1건 — PlannerCustomerDetail 의 보고서 카드용. */
+export interface PlannerReportArchiveItem {
+  id: number;
+  reportType: string;            // 'AI보험분석' 등
+  issuedAt: string;              // yyyy-MM-dd HH:mm
+  fileSize: number;
+  pageCount: number | null;
+  /** true=자동완성 선택으로 customerId 연결, false=이름+휴대전화 매칭 */
+  linkedById: boolean;
+}

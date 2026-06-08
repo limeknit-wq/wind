@@ -52,6 +52,8 @@ export default function PlannerInsuranceDesign() {
   const [gender, setGender] = useState('');
   const [carrier, setCarrier] = useState('');
   const [phone, setPhone] = useState('');
+  /** 고객 검색 모달에서 선택한 FC_고객.id — 보고서 저장 시 customerId 매칭에 사용 */
+  const [selectedCustomerId, setSelectedCustomerId] = useState<number | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
 
   const [birthOpen, setBirthOpen] = useState(false);
@@ -688,6 +690,8 @@ export default function PlannerInsuranceDesign() {
                     name: name || undefined,
                     gender: gender === '남자' ? '남' : gender === '여자' ? '여' : undefined,
                     birthDate: birthDigits() || undefined,
+                    phone: phone || undefined,
+                    customerId: selectedCustomerId ?? undefined,
                   },
                 },
               });
@@ -832,6 +836,7 @@ export default function PlannerInsuranceDesign() {
         open={pickerOpen}
         onClose={() => setPickerOpen(false)}
         onPick={(customerId) => {
+          setSelectedCustomerId(customerId);
           plannerApi.customer.getDetail(customerId)
             .then((res) => {
               const c = res.data as any;

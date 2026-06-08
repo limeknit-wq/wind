@@ -1,11 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { pdf } from '@react-pdf/renderer';
 import { PlannerTopBar, PlannerPageHeader } from '../../components/fc';
 import ReportPreviewPanel from '../../components/fc/insurance_report/PreviewPanel';
+import Report from '../../components/fc/insurance_report/Report';
 import { buildReport } from '../../components/fc/insurance_report/mapper';
 import { computeSaju } from '../../components/fc/insurance_report/engines/saju-engine';
+import { plannerApi } from '../../api/100_planner';
 import type { ContractInfoData, HealthCheckupData } from '../../api/codef';
 import type { InsuranceReport, SajuResult } from '../../types/insurance_report';
+import { stripPhoneNumber } from '../../utils/phone';
 
 // PlannerInsuranceDesign 에서 보고서 생성하기 버튼 누를 때 넘기는 state 형태.
 interface ReportState {
@@ -16,8 +20,14 @@ interface ReportState {
     name?: string;
     gender?: '남' | '여';
     birthDate?: string; // YYYYMMDD
+    /** 표시/저장용 휴대전화 (입력 형식 무관) */
+    phone?: string;
+    /** 고객 검색 모달에서 선택했으면 FC_고객.id */
+    customerId?: number;
   };
 }
+
+const SAJU_TIMEOUT_MS = 15_000;
 
 // NHIS 진료/투약 응답 — top-level 1행 = 진료 1회차, 그 안 resMediDetailList = 처방약 리스트.
 // (마이데이터 도입 시 mapper/Report 통합 예정 — 현재는 raw 표시만)
@@ -102,18 +112,26 @@ export default function PlannerInsuranceReport() {
     });
   }, [hasData, state]);
 
-  // 사주풀이 비동기 enrichment — 완료되면 estimates.saju 에 주입한 새 report 로 교체.
+  // 사주풀이 비동기 enrichment.
+  // PDF 는 사주 완료(또는 timeout) 후 1회만 렌더링 → react-pdf 중복 생성 회피.
   const [saju, setSaju] = useState<SajuResult | null>(null);
-  const [sajuLoading, setSajuLoading] = useState(false);
+  const [sajuReady, setSajuReady] = useState(false);  // 사주 도착 OR timeout
   useEffect(() => {
     if (!baseReport) return;
     let cancelled = false;
-    setSajuLoading(true);
     setSaju(null);
+    setSajuReady(false);
+    const timeout = setTimeout(() => { if (!cancelled) setSajuReady(true); }, SAJU_TIMEOUT_MS);
     computeSaju(baseReport)
-      .then((result) => { if (!cancelled) setSaju(result ?? null); })
-      .finally(() => { if (!cancelled) setSajuLoading(false); });
-    return () => { cancelled = true; };
+      .then((result) => {
+        if (cancelled) return;
+        setSaju(result ?? null);
+      })
+      .finally(() => {
+        if (!cancelled) setSajuReady(true);
+        clearTimeout(timeout);
+      });
+    return () => { cancelled = true; clearTimeout(timeout); };
   }, [baseReport]);
 
   const reportWithSaju: InsuranceReport | null = useMemo(() => {
@@ -121,6 +139,35 @@ export default function PlannerInsuranceReport() {
     if (!saju) return baseReport;
     return { ...baseReport, estimates: { ...baseReport.estimates, saju } };
   }, [baseReport, saju]);
+
+  // 사주 완료 후 1회 자동 저장 (PDF blob → POST /reports). 중복 방지 ref.
+  // PreviewPanel 의 PDFViewer 가 먼저 자리 잡도록 3초 지연 — 동시 PDF 생성 시 메인 스레드
+  // 경쟁으로 미리보기/다운로드가 지연되는 문제 회피.
+  const savedRef = useRef(false);
+  useEffect(() => {
+    if (!sajuReady || !reportWithSaju || savedRef.current) return;
+    if (!state?.customer?.name || !state?.customer?.phone) return;
+    savedRef.current = true;
+    const handle = setTimeout(async () => {
+      try {
+        const blob = await pdf(<Report report={reportWithSaju} />).toBlob();
+        await plannerApi.reportArchive.upload({
+          file: blob,
+          customerName: state.customer.name!,
+          customerPhone: stripPhoneNumber(state.customer.phone!),
+          customerId: state.customer.customerId ?? null,
+          reportType: 'AI보험분석',
+        });
+        // eslint-disable-next-line no-console
+        console.log('[report-archive] 자동 저장 완료');
+      } catch (e) {
+        // 저장 실패는 미리보기/다운로드와 별개 — 조용히 경고 (savedRef true 라 재시도 X)
+        // eslint-disable-next-line no-console
+        console.warn('[report-archive] 자동 저장 실패', e);
+      }
+    }, 3000);
+    return () => clearTimeout(handle);
+  }, [sajuReady, reportWithSaju, state]);
 
   return (
     <div className="fcid-page">
@@ -162,7 +209,13 @@ export default function PlannerInsuranceReport() {
           <>
             <div className="fcid-card">
               <h2 className="fcid-card-title">미리보기</h2>
-              <ReportPreviewPanel report={reportWithSaju} enriching={sajuLoading} />
+              {!sajuReady ? (
+                <div style={{ padding: 48, textAlign: 'center', color: 'var(--text-muted)' }}>
+                  보고서를 생성중입니다... (최대 15초)
+                </div>
+              ) : (
+                <ReportPreviewPanel report={reportWithSaju} enriching={false} />
+              )}
             </div>
 
             {/* 진료 · 투약 묶음 — 진료 1건마다 카드, 그 안에 처방받은 약 미니 테이블.

@@ -54,6 +54,7 @@ import type {
   PlannerInsurerNumberListItem,
   PlannerInsurerNumberWriteRequest,
   PlannerFaxClaimItem,
+  PlannerReportArchiveItem,
 } from '../types';
 
 /** metadata(JSON) + files(File[])를 multipart FormData로 묶음. */
@@ -560,6 +561,46 @@ export const plannerApi = {
         params: { lat, lon },
         skipLoading: true,
       } as any),
+  },
+
+  // ── 보고서 보관 (AI 보험 분석 PDF) ──
+  reportArchive: {
+    /**
+     * 보고서 PDF 업로드. customerId 자동완성 선택 시 함께, 직접 입력은 null.
+     * customerName / customerPhone 은 매칭 fallback 용 스냅샷.
+     */
+    upload: (params: {
+      file: Blob;
+      customerName: string;
+      customerPhone: string;
+      customerId?: number | null;
+      reportType?: string;
+      pageCount?: number;
+    }) => {
+      const fd = new FormData();
+      fd.append('file', params.file, `${params.reportType ?? 'AI보험분석'}.pdf`);
+      fd.append('customerName', params.customerName);
+      fd.append('customerPhone', params.customerPhone);
+      if (params.customerId != null) fd.append('customerId', String(params.customerId));
+      if (params.reportType) fd.append('reportType', params.reportType);
+      if (params.pageCount != null) fd.append('pageCount', String(params.pageCount));
+      return apiClient.post<{ id: number }>('/v1/fc/reports', fd);
+    },
+
+    /** 고객 상세 — 본인 담당 보고서 매칭 목록 (customerId OR 이름+휴대전화). */
+    listByCustomer: (customerId: number) =>
+      apiClient.get<PlannerReportArchiveItem[]>(`/v1/fc/customers/${customerId}/reports`),
+
+    /** 다운로드용 presigned URL (attachment). */
+    downloadUrl: (id: number) =>
+      apiClient.get<{ url: string }>(`/v1/fc/reports/${id}/download`),
+
+    /** 미리보기용 presigned URL (inline, iframe 용). */
+    previewUrl: (id: number) =>
+      apiClient.get<{ url: string }>(`/v1/fc/reports/${id}/download`, { params: { inline: true } }),
+
+    remove: (id: number) =>
+      apiClient.delete<null>(`/v1/fc/reports/${id}`),
   },
 
   // ── 팩스 전송 (보험 청구 > 팩스 전송 + 전체 청구 내역) ──
