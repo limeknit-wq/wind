@@ -157,6 +157,8 @@ export interface PlannerEducationProductListItem {
   totalLessons: number | null;
   totalMinutes: number | null;
   tags: string[];
+  bannerUrl: string | null;
+  bannerVisible: string;       // 'T' 일 때만 노출
 }
 
 export interface PlannerEducationLesson {

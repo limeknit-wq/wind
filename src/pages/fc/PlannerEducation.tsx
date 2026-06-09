@@ -221,6 +221,8 @@ export default function PlannerEducation() {
   const [searchKeyword, setSearchKeyword] = useState(''); // 서버 전송용 (Enter 시 갱신)
   const [ticketOpen, setTicketOpen] = useState(false);
   const [recommends, setRecommends] = useState<PlannerEducationProductListItem[]>([]);
+  const [banners, setBanners] = useState<PlannerEducationProductListItem[]>([]);
+  const [bannerIdx, setBannerIdx] = useState(0);
   const [items, setItems] = useState<PlannerEducationProductListItem[]>([]);
   const [totalPages, setTotalPages] = useState(0);
   const [currentPage, setCurrentPage] = useState(0);
@@ -258,6 +260,28 @@ export default function PlannerEducation() {
       .then((res) => setRecommends(res.data.content))
       .catch(() => setRecommends([]));
   }, []);
+
+  // 배너: 전체 카탈로그에서 bannerVisible='T' + bannerUrl 있는 코스만 추림
+  useEffect(() => {
+    plannerApi.education.list({ page: 0, size: 100 })
+      .then((res) => {
+        const list = res.data.content.filter(
+          (c) => c.bannerVisible === 'T' && c.bannerUrl && c.bannerUrl.length > 0,
+        );
+        setBanners(list);
+        setBannerIdx(0);
+      })
+      .catch(() => setBanners([]));
+  }, []);
+
+  // 자동 회전 (5초). 단일 배너면 회전 안 함.
+  useEffect(() => {
+    if (banners.length <= 1) return;
+    const timer = setInterval(() => {
+      setBannerIdx((i) => (i + 1) % banners.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [banners.length]);
 
   const handleCategoryClick = (code: string) => {
     setActiveTypeCode(code);
@@ -309,10 +333,56 @@ export default function PlannerEducation() {
           }
         />
 
-        {/* ── Featured Banner ── */}
-        <button type="button" className="fce-banner" aria-label="2026년 하반기 보험 세법 완전 정복 마스터 클래스">
-          <img className="fce-banner-img" src="/education/edu_banner_01.png" alt="" />
-        </button>
+        {/* ── Featured Banner (배너 노출 ON 인 코스만 carousel) ── */}
+        {banners.length > 0 && (
+          <div className="fce-banner-wrap" style={{ position: 'relative' }}>
+            <button
+              type="button"
+              className="fce-banner"
+              aria-label={banners[bannerIdx].title}
+              onClick={() => navigate(`/planner/education/${banners[bannerIdx].id}`)}
+            >
+              <img
+                className="fce-banner-img"
+                src={banners[bannerIdx].bannerUrl ?? ''}
+                alt={banners[bannerIdx].title}
+              />
+            </button>
+            {banners.length > 1 && (
+              <div
+                style={{
+                  position: 'absolute',
+                  bottom: 12,
+                  left: 0,
+                  right: 0,
+                  display: 'flex',
+                  justifyContent: 'center',
+                  gap: 6,
+                  pointerEvents: 'none',
+                }}
+              >
+                {banners.map((_, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    aria-label={`배너 ${i + 1}`}
+                    onClick={() => setBannerIdx(i)}
+                    style={{
+                      width: i === bannerIdx ? 18 : 8,
+                      height: 8,
+                      borderRadius: 4,
+                      background: i === bannerIdx ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.5)',
+                      border: 'none',
+                      cursor: 'pointer',
+                      transition: 'width 0.2s',
+                      pointerEvents: 'auto',
+                    }}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
         {/* ── 맞춤 추천 ── */}
         {recommends.length > 0 && (
