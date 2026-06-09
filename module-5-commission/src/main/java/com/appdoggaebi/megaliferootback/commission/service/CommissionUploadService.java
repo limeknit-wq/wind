@@ -1031,9 +1031,9 @@ public class CommissionUploadService {
     // ═══════════════════════════════════════════════════════════════
 
     /**
-     * 로컬 SQL 파일 기반 수수료 집계 실행.
-     * sp/ 디렉토리의 SQL 파일을 읽어서 CREATE PROCEDURE 래퍼를 벗긴 뒤
-     * 파라미터를 DECLARE로 주입하여 inline 실행한다.
+     * 수수료 집계 실행.
+     * 로컬 개발환경: sp/ 디렉토리의 SQL 파일을 읽어서 inline 실행 (즉시 반영 가능)
+     * 배포환경: DB SP를 EXEC 호출 (SQL 파일 없으면 자동 전환)
      */
     private static final Path SP_DIR = Paths.get(
             "module-0-common/src/main/java/com/appdoggaebi/megaliferootback/common/testEntity/sp");
@@ -1051,7 +1051,7 @@ public class CommissionUploadService {
             String effectiveMode = (mode != null && !mode.isBlank()) ? mode : "";
             String reg = registrar != null ? registrar : "";
 
-            log.info("[CommissionCalc] 로컬SQL 실행: closingDate={}, hqCode={}, mode={}",
+            log.info("[CommissionCalc] 실행: closingDate={}, hqCode={}, mode={}",
                     effectiveDate, headquartersCode, effectiveMode);
 
             // 메인 테이블 클리어
@@ -1070,8 +1070,8 @@ public class CommissionUploadService {
 
             if ("기존".equals(effectiveMode)) {
                 // ── 기존(차감OV) ──
-                log.info("[CommissionCalc] Step 2: 기존 수수료상세 (로컬SQL)");
-                executeLocalSp("TEST_P_수수료상세_사원_CJLIFE_기존.sql",
+                log.info("[CommissionCalc] Step 2: 기존 수수료상세");
+                executeSpWithFallback("TEST_P_수수료상세_사원_CJLIFE_기존",
                         finalDate, headquartersCode, reg);
 
                 log.info("[CommissionCalc] Step 3: 기유지지급액업로드 (DB SP)");
@@ -1092,8 +1092,8 @@ public class CommissionUploadService {
                 jdbcTemplate.update("DELETE FROM TEST_수수료집계_사원 WHERE 업적년월 = ?", yyyymm);
             } else {
                 // ── 신규(정률OV) ──
-                log.info("[CommissionCalc] Step 2: 신규 수수료상세 (로컬SQL)");
-                executeLocalSp("TEST_P_수수료상세_사원_CJLIFE.sql",
+                log.info("[CommissionCalc] Step 2: 신규 수수료상세");
+                executeSpWithFallback("TEST_P_수수료상세_사원_CJLIFE",
                         finalDate, headquartersCode, reg);
 
                 log.info("[CommissionCalc] Step 3: 기유지지급액업로드 (DB SP)");
@@ -1144,36 +1144,42 @@ public class CommissionUploadService {
     }
 
     /**
-     * 로컬 SQL 파일을 읽어서 SP 본문만 추출 후 파라미터를 DECLARE로 주입하여 실행.
-     * CREATE PROCEDURE ... AS BEGIN ... END 래퍼를 벗기고 본문만 실행한다.
+     * SP 실행: 로컬 SQL 파일이 있으면 inline 실행, 없으면 DB SP를 EXEC 호출.
+     * - 로컬 개발: SQL 파일 수정 후 즉시 반영 가능
+     * - 배포(JAR): SQL 파일 없으므로 DB SP 자동 호출
      */
-    private void executeLocalSp(String fileName, String closingDate, String headquartersCode, String registrar) {
-        Path filePath = SP_DIR.resolve(fileName);
-        log.info("[CommissionCalc] 로컬SQL 로드: {}", filePath.toAbsolutePath());
+    private void executeSpWithFallback(String spName, String closingDate, String headquartersCode, String registrar) {
+        Path filePath = SP_DIR.resolve(spName + ".sql");
+        long t0 = System.currentTimeMillis();
 
-        String rawSql;
-        try {
-            rawSql = Files.readString(filePath, StandardCharsets.UTF_8);
-        } catch (IOException e) {
-            throw new RuntimeException("SQL 파일 로드 실패: " + filePath.toAbsolutePath(), e);
+        if (Files.exists(filePath)) {
+            // ── 로컬 SQL 파일 실행 ──
+            log.info("[CommissionCalc] 로컬SQL 모드: {}", filePath.toAbsolutePath());
+            String rawSql;
+            try {
+                rawSql = Files.readString(filePath, StandardCharsets.UTF_8);
+            } catch (IOException e) {
+                throw new RuntimeException("SQL 파일 로드 실패: " + filePath.toAbsolutePath(), e);
+            }
+
+            String body = extractSpBody(rawSql);
+            String paramDecl = String.format(
+                    "DECLARE @마감일자 VARCHAR(8) = '%s', @본부코드 VARCHAR(10) = '%s', @등록자 VARCHAR(15) = '%s';\n",
+                    closingDate.replace("'", "''"),
+                    headquartersCode.replace("'", "''"),
+                    registrar.replace("'", "''"));
+
+            String execSql = paramDecl + body;
+            log.info("[CommissionCalc] SQL 길이: {}자", execSql.length());
+            jdbcTemplate.execute(execSql);
+        } else {
+            // ── DB SP 호출 (배포환경) ──
+            log.info("[CommissionCalc] DB SP 모드: EXEC {}", spName);
+            jdbcTemplate.update("EXEC " + spName + " ?, ?, ?",
+                    closingDate, headquartersCode, registrar);
         }
 
-        // SP 본문 추출: CREATE PROCEDURE ... AS BEGIN 이후 ~ 마지막 END 이전
-        String body = extractSpBody(rawSql);
-
-        // 파라미터 주입 (DECLARE + SET)
-        String paramDecl = String.format(
-                "DECLARE @마감일자 VARCHAR(8) = '%s', @본부코드 VARCHAR(10) = '%s', @등록자 VARCHAR(15) = '%s';\n",
-                closingDate.replace("'", "''"),
-                headquartersCode.replace("'", "''"),
-                registrar.replace("'", "''"));
-
-        String execSql = paramDecl + body;
-        log.info("[CommissionCalc] SQL 길이: {}자", execSql.length());
-
-        long t0 = System.currentTimeMillis();
-        jdbcTemplate.execute(execSql);
-        log.info("[CommissionCalc] {} 실행 완료: {}ms", fileName, System.currentTimeMillis() - t0);
+        log.info("[CommissionCalc] {} 실행 완료: {}ms", spName, System.currentTimeMillis() - t0);
     }
 
     /**

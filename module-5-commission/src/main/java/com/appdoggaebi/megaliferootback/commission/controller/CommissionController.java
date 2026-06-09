@@ -758,7 +758,27 @@ public class CommissionController {
         return commissionUploadService.clearSingleTestTable(tableName);
     }
 
-    // 수수료규정등록(MCB) 지급규정등록 → 5_rule/2_CommissionRuleMCB
+    // 수수료규정등록(MCB) 지급규정등록 탭 → 지급_유지규정_사원 테이블
+    @GetMapping("/regulation/mcb/register")
+    public Map<String, Object> getMcbRegister(
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String insuranceCompanyType,
+            @RequestParam(required = false) String productInsuranceType,
+            @RequestParam(required = false, defaultValue = "false") boolean includeEnded) {
+        return commissionRegulationService.searchMcbRegister(
+                storeCode, insuranceCompanyType, productInsuranceType, includeEnded);
+    }
+
+    // 수수료규정등록(MCB) 규정조회 탭 → 지급_유지규정_사원 테이블 (수수료직급 필터)
+    @GetMapping("/regulation/mcb/view")
+    public Map<String, Object> getMcbView(
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String insuranceCompanyType,
+            @RequestParam(required = false) String commissionPosition) {
+        return commissionRegulationService.searchMcbView(storeCode, insuranceCompanyType, commissionPosition);
+    }
+
+    // 수수료규정등록(MCB) 기존 호환 (수수료규정(수입기준) 유지탭에서 사용)
     @GetMapping("/regulation/mcb")
     public Map<String, Object> getMaintenanceRegulation(
             @RequestParam(required = false) String storeCode,

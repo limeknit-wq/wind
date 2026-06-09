@@ -10,7 +10,8 @@ REMOTE_DIR="/home/ec2-user"
 SPRING_PROFILE="beta"
 # ──────────────────────────────────────────────────────────────────────
 
-PROJECT_ROOT="$(cd "$(dirname "$0")" && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 # 프론트 디렉토리 자동 탐지 — PROJECT_ROOT 형제(megalife-back/../megalife-front) 우선,
 # 없으면 알려진 절대 경로 후보들 시도
 if [ -d "${PROJECT_ROOT}/../megalife-front" ]; then
