@@ -1,15 +1,37 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { pdf } from '@react-pdf/renderer';
+import { PDFDownloadLink, pdf } from '@react-pdf/renderer';
 import { PlannerTopBar, PlannerPageHeader } from '../../components/fc';
 import ReportPreviewPanel from '../../components/fc/insurance_report/PreviewPanel';
-import Report from '../../components/fc/insurance_report/Report';
+import Report, { ALL_SECTION_KEYS, type ReportSectionKey } from '../../components/fc/insurance_report/Report';
 import { buildReport } from '../../components/fc/insurance_report/mapper';
 import { computeSaju } from '../../components/fc/insurance_report/engines/saju-engine';
 import { plannerApi } from '../../api/100_planner';
 import type { ContractInfoData, HealthCheckupData } from '../../api/codef';
 import type { InsuranceReport, SajuResult } from '../../types/insurance_report';
 import { stripPhoneNumber } from '../../utils/phone';
+
+interface SectionOption {
+  key: ReportSectionKey;
+  label: string;
+  desc: string;
+  pages: number;
+}
+
+const SECTIONS: SectionOption[] = [
+  { key: 'holdings',    label: '보유계약 리스트',           desc: '보유계약 요약 + 상세',           pages: 8 },
+  { key: 'treatment',   label: '진료 및 투약 내역',         desc: '병원 방문 + 처방약 동선',        pages: 2 },
+  { key: 'bioAge',      label: '생체나이 분석',             desc: '건강검진 기반 생체나이',         pages: 2 },
+  { key: 'overall',     label: '종합 분석',                 desc: '질병·암·의료비·노후',           pages: 5 },
+  { key: 'health',      label: '건강분석 (정밀 검진 추천)', desc: '검진 우선순위 추천',             pages: 2 },
+  { key: 'diseaseRisk', label: '질병 위험도 & 보장 분석',  desc: '9종 질병별 분석',                pages: 10 },
+  { key: 'cancerRisk',  label: '암 위험도 & 보장 분석',    desc: '10종 암별 분석',                 pages: 11 },
+  { key: 'recommended', label: '이번달 추천 상품',          desc: '부족 담보 기반 추천',            pages: 2 },
+  { key: 'saju',        label: '사주풀이',                  desc: '연간 운세 분석',                 pages: 2 },
+  { key: 'appendix',    label: '부록',                      desc: '통계 · 약관 참고자료',           pages: 3 },
+];
+
+const FIXED_PAGES = 4; // 표지 + 소개 + 위험도 가이드 + 목차
 
 // PlannerInsuranceDesign 에서 보고서 생성하기 버튼 누를 때 넘기는 state 형태.
 interface ReportState {
@@ -29,42 +51,6 @@ interface ReportState {
 
 const SAJU_TIMEOUT_MS = 15_000;
 
-// NHIS 진료/투약 응답 — top-level 1행 = 진료 1회차, 그 안 resMediDetailList = 처방약 리스트.
-// (마이데이터 도입 시 mapper/Report 통합 예정 — 현재는 raw 표시만)
-interface TreatmentDetail {
-  resTreatDate?: string;             // YYYYMMDD (약 처방일)
-  resTreatTypeDet?: string;          // 입원/외래
-  resPrescribeDrugName?: string;
-  resPrescribeDrugEffect?: string;
-  resPrescribeDays?: string;
-  resBrand?: string;
-  resFormula?: string;
-  resCategorize?: string;
-  resMedicationDirection?: string;
-}
-interface TreatmentRecord {
-  resHospitalName?: string;
-  resTreatStartDate?: string;        // YYYYMMDD
-  resTreatType?: string;             // 일반입원/외래 등
-  resVisitDays?: string;
-  resPrescribeCnt?: string;
-  resMedicationCnt?: string;
-  resType?: string;                  // 본인/가족
-  resMediDetailList?: TreatmentDetail[];
-}
-// 투약 테이블 평탄화 시 부모 진료 정보를 함께 캐리.
-interface MedicationRow extends TreatmentDetail {
-  parentHospital?: string;
-  parentTreatDate?: string;
-}
-
-// "+" 로 인코딩된 공백 복원 (NHIS 응답이 URL-encoded 비슷한 포맷)
-const decodeNhis = (s?: string) => (s ?? '').replace(/\+/g, ' ');
-const formatYmd = (s?: string) => {
-  if (!s || s.length !== 8) return s ?? '';
-  return `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}`;
-};
-
 export default function PlannerInsuranceReport() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -73,34 +59,6 @@ export default function PlannerInsuranceReport() {
   // 데이터 없이 직접 진입한 경우 — Design 으로 안내.
   // (새로고침 시 navigate state 가 보존되긴 하지만 안전망)
   const hasData = !!state?.health;
-
-  // 진료내역 (top-level 진료 1회차 단위) — 진료시작일 desc
-  const treatmentRecords: TreatmentRecord[] = useMemo(() => {
-    const t = state?.treatment;
-    if (!Array.isArray(t)) return [];
-    return [...(t as TreatmentRecord[])].sort(
-      (a, b) => (b.resTreatStartDate ?? '').localeCompare(a.resTreatStartDate ?? ''),
-    );
-  }, [state]);
-
-  // 투약내역 (처방약 단위 평탄화 + 부모 진료 정보 캐리) — 진료일 desc
-  const medicationRows: MedicationRow[] = useMemo(() => {
-    const rows: MedicationRow[] = [];
-    for (const rec of treatmentRecords) {
-      if (!Array.isArray(rec.resMediDetailList)) continue;
-      for (const m of rec.resMediDetailList) {
-        rows.push({
-          ...m,
-          parentHospital: rec.resHospitalName,
-          parentTreatDate: rec.resTreatStartDate,
-        });
-      }
-    }
-    return rows.sort(
-      (a, b) => (b.parentTreatDate ?? b.resTreatDate ?? '')
-        .localeCompare(a.parentTreatDate ?? a.resTreatDate ?? ''),
-    );
-  }, [treatmentRecords]);
 
   const baseReport: InsuranceReport | null = useMemo(() => {
     if (!hasData || !state) return null;
@@ -140,9 +98,46 @@ export default function PlannerInsuranceReport() {
     return { ...baseReport, estimates: { ...baseReport.estimates, saju } };
   }, [baseReport, saju]);
 
+  // 출력 항목 — 초기 전체 선택, 사용자가 토글하면 해당 INDEX만 PDF 에 포함
+  const [enabledSections, setEnabledSections] = useState<Set<ReportSectionKey>>(
+    () => new Set(ALL_SECTION_KEYS),
+  );
+  const toggleSection = (key: ReportSectionKey) => {
+    setEnabledSections((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key); else next.add(key);
+      return next;
+    });
+  };
+  const allOn = enabledSections.size === ALL_SECTION_KEYS.length;
+  const toggleAll = () => {
+    setEnabledSections(allOn ? new Set() : new Set(ALL_SECTION_KEYS));
+  };
+  const estimatedPages = useMemo(
+    () => FIXED_PAGES + SECTIONS.reduce((sum, s) => sum + (enabledSections.has(s.key) ? s.pages : 0), 0),
+    [enabledSections],
+  );
+
+  // PDF 재생성은 무겁다 — 체크박스 UI 즉시 반응을 위해 deferred 값을 PDF 측에만 전달.
+  // enabledSections 가 바뀌면 UI 는 즉시 갱신, PDFViewer / 다운로드 문서는 React 가
+  // 한가할 때 (보통 한 프레임 뒤) 새 값으로 재생성된다.
+  const deferredEnabledSections = useDeferredValue(enabledSections);
+
+  // 다운로드용 Report 엘리먼트 — 사주 + 선택 항목 변동 시에만 재생성
+  const downloadFileName = useMemo(
+    () => `보장분석_${reportWithSaju?.customer.name || 'report'}_${new Date().toISOString().slice(0, 10).replace(/-/g, '')}.pdf`,
+    [reportWithSaju?.customer.name],
+  );
+  const downloadDocument = useMemo(
+    () => (reportWithSaju ? <Report report={reportWithSaju} enabledSections={deferredEnabledSections} /> : null),
+    [reportWithSaju, deferredEnabledSections],
+  );
+  const canGenerate = sajuReady && !!reportWithSaju && enabledSections.size > 0;
+
   // 사주 완료 후 1회 자동 저장 (PDF blob → POST /reports). 중복 방지 ref.
   // PreviewPanel 의 PDFViewer 가 먼저 자리 잡도록 3초 지연 — 동시 PDF 생성 시 메인 스레드
   // 경쟁으로 미리보기/다운로드가 지연되는 문제 회피.
+  // 자동 저장은 "전체 항목" 기준으로 한 번만 — 사용자가 패널을 만져도 보관용 원본은 풀 버전
   const savedRef = useRef(false);
   useEffect(() => {
     if (!sajuReady || !reportWithSaju || savedRef.current) return;
@@ -182,10 +177,31 @@ export default function PlannerInsuranceReport() {
         onNotificationClick={() => navigate('/planner/notice')}
       />
 
-      <div className="fcid-content">
+      <div className="fcid-content fcir-page-content">
         <PlannerPageHeader
           title="AI 보험분석 보고서 출력"
           subtitle="건강검진 + 보험계약 데이터로 PDF 보고서를 생성합니다."
+          rightAction={
+            canGenerate && downloadDocument ? (
+              <PDFDownloadLink
+                document={downloadDocument}
+                fileName={downloadFileName}
+                className="fcc-register-btn"
+              >
+                {({ loading }) => (
+                  <>
+                    <img src="/insurance-analysis/create.svg" alt="" className="fcc-register-btn-icon" />
+                    <span>{loading ? 'PDF 생성 중...' : '보고서 생성하기'}</span>
+                  </>
+                )}
+              </PDFDownloadLink>
+            ) : (
+              <button type="button" className="fcc-register-btn" disabled>
+                <img src="/insurance-analysis/create.svg" alt="" className="fcc-register-btn-icon" />
+                <span>보고서 생성하기</span>
+              </button>
+            )
+          }
         />
 
         {!hasData && (
@@ -206,82 +222,72 @@ export default function PlannerInsuranceReport() {
         )}
 
         {hasData && reportWithSaju && (
-          <>
-            <div className="fcid-card">
+          <div className="fcir-layout">
+            <aside className="fcid-card fcir-output-panel">
+              <div className="fcir-output-header">
+                <div>
+                  <h2 className="fcid-card-title">출력 항목 설정</h2>
+                  <p className="fcir-output-subtitle">
+                    필요한 분석 항목만 선택해 맞춤형 보고서를 제작하세요.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className={`fcir-toggle-all ${allOn ? 'is-on' : ''}`}
+                  onClick={toggleAll}
+                >
+                  {allOn ? '전체 해제' : '전체 선택'}
+                </button>
+              </div>
+
+              <ul className="fcir-output-list">
+                {SECTIONS.map((s) => {
+                  const checked = enabledSections.has(s.key);
+                  return (
+                    <li key={s.key}>
+                      <label className={`fcir-output-item ${checked ? 'is-checked' : ''}`}>
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleSection(s.key)}
+                        />
+                        <span className="fcir-output-check" aria-hidden />
+                        <span className="fcir-output-meta">
+                          <span className="fcir-output-label">{s.label}</span>
+                          <span className="fcir-output-desc">{s.desc}</span>
+                        </span>
+                        <span className="fcir-output-pages">{s.pages}p</span>
+                      </label>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              <div className="fcir-output-footer">
+                <span>{enabledSections.size}개 항목 선택</span>
+                <strong>예상 페이지: {estimatedPages}p</strong>
+              </div>
+            </aside>
+
+            <div className="fcid-card fcir-preview-card">
               <h2 className="fcid-card-title">미리보기</h2>
               {!sajuReady ? (
                 <div style={{ padding: 48, textAlign: 'center', color: 'var(--text-muted)' }}>
                   보고서를 생성중입니다... (최대 15초)
                 </div>
-              ) : (
-                <ReportPreviewPanel report={reportWithSaju} enriching={false} />
-              )}
-            </div>
-
-            {/* 진료 · 투약 묶음 — 진료 1건마다 카드, 그 안에 처방받은 약 미니 테이블.
-                같은 진료일·병원에서 받은 약은 자연스럽게 한 카드 안에 묶임 */}
-            <div className="fcid-card" style={{ marginTop: 24 }}>
-              <h2 className="fcid-card-title">
-                진료 · 투약 내역
-                <span style={{ fontSize: 13, color: 'var(--text-muted)', marginLeft: 8 }}>
-                  진료 {treatmentRecords.length}건 · 처방약 {medicationRows.length}건
-                </span>
-              </h2>
-              {treatmentRecords.length === 0 ? (
-                <p className="fcid-credit-desc">진료/투약 데이터가 없습니다.</p>
-              ) : (
-                <div className="fcid-visit-list">
-                  {treatmentRecords.map((rec, i) => (
-                    <div key={i} className="fcid-visit-card">
-                      <div className="fcid-visit-header">
-                        <span className="fcid-visit-date">{formatYmd(rec.resTreatStartDate)}</span>
-                        <span className="fcid-visit-hospital">{decodeNhis(rec.resHospitalName)}</span>
-                        <span className="fcid-visit-type">{decodeNhis(rec.resTreatType)}</span>
-                      </div>
-                      <div className="fcid-visit-meta">
-                        <span>내원 {rec.resVisitDays ?? 0}일</span>
-                        <span>처방 {rec.resPrescribeCnt ?? 0}회</span>
-                        <span>투약 {rec.resMedicationCnt ?? 0}회</span>
-                        {rec.resType && <span>{decodeNhis(rec.resType)}</span>}
-                      </div>
-                      {(rec.resMediDetailList ?? []).length === 0 ? (
-                        <p className="fcid-visit-empty">처방약 정보 없음</p>
-                      ) : (
-                        <div className="fcid-treatment-table-wrap">
-                          <table className="fcid-treatment-table">
-                            <thead>
-                              <tr>
-                                <th>구분</th>
-                                <th>약명</th>
-                                <th>효능</th>
-                                <th>일수</th>
-                                <th>제형</th>
-                                <th>제조사</th>
-                                <th>분류</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {(rec.resMediDetailList ?? []).map((m, j) => (
-                                <tr key={j}>
-                                  <td>{decodeNhis(m.resTreatTypeDet)}</td>
-                                  <td>{decodeNhis(m.resPrescribeDrugName)}</td>
-                                  <td>{decodeNhis(m.resPrescribeDrugEffect)}</td>
-                                  <td>{m.resPrescribeDays ?? ''}</td>
-                                  <td>{decodeNhis(m.resFormula)}</td>
-                                  <td>{decodeNhis(m.resBrand)}</td>
-                                  <td>{decodeNhis(m.resCategorize)}</td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        </div>
-                      )}
-                    </div>
-                  ))}
+              ) : enabledSections.size === 0 ? (
+                <div style={{ padding: 48, textAlign: 'center', color: 'var(--text-muted)' }}>
+                  포함할 항목을 1개 이상 선택해 주세요.
                 </div>
+              ) : (
+                <ReportPreviewPanel
+                  report={reportWithSaju}
+                  enriching={false}
+                  enabledSections={deferredEnabledSections}
+                />
               )}
             </div>
-          </>
+          </div>
         )}
       </div>
     </div>

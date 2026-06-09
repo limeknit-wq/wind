@@ -223,8 +223,11 @@ src/components/fc/
 - **자격증명 저장 트리거**:
   - 통신사 — 보고서 생성하기 클릭 시 (navigate 직전 fire-and-forget)
   - credit4u ID/PW — `CF-00000` 받은 직후 (1차 또는 resume) → 평문 전송 → 서버에서 AES 암호화 저장
-- **보고서 페이지**: `navigate state`로 `{health, treatment, contract, customer}` 전달 → `buildReport()` → `ReportPreviewPanel`(PDF) + 진료/투약 카드 화면 표시
+- **보고서 페이지**: `navigate state`로 `{health, treatment, contract, customer}` 전달 → `buildReport()` → `ReportPreviewPanel`(PDF) — 좌측 "출력 항목 설정" 패널 + 우측 미리보기 2-컬럼
+- **출력 항목 설정 패널** (`.fcir-output-panel`): 10개 INDEX 섹션 체크박스, 전체 선택 토글, 예상 페이지/선택 개수 표시. 항목 토글 시 PDF 의 해당 INDEX 와 목차 페이지에서 함께 제거, 인덱스는 활성 순서대로 재배정 (`Report.tsx` 의 `SECTION_LABELS` + `ALL_SECTION_KEYS` 가 단일 진실 소스). 자동 보관(S3 업로드)은 항상 풀 버전.
+- **체크박스 즉시 반응**: `useDeferredValue(enabledSections)` 로 PDFViewer/다운로드 문서에만 지연 값 전달 → 좌측 UI 는 클릭과 동시에 갱신
 - **입력 누락 경고**: ID/비번 비었을 때 카드 안 inline 에러 X → `FcModal` 팝업 통일
+- **react-pdf 폰트 함정**: `fontStyle: 'italic'` 사용 금지 (Pretendard italic 미등록 → PDFViewer/Download 둘 다 throw). 메모리 `feedback_pdf_no_italic.md` 참조
 
 ---
 

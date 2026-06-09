@@ -31854,3 +31854,204 @@ input.has-value {
 @media (prefers-reduced-motion: reduce) {
   .pd-donut-fill-anim { transition: none; }
 }
+
+/* ── AI 보험분석 보고서 출력 — 좌측 항목 패널 + 우측 미리보기 ── */
+.fcir-layout {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 24px;
+  align-items: stretch;
+}
+@media (max-width: 1100px) {
+  .fcir-layout { grid-template-columns: 1fr; }
+}
+
+.fcir-output-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.fcir-output-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.fcir-output-subtitle {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+[data-theme="light"] .fcir-output-subtitle { color: #6B7280; }
+
+.fcir-toggle-all {
+  flex-shrink: 0;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-primary);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: 'Pretendard', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.fcir-toggle-all:hover { background: var(--bg-tertiary); }
+.fcir-toggle-all.is-on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+.fcir-toggle-all.is-on:hover { opacity: 0.9; background: var(--accent); }
+
+.fcir-output-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fcir-output-item {
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-primary);
+  border-radius: 12px;
+  background: var(--bg-secondary);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.fcir-output-item:hover { background: var(--bg-tertiary); }
+.fcir-output-item input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.fcir-output-check {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  border: 1.5px solid var(--border-primary);
+  background: var(--bg-secondary);
+  position: relative;
+  flex-shrink: 0;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.fcir-output-item.is-checked .fcir-output-check {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.fcir-output-item.is-checked .fcir-output-check::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 2px;
+  width: 5px;
+  height: 10px;
+  border: solid #FFFFFF;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.fcir-output-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.fcir-output-label {
+  font-family: 'Pretendard', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.35;
+}
+.fcir-output-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+[data-theme="light"] .fcir-output-desc { color: #6B7280; }
+.fcir-output-pages {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-primary);
+}
+
+.fcir-output-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 14px;
+  margin-top: 4px;
+  border-top: 1px solid var(--border-primary);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.fcir-output-footer strong {
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.fcir-preview-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.fcir-preview-card .fcid-card-title { margin-bottom: 12px; }
+
+/* PDFViewer 주변 빈 여백 — react-pdf 가 페이지 사이즈에 맞춰 가운데 정렬하므로
+   상하좌우에 남는 빈 공간을 회색(#DADADA)으로 통일.
+   flex:1 + min-height:0 으로 좌측 출력 항목 카드와 높이를 맞춤. */
+.fcir-pdf-wrap {
+  border: 1px solid var(--border-primary);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #DADADA;
+  flex: 1;
+  min-height: 0;
+}
+.fcir-pdf-wrap > iframe {
+  background: #DADADA;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 보고서 생성하기 버튼 아이콘 (img) — SVG fill=white 기준 */
+.fcc-register-btn-icon {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+/* AI 보험분석 보고서 출력 페이지 — 페이지 헤더의 우측 액션 버튼 세로 가운데 정렬 */
+.fcir-page-content > .fc-pageheader { align-items: center; }
+
+/* 보고서 생성하기 버튼 disabled — fcc-register-btn 톤 유지 */
+.fcc-register-btn:disabled,
+.fcc-register-btn[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+.fcc-register-btn:disabled:hover,
+.fcc-register-btn[aria-disabled="true"]:hover {
+  background: #6c72ff;
+  box-shadow: none;
+}
+[data-theme="light"] .fcc-register-btn:disabled:hover,
+[data-theme="light"] .fcc-register-btn[aria-disabled="true"]:hover {
+  background: #FF7033;
+}

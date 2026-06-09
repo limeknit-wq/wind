@@ -100,19 +100,25 @@ insurance_report/
 
 ---
 
-## INDEX 구성 (9개)
+## INDEX 구성 (최대 10개 — 출력 항목 설정으로 동적 토글)
 
-| # | 섹션 | 페이지 |
-|---|---|---|
-| 1 | 보유계약 리스트 | HoldingsSummary + OnePageCoverage + ContractDetailPage(다수) + HoldingsAppendix + PaymentHistoryPage |
-| 2 | 생체나이 분석 | BioAgePage |
-| 3 | 종합 분석 | IndexOverallDisease/Cancer/Medical/Retirement |
-| 4 | 건강분석 | HealthAnalysisPage + TreatmentPage(treatments 있을 때만) |
-| 5 | 질병 위험도 | DiseasePage × 9 |
-| 6 | 암 위험도 | CancerPage × 10 |
-| 7 | 이번달 추천 상품 | RecommendedProductsPage (2페이지: 갭 매칭 + 신상품) |
-| 8 | 사주풀이 | SajuPage (Gemini AI) |
-| 9 | 부록 | AppendixStatsAndAnticancer + AppendixAdvancedAndActualLoss |
+`Report.tsx` 의 `ALL_SECTION_KEYS` 가 단일 진실 소스. `enabledSections` prop 으로 활성 섹션만 PDF 에 포함하고, ContentsPage 와 각 IndexCover 의 번호는 활성 순서대로 1..N 으로 재배정된다.
+
+| 기본# | key | 섹션 | 페이지 |
+|---|---|---|---|
+| 1 | holdings    | 보유계약 리스트 | HoldingsSummary + OnePageCoverage + ContractDetailPage(다수) + HoldingsAppendix + PaymentHistoryPage |
+| 2 | treatment   | 진료 및 투약 내역 | TreatmentPage (NHIS `/nhis-treatment`, `report.treatments?.length > 0` 일 때만) |
+| 3 | bioAge      | 생체나이 분석 | BioAgePage |
+| 4 | overall     | 종합 분석 | IndexOverallDisease/Cancer/Medical/Retirement |
+| 5 | health      | 건강분석 | HealthAnalysisPage (정밀 검진 추천) |
+| 6 | diseaseRisk | 질병 위험도 | DiseasePage × 9 |
+| 7 | cancerRisk  | 암 위험도 | CancerPage × 10 |
+| 8 | recommended | 이번달 추천 상품 | RecommendedProductsPage (2페이지) |
+| 9 | saju        | 사주풀이 | SajuPage (Gemini AI) |
+| 10 | appendix   | 부록 | AppendixStatsAndAnticancer + AppendixAdvancedAndActualLoss |
+
+— 표지/소개/위험도 가이드/목차는 항상 포함 (토글 X)
+— `SECTION_LABELS` (Report.tsx) 가 ContentsPage 및 IndexCover 의 한글/영문 라벨을 동시 공급
 
 ---
 

@@ -698,7 +698,7 @@ export default function PlannerInsuranceDesign() {
             }}
           >
             <img src="/insurance-analysis/create.svg" alt="" className="fcid-generate-btn-icon" />
-            <span className="fcid-generate-btn-text">보고서 생성하기</span>
+            <span className="fcid-generate-btn-text">보고서 미리보기</span>
           </button>
           </div>
         </div>
