@@ -8,10 +8,14 @@
 - [x] 비동기 처리(`CompletableFuture` + `TransactionTemplate`)로 PDF 병합 + 팝빌 호출
 - [x] 프론트 PlannerClaimRequest / PlannerClaim / PlannerClaimInsurerNumbers 완성
 - [x] 자동완성 고객 검색 + 미리보기 카드(이미지/PDF 직접 렌더) + 드롭존
-- [ ] **팝빌 키 받으면 `PopbillFaxClient` stub → 실제 popbill-java SDK 호출 교체** (LinkID/SecretKey/사업자번호/발신팩스번호 4종)
-- [ ] 팩스 전송 후 서버 저장/상태 갱신 end-to-end 검증
+- [x] **팝빌 SDK 통합** — `kr.co.linkhub:popbill-sdk:1.67.0`, SSM `/megalife/beta/popbill/*` 6키 (link-id, secret-key, corp-num=4878703466, user-id=sbt3466, webhook-key, test=true)
+- [x] **FC별 발신번호 격리** — `FC_팩스_발신번호` 테이블, 본인 등록 → checkSenderNumber 검증 → 발송 시 본인 소유 검증. UI: STEP 카드 모달
+- [x] **Webhook 수신 운영 표준** — `POST /api/v1/fc/popbill/webhook/fax`, X-API-Key 인증, 응답 포맷 `{"result":"OK"}` (팝빌 docs 일치). 빈 payload 검증 호출은 인증 우회
+- [x] **인프라 운영 격상** — `https://api.sbt-root.com` ALB+HTTPS, ACM, SG 정리(8080 ALB만 허용, ALB 80/443 0.0.0.0/0), ALB health check 10s×2, access log → S3 `megalife-beta-alb-logs`
+- [x] **Stale backup scheduler** — `FcFaxClaimStaleScheduler` 3분 간격, 5분~24h "전송중" row 50건 polling. webhook 미수신 케이스 복구
 - [ ] 전체 청구 내역 상태 필터 칩 + 엑셀 다운로드 endpoint
 - [ ] 청구 상세 페이지 `/planner/claim/{id}` 신규 (병합 PDF presigned URL 미리보기 + 원본 첨부 다운로드 + 재발송)
+- [ ] 운영 전환 시: `secrets-fc.yml`/SSM 의 `popbill.test=false` 로 변경 (요금 발생 시작)
 
 ### AI 보험 분석 보고서 보관 (자산 데이터)
 - [x] FC_보고서이력 DDL + Entity/Repo/Service/Controller (베타 RDS 적용)

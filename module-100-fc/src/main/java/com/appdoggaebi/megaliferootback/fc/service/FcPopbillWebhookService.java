@@ -53,6 +53,23 @@ public class FcPopbillWebhookService {
     /**
      * 팝빌 콜백 페이로드 처리 — 해당 row 찾아 상태 갱신.
      * 행이 없거나 페이로드 불완전이어도 webhook 은 200 으로 응답 (팝빌이 재시도 안 함).
+     *
+     * <p>실제 팝빌 webhook payload (검증된 구조):
+     * <pre>
+     * {
+     *   "receiptNum": "...",
+     *   "eventType": "RESULT",      // 결과 확정 이벤트
+     *   "result": 100,              // 100=정상, 그 외=실패 (200=통화중, 300=응답없음 등)
+     *   "successPageCnt": 1,        // 성공 페이지 수
+     *   "failPageCnt": 0,           // 실패 페이지 수
+     *   "sendPageCnt": 1,           // 송신 페이지 수
+     *   "state": 3,                 // webhook 단계 (결과 확정 시 3) — 실패 의미 X
+     *   "resultDT": "20260609190659"
+     * }
+     * </pre>
+     *
+     * <p>판정 기준: 성공 = `failPageCnt == 0` AND `successPageCnt > 0` (또는 result==100).
+     * RESULT 이벤트가 아니면 (TRANSMIT 등 중간 이벤트) 그냥 무시 — markSending 유지.
      */
     @Transactional
     public void handleFaxResult(Map<String, Object> payload) {
@@ -67,30 +84,33 @@ public class FcPopbillWebhookService {
             return;
         }
 
-        Integer sendState = pickInt(payload, "sendState", "SendState", "SEND_STATE", "state");
-        Integer sendResult = pickInt(payload, "sendResult", "SendResult", "SEND_RESULT", "result");
-        Integer pageCnt = pickInt(payload, "sendPageCnt", "SendPageCnt", "SEND_PAGE_CNT");
+        String eventType = pickString(payload, "eventType", "EventType", "EVENT_TYPE");
+        Integer result = pickInt(payload, "result", "Result", "RESULT");
+        Integer successPageCnt = pickInt(payload, "successPageCnt", "SuccessPageCnt", "SUCCESS_PAGE_CNT");
+        Integer failPageCnt = pickInt(payload, "failPageCnt", "FailPageCnt", "FAIL_PAGE_CNT");
+        Integer sendPageCnt = pickInt(payload, "sendPageCnt", "SendPageCnt", "SEND_PAGE_CNT");
 
-        log.info("[popbill-webhook] receiptNum={} state={} result={} pages={}",
-                receiptNum, sendState, sendResult, pageCnt);
+        log.info("[popbill-webhook] receiptNum={} eventType={} result={} success={} fail={} sent={}",
+                receiptNum, eventType, result, successPageCnt, failPageCnt, sendPageCnt);
 
-        if (sendState == null) {
-            log.warn("[popbill-webhook] sendState 없음 — payload={}", payload);
+        // 결과 확정 이벤트(RESULT) 만 상태 갱신. 그 외 이벤트는 중간 진행 신호 — 무시.
+        if (eventType == null || !"RESULT".equalsIgnoreCase(eventType)) {
+            log.info("[popbill-webhook] 중간 이벤트 무시 (eventType={})", eventType);
             return;
         }
 
-        switch (sendState) {
-            case 2 -> {
-                if (sendResult != null && sendResult == 1) {
-                    claim.markSuccess(pageCnt);
-                } else {
-                    claim.markFailed("팝빌 전송실패 (sendResult=" + sendResult + ")");
-                }
-            }
-            case 3 -> claim.markFailed("팝빌 전송실패 (sendState=3)");
-            default -> {
-                // 0/1 → 대기/전송중. 이미 markSending 상태이므로 무시.
-            }
+        // 성공 판정: 실패 페이지 0 AND 성공 페이지 > 0  (또는 result == 100)
+        int successCnt = successPageCnt == null ? 0 : successPageCnt;
+        int failCnt = failPageCnt == null ? 0 : failPageCnt;
+        boolean ok = (failCnt == 0 && successCnt > 0) || (result != null && result == 100);
+
+        if (ok) {
+            // 페이지 수는 sendPageCnt 우선, 없으면 successPageCnt
+            int pages = sendPageCnt != null ? sendPageCnt : successCnt;
+            claim.markSuccess(pages);
+        } else {
+            String reason = "팝빌 전송실패 (result=" + result + ", success=" + successCnt + ", fail=" + failCnt + ")";
+            claim.markFailed(reason);
         }
         faxClaimRepository.save(claim);
     }

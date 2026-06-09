@@ -52,6 +52,25 @@ public class FcFaxClaimQdslRepository {
                 .fetchFirst());
     }
 
+    /**
+     * "전송중" 상태로 멈춰있는 행들 — webhook 실패 또는 timeout 케이스용.
+     * 등록 후 일정 시간 (예: 5분) 이상 지났고 24시간 이내인 행만 대상.
+     * 24h 이상은 manual review (스케줄러 spam 방지).
+     */
+    public List<FcFaxClaim> findStaleSending(java.time.LocalDateTime olderThan, java.time.LocalDateTime newerThan, int limit) {
+        return queryFactory.selectFrom(fcFaxClaim)
+                .where(
+                        fcFaxClaim.statusKor.eq("전송중"),
+                        fcFaxClaim.externalId.isNotNull(),
+                        fcFaxClaim.deletedYn.eq("F"),
+                        fcFaxClaim.registeredAt.lt(olderThan),
+                        fcFaxClaim.registeredAt.gt(newerThan)
+                )
+                .orderBy(fcFaxClaim.registeredAt.asc())
+                .limit(limit)
+                .fetch();
+    }
+
     public Optional<FcFaxClaim> findOwnedById(Long id, String managerEmployeeCode) {
         return Optional.ofNullable(queryFactory.selectFrom(fcFaxClaim)
                 .where(
