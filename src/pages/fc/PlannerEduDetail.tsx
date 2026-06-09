@@ -4,8 +4,6 @@ import type { TossPaymentsWidgets } from '@tosspayments/tosspayments-sdk';
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
-  ClockIcon,
-  ShieldIcon,
 } from '../../components/shared/icons';
 import { useAuth } from '../../contexts/AuthContext';
 import { plannerApi } from '../../api/100_planner';
@@ -347,48 +345,12 @@ export default function PlannerEduDetail() {
         {/* ── Left Content ── */}
         <div className="fced-main">
 
-          {/* 상세 최상단 배너 (배너지정여부 = 'T' 이고 url 이 있을 때만 노출) */}
-          {detail.bannerVisible === 'T' && detail.bannerUrl && (
+          {/* 상세 최상단 배너 — 배너 url 이 있으면 hero 박스 대신 풀폭 이미지 */}
+          {detail.bannerUrl && (
             <div className="fced-top-banner">
               <img src={detail.bannerUrl} alt={detail.title} className="fced-top-banner-img" />
             </div>
           )}
-
-          {/* Hero Section */}
-          <div className="fced-hero">
-            {detail.tags && detail.tags.length > 0 && (
-              <div className="fced-hero-tags">
-                {detail.tags.map((t, i) => {
-                  const k = t.trim().toLowerCase();
-                  const type = k === 'best' ? 'best'
-                    : k === 'new' ? 'new'
-                    : k === 'premium' ? 'premium'
-                    : k === 'live' ? 'live'
-                    : 'special';
-                  return <span key={i} className={`fced-tag fced-tag--${type}`}>{t}</span>;
-                })}
-              </div>
-            )}
-            <h1 className="fced-hero-title">{detail.title}</h1>
-            {detail.summary && <p className="fced-hero-desc">{detail.summary}</p>}
-            <div className="fced-hero-meta">
-              {detail.instructor && (
-                <div className="fced-hero-meta-item">
-                  <ShieldIcon />
-                  <span>{detail.instructor}</span>
-                </div>
-              )}
-              {detail.totalLessons != null && (
-                <div className="fced-hero-meta-item">
-                  <ClockIcon />
-                  <span>
-                    총 {detail.totalLessons}강
-                    {detail.totalMinutes ? ` (${formatMinutes(detail.totalMinutes)})` : ''}
-                  </span>
-                </div>
-              )}
-            </div>
-          </div>
 
           {/* Tab Navigation — 스크롤 스파이 */}
           <div className="fced-tabs" ref={tabsRef}>
