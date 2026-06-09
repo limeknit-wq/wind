@@ -197,6 +197,7 @@ export default function IncomePayment() {
   const [expandedEmp, setExpandedEmp] = useState<string | null>(null);
   const [empDetailRows, setEmpDetailRows] = useState<any[]>([]);
   const [empDetailLoading, setEmpDetailLoading] = useState(false);
+  const [hideOffsetRows, setHideOffsetRows] = useState(true);
 
   const handleEmpClick = async (empCode: string) => {
     if (expandedEmp === empCode) { setExpandedEmp(null); return; }
@@ -214,44 +215,74 @@ export default function IncomePayment() {
     finally { setEmpDetailLoading(false); }
   };
 
+  // 상쇄 건 필터링: (증권번호, 회차) 그룹별 지급액차이 합계가 0이면 숨김
+  const filteredEmpDetailRows = (() => {
+    if (!hideOffsetRows || empDetailRows.length === 0) return empDetailRows;
+    const groupSums = new Map<string, number>();
+    for (const d of empDetailRows) {
+      const key = `${d['증권번호']}|${d['회차']}`;
+      groupSums.set(key, (groupSums.get(key) || 0) + Number(d['지급액차이'] || 0));
+    }
+    return empDetailRows.filter(d => {
+      const key = `${d['증권번호']}|${d['회차']}`;
+      return Math.abs(groupSums.get(key) || 0) >= 1; // 합계 ≠ 0인 그룹만
+    });
+  })();
+  const offsetCount = empDetailRows.length - filteredEmpDetailRows.length;
+
   const empDetailTable = (
     empDetailLoading ? <div style={{ padding: 8, fontSize: 12, color: '#2563eb' }}>조회 중...</div> :
     empDetailRows.length === 0 ? <div style={{ padding: 8, fontSize: 12, color: '#888' }}>차이 없음</div> :
-    <div style={{ maxHeight: 300, overflow: 'auto', margin: '4px 0 4px 20px', border: '1px solid #e5e7eb', borderRadius: 4 }}>
-      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 11 }}>
-        <thead>
-          <tr style={{ borderBottom: '1px solid #ddd', backgroundColor: '#f9fafb' }}>
-            <th style={{ textAlign: 'left', padding: '3px 4px' }}>집계구분</th>
-            <th style={{ textAlign: 'left', padding: '3px 4px' }}>사원</th>
-            <th style={{ textAlign: 'left', padding: '3px 4px' }}>수금사원</th>
-            <th style={{ textAlign: 'left', padding: '3px 4px' }}>증권번호</th>
-            <th style={{ textAlign: 'center', padding: '3px 4px' }}>회차</th>
-            <th style={{ textAlign: 'left', padding: '3px 4px' }}>구분</th>
-            <th style={{ textAlign: 'left', padding: '3px 4px' }}>구분명</th>
-            <th style={{ textAlign: 'right', padding: '3px 4px' }}>신규</th>
-            <th style={{ textAlign: 'right', padding: '3px 4px' }}>기존</th>
-            <th style={{ textAlign: 'right', padding: '3px 4px' }}>차이</th>
-            <th style={{ textAlign: 'center', padding: '3px 4px' }}>존재</th>
-          </tr>
-        </thead>
-        <tbody>
-          {empDetailRows.map((d: any, i: number) => (
-            <tr key={i} style={{ borderBottom: '1px solid #f0f0f0', backgroundColor: d['존재구분'] !== '양쪽' ? '#fef3c7' : undefined }}>
-              <td style={{ padding: '2px 4px', fontSize: 10 }}>{d['수수료집계구분']}</td>
-              <td style={{ padding: '2px 4px' }}>{d['사원코드']}</td>
-              <td style={{ padding: '2px 4px' }}>{d['수금사원코드']}</td>
-              <td style={{ padding: '2px 4px' }}>{d['증권번호']}</td>
-              <td style={{ padding: '2px 4px', textAlign: 'center' }}>{d['회차']}</td>
-              <td style={{ padding: '2px 4px' }}>{d['수수료구분']}</td>
-              <td style={{ padding: '2px 4px' }}>{d['수수료구분명']}</td>
-              <td style={{ padding: '2px 4px', textAlign: 'right' }}>{d['신규지급액'] != null ? Number(d['신규지급액']).toLocaleString() : '-'}</td>
-              <td style={{ padding: '2px 4px', textAlign: 'right' }}>{d['기존지급액'] != null ? Number(d['기존지급액']).toLocaleString() : '-'}</td>
-              <td style={{ padding: '2px 4px', textAlign: 'right', color: '#dc2626', fontWeight: 600 }}>{Number(d['지급액차이']).toLocaleString()}</td>
-              <td style={{ padding: '2px 4px', textAlign: 'center', color: d['존재구분'] !== '양쪽' ? '#7c3aed' : undefined }}>{d['존재구분']}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <div style={{ margin: '4px 0 4px 20px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+        <label style={{ fontSize: 11, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 3 }}>
+          <input type="checkbox" checked={hideOffsetRows} onChange={e => setHideOffsetRows(e.target.checked)} />
+          상쇄 건 숨기기
+        </label>
+        {hideOffsetRows && offsetCount > 0 && (
+          <span style={{ fontSize: 10, color: '#888' }}>({offsetCount}건 숨김 / 전체 {empDetailRows.length}건)</span>
+        )}
+      </div>
+      {filteredEmpDetailRows.length === 0 ? (
+        <div style={{ padding: 8, fontSize: 12, color: '#166534' }}>모두 상쇄 — 실질 차이 없음</div>
+      ) : (
+        <div style={{ maxHeight: 300, overflow: 'auto', border: '1px solid #e5e7eb', borderRadius: 4 }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 11 }}>
+            <thead>
+              <tr style={{ borderBottom: '1px solid #ddd', backgroundColor: '#f9fafb' }}>
+                <th style={{ textAlign: 'left', padding: '3px 4px' }}>집계구분</th>
+                <th style={{ textAlign: 'left', padding: '3px 4px' }}>사원</th>
+                <th style={{ textAlign: 'left', padding: '3px 4px' }}>수금사원</th>
+                <th style={{ textAlign: 'left', padding: '3px 4px' }}>증권번호</th>
+                <th style={{ textAlign: 'center', padding: '3px 4px' }}>회차</th>
+                <th style={{ textAlign: 'left', padding: '3px 4px' }}>구분</th>
+                <th style={{ textAlign: 'left', padding: '3px 4px' }}>구분명</th>
+                <th style={{ textAlign: 'right', padding: '3px 4px' }}>신규</th>
+                <th style={{ textAlign: 'right', padding: '3px 4px' }}>기존</th>
+                <th style={{ textAlign: 'right', padding: '3px 4px' }}>차이</th>
+                <th style={{ textAlign: 'center', padding: '3px 4px' }}>존재</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredEmpDetailRows.map((d: any, i: number) => (
+                <tr key={i} style={{ borderBottom: '1px solid #f0f0f0', backgroundColor: d['존재구분'] !== '양쪽' ? '#fef3c7' : undefined }}>
+                  <td style={{ padding: '2px 4px', fontSize: 10 }}>{d['수수료집계구분']}</td>
+                  <td style={{ padding: '2px 4px' }}>{d['사원코드']}</td>
+                  <td style={{ padding: '2px 4px' }}>{d['수금사원코드']}</td>
+                  <td style={{ padding: '2px 4px' }}>{d['증권번호']}</td>
+                  <td style={{ padding: '2px 4px', textAlign: 'center' }}>{d['회차']}</td>
+                  <td style={{ padding: '2px 4px' }}>{d['수수료구분']}</td>
+                  <td style={{ padding: '2px 4px' }}>{d['수수료구분명']}</td>
+                  <td style={{ padding: '2px 4px', textAlign: 'right' }}>{d['신규지급액'] != null ? Number(d['신규지급액']).toLocaleString() : '-'}</td>
+                  <td style={{ padding: '2px 4px', textAlign: 'right' }}>{d['기존지급액'] != null ? Number(d['기존지급액']).toLocaleString() : '-'}</td>
+                  <td style={{ padding: '2px 4px', textAlign: 'right', color: '#dc2626', fontWeight: 600 }}>{Number(d['지급액차이']).toLocaleString()}</td>
+                  <td style={{ padding: '2px 4px', textAlign: 'center', color: d['존재구분'] !== '양쪽' ? '#7c3aed' : undefined }}>{d['존재구분']}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 

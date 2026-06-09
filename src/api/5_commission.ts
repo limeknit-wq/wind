@@ -447,4 +447,7 @@ export const commissionApi = {
   /** TEST 테이블 개별 초기화 */
   clearSingleTestTable: (tableName: string) =>
     apiClient.post('/v1/commission/regulation/test-tables/clear-single', null, { params: { tableName } }),
+
+  /** OV정률규정 조회 */
+  getOvFlatRateRules: () => apiClient.get('/v1/commission/regulation/ov-flat-rate'),
 };

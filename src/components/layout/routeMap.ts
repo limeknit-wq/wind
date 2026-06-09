@@ -265,6 +265,7 @@ import BasicDataList from '../../pages/user/8_auto/3_basic-data/0_BasicDataList'
 import HqWorkGeneral from '../../pages/user/9_hq-work/0_main/0_General';
 import PopupMgmt from '../../pages/user/9_hq-work/1_system/0_PopupMgmt';
 import TestMenu from '../../pages/user/9_hq-work/1_system/1_TestMenu';
+import OvFlatRateRule from '../../pages/user/9_hq-work/1_system/2_OvFlatRateRule';
 
 // ── 10. 약관조회 ──
 import InsuranceQAPage from '../../pages/user/10_rag/2_insurance-qa-page/0_InsuranceQAPage';
@@ -530,6 +531,7 @@ export const routeMap: Record<string, ComponentType> = {
   '/hq-work/main/general': HqWorkGeneral,
   '/hq-work/system/popup-mgmt': PopupMgmt,
   '/hq-work/system/test-menu': TestMenu,
+  '/hq-work/system/ov-flat-rate': OvFlatRateRule,
 
   // ── 10. 약관조회 ──
   '/rag/insurance-qa/recommend': InsuranceQARecommendPage,

@@ -630,6 +630,7 @@ export const sideMenuData: Record<string, MenuItem[]> = {
       children: [
         { id: 'popup-mgmt', label: '팝업관리', path: '/hq-work/system/popup-mgmt' },
         { id: 'test-menu', label: '테스트메뉴', path: '/hq-work/system/test-menu' },
+        { id: 'ov-flat-rate', label: 'OV정률규정', path: '/hq-work/system/ov-flat-rate' },
       ],
     },
   ],
