@@ -20,6 +20,13 @@
 - [x] PlannerCustomerDetail 메모 카드 밑에 보고서 카드 (미리보기/다운로드/삭제 + presigned URL)
 - [x] PlannerInsuranceDesign navigate state에 customerId + phone 추가
 - [x] TreatmentPage `fontStyle: 'italic'` 제거 — Pretendard italic 미등록으로 react-pdf throw 원인이었음
+- [x] **출력 항목 설정 패널** — 10개 INDEX 체크박스 + 전체 선택 + 예상 페이지/선택 개수 표시 (2026-06-09)
+- [x] 진료/투약 INDEX 독립 분리 — 건강분석에서 빼서 별도 INDEX(treatment) 로 (활성 순서대로 인덱스 재배정)
+- [x] 다운로드 버튼 페이지 헤더로 이동 + "보고서 생성하기" 텍스트 + create.svg 아이콘
+- [x] PlannerInsuranceDesign 버튼 텍스트: "보고서 생성하기" → "보고서 미리보기"
+- [x] useDeferredValue 적용 — 체크박스 즉시 반응, PDF 백그라운드 재생성
+- [ ] **검증**: 출력 항목 토글 → 미리보기/PDF/목차 동기화 + 인덱스 재배정 동작 확인
+- [ ] **검증**: 자동 보관(S3) 풀 버전 1회 저장 정책 유지 (패널 변경에 영향 없음)
 - [ ] 보고서 종류 다양화 (현재 'AI보험분석' 고정) — 향후 다른 종류 보고서 추가 시 확장
 
 ## 완료된 사이클
