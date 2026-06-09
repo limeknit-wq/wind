@@ -26,6 +26,8 @@ public record RcEducationProductDetail(
         String recommendedFor,
         String features,
         List<String> tags,
+        String bannerUrl,
+        String bannerVisible,
         String activeYn,
         LocalDateTime registeredAt,
         LocalDateTime modifiedAt,
