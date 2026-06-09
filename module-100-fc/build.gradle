@@ -37,6 +37,9 @@ dependencies {
     // Apache PDFBox (팩스 전송: 이미지/PDF → 단일 PDF 합치기)
     implementation 'org.apache.pdfbox:pdfbox:3.0.3'
 
+    // Popbill (팩스 발송 — kr.co.linkhub:popbill-sdk)
+    implementation 'kr.co.linkhub:popbill-sdk:1.67.0'
+
     // QueryDSL
     implementation 'com.querydsl:querydsl-jpa:5.0.0:jakarta'
     annotationProcessor 'com.querydsl:querydsl-apt:5.0.0:jakarta'

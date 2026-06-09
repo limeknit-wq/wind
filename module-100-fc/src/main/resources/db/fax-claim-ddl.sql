@@ -7,6 +7,7 @@ CREATE TABLE FC_팩스전송이력 (
     담당자코드     NVARCHAR(10)  NOT NULL,
     수신처         NVARCHAR(100) NOT NULL,  -- 보험사명 (전송 시점 스냅샷)
     수신팩스번호   NVARCHAR(20)  NOT NULL,  -- 숫자만, FC_보험사번호 조회 결과 스냅샷
+    발신팩스번호   NVARCHAR(20)  NULL,      -- 발송 시 사용한 발신번호 (FC_팩스_발신번호 풀에서 본인 소유 검증)
     고객명         NVARCHAR(50)  NOT NULL,  -- 자유 텍스트
     고객일련번호   BIGINT        NULL,      -- FC_고객 FK (자동완성에서 선택 시), 자유 입력은 NULL
     전송상태       NVARCHAR(10)  NOT NULL DEFAULT '대기',  -- 대기/전송중/성공/실패
@@ -20,6 +21,9 @@ CREATE TABLE FC_팩스전송이력 (
     완료일시       DATETIME2 NULL,
     삭제여부       NCHAR(1)  NOT NULL DEFAULT 'F'
 );
+
+-- 기존 베타 RDS에 컬럼만 추가하는 마이그레이션 (테이블 이미 존재 시):
+-- ALTER TABLE FC_팩스전송이력 ADD 발신팩스번호 NVARCHAR(20) NULL;
 
 CREATE INDEX idx_FC_팩스전송이력_담당자_등록일시
     ON FC_팩스전송이력 (담당자코드, 등록일시 DESC)

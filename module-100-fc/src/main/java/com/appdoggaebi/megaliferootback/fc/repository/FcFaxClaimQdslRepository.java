@@ -42,6 +42,16 @@ public class FcFaxClaimQdslRepository {
         return Optional.ofNullable(em.find(FcFaxClaim.class, id));
     }
 
+    /** 팝빌 receiptNum(외부전송ID)으로 조회 — webhook 콜백 전용. 격리 우회 system 메서드. */
+    public Optional<FcFaxClaim> findByExternalIdSystem(String externalId) {
+        return Optional.ofNullable(queryFactory.selectFrom(fcFaxClaim)
+                .where(
+                        fcFaxClaim.externalId.eq(externalId),
+                        fcFaxClaim.deletedYn.eq("F")
+                )
+                .fetchFirst());
+    }
+
     public Optional<FcFaxClaim> findOwnedById(Long id, String managerEmployeeCode) {
         return Optional.ofNullable(queryFactory.selectFrom(fcFaxClaim)
                 .where(

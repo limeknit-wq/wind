@@ -26,7 +26,7 @@ import java.util.Map;
 /**
  * 팩스 전송 (보험 청구) API.
  *
- * POST   /api/v1/fc/fax-claims         multipart: recipient, customerName, customerId?, files[]
+ * POST   /api/v1/fc/fax-claims         multipart: recipient, senderNumber, customerName, customerId?, files[]
  * GET    /api/v1/fc/fax-claims         페이지 (keyword, page, size)
  * GET    /api/v1/fc/fax-claims/{id}    상세
  * DELETE /api/v1/fc/fax-claims/{id}    소프트 삭제
@@ -41,16 +41,17 @@ public class FcFaxClaimController {
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?> create(
             @CurrentFcUser FcUserContext fcUser,
-            @RequestPart("recipient") String recipient,
-            @RequestPart("customerName") String customerName,
-            @RequestPart(value = "customerId", required = false) String customerIdRaw,
+            @RequestParam("recipient") String recipient,
+            @RequestParam("senderNumber") String senderNumber,
+            @RequestParam("customerName") String customerName,
+            @RequestParam(value = "customerId", required = false) String customerIdRaw,
             @RequestPart("files") List<MultipartFile> files
     ) {
         Long customerId = null;
         if (customerIdRaw != null && !customerIdRaw.isBlank()) {
             try { customerId = Long.parseLong(customerIdRaw.trim()); } catch (NumberFormatException ignored) {}
         }
-        Long id = service.create(fcUser.getNoEmp(), recipient, customerName, customerId, files);
+        Long id = service.create(fcUser.getNoEmp(), recipient, senderNumber, customerName, customerId, files);
         return ResponseEntity.ok(FcApiResponse.ok(Map.of("id", id)));
     }
 
