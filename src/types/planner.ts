@@ -191,6 +191,8 @@ export interface PlannerEducationProductDetail {
   recommendedFor: string | null;
   features: string | null;
   tags: string[];
+  bannerUrl: string | null;
+  bannerVisible: string;       // 'T' 일 때만 노출
   lessons: PlannerEducationLesson[];
 }
 

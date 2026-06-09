@@ -274,12 +274,12 @@ export default function PlannerEducation() {
       .catch(() => setBanners([]));
   }, []);
 
-  // 자동 회전 (5초). 단일 배너면 회전 안 함.
+  // 자동 회전 (3초, 대시보드 추천 상품 미러). 단일 배너면 회전 안 함.
   useEffect(() => {
     if (banners.length <= 1) return;
     const timer = setInterval(() => {
       setBannerIdx((i) => (i + 1) % banners.length);
-    }, 5000);
+    }, 3000);
     return () => clearInterval(timer);
   }, [banners.length]);
 
@@ -333,50 +333,40 @@ export default function PlannerEducation() {
           }
         />
 
-        {/* ── Featured Banner (배너 노출 ON 인 코스만 carousel) ── */}
+        {/* ── Featured Banner (배너 노출 ON 인 코스 — 대시보드 추천 상품 패턴 자동 스와이프) ── */}
         {banners.length > 0 && (
-          <div className="fce-banner-wrap" style={{ position: 'relative' }}>
-            <button
-              type="button"
-              className="fce-banner"
-              aria-label={banners[bannerIdx].title}
-              onClick={() => navigate(`/planner/education/${banners[bannerIdx].id}`)}
-            >
-              <img
-                className="fce-banner-img"
-                src={banners[bannerIdx].bannerUrl ?? ''}
-                alt={banners[bannerIdx].title}
-              />
-            </button>
-            {banners.length > 1 && (
+          <div className="fce-banner-carousel">
+            <div className="fce-banner-viewport">
               <div
-                style={{
-                  position: 'absolute',
-                  bottom: 12,
-                  left: 0,
-                  right: 0,
-                  display: 'flex',
-                  justifyContent: 'center',
-                  gap: 6,
-                  pointerEvents: 'none',
-                }}
+                className="fce-banner-track"
+                style={{ transform: `translateX(-${bannerIdx * 100}%)` }}
               >
+                {banners.map((b) => (
+                  <button
+                    key={b.id}
+                    type="button"
+                    className="fce-banner"
+                    aria-label={b.title}
+                    onClick={() => navigate(`/planner/education/${b.id}`)}
+                  >
+                    <img
+                      className="fce-banner-img"
+                      src={b.bannerUrl ?? ''}
+                      alt={b.title}
+                    />
+                  </button>
+                ))}
+              </div>
+            </div>
+            {banners.length > 1 && (
+              <div className="fce-banner-dots" aria-label="배너 페이지">
                 {banners.map((_, i) => (
                   <button
                     key={i}
                     type="button"
-                    aria-label={`배너 ${i + 1}`}
+                    aria-label={`${i + 1}번째 배너`}
+                    className={`fce-banner-dot${i === bannerIdx ? ' is-active' : ''}`}
                     onClick={() => setBannerIdx(i)}
-                    style={{
-                      width: i === bannerIdx ? 18 : 8,
-                      height: 8,
-                      borderRadius: 4,
-                      background: i === bannerIdx ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.5)',
-                      border: 'none',
-                      cursor: 'pointer',
-                      transition: 'width 0.2s',
-                      pointerEvents: 'auto',
-                    }}
                   />
                 ))}
               </div>

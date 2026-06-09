@@ -347,6 +347,13 @@ export default function PlannerEduDetail() {
         {/* ── Left Content ── */}
         <div className="fced-main">
 
+          {/* 상세 최상단 배너 (배너지정여부 = 'T' 이고 url 이 있을 때만 노출) */}
+          {detail.bannerVisible === 'T' && detail.bannerUrl && (
+            <div className="fced-top-banner">
+              <img src={detail.bannerUrl} alt={detail.title} className="fced-top-banner-img" />
+            </div>
+          )}
+
           {/* Hero Section */}
           <div className="fced-hero">
             {detail.tags && detail.tags.length > 0 && (
