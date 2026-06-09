@@ -9,6 +9,7 @@ import type {
   PlannerPaymentListItem,
   PlannerPaymentPurpose,
 } from '../../types';
+import { formatPhoneNumber } from '../../utils/phone';
 
 /* ── Types ── */
 type SettingsTab = '프로필 관리' | '결제 및 자산 관리' | '앱 환경 설정';
@@ -39,13 +40,10 @@ function buildBirthDays(year: string, month: string): string[] {
 }
 const BIRTH_HOURS = Array.from({ length: 24 }, (_, i) => `${String(i).padStart(2, '0')}시`);
 
-/** 백엔드의 휴대폰(숫자만) → "010-XXXX-XXXX" 표시용. 길이 안 맞으면 원본 반환. */
+/** 백엔드의 휴대폰(숫자만) → dash 포맷 표시용. 빈값이면 빈문자열. 공통 유틸 위임. */
 function formatPhoneHyphen(raw: string | null | undefined): string {
   if (!raw) return '';
-  const d = raw.replace(/\D/g, '');
-  if (d.length === 11) return `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}`;
-  if (d.length === 10) return `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`;
-  return raw;
+  return formatPhoneNumber(raw);
 }
 
 /** 백엔드의 YYYYMMDD → "YYYY.MM.DD" 표시용. 형식 안 맞으면 빈문자. */

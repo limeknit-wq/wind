@@ -3,10 +3,15 @@ import { COLORS, FONT } from './tokens';
 
 /**
  * 목차 페이지 — INDEX1 직전.
- * 9개 INDEX 섹션 타이틀(한글·영문)을 2열로 배치.
+ * 활성화된 INDEX 섹션 타이틀(한글·영문)을 2열로 배치. 인덱스는 활성 순서대로 1..N 재배정.
  */
 
-const SECTIONS: { ko: string; en: string }[] = [
+export interface ContentsSection {
+  ko: string;
+  en: string;
+}
+
+const DEFAULT_SECTIONS: ContentsSection[] = [
   { ko: '보유계약 리스트', en: 'List of holding contracts' },
   { ko: '생체나이 분석', en: 'Biological Age Analysis' },
   { ko: '종합 분석', en: 'Overall Analysis' },
@@ -117,10 +122,11 @@ const styles = StyleSheet.create({
   },
 });
 
-export default function ContentsPage() {
-  const half = Math.ceil(SECTIONS.length / 2);
-  const leftItems = SECTIONS.slice(0, half);
-  const rightItems = SECTIONS.slice(half);
+export default function ContentsPage({ sections }: { sections?: ContentsSection[] } = {}) {
+  const list = sections && sections.length > 0 ? sections : DEFAULT_SECTIONS;
+  const half = Math.ceil(list.length / 2);
+  const leftItems = list.slice(0, half);
+  const rightItems = list.slice(half);
 
   return (
     <Page size="A4" style={styles.page}>

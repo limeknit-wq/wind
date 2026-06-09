@@ -4,6 +4,7 @@ import { plannerApi } from '../../api/100_planner';
 import { useAuth } from '../../contexts/AuthContext';
 import type { PlannerPaymentDetail, PlannerProfile } from '../../types';
 import { PlannerTopBar } from '../../components/fc';
+import { formatPhoneNumber } from '../../utils/phone';
 
 /**
  * 결제 완료 화면. PlannerPaymentSuccess 에서 confirm 후 orderId 와 함께 navigate.
@@ -60,13 +61,10 @@ function bankName(code: string | null | undefined): string {
   return BANK_LABELS[code] || `은행코드 ${code}`;
 }
 
-/** 백엔드의 휴대폰(숫자만) → "010-XXXX-XXXX". 빈값이면 '-'. */
+/** 백엔드의 휴대폰(숫자만) → 표시용 dash 포맷. 빈값이면 '-'. 공통 유틸 위임. */
 function formatPhone(raw: string | null | undefined): string {
   if (!raw) return '-';
-  const d = raw.replace(/\D/g, '');
-  if (d.length === 11) return `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}`;
-  if (d.length === 10) return `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`;
-  return raw;
+  return formatPhoneNumber(raw);
 }
 
 function displayOrDash(v: string | null | undefined): string {

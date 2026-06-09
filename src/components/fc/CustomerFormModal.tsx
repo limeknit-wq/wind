@@ -9,6 +9,7 @@ import { CalendarIcon } from '../shared/icons';
 import { FcModal, FcSelect } from './';
 import AddressSearchModal from './maps/AddressSearchModal';
 import { plannerApi } from '../../api/100_planner';
+import { handlePhoneInput } from '../../utils/phone';
 import type {
   PlannerCustomerDetail,
   PlannerCustomerProgressStatus,
@@ -318,8 +319,14 @@ export default function CustomerFormModal({
             </div>
             <div className="fcc-reg-field">
               <label className="fcc-reg-label">휴대전화<span className="fcc-reg-required">*</span></label>
-              <input className="fcc-reg-input" type="tel" value={phone}
-                onChange={(e) => setPhone(e.target.value)} placeholder="전화번호를 입력해주세요" />
+              <input
+                className="fcc-reg-input"
+                type="tel"
+                inputMode="numeric"
+                value={phone}
+                onChange={(e) => setPhone(handlePhoneInput(e.target.value))}
+                placeholder="전화번호를 입력해주세요"
+              />
             </div>
             <div className="fcc-reg-field">
               <label className="fcc-reg-label">생년월일<span className="fcc-reg-required">*</span></label>

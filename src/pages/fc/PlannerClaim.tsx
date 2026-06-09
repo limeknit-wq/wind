@@ -1,85 +1,87 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PlannerTopBar, FcSelect } from '../../components/fc';
+import { ChevronLeftIcon, ChevronRightIcon, SearchIcon, DownloadIcon } from '../../components/shared/icons';
+import { plannerApi } from '../../api/100_planner';
+import type { PlannerFaxClaimItem } from '../../types';
 
-/* ── Types ── */
-type ClaimStatus = '접수 완료' | '추가 서류 필요' | '심사 중' | '지급 완료';
-
-interface ClaimRow {
-  id: string;
-  customer: string;
-  insurer: string;
-  accidentType: string;
-  amount: number;
-  receivedDate: string;
-  receivedTime: string;
-  status: ClaimStatus;
-}
-
-/* ── Data (Figma: 142:5417) ── */
-const CLAIM_ROWS: ClaimRow[] = [
-  { id: 'CLM-2023-001', customer: '홍길동', insurer: '현대해상',   accidentType: '교통사고',  amount: 2_500_000,  receivedDate: '2025-12-01', receivedTime: '09:30', status: '접수 완료' },
-  { id: 'CLM-2023-002', customer: '김철수', insurer: '삼성화재',   accidentType: '질병/상해', amount: 850_000,    receivedDate: '2025-12-01', receivedTime: '09:30', status: '접수 완료' },
-  { id: 'CLM-2023-003', customer: '이명회', insurer: 'DB손해보험', accidentType: '화재/재물', amount: 15_000_000, receivedDate: '2025-12-01', receivedTime: '09:30', status: '추가 서류 필요' },
-  { id: 'CLM-2023-004', customer: '박민지', insurer: 'KB손해보험', accidentType: '배상책임',  amount: 3_200_000,  receivedDate: '2025-12-01', receivedTime: '09:30', status: '지급 완료' },
-  { id: 'CLM-2023-005', customer: '최동훈', insurer: '메리츠화재', accidentType: '교통사고',  amount: 1_100_000,  receivedDate: '2025-12-01', receivedTime: '09:30', status: '지급 완료' },
-];
-
-/* ── Stat Cards (순서: 접수완료 → 심사중 → 지급완료 → 추가서류 필요) ── */
-interface StatCard {
-  label: string;
-  value: string;
-  delta: string;
-  tone: 'green' | 'red' | 'neutral';
-  deltaDir: 'up' | 'down';
-  icon: string;
-}
-
-const STAT_CARDS: StatCard[] = [
-  { label: '접수 완료',     value: '142',   delta: '+ 12%', tone: 'green',   deltaDir: 'up',   icon: '/claim/tick.png' },
-  { label: '심사 중',       value: '86',    delta: '- 3%',  tone: 'neutral', deltaDir: 'down', icon: '/claim/hourglass.png' },
-  { label: '지급 완료',     value: '1,204', delta: '+ 8%',  tone: 'green',   deltaDir: 'up',   icon: '/claim/shield.png' },
-  { label: '추가 서류 필요', value: '28',    delta: '5',     tone: 'red',     deltaDir: 'up',   icon: '/claim/add-doc.png' },
-];
-
-/* ── Status Badge ── */
-function StatusBadge({ status }: { status: ClaimStatus }) {
-  const toneClass =
-    status === '추가 서류 필요' ? 'fcclm-badge--red'
-    : status === '지급 완료'     ? 'fcclm-badge--green'
-    : status === '심사 중'       ? 'fcclm-badge--amber'
-    : status === '접수 완료'     ? 'fcclm-badge--blue'
-    : 'fcclm-badge--gray';
+/** << 모양 (10페이지 chunk 점프) — PlannerCustomers 와 동일 */
+function DoubleChevronLeftIcon() {
   return (
-    <span className={`fcclm-badge ${toneClass}`}>
-      <span className="fcclm-badge-dot" />
-      {status}
-    </span>
+    <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <path d="m18 18-6-6 6-6" />
+      <path d="m12 18-6-6 6-6" />
+    </svg>
   );
 }
+function DoubleChevronRightIcon() {
+  return (
+    <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <path d="m6 18 6-6-6-6" />
+      <path d="m12 18 6-6-6-6" />
+    </svg>
+  );
+}
+
+const CHUNK_SIZE = 10;
+const PAGE_SIZE = 10;
+
+const STATUS_TONE: Record<string, string> = {
+  '대기': 'pending',
+  '전송중': 'pending',
+  '성공': 'done',
+  '실패': 'fail',
+};
 
 /* ── Main ── */
 export default function PlannerClaim() {
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState('최신순');
-  const [statusFilter, setStatusFilter] = useState('계약 상태');
-  const [typeFilter, setTypeFilter] = useState('사고 유형');
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(0);
+  const [rows, setRows] = useState<PlannerFaxClaimItem[]>([]);
+  const [totalElements, setTotalElements] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const [loading, setLoading] = useState(false);
 
-  const rows = useMemo(() => {
-    const q = query.trim();
-    if (!q) return CLAIM_ROWS;
-    return CLAIM_ROWS.filter((r) =>
-      [r.id, r.customer, r.insurer, r.accidentType].some((v) =>
-        v.toLowerCase().includes(q.toLowerCase()),
-      ),
-    );
-  }, [query]);
+  const fetchList = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await plannerApi.faxClaim.getList({
+        keyword: query.trim() || undefined,
+        page,
+        size: PAGE_SIZE,
+      });
+      setRows(res.data.content);
+      setTotalElements(res.data.totalElements);
+      setTotalPages(Math.max(1, res.data.totalPages));
+    } catch (e) {
+      console.warn('[fax-claim] fetch failed', e);
+    } finally {
+      setLoading(false);
+    }
+  }, [query, page]);
 
-  function goRequest(id?: string) {
-    navigate(id ? `/planner/claim/request?id=${encodeURIComponent(id)}` : '/planner/claim/request');
-  }
+  useEffect(() => { void fetchList(); }, [fetchList]);
+
+  const handleQueryChange = (v: string) => { setQuery(v); setPage(0); };
+
+  const currentPage1 = page + 1;
+  const chunkStart = Math.floor(page / CHUNK_SIZE) * CHUNK_SIZE;
+  const chunkEnd = Math.min(chunkStart + CHUNK_SIZE - 1, totalPages - 1);
+  const showChunkNav = totalPages > CHUNK_SIZE;
+  const hasPrevChunk = chunkStart > 0;
+  const hasNextChunk = chunkEnd + 1 < totalPages;
+  const isFirstPage = page === 0;
+  const isLastPage = page === totalPages - 1;
+  const displayPages: number[] = [];
+  for (let p = chunkStart; p <= chunkEnd; p++) displayPages.push(p + 1);
+
+  const splitDateTime = (s: string): [string, string] => {
+    if (!s) return ['', ''];
+    const idx = s.indexOf(' ');
+    return idx < 0 ? [s, ''] : [s.slice(0, idx), s.slice(idx + 1)];
+  };
 
   return (
     <div className="fcclm-page">
@@ -101,121 +103,162 @@ export default function PlannerClaim() {
             <h1 className="fcclm-title">전체 청구 내역</h1>
             <p className="fcclm-subtitle">정확한 서류를 첨부하시면 심사가 빠르게 진행됩니다.</p>
           </div>
-          <button className="fcclm-cta" onClick={() => goRequest()}>
-            <span className="material-symbols-rounded">add</span>
-            신규 보험청구 신청
+        </div>
+
+        {/* Filter row — 우측 정렬: 검색 → 정렬 → 엑셀 순 */}
+        <div className="fcc-filter-row" style={{ justifyContent: 'flex-end' }}>
+          <div className="fcc-filter-search-wrap" style={{ flex: '0 0 280px' }}>
+            <span className="fcc-filter-search-icon"><SearchIcon /></span>
+            <input
+              type="text"
+              className="fcc-filter-search-input"
+              placeholder="고객명, 수신처 검색..."
+              value={query}
+              onChange={(e) => handleQueryChange(e.target.value)}
+            />
+          </div>
+          <FcSelect
+            className="fcc-filter-select"
+            value={sort}
+            onChange={setSort}
+            options={['최신순', '오래된순', '금액순']}
+          />
+          <button className="fcc-excel-btn" type="button">
+            <DownloadIcon size={16} />
+            엑셀 다운로드
           </button>
         </div>
 
-        {/* Stat cards */}
-        <div className="fcclm-stats">
-          {STAT_CARDS.map((s) => (
-            <div key={s.label} className="fcclm-stat">
-              <img src={s.icon} alt="" className="fcclm-stat-icon" aria-hidden="true" />
-              <span className="fcclm-stat-label">{s.label}</span>
-              <div className="fcclm-stat-row">
-                <span className="fcclm-stat-value">{s.value}</span>
-                <span className={`fcclm-stat-delta fcclm-stat-delta--${s.tone}`}>
-                  <span
-                    className={`fcclm-trend-icon fcclm-trend-icon--${s.deltaDir}`}
-                    aria-hidden="true"
-                  />
-                  {s.delta}
-                </span>
-              </div>
-            </div>
-          ))}
-        </div>
+        {/* Table — PlannerCustomers 패턴 (HTML table) */}
+        <div className="fcc-table-wrap">
+          <div className="fcc-table-scroll">
+            <table className="fcc-table">
+              <colgroup>
+                <col style={{ width: '20%' }} />
+                <col style={{ width: '16%' }} />
+                <col style={{ width: '22%' }} />
+                <col style={{ width: '14%' }} />
+                <col style={{ width: '16%' }} />
+                <col style={{ width: '12%' }} />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th className="fcc-th">청구일시</th>
+                  <th className="fcc-th">고객명</th>
+                  <th className="fcc-th">수신처</th>
+                  <th className="fcc-th">첨부파일</th>
+                  <th className="fcc-th">상태</th>
+                  <th className="fcc-th">관리</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="fcc-td" style={{ textAlign: 'center', padding: 48, color: 'var(--text-muted)' }}>
+                      {loading ? '불러오는 중...' : '청구 내역이 없습니다.'}
+                    </td>
+                  </tr>
+                ) : (
+                  rows.map((r) => {
+                    const [d, t] = splitDateTime(r.registeredAt);
+                    const tone = STATUS_TONE[r.status] ?? 'pending';
+                    return (
+                      <tr key={r.id} className="fcc-tr">
+                        <td className="fcc-td">
+                          <div>{d}</div>
+                          <div style={{ color: 'var(--text-muted)', fontSize: 13 }}>{t}</div>
+                        </td>
+                        <td className="fcc-td">{r.customerName}</td>
+                        <td className="fcc-td">{r.recipient}</td>
+                        <td className="fcc-td">
+                          <span className="fcclm-attach-count">
+                            <span className="material-symbols-rounded fcclm-attach-icon">attach_file</span>
+                            {r.attachmentCount}
+                          </span>
+                        </td>
+                        <td className="fcc-td">
+                          <span className={`fcsub-pay-status fcsub-pay-status--${tone}`}>{r.status}</span>
+                        </td>
+                        <td className="fcc-td">
+                          <button
+                            className="fcclm-more-btn"
+                            aria-label="더보기"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <span className="material-symbols-rounded">more_vert</span>
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
 
-        {/* Toolbar */}
-        <div className="fcclm-toolbar">
-          <div className="fcclm-toolbar-left">
-            <ToolbarSelect value={sort}         options={['최신순', '오래된순', '금액순']}                      onChange={setSort} />
-            <ToolbarSelect value={statusFilter} options={['계약 상태', '접수 완료', '심사 중', '지급 완료']} onChange={setStatusFilter} />
-            <ToolbarSelect value={typeFilter}   options={['사고 유형', '교통사고', '질병/상해', '화재/재물', '배상책임']} onChange={setTypeFilter} />
-          </div>
-          <div className="fcclm-toolbar-right">
-            <div className="fcclm-toolbar-search-wrap">
-              <span className="material-symbols-rounded fcclm-toolbar-search-icon">search</span>
-              <input
-                className="fcclm-toolbar-search"
-                placeholder="청구 내역 검색..."
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-            </div>
-            <button className="fcclm-excel-btn" type="button">
-              <span className="material-symbols-rounded">file_download</span>
-              엑셀 다운로드
-            </button>
-          </div>
-        </div>
-
-        {/* Table */}
-        <div className="fcclm-table">
-          <div className="fcclm-thead">
-            <div className="fcclm-th fcclm-col-id">청구 번호</div>
-            <div className="fcclm-th fcclm-col-name">고객명</div>
-            <div className="fcclm-th fcclm-col-insurer">보험사</div>
-            <div className="fcclm-th fcclm-col-type">사고유형</div>
-            <div className="fcclm-th fcclm-col-amount">청구 금액 (원)</div>
-            <div className="fcclm-th fcclm-col-date">접수 일시</div>
-            <div className="fcclm-th fcclm-col-status">현재 상태</div>
-            <div className="fcclm-th fcclm-col-more">관리</div>
-          </div>
-          {rows.map((r) => (
-            <div
-              key={r.id}
-              className="fcclm-tr"
-              role="button"
-              tabIndex={0}
-              onClick={() => goRequest(r.id)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goRequest(r.id); }
-              }}
-            >
-              <div className="fcclm-td fcclm-col-id">#{r.id}</div>
-              <div className="fcclm-td fcclm-col-name">{r.customer}</div>
-              <div className="fcclm-td fcclm-col-insurer">{r.insurer}</div>
-              <div className="fcclm-td fcclm-col-type">{r.accidentType}</div>
-              <div className="fcclm-td fcclm-col-amount">{r.amount.toLocaleString()}</div>
-              <div className="fcclm-td fcclm-col-date">
-                <span>{r.receivedDate}</span>
-                <span>{r.receivedTime}</span>
+          {/* Table footer — wrap 내부, 테이블 바로 아래 */}
+          <div className="fcc-table-footer">
+            <span className="fcc-total-label">
+              전체 <strong>{totalElements.toLocaleString()}건</strong>
+            </span>
+            {totalPages > 1 && (
+              <div className="fcc-pagination">
+                {showChunkNav && (
+                  <>
+                    <button
+                      type="button"
+                      className="fcc-page-btn fcc-page-btn--nav"
+                      disabled={isFirstPage}
+                      onClick={() => setPage(0)}
+                      aria-label="첫 페이지"
+                    >
+                      <DoubleChevronLeftIcon />
+                    </button>
+                    <button
+                      type="button"
+                      className="fcc-page-btn fcc-page-btn--nav"
+                      disabled={!hasPrevChunk}
+                      onClick={() => setPage(Math.max(0, chunkStart - CHUNK_SIZE))}
+                      aria-label="이전 10 페이지"
+                    >
+                      <ChevronLeftIcon />
+                    </button>
+                  </>
+                )}
+                {displayPages.map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    className={`fcc-page-btn${p === currentPage1 ? ' fcc-page-btn--active' : ''}`}
+                    onClick={() => setPage(p - 1)}
+                  >
+                    {p}
+                  </button>
+                ))}
+                {showChunkNav && (
+                  <>
+                    <button
+                      type="button"
+                      className="fcc-page-btn fcc-page-btn--nav"
+                      disabled={!hasNextChunk}
+                      onClick={() => setPage(chunkEnd + 1)}
+                      aria-label="다음 10 페이지"
+                    >
+                      <ChevronRightIcon />
+                    </button>
+                    <button
+                      type="button"
+                      className="fcc-page-btn fcc-page-btn--nav"
+                      disabled={isLastPage}
+                      onClick={() => setPage(totalPages - 1)}
+                      aria-label="마지막 페이지"
+                    >
+                      <DoubleChevronRightIcon />
+                    </button>
+                  </>
+                )}
               </div>
-              <div className="fcclm-td fcclm-col-status">
-                <StatusBadge status={r.status} />
-              </div>
-              <div className="fcclm-td fcclm-col-more">
-                <button
-                  className="fcclm-more-btn"
-                  aria-label="더보기"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <span className="material-symbols-rounded">more_vert</span>
-                </button>
-              </div>
-            </div>
-          ))}
-          <div className="fcclm-pagination">
-            <span className="fcclm-pagination-info">전체 128건 중 1 - 5건 표시</span>
-            <div className="fcclm-pagination-controls">
-              <button className="fcclm-page-btn" aria-label="이전" onClick={() => setPage((p) => Math.max(1, p - 1))}>
-                <span className="material-symbols-rounded">chevron_left</span>
-              </button>
-              {[1, 2, 3].map((n) => (
-                <button
-                  key={n}
-                  className={`fcclm-page-btn${page === n ? ' active' : ''}`}
-                  onClick={() => setPage(n)}
-                >
-                  {n}
-                </button>
-              ))}
-              <button className="fcclm-page-btn" aria-label="다음" onClick={() => setPage((p) => p + 1)}>
-                <span className="material-symbols-rounded">chevron_right</span>
-              </button>
-            </div>
+            )}
           </div>
         </div>
       </div>
@@ -223,22 +266,3 @@ export default function PlannerClaim() {
   );
 }
 
-/* ── Toolbar Select — FcSelect 래퍼 (모달 등 overflow 환경에서 클립되지 않도록 fixed 메뉴 사용). */
-function ToolbarSelect({
-  value,
-  options,
-  onChange,
-}: {
-  value: string;
-  options: string[];
-  onChange: (v: string) => void;
-}) {
-  return (
-    <FcSelect
-      className="fcclm-select-wrap"
-      value={value}
-      onChange={onChange}
-      options={options}
-    />
-  );
-}

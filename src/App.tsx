@@ -15,6 +15,7 @@ import PlannerDbProductDetail, { PRODUCT_DETAILS } from './pages/fc/PlannerDbPro
 import PlannerPlaceholder from './pages/fc/PlannerPlaceholder';
 import PlannerSchedule from './pages/fc/PlannerSchedule';
 import PlannerClaim from './pages/fc/PlannerClaim';
+import PlannerClaimInsurerNumbers from './pages/fc/PlannerClaimInsurerNumbers';
 import PlannerClaimRequest from './pages/fc/PlannerClaimRequest';
 import PlannerReport from './pages/fc/PlannerReport';
 import PlannerNotice from './pages/fc/PlannerNotice';
@@ -27,6 +28,8 @@ import PlannerEducationMyClassroom from './pages/fc/PlannerEducationMyClassroom'
 import PlannerEducationLayout from './components/layout/PlannerEducationLayout';
 import PlannerDesignRequest from './pages/fc/PlannerDesignRequest';
 import PlannerSettings from './pages/fc/PlannerSettings';
+import PlannerSubscription from './pages/fc/PlannerSubscription';
+import PlannerSubscriptionUpgrade from './pages/fc/PlannerSubscriptionUpgrade';
 import PlannerNoticeDetail from './pages/fc/PlannerNoticeDetail';
 import PlannerNoticeWrite from './pages/fc/PlannerNoticeWrite';
 import PlannerInquiry from './pages/fc/PlannerInquiry';
@@ -85,6 +88,7 @@ function PlannerRoutes() {
         <Route path="/planner/claim/ai-analysis/design" element={<PlannerInsuranceDesign />} />
         <Route path="/planner/claim/ai-analysis/report" element={<PlannerInsuranceReport />} />
         <Route path="/planner/claim/request" element={<PlannerClaimRequest />} />
+        <Route path="/planner/claim/insurer-numbers" element={<PlannerClaimInsurerNumbers />} />
         <Route path="/planner/report" element={<PlannerReport />} />
         <Route path="/planner/dev-test" element={<PlannerDevTest />} />
         <Route path="/planner/dev-test/jongwan" element={<PlannerDevTestJongwan />} />
@@ -96,6 +100,8 @@ function PlannerRoutes() {
         <Route path="/planner/payment-success" element={<PlannerPaymentSuccess />} />
         <Route path="/planner/payment-fail" element={<PlannerPaymentFail />} />
         <Route path="/planner/insurance-analysis" element={<Navigate to="/planner/claim/ai-analysis" replace />} />
+        <Route path="/planner/subscription" element={<PlannerSubscription />} />
+        <Route path="/planner/subscription/upgrade" element={<PlannerSubscriptionUpgrade />} />
         <Route path="/planner/settings" element={<PlannerSettings />} />
         <Route path="*" element={<Navigate to="/planner/dashboard" replace />} />
       </Route>

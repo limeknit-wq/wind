@@ -946,10 +946,116 @@ export default function PlannerCustomerDetail() {
                   rows={4}
                 />
               </div>
+
+              {/* 보고서 — AI 보험 분석에서 생성된 PDF 목록 */}
+              <CustomerReportsCard customerId={Number(id)} />
             </div>
           </section>
         </div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * 보고서 카드 — AI 보험 분석 등에서 생성된 PDF 목록.
+ * 매칭: customerId(FC_고객 FK) OR (고객명+휴대전화 normalize) 둘 다 합산.
+ */
+function CustomerReportsCard({ customerId }: { customerId: number }) {
+  const [items, setItems] = useState<import('../../types').PlannerReportArchiveItem[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetchList = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await plannerApi.reportArchive.listByCustomer(customerId);
+      setItems(res.data);
+    } catch (e) {
+      console.warn('[reports] fetch failed', e);
+    } finally {
+      setLoading(false);
+    }
+  }, [customerId]);
+
+  useEffect(() => { void fetchList(); }, [fetchList]);
+
+  const handleDownload = async (id: number) => {
+    try {
+      const res = await plannerApi.reportArchive.downloadUrl(id);
+      window.open(res.data.url, '_blank');
+    } catch (e: any) {
+      alert(e?.response?.data?.message || '다운로드 URL 발급에 실패했습니다.');
+    }
+  };
+
+  const handlePreview = async (id: number) => {
+    try {
+      const res = await plannerApi.reportArchive.previewUrl(id);
+      window.open(res.data.url, '_blank');
+    } catch (e: any) {
+      alert(e?.response?.data?.message || '미리보기 URL 발급에 실패했습니다.');
+    }
+  };
+
+  const handleDelete = async (id: number) => {
+    if (!confirm('이 보고서를 삭제하시겠습니까?')) return;
+    try {
+      await plannerApi.reportArchive.remove(id);
+      void fetchList();
+    } catch (e: any) {
+      alert(e?.response?.data?.message || '삭제에 실패했습니다.');
+    }
+  };
+
+  const formatSize = (b: number): string => {
+    if (b < 1024) return `${b} B`;
+    if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
+    return `${(b / (1024 * 1024)).toFixed(1)} MB`;
+  };
+
+  return (
+    <div className="fcid-status-card" style={{ marginTop: 16 }}>
+      <div className="fcid-memo-head">
+        <div className="fcid-memo-head-title">보고서</div>
+      </div>
+      {loading ? (
+        <p style={{ color: 'var(--text-muted)', fontSize: 13, margin: '8px 0 0' }}>불러오는 중...</p>
+      ) : items.length === 0 ? (
+        <p style={{ color: 'var(--text-muted)', fontSize: 13, margin: '8px 0 0' }}>
+          발급된 보고서가 없습니다. AI 보험 분석에서 보고서를 생성하면 자동으로 저장됩니다.
+        </p>
+      ) : (
+        <ul className="fcid-report-list">
+          {items.map((r) => (
+            <li key={r.id} className="fcid-report-item">
+              <span className="material-symbols-rounded fcid-report-icon">picture_as_pdf</span>
+              <div className="fcid-report-meta">
+                <div className="fcid-report-title">
+                  {r.reportType}
+                  {!r.linkedById && (
+                    <span className="fcid-report-tag" title="이름+휴대전화 매칭">매칭</span>
+                  )}
+                </div>
+                <div className="fcid-report-sub">
+                  {r.issuedAt} · {formatSize(r.fileSize)}
+                  {r.pageCount != null && ` · ${r.pageCount}p`}
+                </div>
+              </div>
+              <div className="fcid-report-actions">
+                <button type="button" className="fcid-report-action" onClick={() => handlePreview(r.id)}>
+                  미리보기
+                </button>
+                <button type="button" className="fcid-report-action" onClick={() => handleDownload(r.id)}>
+                  다운로드
+                </button>
+                <button type="button" className="fcid-report-action fcid-report-action--danger" onClick={() => handleDelete(r.id)}>
+                  삭제
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

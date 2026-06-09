@@ -29,12 +29,60 @@ import type { DiseaseRiskItem, CancerRiskItem, InsuranceReport, DiseaseRisks, Ca
 
 registerFonts();
 
+/**
+ * 보고서에 포함할 굵직한 항목 키 — PlannerInsuranceReport 의 "출력 항목 설정" 패널과 1:1.
+ * 표지/소개/위험도 가이드/목차는 항상 포함 (토글 X).
+ */
+export type ReportSectionKey =
+  | 'holdings'      // 보유계약 리스트
+  | 'treatment'     // 진료 및 투약 내역
+  | 'bioAge'        // 생체나이
+  | 'overall'       // 종합 분석
+  | 'health'        // 건강분석 (정밀 검진)
+  | 'diseaseRisk'   // 질병 위험도
+  | 'cancerRisk'    // 암 위험도
+  | 'recommended'   // 추천 상품
+  | 'saju'          // 사주풀이
+  | 'appendix';     // 부록
+
+export const ALL_SECTION_KEYS: ReportSectionKey[] = [
+  'holdings', 'treatment', 'bioAge', 'overall', 'health', 'diseaseRisk', 'cancerRisk', 'recommended', 'saju', 'appendix',
+];
+
 export interface ReportProps {
   report: InsuranceReport;
+  /** 활성화된 INDEX 섹션 집합. 미지정 시 전체 포함. */
+  enabledSections?: ReadonlySet<ReportSectionKey> | ReportSectionKey[];
 }
 
-export default function Report({ report }: ReportProps) {
+/** 각 INDEX 섹션의 목차 라벨 (한글/영문) — ContentsPage 및 IndexCover 공통 사용 */
+const SECTION_LABELS: Record<ReportSectionKey, { ko: string; en: string }> = {
+  holdings:    { ko: '보유계약 리스트',             en: 'List of holding contracts' },
+  treatment:   { ko: '진료 및 투약 내역',           en: 'Treatment & Medication History' },
+  bioAge:      { ko: '생체나이 분석',               en: 'Biological Age Analysis' },
+  overall:     { ko: '종합 분석',                   en: 'Overall Analysis' },
+  health:      { ko: '건강분석',                    en: 'Health Analysis' },
+  diseaseRisk: { ko: '질병 위험도 & 보험 보장 분석', en: 'Disease Risk & Insurance Coverage' },
+  cancerRisk:  { ko: '암 위험도 & 보험 보장 분석',   en: 'Cancer Risk & Insurance Coverage' },
+  recommended: { ko: '이번달 추천 상품',             en: 'Monthly Recommended Products' },
+  saju:        { ko: '사주풀이',                     en: 'Saju Reading' },
+  appendix:    { ko: '부록',                         en: 'Appendix' },
+};
+
+export default function Report({ report, enabledSections }: ReportProps) {
   const { customer, insurance, estimates } = report;
+  const enabled: ReadonlySet<ReportSectionKey> = enabledSections
+    ? (enabledSections instanceof Set ? enabledSections : new Set(enabledSections))
+    : new Set(ALL_SECTION_KEYS);
+  const on = (k: ReportSectionKey) => enabled.has(k);
+
+  // 활성 순서대로 동적 INDEX 번호 재배정 (목차 + 각 IndexCover 가 같은 번호를 보게)
+  const enabledOrdered = ALL_SECTION_KEYS.filter((k) => enabled.has(k));
+  const idx = enabledOrdered.reduce<Record<string, number>>((acc, k, i) => {
+    acc[k] = i + 1;
+    return acc;
+  }, {});
+  const contentsSections = enabledOrdered.map((k) => SECTION_LABELS[k]);
 
   const meta: ReportMeta = {
     customerName: customer.name,
@@ -75,117 +123,164 @@ export default function Report({ report }: ReportProps) {
       <IntroPage />
       <RiskGuidePage />
 
-      {/* 목차 */}
-      <ContentsPage />
+      {/* 목차 — 활성 섹션만 포함 */}
+      <ContentsPage sections={contentsSections} />
 
-      {/* INDEX1 — 보유계약 리스트 */}
-      <IndexCover index={1} titleKo="보유계약 리스트" titleEn="List of holding contracts" />
-      <HoldingsSummary customer={customer} report={report} />
-      <OnePageCoverage report={report} />
-      {detailContracts.map((c, i) => (
-        <ContractDetailPage
-          key={`${c.policyNumber ?? c.insuranceName ?? i}`}
-          customer={customer}
-          contract={c}
-        />
-      ))}
-      <HoldingsAppendix />
-      <PaymentHistoryPage customer={customer} payments={customerPayments} />
-
-      {/* INDEX2 — 생체나이 */}
-      <IndexCover
-        index={2}
-        titleKo="생체나이 분석"
-        titleEn="Biological Age Analysis"
-        footnoteHeading="생체나이 측정 결과"
-        footnoteBody="생체나이는 건강검진결과와 질병진단 및 약물치료 여부, 음주, 흡연, 운동습관, 진료 및 투약 일수를 종합적으로 분석한 건강 지표입니다. 주민등록나이보다 실제 건강과 노화 상태를 더욱 정확하게 반영하며, 동일 성·연령 군과 비교한 상대적인 건강상태를 '나이'로 표현합니다."
-      />
-      <BioAgePage report={report} />
-
-      {/* INDEX3 — 종합 분석 */}
-      <IndexCover
-        index={3}
-        titleKo="종합 분석"
-        titleEn="Overall Analysis"
-        footnoteHeading="종합분석"
-        footnoteBody="질병, 암, 의료비, 노후, 사망 구분에 따른 보험보장분석을 제공합니다."
-      />
-      <IndexOverallDisease report={report} />
-      <IndexOverallCancer report={report} />
-      <IndexOverallMedical report={report} />
-      <IndexOverallRetirement report={report} />
-
-      {/* INDEX4 — 건강분석 (정밀 검진 추천) */}
-      <IndexCover
-        index={4}
-        titleKo="건강분석"
-        titleEn="Health Analysis"
-        footnoteHeading="정밀 검진 추천"
-        footnoteBody="국가암검진사업·대한심장학회 등 한국 표준 가이드라인을 기반으로, 본인의 위험도 등급에 따라 권장 검사·주기·우선순위를 자동 산출합니다. 정확한 검진 일정은 의료진과 상담 후 결정해 주세요."
-      />
-      <HealthAnalysisPage customer={customer} report={report} />
-      {report.treatments && report.treatments.length > 0 && (
-        <TreatmentPage customer={customer} treatments={report.treatments} />
+      {/* 보유계약 리스트 */}
+      {on('holdings') && (
+        <>
+          <IndexCover index={idx.holdings} titleKo="보유계약 리스트" titleEn="List of holding contracts" />
+          <HoldingsSummary customer={customer} report={report} />
+          <OnePageCoverage report={report} />
+          {detailContracts.map((c, i) => (
+            <ContractDetailPage
+              key={`${c.policyNumber ?? c.insuranceName ?? i}`}
+              customer={customer}
+              contract={c}
+            />
+          ))}
+          <HoldingsAppendix />
+          <PaymentHistoryPage customer={customer} payments={customerPayments} />
+        </>
       )}
 
-      {/* INDEX5 — 질병 위험도 9종 */}
-      <IndexCover
-        index={5}
-        titleKo="질병 위험도 & 보험 보장 분석"
-        titleEn="Disease Risk & Insurance Coverage"
-      />
-      {DISEASE_DETAILS.map(({ riskKey, detail }) => (
-        <DiseasePage
-          key={detail.key}
-          report={report}
-          detail={detail}
-          risk={getDiseaseRisk(estimates.diseaseRisks, riskKey)}
-        />
-      ))}
+      {/* 진료 및 투약 내역 */}
+      {on('treatment') && report.treatments && report.treatments.length > 0 && (
+        <>
+          <IndexCover
+            index={idx.treatment}
+            titleKo="진료 및 투약 내역"
+            titleEn="Treatment & Medication History"
+            footnoteHeading="진료 및 투약 안내"
+            footnoteBody="국민건강보험공단에서 제공하는 최근 진료·처방 내역입니다. 진료 1회차(병원 방문) 단위로 묶어 표시하며, 같은 날 병원·약국 동선이 자연스럽게 함께 표기됩니다."
+          />
+          <TreatmentPage customer={customer} treatments={report.treatments} />
+        </>
+      )}
 
-      {/* INDEX6 — 암 위험도 10종 */}
-      <IndexCover
-        index={6}
-        titleKo="암 위험도 & 보험 보장 분석"
-        titleEn="Cancer Risk & Insurance Coverage"
-      />
-      {CANCER_DETAILS.map(({ riskKey, detail }) => (
-        <CancerPage
-          key={detail.key}
-          report={report}
-          detail={detail}
-          risk={getCancerRisk(estimates.cancerRisks, riskKey)}
-        />
-      ))}
+      {/* 생체나이 */}
+      {on('bioAge') && (
+        <>
+          <IndexCover
+            index={idx.bioAge}
+            titleKo="생체나이 분석"
+            titleEn="Biological Age Analysis"
+            footnoteHeading="생체나이 측정 결과"
+            footnoteBody="생체나이는 건강검진결과와 질병진단 및 약물치료 여부, 음주, 흡연, 운동습관, 진료 및 투약 일수를 종합적으로 분석한 건강 지표입니다. 주민등록나이보다 실제 건강과 노화 상태를 더욱 정확하게 반영하며, 동일 성·연령 군과 비교한 상대적인 건강상태를 '나이'로 표현합니다."
+          />
+          <BioAgePage report={report} />
+        </>
+      )}
 
-      {/* INDEX7 — 이번달 추천 상품 */}
-      <IndexCover
-        index={7}
-        titleKo="이번달 추천 상품"
-        titleEn="Monthly Recommended Products"
-        footnoteHeading="추천 안내"
-        footnoteBody="고객님의 보장 분석 결과(부족 담보)와 위험도 등급을 기반으로 선별한 이번달 추천 상품입니다. 실제 가입 시 보험료·면책 조건은 의향서 발행 시점의 약관에 따릅니다."
-      />
-      <RecommendedProductsPage customer={customer} report={report} />
+      {/* 종합 분석 */}
+      {on('overall') && (
+        <>
+          <IndexCover
+            index={idx.overall}
+            titleKo="종합 분석"
+            titleEn="Overall Analysis"
+            footnoteHeading="종합분석"
+            footnoteBody="질병, 암, 의료비, 노후, 사망 구분에 따른 보험보장분석을 제공합니다."
+          />
+          <IndexOverallDisease report={report} />
+          <IndexOverallCancer report={report} />
+          <IndexOverallMedical report={report} />
+          <IndexOverallRetirement report={report} />
+        </>
+      )}
 
-      {/* INDEX8 — 사주풀이 */}
-      <IndexCover
-        index={8}
-        titleKo="사주풀이"
-        titleEn="Saju Reading"
-        footnoteHeading="사주풀이 안내"
-        footnoteBody="생년월일을 기반으로 한 한 해 운세 분석입니다. 종합·건강·재물·인간관계 운을 참고용으로 제공하며, 의학·재무적 결정의 근거가 될 수 없습니다."
-      />
-      <SajuPage customer={customer} saju={estimates.saju} />
+      {/* 건강분석 (정밀 검진 추천) */}
+      {on('health') && (
+        <>
+          <IndexCover
+            index={idx.health}
+            titleKo="건강분석"
+            titleEn="Health Analysis"
+            footnoteHeading="정밀 검진 추천"
+            footnoteBody="국가암검진사업·대한심장학회 등 한국 표준 가이드라인을 기반으로, 본인의 위험도 등급에 따라 권장 검사·주기·우선순위를 자동 산출합니다. 정확한 검진 일정은 의료진과 상담 후 결정해 주세요."
+          />
+          <HealthAnalysisPage customer={customer} report={report} />
+        </>
+      )}
 
-      {/* INDEX9 — 부록 */}
-      <IndexCover
-        index={9}
-        titleKo="부록"
-        titleEn="Appendix"
-      />
-      <AppendixStatsAndAnticancer />
-      <AppendixAdvancedAndActualLoss />
+      {/* 질병 위험도 9종 */}
+      {on('diseaseRisk') && (
+        <>
+          <IndexCover
+            index={idx.diseaseRisk}
+            titleKo="질병 위험도 & 보험 보장 분석"
+            titleEn="Disease Risk & Insurance Coverage"
+          />
+          {DISEASE_DETAILS.map(({ riskKey, detail }) => (
+            <DiseasePage
+              key={detail.key}
+              report={report}
+              detail={detail}
+              risk={getDiseaseRisk(estimates.diseaseRisks, riskKey)}
+            />
+          ))}
+        </>
+      )}
+
+      {/* 암 위험도 10종 */}
+      {on('cancerRisk') && (
+        <>
+          <IndexCover
+            index={idx.cancerRisk}
+            titleKo="암 위험도 & 보험 보장 분석"
+            titleEn="Cancer Risk & Insurance Coverage"
+          />
+          {CANCER_DETAILS.map(({ riskKey, detail }) => (
+            <CancerPage
+              key={detail.key}
+              report={report}
+              detail={detail}
+              risk={getCancerRisk(estimates.cancerRisks, riskKey)}
+            />
+          ))}
+        </>
+      )}
+
+      {/* 이번달 추천 상품 */}
+      {on('recommended') && (
+        <>
+          <IndexCover
+            index={idx.recommended}
+            titleKo="이번달 추천 상품"
+            titleEn="Monthly Recommended Products"
+            footnoteHeading="추천 안내"
+            footnoteBody="고객님의 보장 분석 결과(부족 담보)와 위험도 등급을 기반으로 선별한 이번달 추천 상품입니다. 실제 가입 시 보험료·면책 조건은 의향서 발행 시점의 약관에 따릅니다."
+          />
+          <RecommendedProductsPage customer={customer} report={report} />
+        </>
+      )}
+
+      {/* 사주풀이 */}
+      {on('saju') && (
+        <>
+          <IndexCover
+            index={idx.saju}
+            titleKo="사주풀이"
+            titleEn="Saju Reading"
+            footnoteHeading="사주풀이 안내"
+            footnoteBody="생년월일을 기반으로 한 한 해 운세 분석입니다. 종합·건강·재물·인간관계 운을 참고용으로 제공하며, 의학·재무적 결정의 근거가 될 수 없습니다."
+          />
+          <SajuPage customer={customer} saju={estimates.saju} />
+        </>
+      )}
+
+      {/* 부록 */}
+      {on('appendix') && (
+        <>
+          <IndexCover
+            index={idx.appendix}
+            titleKo="부록"
+            titleEn="Appendix"
+          />
+          <AppendixStatsAndAnticancer />
+          <AppendixAdvancedAndActualLoss />
+        </>
+      )}
     </Document>
   );
 }

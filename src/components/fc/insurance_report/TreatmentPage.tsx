@@ -156,7 +156,6 @@ const styles = StyleSheet.create({
   noMedi: {
     fontSize: 9,
     color: COLORS.textMuted,
-    fontStyle: 'italic',
     marginTop: 4,
   },
 
