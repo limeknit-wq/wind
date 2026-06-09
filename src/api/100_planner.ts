@@ -54,6 +54,7 @@ import type {
   PlannerInsurerNumberListItem,
   PlannerInsurerNumberWriteRequest,
   PlannerFaxClaimItem,
+  PlannerSenderNumberItem,
   PlannerReportArchiveItem,
 } from '../types';
 
@@ -616,12 +617,14 @@ export const plannerApi = {
     /** 신규 전송 — multipart. 응답: { id }. 발송은 백그라운드. */
     create: (params: {
       recipient: string;
+      senderNumber: string;
       customerName: string;
       customerId?: number | null;
       files: File[];
     }) => {
       const fd = new FormData();
       fd.append('recipient', params.recipient);
+      fd.append('senderNumber', params.senderNumber);
       fd.append('customerName', params.customerName);
       if (params.customerId != null) fd.append('customerId', String(params.customerId));
       for (const f of params.files) fd.append('files', f);
@@ -631,6 +634,25 @@ export const plannerApi = {
     /** 소프트 삭제 */
     remove: (id: number) =>
       apiClient.delete<null>(`/v1/fc/fax-claims/${id}`),
+  },
+
+  // ── 팝빌 (본인 팩스 발신번호 풀 + 관리 페이지 URL) ──
+  popbill: {
+    /** 본인 등록 발신번호 목록 */
+    listSenderNumbers: () =>
+      apiClient.get<PlannerSenderNumberItem[]>('/v1/fc/popbill/sender-numbers'),
+
+    /** 발신번호 등록 — 백엔드가 팝빌에 진짜 등록됐는지 검증 후 INSERT */
+    addSenderNumber: (body: { senderNumber: string; alias?: string | null }) =>
+      apiClient.post<PlannerSenderNumberItem>('/v1/fc/popbill/sender-numbers', body),
+
+    /** 발신번호 삭제 (소프트) */
+    deleteSenderNumber: (id: number) =>
+      apiClient.delete<null>(`/v1/fc/popbill/sender-numbers/${id}`),
+
+    /** 팝빌 발신번호 관리 페이지 URL — 새 창으로 열어 본인 인증 + 등록 */
+    getSenderManagementUrl: () =>
+      apiClient.get<{ url: string }>('/v1/fc/popbill/sender-management-url'),
   },
 
   // ── 보험사 번호 (보험 청구 > 보험사 번호) ──

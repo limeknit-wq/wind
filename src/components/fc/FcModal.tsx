@@ -9,6 +9,8 @@ export interface FcModalProps {
   footer?: ReactNode;
   size?: 'md' | 'lg' | 'xl';
   closeOnBackdrop?: boolean;
+  /** false 면 Escape 키로 닫히지 않음 (실수 닫힘 방지용). 기본 true. */
+  closeOnEscape?: boolean;
   className?: string;
 }
 
@@ -20,16 +22,17 @@ export default function FcModal({
   footer,
   size = 'md',
   closeOnBackdrop = true,
+  closeOnEscape = true,
   className,
 }: FcModalProps) {
   useEffect(() => {
-    if (!open) return;
+    if (!open || !closeOnEscape) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+  }, [open, onClose, closeOnEscape]);
 
   if (!open) return null;
 

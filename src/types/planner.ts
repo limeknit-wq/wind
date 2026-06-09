@@ -750,6 +750,14 @@ export interface PlannerFaxClaimItem {
   completedAt: string | null;
 }
 
+/** FC 본인 등록 팩스 발신번호 (팝빌 풀). */
+export interface PlannerSenderNumberItem {
+  id: number;
+  senderNumber: string;             // 숫자만 (예: "0212345678")
+  alias: string | null;             // "내 휴대폰" 등 별칭
+  registeredAt: string;
+}
+
 // ── 보고서 보관 (AI 보험 분석 PDF) ──
 
 /** 발급된 보고서 1건 — PlannerCustomerDetail 의 보고서 카드용. */

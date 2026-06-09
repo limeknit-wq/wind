@@ -32055,3 +32055,199 @@ input.has-value {
 [data-theme="light"] .fcc-register-btn[aria-disabled="true"]:hover {
   background: #FF7033;
 }
+
+/* ── 팩스 전송 — 발신번호 (성함 밑 새 필드) + 등록 모달 ── */
+/* 수신처 + 성함 가로 2열 (반응형: 좁아지면 자동 wrap) */
+.fccl-field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+@media (max-width: 720px) {
+  .fccl-field-row { grid-template-columns: 1fr; }
+}
+
+.fccl-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0;
+}
+/* 발신번호 필드만 라벨 row ↔ 드롭다운 간격 축소 (부모 .fccl-field 의 gap 8px 무력화) */
+.fccl-field:has(.fccl-label-row) { gap: 2px; }
+.fccl-sender-register-btn {
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--border-primary);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: 'Pretendard', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.fccl-sender-register-btn:hover {
+  background: var(--bg-tertiary);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* 등록 모달 — STEP 가이드 구조 */
+.fccl-sender-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 420px;
+  max-width: 520px;
+}
+.fccl-sender-modal-intro {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--accent-light);
+  border-left: 3px solid var(--accent);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-primary);
+}
+.fccl-sender-modal-intro strong { color: var(--accent); font-weight: 700; }
+
+.fccl-sender-step-card {
+  border: 1px solid var(--border-primary);
+  border-radius: 12px;
+  padding: 16px;
+  background: var(--bg-tertiary);
+}
+.fccl-sender-step-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.fccl-sender-step-no {
+  flex-shrink: 0;
+  display: inline-block;
+  width: auto;
+  height: auto;
+  padding: 5px 12px 3px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #FFFFFF;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.fccl-sender-step-title {
+  margin: 0;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.4;
+}
+[data-theme="light"] .fccl-sender-step-title { color: #1C1C1C; }
+.fccl-sender-step-desc {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+[data-theme="light"] .fccl-sender-step-desc { color: #4B5563; }
+
+.fccl-sender-step-hint {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+[data-theme="light"] .fccl-sender-step-hint { color: #6B7280; }
+
+/* STEP 2 카드 내 발신팩스번호 ↔ 별칭 사이 간격 */
+.fccl-sender-step-card .fccl-sender-modal-field + .fccl-sender-modal-field {
+  margin-top: 14px;
+}
+
+.fccl-sender-portal-btn {
+  align-self: flex-start;
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  background: transparent;
+  color: var(--accent);
+  font-family: 'Pretendard', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.fccl-sender-portal-btn:hover {
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
+.fccl-sender-modal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+
+/* 등록된 내 발신번호 리스트 (모달 내부) */
+.fccl-sender-current {
+  padding: 12px 14px;
+  border: 1px solid var(--border-primary);
+  border-radius: 10px;
+  background: var(--bg-tertiary);
+}
+.fccl-sender-current-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.fccl-sender-current-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fccl-sender-current-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 4px;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+.fccl-sender-current-num {
+  font-weight: 600;
+}
+.fccl-sender-current-alias {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.fccl-sender-current-del {
+  margin-left: auto;
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.fccl-sender-current-del:hover {
+  background: var(--bg-secondary);
+  color: #e57373;
+}
