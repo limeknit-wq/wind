@@ -248,6 +248,12 @@ public class CommissionRegulationService {
                         employeeCode, insuranceCompanyType, productType));
     }
 
+    // ── 9. OV정률규정 (TEST_OV_정률규정) ──
+
+    public Map<String, Object> searchOvFlatRateRules() {
+        return wrapResponse("OV정률규정", () -> commissionRegulationRepository.searchOvFlatRateRules());
+    }
+
     // ── 공통 응답 래퍼 ──
 
     private <T> Map<String, Object> wrapResponse(String name, java.util.function.Supplier<List<T>> supplier) {

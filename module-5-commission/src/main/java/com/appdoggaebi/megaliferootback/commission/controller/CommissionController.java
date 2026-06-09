@@ -843,4 +843,10 @@ public class CommissionController {
             @RequestParam(required = false) String insuranceCompanyCode) {
         return commissionRegulationService.searchRefundStandardRegulation(storeCode, branchCode, subBranchCode, insuranceCompanyCode);
     }
+
+    // TEST_OV_정률규정 조회
+    @GetMapping("/regulation/ov-flat-rate")
+    public Map<String, Object> getOvFlatRateRules() {
+        return commissionRegulationService.searchOvFlatRateRules();
+    }
 }
