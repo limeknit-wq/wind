@@ -10,42 +10,42 @@ import {
   getStoreCode,
 } from '../../../../components/shared/FilterField';
 
-/* 지급규정등록 탭 컬럼 */
+/* 지급규정등록 탭 컬럼 — SAZ 100컬럼 기준, 60회차 */
 const ruleRegColumns = [
   { key: 'ruleDelete', label: '규정삭제', width: 60 },
-  { key: 'paymentLimitDate', label: '지급제한일자', width: 90 },
+  { key: 'paymentDateValue', label: '지급제한일자', width: 90 },
   { key: 'inputDate', label: '입력일자', width: 80 },
-  { key: 'buName', label: '사업단', width: 80 },
-  { key: 'hqName', label: '본부', width: 80 },
-  { key: 'branchName', label: '지점', width: 80 },
+  { key: 'headquartersName', label: '사업단', width: 80 },
+  { key: 'branchName', label: '본부', width: 80 },
+  { key: 'subBranchName', label: '지점', width: 80 },
   { key: 'centerName', label: '센터(팀)', width: 80 },
   { key: 'teamName', label: '팀', width: 70 },
   { key: 'employeeCode', label: '사원코드', width: 80 },
   { key: 'employeeName', label: '사원명', width: 70 },
-  { key: 'rank', label: '직급', width: 60 },
+  { key: 'commissionPositionGrade', label: '직급', width: 60 },
   { key: 'resignedStatus', label: '재직구분', width: 65 },
-  { key: 'insurerType', label: '보험사구분', width: 75 },
-  { key: 'insurerName', label: '보험사명', width: 90 },
-  { key: 'advancePayMonth', label: '선지급월', width: 65 },
-  { key: 'totalInstallment', label: '총지급회차', width: 75 },
+  { key: 'insuranceCompanyType', label: '보험사구분', width: 75 },
+  { key: 'insuranceCompanyName', label: '보험사명', width: 90 },
+  { key: 'advancePaymentMonth', label: '선지급월', width: 65 },
+  { key: 'totalPaymentInstallment', label: '총지급회차', width: 75 },
   { key: 'productInsuranceType', label: '상품보종', width: 70 },
   { key: 'startDate', label: '시작일자', width: 80 },
   { key: 'endDate', label: '종료일자', width: 80 },
-  ...Array.from({ length: 36 }, (_, i) => ({
+  ...Array.from({ length: 60 }, (_, i) => ({
     key: `installment${i + 1}`,
     label: `${i + 1}회차`,
     width: 55,
   })),
 ];
 
-/* 규정조회 탭 컬럼 */
+/* 규정조회 탭 컬럼 — SAZ 67컬럼 기준, 60회차 */
 const ruleSearchColumns = [
   { key: 'productInsuranceType', label: '상품보종', width: 70 },
   { key: 'startDate', label: '시작일자', width: 85 },
   { key: 'endDate', label: '종료일자', width: 85 },
-  { key: 'advancePayMonth', label: '선지급월', width: 65 },
-  { key: 'totalInstallment', label: '총지급회차', width: 75 },
-  ...Array.from({ length: 36 }, (_, i) => ({
+  { key: 'advancePaymentMonth', label: '선지급월', width: 65 },
+  { key: 'totalPaymentInstallment', label: '총지급회차', width: 75 },
+  ...Array.from({ length: 60 }, (_, i) => ({
     key: `installment${i + 1}`,
     label: `${i + 1}회차`,
     width: 55,
@@ -72,24 +72,37 @@ export default function CommissionRuleMCB() {
 
   const fetchRegData = useCallback(async () => {
     try {
-      const res = await commissionApi.getRegulationMcb({
+      const res = await commissionApi.getRegulationMcbRegister({
         storeCode: getStoreCode(regOrgValues),
+        insuranceCompanyType: regInsurerType,
+        productInsuranceType: regProductType || undefined,
         includeEnded: regSearchType === '전체규정',
       });
       const d = res.data;
       const items = Array.isArray(d) ? d : d.content ?? [];
       const mapped = items.map((r: any) => {
         const row: any = {
-          ruleDelete: '', paymentLimitDate: '', inputDate: '',
-          buName: r.headquartersName, hqName: r.branchName, branchName: r.subBranchName,
-          centerName: '', teamName: '',
-          employeeCode: '', employeeName: '', rank: r.commissionPosition, resignedStatus: '',
-          insurerType: r.insuranceCompanyType, insurerName: r.insuranceCompanyName,
-          advancePayMonth: r.advancePaymentMonth, totalInstallment: r.totalInstallments,
-          productInsuranceType: r.productType,
-          startDate: r.startDate, endDate: r.endDate,
+          ruleDelete: '',
+          paymentDateValue: r.paymentDateValue,
+          inputDate: r.inputDate,
+          headquartersName: r.headquartersName,
+          branchName: r.branchName,
+          subBranchName: r.subBranchName,
+          centerName: '',
+          teamName: r.teamName,
+          employeeCode: r.employeeCode,
+          employeeName: r.employeeName,
+          commissionPositionGrade: r.commissionPositionGrade,
+          resignedStatus: '',
+          insuranceCompanyType: r.insuranceCompanyType,
+          insuranceCompanyName: r.insuranceCompanyName,
+          advancePaymentMonth: r.advancePaymentMonth,
+          totalPaymentInstallment: r.totalPaymentInstallment,
+          productInsuranceType: r.productInsuranceType,
+          startDate: r.startDate,
+          endDate: r.endDate,
         };
-        for (let i = 1; i <= 36; i++) {
+        for (let i = 1; i <= 60; i++) {
           const k = `payRate${String(i).padStart(2, '0')}`;
           row[`installment${i}`] = r[k];
         }
@@ -98,23 +111,26 @@ export default function CommissionRuleMCB() {
       setRegData(mapped);
       setRegTotalCount(d.totalElements ?? mapped.length);
     } catch (e) { console.error('MCB 규정 조회 실패', e); }
-  }, [regOrgValues, regSearchType]);
+  }, [regOrgValues, regInsurerType, regProductType, regSearchType]);
 
   const fetchSearchData = useCallback(async () => {
     try {
-      const res = await commissionApi.getRegulationMcb({
+      const res = await commissionApi.getRegulationMcbView({
         storeCode: getStoreCode(searchOrgValues),
+        insuranceCompanyType: searchInsurerType,
         commissionPosition: searchPosition,
       });
       const d = res.data;
       const items2 = Array.isArray(d) ? d : d.content ?? [];
       const mapped = items2.map((r: any) => {
         const row: any = {
-          productInsuranceType: r.productType,
-          startDate: r.startDate, endDate: r.endDate,
-          advancePayMonth: r.advancePaymentMonth, totalInstallment: r.totalInstallments,
+          productInsuranceType: r.productInsuranceType,
+          startDate: r.startDate,
+          endDate: r.endDate,
+          advancePaymentMonth: r.advancePaymentMonth,
+          totalPaymentInstallment: r.totalPaymentInstallment,
         };
-        for (let i = 1; i <= 36; i++) {
+        for (let i = 1; i <= 60; i++) {
           const k = `payRate${String(i).padStart(2, '0')}`;
           row[`installment${i}`] = r[k];
         }
@@ -123,7 +139,7 @@ export default function CommissionRuleMCB() {
       setSearchData(mapped);
       setSearchTotalCount(d.totalElements ?? mapped.length);
     } catch (e) { console.error('MCB 규정조회 실패', e); }
-  }, [searchOrgValues, searchPosition]);
+  }, [searchOrgValues, searchInsurerType, searchPosition]);
 
   return (
     <div className="page-content">

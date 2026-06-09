@@ -319,7 +319,17 @@ export const commissionApi = {
     insuranceCompanyCode?: string; policyNumber?: string; insuranceType?: string;
   }) => apiClient.get('/v1/commission/regulation/contract-upload', { params }),
 
-  /** 수수료규정등록(MCB) 지급규정 */
+  /** 수수료규정등록(MCB) 지급규정등록 탭 */
+  getRegulationMcbRegister: (params?: {
+    storeCode?: string; insuranceCompanyType?: string; productInsuranceType?: string; includeEnded?: boolean;
+  }) => apiClient.get('/v1/commission/regulation/mcb/register', { params }),
+
+  /** 수수료규정등록(MCB) 규정조회 탭 */
+  getRegulationMcbView: (params?: {
+    storeCode?: string; insuranceCompanyType?: string; commissionPosition?: string;
+  }) => apiClient.get('/v1/commission/regulation/mcb/view', { params }),
+
+  /** 수수료규정등록(MCB) 기존 호환 (수입기준 유지탭) */
   getRegulationMcb: (params?: {
     storeCode?: string; insuranceCompanyCode?: string; commissionPosition?: string; includeEnded?: boolean;
   }) => apiClient.get('/v1/commission/regulation/mcb', { params }),
