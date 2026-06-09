@@ -13575,6 +13575,7 @@ input.has-value {
 .fce-banner {
   flex: 0 0 100%;
   width: 100%;
+  aspect-ratio: 3 / 1;            /* 배너 비율 고정 — 어떤 이미지가 와도 박스 흔들림 없음 */
   margin: 0;
   padding: 0;
   border: 0;
@@ -13591,7 +13592,7 @@ input.has-value {
 
 .fce-banner-img {
   width: 100%;
-  height: auto;
+  height: 100%;
   display: block;
   object-fit: cover;
   margin: 0;
@@ -19736,9 +19737,10 @@ input.has-value {
   align-self: start;
 }
 
-/* 상세 최상단 배너 */
+/* 상세 최상단 배너 (3:1 고정) */
 .fced-top-banner {
   width: 100%;
+  aspect-ratio: 3 / 1;
   border-radius: 16px;
   overflow: hidden;
   margin-bottom: 16px;
@@ -19747,7 +19749,7 @@ input.has-value {
 .fced-top-banner-img {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
   object-fit: cover;
 }
 
