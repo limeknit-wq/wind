@@ -17,5 +17,7 @@ public record RcEducationProductListItem(
         String level,
         Integer totalLessons,
         Integer totalMinutes,
-        List<String> tags
+        List<String> tags,
+        String bannerUrl,
+        String bannerVisible
 ) {}
