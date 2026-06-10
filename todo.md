@@ -97,6 +97,39 @@
 
 ---
 
+## ✅ 완료된 사이클 (2026-06-10)
+
+### FC UI 폴리시 + DB 스토어 디자인
+- [x] DB 스토어 — 디자인 레퍼런스 PNG 12종 적용 (charge/megacare/daiku/refund/fingerprint + 신규 7종 hobby/military/business/lifecycle/civic/kids/finance)
+- [x] DB 스토어 — FEATURED 카드 3종 배경 이미지 + 좌측 톤 그라데이션 오버레이 + 우측 일러스트 숨김
+- [x] DB 스토어 — `PRODUCTS` 5→12 확장, more-card 제거, 3열 4행 그리드
+- [x] `PlannerDbProductDetail.PRODUCT_DETAILS` 신규 7종 placeholder 추가
+- [x] `FcDbStoreController.slugToDbTypeCode` 신규 7종 한글 매핑
+- [x] 고객 상세 — "보고서" 탭 추가 (음성분석 옆), `CustomerReportsCard` 탭 내부로 이동
+- [x] 보고서 카드 — PDF 아이콘 PNG (`/customers/report-pdf.png`) + 한 페이지 5개 페이지네이션 (교육/특강 `.fce-pagination` 패턴 재사용)
+- [x] 팩스 전송 페이지 — 좌우 swap (입력 폼 좌측, 미리보기 우측), 라벨 "성함" → "이름"
+- [x] 팩스 전송 — 고객 자동완성 선택 시 input 에 "이름(전화)" 표시, submit 시 괄호 제거하여 백엔드 전송
+
+### 토스 결제위젯 디버깅
+- [x] `tossPaymentsWidget.ts` variantKey 결제수단 `'DEFAULT'`→`'root-test'` (토스 콘솔 등록값), 약관 `AGREEMENT` 유지
+- [x] 진단: `NOT_FOUND_MERCHANT` 응답은 매핑 이슈가 아니라 잘못된 variantKey 가 원인 (스크린샷 "root-test" 풀네임 확인)
+
+### 베타 master 계정 데이터 시드
+- [x] `FC_교육구매` master(M990341) 3건 INSERT (교육상품id 8/10/13, 진도율 0/15/45%)
+- [x] `Collectors.toMap` NPE 회피 위해 옛 row(교육상품id=1, 카탈로그 없음) + FC_교육진도 cascade DELETE
+
+### 베타 배포 파이프라인 운영 복구 (가장 큰 사이클)
+- [x] CodeDeploy DG `ec2TagSet` 옛값 `beta-ec2-2c/2a` → `beta-ec2-v2` 갱신 (NO_INSTANCES 해소)
+- [x] `0d63edc5 Auto commit` 이 삭제한 `scripts/start.sh, stop.sh` 옛 commit 에서 복구
+- [x] `start.sh` 에 popbill 6키 + crypto AES key SSM export case 추가 (`FC_POPBILL_*`, `FC_CRYPTO_AES_KEY`)
+- [x] `deploy.yml` sparse-checkout cone-mode + 빌드 디렉토리 명시 + `Ensure scripts present` fallback step
+- [x] EC2 hot-swap (scp + pkill + nohup) 으로 webhook 즉시 정상화
+- [x] webhook end-to-end 검증 — 송신 → 외부전송ID → webhook 콜백 → DB `전송중`→`성공` 5-30초 내 갱신
+- [x] 신규 메모리 `reference_beta_deploy_pipeline.md` 작성 — 7개 함정 + 진단 cheatsheet
+- [x] 기존 `reference_fc_popbill_fax_flow.md` 갱신 — start.sh SSM 누락 케이스 추가
+
+---
+
 ## ✅ 완료된 직전 사이클 (2026-06-08 ~ 2026-06-09)
 
 ### 보험 청구 — 팩스 전송
