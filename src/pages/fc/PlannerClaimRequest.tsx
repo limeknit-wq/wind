@@ -84,12 +84,14 @@ export default function PlannerClaimRequest() {
       .catch(() => { /* 무시 — 등록된 보험사 없으면 빈 옵션 */ });
   }, []);
 
-  // 성함 자동완성 — PlannerSchedule 의 고객 미팅 검색 패턴 그대로
+  // 이름 자동완성 — PlannerSchedule 의 고객 미팅 검색 패턴 그대로
   // 백엔드: 이름·휴대전화 contains 매칭 → "김" → 김X 다 표시
   const [customerResults, setCustomerResults] = useState<CustomerSuggest[]>([]);
   const [customerDropdownOpen, setCustomerDropdownOpen] = useState(false);
   const [selectedCustomerId, setSelectedCustomerId] = useState<number | null>(null);
   useEffect(() => {
+    // 고객 선택 직후엔 input 에 "이름(전화)" 가 들어 있으므로 검색 트리거 skip
+    if (selectedCustomerId != null) return;
     const kw = name.trim();
     if (kw.length === 0) {
       setCustomerResults([]);
@@ -109,7 +111,7 @@ export default function PlannerClaimRequest() {
       }
     }, 250);
     return () => clearTimeout(handle);
-  }, [name]);
+  }, [name, selectedCustomerId]);
 
   const totalBytes = files.reduce((acc, f) => acc + f.size, 0);
 
@@ -172,14 +174,16 @@ export default function PlannerClaimRequest() {
   const handleSend = async () => {
     if (!insurer) { alert('수신처(원수사)를 선택해 주세요.'); return; }
     if (!selectedSender) { alert('발신번호를 선택해 주세요. 등록된 발신번호가 없으면 먼저 등록하세요.'); return; }
-    if (!name.trim()) { alert('성함을 입력해 주세요.'); return; }
+    if (!name.trim()) { alert('이름을 입력해 주세요.'); return; }
     if (files.length === 0) { alert('전송할 자료를 1개 이상 첨부해 주세요.'); return; }
     setSending(true);
+    // input 에 "이름(전화)" 형태가 들어있으면 괄호 부분 제거하여 순수 이름만 백엔드로 전송
+    const cleanName = name.trim().replace(/\s*\([^)]*\)\s*$/, '').trim();
     try {
       await plannerApi.faxClaim.create({
         recipient: insurer,
         senderNumber: selectedSender,
-        customerName: name.trim(),
+        customerName: cleanName,
         customerId: selectedCustomerId,
         files: files.map((f) => f.file),
       });
@@ -332,12 +336,12 @@ export default function PlannerClaimRequest() {
                   </div>
 
                   <div className="fccl-field">
-                    <label className="fccl-label">성함 <span className="fccl-required">*</span></label>
+                    <label className="fccl-label">이름 <span className="fccl-required">*</span></label>
                     <div className="fccl-customer-wrap">
                     <input
                       type="text"
                       className="fccl-input"
-                      placeholder="성함을 입력하면 등록된 고객이 검색됩니다"
+                      placeholder="이름을 입력하면 등록된 고객이 검색됩니다"
                       value={name}
                       onChange={(e) => {
                         setName(e.target.value);
@@ -357,7 +361,7 @@ export default function PlannerClaimRequest() {
                               // onBlur 보다 먼저 동작하도록 mouseDown 사용
                               e.preventDefault();
                               setSelectedCustomerId(c.id);
-                              setName(c.name);
+                              setName(c.phone ? `${c.name}(${c.phone})` : c.name);
                               setCustomerDropdownOpen(false);
                             }}
                           >

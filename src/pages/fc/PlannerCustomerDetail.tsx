@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
   PersonIcon,
   TrashIcon,
 } from '../../components/shared/icons';
@@ -56,7 +58,7 @@ export default function PlannerCustomerDetail() {
   const [customerError, setCustomerError] = useState(false);
 
   const [activeTab, setActiveTab] = useState<CustomerDetailTab>('consult');
-  const [timelineTab, setTimelineTab] = useState<'contact' | 'voice'>('contact');
+  const [timelineTab, setTimelineTab] = useState<'contact' | 'voice' | 'report'>('contact');
   const [contactInput, setContactInput] = useState('');
   const [submittingContact, setSubmittingContact] = useState(false);
   const [contactTranscribing, setContactTranscribing] = useState(false);
@@ -717,6 +719,13 @@ export default function PlannerCustomerDetail() {
                   >
                     음성분석
                   </button>
+                  <button
+                    type="button"
+                    className={`fcdd-tab${timelineTab === 'report' ? ' active' : ''}`}
+                    onClick={() => setTimelineTab('report')}
+                  >
+                    보고서
+                  </button>
                 </div>
 
                 {timelineTab === 'contact' && (
@@ -923,6 +932,10 @@ export default function PlannerCustomerDetail() {
                     </div>
                   </div>
                 )}
+
+                {timelineTab === 'report' && (
+                  <CustomerReportsCard customerId={Number(id)} />
+                )}
               </div>
               </div>
 
@@ -946,9 +959,6 @@ export default function PlannerCustomerDetail() {
                   rows={4}
                 />
               </div>
-
-              {/* 보고서 — AI 보험 분석에서 생성된 PDF 목록 */}
-              <CustomerReportsCard customerId={Number(id)} />
             </div>
           </section>
         </div>
@@ -962,8 +972,10 @@ export default function PlannerCustomerDetail() {
  * 매칭: customerId(FC_고객 FK) OR (고객명+휴대전화 normalize) 둘 다 합산.
  */
 function CustomerReportsCard({ customerId }: { customerId: number }) {
+  const PAGE_SIZE = 5;
   const [items, setItems] = useState<import('../../types').PlannerReportArchiveItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(0);
 
   const fetchList = useCallback(async () => {
     setLoading(true);
@@ -978,6 +990,26 @@ function CustomerReportsCard({ customerId }: { customerId: number }) {
   }, [customerId]);
 
   useEffect(() => { void fetchList(); }, [fetchList]);
+
+  // 0-indexed 페이지 — 교육/특강 페이지네이션 패턴과 동일
+  const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+  useEffect(() => { if (page > totalPages - 1) setPage(Math.max(0, totalPages - 1)); }, [page, totalPages]);
+  const visibleItems = items.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+  // 페이지 버튼 목록 (현재±2 + 처음/끝 + ellipsis)
+  const pageButtons = useMemo<(number | string)[]>(() => {
+    if (totalPages <= 1) return [];
+    const out: (number | string)[] = [];
+    const last = totalPages - 1;
+    const win = 2;
+    for (let i = 0; i <= last; i++) {
+      if (i === 0 || i === last || (i >= page - win && i <= page + win)) {
+        out.push(i);
+      } else if (out[out.length - 1] !== '...') {
+        out.push('...');
+      }
+    }
+    return out;
+  }, [totalPages, page]);
 
   const handleDownload = async (id: number) => {
     try {
@@ -1025,36 +1057,74 @@ function CustomerReportsCard({ customerId }: { customerId: number }) {
           발급된 보고서가 없습니다. AI 보험 분석에서 보고서를 생성하면 자동으로 저장됩니다.
         </p>
       ) : (
-        <ul className="fcid-report-list">
-          {items.map((r) => (
-            <li key={r.id} className="fcid-report-item">
-              <span className="material-symbols-rounded fcid-report-icon">picture_as_pdf</span>
-              <div className="fcid-report-meta">
-                <div className="fcid-report-title">
-                  {r.reportType}
-                  {!r.linkedById && (
-                    <span className="fcid-report-tag" title="이름+휴대전화 매칭">매칭</span>
-                  )}
+        <>
+          <ul className="fcid-report-list">
+            {visibleItems.map((r) => (
+              <li key={r.id} className="fcid-report-item">
+                <img src="/customers/report-pdf.png" alt="" className="fcid-report-icon" />
+                <div className="fcid-report-meta">
+                  <div className="fcid-report-title">
+                    {r.reportType}
+                    {!r.linkedById && (
+                      <span className="fcid-report-tag" title="이름+휴대전화 매칭">매칭</span>
+                    )}
+                  </div>
+                  <div className="fcid-report-sub">
+                    {r.issuedAt} · {formatSize(r.fileSize)}
+                    {r.pageCount != null && ` · ${r.pageCount}p`}
+                  </div>
                 </div>
-                <div className="fcid-report-sub">
-                  {r.issuedAt} · {formatSize(r.fileSize)}
-                  {r.pageCount != null && ` · ${r.pageCount}p`}
+                <div className="fcid-report-actions">
+                  <button type="button" className="fcid-report-action" onClick={() => handlePreview(r.id)}>
+                    미리보기
+                  </button>
+                  <button type="button" className="fcid-report-action" onClick={() => handleDownload(r.id)}>
+                    다운로드
+                  </button>
+                  <button type="button" className="fcid-report-action fcid-report-action--danger" onClick={() => handleDelete(r.id)}>
+                    삭제
+                  </button>
                 </div>
-              </div>
-              <div className="fcid-report-actions">
-                <button type="button" className="fcid-report-action" onClick={() => handlePreview(r.id)}>
-                  미리보기
-                </button>
-                <button type="button" className="fcid-report-action" onClick={() => handleDownload(r.id)}>
-                  다운로드
-                </button>
-                <button type="button" className="fcid-report-action fcid-report-action--danger" onClick={() => handleDelete(r.id)}>
-                  삭제
-                </button>
-              </div>
-            </li>
-          ))}
-        </ul>
+              </li>
+            ))}
+          </ul>
+          {pageButtons.length > 0 && (
+            <div className="fce-pagination">
+              <button
+                type="button"
+                className="fce-page-btn fce-page-btn--nav"
+                disabled={page === 0}
+                onClick={() => page > 0 && setPage(page - 1)}
+                aria-label="이전 페이지"
+              >
+                <ChevronLeftIcon />
+              </button>
+              {pageButtons.map((p, i) =>
+                typeof p === 'number' ? (
+                  <button
+                    key={i}
+                    type="button"
+                    className={`fce-page-btn${p === page ? ' fce-page-btn--active' : ''}`}
+                    onClick={() => setPage(p)}
+                  >
+                    {p + 1}
+                  </button>
+                ) : (
+                  <span key={i} className="fce-page-btn fce-page-btn--ellipsis">...</span>
+                )
+              )}
+              <button
+                type="button"
+                className="fce-page-btn fce-page-btn--nav"
+                disabled={page >= totalPages - 1}
+                onClick={() => page < totalPages - 1 && setPage(page + 1)}
+                aria-label="다음 페이지"
+              >
+                <ChevronRightIcon />
+              </button>
+            </div>
+          )}
+        </>
       )}
     </div>
   );

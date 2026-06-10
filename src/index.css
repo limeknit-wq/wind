@@ -27360,8 +27360,9 @@ input.has-value {
   background: #FAFAFA;
 }
 .fcid-report-icon {
-  font-size: 28px;
-  color: #E57373;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
   flex-shrink: 0;
 }
 .fcid-report-meta { flex: 1; min-width: 0; }
@@ -27421,6 +27422,9 @@ input.has-value {
 .fcid-report-action--danger:hover { background: rgba(229, 115, 115, 0.1); }
 [data-theme="light"] .fcid-report-action--danger { color: #C62828; border-color: #FFCDD2; background: #FFFFFF; }
 [data-theme="light"] .fcid-report-action--danger:hover { background: #FFEBEE; }
+
+/* 보고서 페이지네이션 — 교육/특강 페이지의 .fce-pagination/.fce-page-btn 재사용 */
+.fcid-report-list + .fce-pagination { margin-top: 14px; }
 
 /* 진료·투약 raw 테이블 — PDF 본체 통합 전 임시 표시 */
 .fcid-treatment-table-wrap {
@@ -27978,7 +27982,9 @@ input.has-value {
   grid-template-columns: 1fr 1fr;
   gap: 20px;
 }
-.fccl-layout--split .fccl-side-col { position: static; }
+/* 입력 폼이 좌측, 미리보기가 우측 */
+.fccl-layout--split .fccl-main { order: 1; }
+.fccl-layout--split .fccl-side-col { order: 2; position: static; }
 
 /* 미리보기 카드 — 점선 박스 + 가운데 정렬 콘텐츠 */
 .fccl-preview-card {
