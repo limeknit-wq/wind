@@ -10,14 +10,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          # fiddler/* 는 연구 자료(한글 파일명 → UTF-8 인코딩 시 255 byte 초과
-          # → ext4 ENAMETOOLONG). 빌드에 불필요해 sparse-checkout 으로 제외.
-          sparse-checkout: |
-            /*
-            !/fiddler
-            !/fiddler_필터변경
-          sparse-checkout-cone-mode: false
+        # NOTE: 과거에 fiddler 한글 파일명 ENAMETOOLONG 회피용 sparse-checkout 사용했으나
+        # 해당 pattern 이 scripts/ 도 함께 제외시켜 deploy zip 이 깨지는 회귀 발생.
+        # GitHub-hosted runner ext4 에서 한글 파일 정상 체크아웃 확인됨 → sparse-checkout 제거.
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
