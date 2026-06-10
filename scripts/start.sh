@@ -39,6 +39,13 @@ while IFS=$'\t' read -r name value; do
     "$PREFIX/toss/client-key")            export TOSS_CLIENT_KEY="$value" ;;
     "$PREFIX/toss/secret-key")            export TOSS_SECRET_KEY="$value" ;;
     "$PREFIX/toss/webhook-secret-key")    export TOSS_WEBHOOK_SECRET_KEY="$value" ;;
+    "$PREFIX/popbill/link-id")            export FC_POPBILL_LINK_ID="$value" ;;
+    "$PREFIX/popbill/secret-key")         export FC_POPBILL_SECRET_KEY="$value" ;;
+    "$PREFIX/popbill/corp-num")           export FC_POPBILL_CORP_NUM="$value" ;;
+    "$PREFIX/popbill/user-id")            export FC_POPBILL_USER_ID="$value" ;;
+    "$PREFIX/popbill/webhook-key")        export FC_POPBILL_WEBHOOK_KEY="$value" ;;
+    "$PREFIX/popbill/test")               export FC_POPBILL_TEST="$value" ;;
+    "$PREFIX/crypto/aes-key")             export FC_CRYPTO_AES_KEY="$value" ;;
   esac
 done < "$TMP"
 rm -f "$TMP"
