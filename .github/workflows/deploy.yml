@@ -11,25 +11,25 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          # fiddler/* 한글 파일명 ENAMETOOLONG 회피 — cone-mode 로 빌드 필요 디렉토리만 명시.
-          # root level 파일(build.gradle/settings.gradle/appspec.yml/gradlew 등)은 cone-mode 가 자동 포함.
+          # fiddler/* 한글 파일명 ENAMETOOLONG 회피 — gitignore-style 로 fiddler 만 제외.
           sparse-checkout: |
-            app
-            scripts
-            gradle
-            module-0-common
-            module-1-board
-            module-100-fc
-            module-2-hr
-            module-200-rc-proxy
-            module-3-contract
-            module-4-stats
-            module-5-commission
-            module-6-accounting
-            module-7-compliance
-            module-8-auto
-            module-9-system
-          sparse-checkout-cone-mode: true
+            /*
+            !/fiddler
+            !/fiddler_필터변경
+          sparse-checkout-cone-mode: false
+
+      # sparse-checkout 으로 받지 못한 빌드 필수 파일이 있는지 검증.
+      # 없으면 git checkout 으로 강제 가져옴 (fiddler 만 빼고 모든 tracked file).
+      - name: Ensure scripts present
+        run: |
+          if [ ! -f scripts/start.sh ] || [ ! -f scripts/stop.sh ]; then
+            echo "scripts/start.sh 또는 stop.sh 누락 — fiddler 제외 후 강제 체크아웃"
+            git sparse-checkout disable || true
+            git checkout HEAD -- . ':(exclude)fiddler' ':(exclude)fiddler_필터변경' || true
+            ls -la scripts/ || true
+          fi
+          # 최종 존재 확인
+          test -f scripts/start.sh && test -f scripts/stop.sh
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
