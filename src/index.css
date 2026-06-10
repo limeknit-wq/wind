@@ -6139,9 +6139,29 @@ input.has-value {
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
 }
 
-.fcd-featured--auto   { background: #0A88FF; }
-.fcd-featured--care   { background: #F97C00; }
-.fcd-featured--family { background: #8476C2; }
+.fcd-featured--auto {
+  background:
+    linear-gradient(90deg, rgba(10, 100, 200, 0.55) 0%, rgba(10, 100, 200, 0) 60%),
+    url('/dbstore/charge_bg.png') right -80px center / auto 110% no-repeat,
+    #0A88FF;
+}
+.fcd-featured--care {
+  background:
+    linear-gradient(90deg, rgba(180, 70, 0, 0.55) 0%, rgba(180, 70, 0, 0) 60%),
+    url('/dbstore/megacare_bg.png') right -80px center / auto 110% no-repeat,
+    #F97C00;
+}
+.fcd-featured--family {
+  background:
+    linear-gradient(90deg, rgba(80, 60, 140, 0.55) 0%, rgba(80, 60, 140, 0) 60%),
+    url('/dbstore/daiku_bg.png') left -10px top -10px / auto 110% no-repeat,
+    #8476C2;
+}
+
+/* 추천 상품 카드는 배경 이미지가 일러스트를 포함하므로 우측 작은 일러스트 숨김 */
+.fcd-featured--auto .fcd-featured-illust,
+.fcd-featured--care .fcd-featured-illust,
+.fcd-featured--family .fcd-featured-illust { display: none; }
 
 .fcd-featured-illust {
   position: absolute;

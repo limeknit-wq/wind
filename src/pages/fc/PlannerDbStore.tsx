@@ -448,11 +448,6 @@ export default function PlannerDbStore() {
                     onClick={() => goToDetail(p.slug)}
                   />
                 ))}
-                <button type="button" className="fcd-more-card" aria-label="전체 상품 보기">
-                  <span className="fcd-more-icon"><ArrowRightIcon size={28} /></span>
-                  <span className="fcd-more-title">전체 상품 보기</span>
-                  <span className="fcd-more-sub">100여 개 이상의 DB 더보기</span>
-                </button>
               </div>
             ) : (
               <div className="fcd-product-list">
