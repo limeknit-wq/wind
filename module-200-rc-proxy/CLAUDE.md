@@ -75,6 +75,8 @@ root-common-back의 응답 DTO 필드가 추가되면:
 2. 컴파일/재시작
 3. 프론트가 새 필드 쓰려면 `megalife-front/src/types/planner.ts`의 `PlannerNewsListItem` 도 동기화
 
+**자주 누락되는 함정**: 한 도메인에 `Rc*ListItem` + `Rc*Detail` 두 DTO가 있는 경우 list 쪽만 추가하고 detail 잊는 사고가 잦다. 카탈로그/상세 둘 다 같은 필드가 필요하면 한 번에 갱신할 것. 2026-06-10 education 배너 필드 누락 사고 사례.
+
 root-common-back의 응답에서 필드가 **제거**되면:
 - `@JsonIgnoreProperties` 덕에 RcDTO 컴파일은 안 깨짐
 - 하지만 그 필드 의존 코드 (서비스/컨트롤러)는 깨질 수 있음
