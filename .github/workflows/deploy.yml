@@ -33,11 +33,19 @@ jobs:
 
       - name: Prepare deploy package
         run: |
-          mkdir -p deploy
+          rm -rf deploy deploy.zip
+          mkdir -p deploy/scripts
           cp app/build/libs/*.jar deploy/app.jar
           cp appspec.yml deploy/
-          cp -r scripts deploy/
+          # scripts/ 통째 복사가 아닌 appspec hook 으로 명시된 파일만 정확히 복사
+          # (옛 build artifact / cache 가 다른 scripts 를 끌어올 수 있어 명시적으로)
+          cp scripts/start.sh scripts/stop.sh deploy/scripts/
+          chmod +x deploy/scripts/*.sh
+          echo "=== deploy/ 내용 ==="
+          ls -la deploy/ deploy/scripts/
           cd deploy && zip -r ../deploy.zip .
+          echo "=== deploy.zip 내용 ==="
+          unzip -l ../deploy.zip
 
       # GitHub Secrets 설정값:
       #   AWS_ACCESS_KEY_ID: AKIATNSJ4A5K2EFA2L6P
