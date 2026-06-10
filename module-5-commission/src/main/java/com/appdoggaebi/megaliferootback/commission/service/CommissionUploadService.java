@@ -40,6 +40,9 @@ public class CommissionUploadService {
     private final DataSource dataSource;
     private final UploadProgressStore uploadProgressStore;
     private final TestCommissionGMaintenancePaymentOUploadRepository maintenanceUploadRepository;
+    private final com.appdoggaebi.megaliferootback.common.testEntity.TestCommissionGMaintenancePaymentOUploadSichaekRepository sichaekUploadRepository;
+    private final com.appdoggaebi.megaliferootback.commission.repository.SichaekUploadQdslRepository sichaekUploadQdslRepository;
+    private final com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService closingDataCacheService;
 
     private static final int BATCH_SIZE = 5000;
     private static final DataFormatter DATA_FORMATTER = new DataFormatter();
@@ -850,6 +853,266 @@ public class CommissionUploadService {
     }
 
     // ═══════════════════════════════════════════════════════════════
+    //  시책 업로드 (TEST_수수료기유지지급액업로드_시책)
+    // ═══════════════════════════════════════════════════════════════
+
+    public Map<String, Object> uploadSichaekExcel(MultipartFile file, String applyMonth,
+                                                    String uploadType, String registrar,
+                                                    String uploadId) {
+        Map<String, Object> result = new LinkedHashMap<>();
+        List<String> errors = new ArrayList<>();
+        int successCount = 0;
+        int skipCount = 0;
+        String reg = (registrar != null && !registrar.isBlank()) ? registrar : "M432164";
+        long t0 = System.currentTimeMillis();
+
+        try (InputStream is = file.getInputStream();
+             Workbook workbook = new XSSFWorkbook(is)) {
+
+            Sheet sheet = workbook.getSheetAt(0);
+            int lastRow = sheet.getLastRowNum();
+            String month6 = applyMonth.length() > 6 ? applyMonth.substring(0, 6) : applyMonth;
+
+            log.info("[SichaekUpload] 시작: applyMonth={}, uploadType={}, rows={}", month6, uploadType, lastRow);
+
+            if (uploadId != null) {
+                uploadProgressStore.start(uploadId, lastRow);
+            }
+
+            Map<String, String> insurerNameToCode = loadInsurerNameToCodeMap();
+
+            if ("신규".equals(uploadType)) {
+                jdbcTemplate.update("DELETE FROM TEST_수수료기유지지급액업로드_시책 WHERE 마감월 = ?", month6);
+                log.info("[SichaekUpload] 기존 데이터 삭제 완료: month={}", month6);
+            }
+
+            long parseStart = System.currentTimeMillis();
+            List<Object[]> allRows = new ArrayList<>(lastRow);
+
+            for (int i = 1; i <= lastRow; i++) {
+                Row row = sheet.getRow(i);
+                if (row == null) { skipCount++; continue; }
+
+                String empCode = getCellString(row, 0);
+                if (empCode == null || empCode.isBlank()) { skipCount++; continue; }
+
+                try {
+                    String rawInsurer = getCellString(row, 2);
+                    String insurerCode = rawInsurer;
+                    if (rawInsurer != null && !rawInsurer.isBlank() && !rawInsurer.startsWith("ISR")) {
+                        String mapped = insurerNameToCode.get(rawInsurer.trim());
+                        if (mapped != null) insurerCode = mapped;
+                    }
+
+                    Object[] params = new Object[] {
+                        month6,
+                        s(empCode),
+                        s(insurerCode),
+                        s(getCellString(row, 3)),
+                        s(getCellString(row, 4)),
+                        truncVarchar(getCellString(row, 5), 100),
+                        toInt(getCellString(row, 6)),
+                        toInt(getCellString(row, 7)),
+                        toInt(getCellString(row, 8)),
+                        toNum(getCellString(row, 9)),
+                        s(getCellString(row, 10)),
+                        s(getCellString(row, 12)),
+                        s(getCellString(row, 14)),
+                        s(getCellString(row, 16)),
+                        toNum(getCellString(row, 18)),
+                        toNum(getCellString(row, 19)),
+                        toNum(getCellString(row, 20)),
+                        toNum(getCellString(row, 21)),
+                        truncVarchar(getCellString(row, 22), 100),
+                        truncVarchar(getCellString(row, 23), 100),
+                        s(getCellString(row, 25)),
+                        s(getCellString(row, 24)),
+                        truncVarchar(getCellString(row, 26), 200),
+                        reg,
+                    };
+                    allRows.add(params);
+                    successCount++;
+                } catch (Exception e) {
+                    skipCount++;
+                    if (errors.size() < 100) errors.add("행 " + (i + 1) + ": " + e.getMessage());
+                }
+
+                if (uploadId != null && i % 1000 == 0) {
+                    uploadProgressStore.update(uploadId, i);
+                }
+            }
+            long parseElapsed = System.currentTimeMillis() - parseStart;
+            log.info("[SichaekUpload] 파싱 완료: {}건, {}ms", allRows.size(), parseElapsed);
+
+            long insertStart = System.currentTimeMillis();
+            bulkInsertSichaek(allRows);
+            long insertElapsed = System.currentTimeMillis() - insertStart;
+            log.info("[SichaekUpload] BulkCopy INSERT 완료: {}건, {}ms", allRows.size(), insertElapsed);
+
+            long elapsed = System.currentTimeMillis() - t0;
+            log.info("[SichaekUpload] 총 완료: 성공={}, 스킵={}, 파싱={}ms, INSERT={}ms, 총={}ms",
+                    successCount, skipCount, parseElapsed, insertElapsed, elapsed);
+            result.put("result", true);
+            result.put("message", String.format("업로드 완료: 성공 %d건, 스킵 %d건 (파싱 %dms + INSERT %dms = 총 %dms)",
+                    successCount, skipCount, parseElapsed, insertElapsed, elapsed));
+            result.put("successCount", successCount);
+            result.put("skipCount", skipCount);
+            result.put("errors", errors);
+
+        } catch (Exception e) {
+            log.error("[SichaekUpload] 실패", e);
+            result.put("result", false);
+            result.put("message", "업로드 실패: " + e.getMessage());
+            result.put("successCount", successCount);
+            result.put("skipCount", skipCount);
+            result.put("errors", errors);
+        } finally {
+            if (uploadId != null) {
+                uploadProgressStore.remove(uploadId);
+            }
+        }
+        return result;
+    }
+
+    private void bulkInsertSichaek(List<Object[]> allRows) throws Exception {
+        String[] colNames = {
+                "마감월", "수금사원코드", "보험사코드", "증권번호", "계약일자", "상품명",
+                "보험료", "환산보험료", "지급회차", "지급수수료",
+                "사업단장코드", "지사장코드", "지점장코드", "팀장코드",
+                "사업단장수수료", "지사장수수료", "지점장수수료", "팀장수수료",
+                "계약자명", "상품종류", "계약상태", "구분", "비고", "등록자"
+        };
+        int[] colTypes = {
+                java.sql.Types.VARCHAR, java.sql.Types.VARCHAR, java.sql.Types.VARCHAR,
+                java.sql.Types.VARCHAR, java.sql.Types.VARCHAR, java.sql.Types.VARCHAR,
+                java.sql.Types.INTEGER, java.sql.Types.INTEGER, java.sql.Types.INTEGER,
+                java.sql.Types.DECIMAL,
+                java.sql.Types.VARCHAR, java.sql.Types.VARCHAR, java.sql.Types.VARCHAR, java.sql.Types.VARCHAR,
+                java.sql.Types.DECIMAL, java.sql.Types.DECIMAL, java.sql.Types.DECIMAL, java.sql.Types.DECIMAL,
+                java.sql.Types.VARCHAR, java.sql.Types.VARCHAR, java.sql.Types.VARCHAR, java.sql.Types.VARCHAR,
+                java.sql.Types.VARCHAR, java.sql.Types.VARCHAR,
+        };
+        int[] colPrecision = {
+                6, 15, 50, 50, 10, 100,
+                10, 10, 10, 18,
+                15, 15, 15, 15,
+                18, 18, 18, 18,
+                100, 100, 50, 20, 200, 15
+        };
+        final int COL_COUNT = colNames.length;
+
+        try (Connection conn = dataSource.getConnection()) {
+            com.microsoft.sqlserver.jdbc.SQLServerConnection sqlConn =
+                    conn.unwrap(com.microsoft.sqlserver.jdbc.SQLServerConnection.class);
+
+            SQLServerBulkCopyOptions options = new SQLServerBulkCopyOptions();
+            options.setBatchSize(BATCH_SIZE);
+
+            try (SQLServerBulkCopy bulkCopy = new SQLServerBulkCopy(sqlConn)) {
+                bulkCopy.setDestinationTableName("TEST_수수료기유지지급액업로드_시책");
+                bulkCopy.setBulkCopyOptions(options);
+
+                for (int i = 0; i < colNames.length; i++) {
+                    bulkCopy.addColumnMapping(i + 1, colNames[i]);
+                }
+
+                ISQLServerBulkData bulkData = new ISQLServerBulkData() {
+                    private int currentRow = -1;
+
+                    @Override public Set<Integer> getColumnOrdinals() {
+                        Set<Integer> o = new LinkedHashSet<>();
+                        for (int i = 1; i <= COL_COUNT; i++) o.add(i);
+                        return o;
+                    }
+                    @Override public String getColumnName(int c) { return colNames[c - 1]; }
+                    @Override public int getColumnType(int c) { return colTypes[c - 1]; }
+                    @Override public int getPrecision(int c) { return colPrecision[c - 1]; }
+                    @Override public int getScale(int c) { return 0; }
+                    @Override public boolean next() { currentRow++; return currentRow < allRows.size(); }
+
+                    @Override
+                    public Object[] getRowData() {
+                        Object[] raw = allRows.get(currentRow);
+                        Object[] result = new Object[COL_COUNT];
+                        for (int i = 0; i < COL_COUNT; i++) {
+                            if (raw[i] == null) {
+                                result[i] = null;
+                            } else if (raw[i] instanceof BigDecimal) {
+                                result[i] = raw[i];
+                            } else if (raw[i] instanceof Integer) {
+                                result[i] = raw[i];
+                            } else if (raw[i] instanceof String && colTypes[i] == java.sql.Types.VARCHAR) {
+                                result[i] = truncVarchar((String) raw[i], colPrecision[i]);
+                            } else {
+                                result[i] = raw[i];
+                            }
+                        }
+                        return result;
+                    }
+                };
+
+                bulkCopy.writeToServer(bulkData);
+            }
+
+            try (var stmt = conn.createStatement()) {
+                stmt.executeUpdate(
+                        "UPDATE TEST_수수료기유지지급액업로드_시책 SET 시스템일자 = GETDATE() WHERE 시스템일자 IS NULL");
+            }
+            log.info("[SichaekUpload] BulkCopy + 시스템일자 UPDATE 완료: {}건", allRows.size());
+        }
+    }
+
+    public Map<String, Object> searchSichaekTest(String applyMonth, String employeeCode,
+                                                    String insuranceCompanyCode) {
+        Map<String, Object> response = new LinkedHashMap<>();
+        try {
+            boolean hasMonth = applyMonth != null && !applyMonth.isBlank();
+            boolean hasEmp = employeeCode != null && !employeeCode.isBlank();
+            boolean hasInsurer = insuranceCompanyCode != null && !insuranceCompanyCode.isBlank();
+
+            List<com.appdoggaebi.megaliferootback.common.testEntity.TestCommissionGMaintenancePaymentOUploadSichaek> entities;
+            if (hasMonth && hasEmp && hasInsurer) {
+                entities = sichaekUploadRepository.findByClosingAndCollectionEmployeeCodeAndInsuranceCompanyCode(
+                        applyMonth, employeeCode, insuranceCompanyCode);
+            } else if (hasMonth && hasEmp) {
+                entities = sichaekUploadRepository.findByClosingAndCollectionEmployeeCode(applyMonth, employeeCode);
+            } else if (hasMonth && hasInsurer) {
+                entities = sichaekUploadRepository.findByClosingAndInsuranceCompanyCode(applyMonth, insuranceCompanyCode);
+            } else if (hasMonth) {
+                entities = sichaekUploadRepository.findByClosing(applyMonth);
+            } else {
+                entities = sichaekUploadRepository.findAll();
+            }
+
+            response.put("result", true);
+            response.put("content", entities);
+            response.put("totalElements", entities.size());
+        } catch (Exception e) {
+            response.put("result", false);
+            response.put("message", e.getMessage());
+            response.put("content", List.of());
+            response.put("totalElements", 0);
+        }
+        return response;
+    }
+
+    public Map<String, Object> bulkDeleteSichaek() {
+        Map<String, Object> response = new LinkedHashMap<>();
+        try {
+            long count = sichaekUploadRepository.count();
+            sichaekUploadRepository.deleteAllInBatch();
+            log.info("[SichaekUpload] 전체 삭제 완료: {}건", count);
+            response.put("result", true);
+            response.put("message", String.format("삭제 완료: %d건", count));
+        } catch (Exception e) {
+            log.error("[SichaekUpload] 전체 삭제 실패", e);
+            response.put("result", false);
+            response.put("message", "삭제 실패: " + e.getMessage());
+        }
+        return response;
+    }
+
+    // ═══════════════════════════════════════════════════════════════
     //  조회 메서드
     // ═══════════════════════════════════════════════════════════════
 
@@ -1379,33 +1642,43 @@ public class CommissionUploadService {
             String sql =
                     "DECLARE @ym VARCHAR(6) = ?, @emp VARCHAR(20) = ?; " +
                     "WITH a AS (" +
-                    "  SELECT 사원코드, 수금사원코드, 증권번호, 회차, 수수료구분, 수수료구분명, 지급액, 지급율," +
+                    "  SELECT 사원코드, 수금사원코드, 증권번호, 회차, 수수료구분, 수수료구분명, 수수료집계구분, 지급액, 지급율, 계약일자, 제휴사, ISNULL(정률규정SEQ,0) as 정률규정SEQ," +
                     "    ROW_NUMBER() OVER (PARTITION BY 사원코드, 증권번호, 회차, 수수료구분명 ORDER BY 지급액) as rn" +
                     "  FROM TEST_수수료상세_사원 WHERE 업적년월 = @ym AND " + filterCond +
                     "), b AS (" +
-                    "  SELECT 사원코드, 수금사원코드, 증권번호, 회차, 수수료구분, 수수료구분명, 지급액, 지급율," +
+                    "  SELECT 사원코드, 수금사원코드, 증권번호, 회차, 수수료구분, 수수료구분명, 수수료집계구분, 지급액, 지급율, 계약일자, 제휴사, ISNULL(정률규정SEQ,0) as 정률규정SEQ," +
                     "    ROW_NUMBER() OVER (PARTITION BY 사원코드, 증권번호, 회차, 수수료구분명 ORDER BY 지급액) as rn" +
                     "  FROM TEST_수수료상세_사원_기존 WHERE 업적년월 = @ym AND " + filterCond +
                     ") " +
                     // 신규 기준 LEFT JOIN
                     "SELECT a.사원코드, a.수금사원코드, a.증권번호, a.회차," +
-                    "  a.수수료구분, a.수수료구분명, a.지급액 as 신규지급액, b.지급액 as 기존지급액," +
+                    "  a.수수료구분, a.수수료구분명, ISNULL(a.수수료집계구분,'') as 수수료집계구분," +
+                    "  a.지급액 as 신규지급액, b.지급액 as 기존지급액," +
                     "  ISNULL(a.지급액,0) - ISNULL(b.지급액,0) as 지급액차이," +
                     "  a.지급율 as 신규지급율, b.지급율 as 기존지급율," +
+                    "  ISNULL(a.계약일자,'') as 계약일자, ISNULL(a.제휴사,'') as 보험사코드," +
+                    "  a.정률규정SEQ as 신규정률규정SEQ, ISNULL(b.정률규정SEQ,0) as 기존정률규정SEQ," +
+                    "  CASE WHEN a.정률규정SEQ <> ISNULL(b.정률규정SEQ,0) THEN CAST(a.정률규정SEQ AS VARCHAR) + '/' + CAST(ISNULL(b.정률규정SEQ,0) AS VARCHAR) ELSE CAST(a.정률규정SEQ AS VARCHAR) END as 정률규정SEQ," +
                     "  CASE WHEN b.rn IS NULL THEN '신규만' ELSE '양쪽' END as 존재구분 " +
                     "FROM a LEFT JOIN b ON a.사원코드=b.사원코드 AND a.증권번호=b.증권번호 AND a.회차=b.회차 AND a.수수료구분명=b.수수료구분명 AND a.rn=b.rn " +
                     "WHERE b.rn IS NULL OR a.지급액 <> b.지급액 " +
                     "UNION ALL " +
                     // 기존에만 있는 row
                     "SELECT b.사원코드, b.수금사원코드, b.증권번호, b.회차," +
-                    "  b.수수료구분, b.수수료구분명, NULL as 신규지급액, b.지급액 as 기존지급액," +
+                    "  b.수수료구분, b.수수료구분명, ISNULL(b.수수료집계구분,'') as 수수료집계구분," +
+                    "  NULL as 신규지급액, b.지급액 as 기존지급액," +
                     "  0 - ISNULL(b.지급액,0) as 지급액차이," +
                     "  NULL as 신규지급율, b.지급율 as 기존지급율," +
+                    "  ISNULL(b.계약일자,'') as 계약일자, ISNULL(b.제휴사,'') as 보험사코드," +
+                    "  0 as 신규정률규정SEQ, b.정률규정SEQ as 기존정률규정SEQ," +
+                    "  CAST(b.정률규정SEQ AS VARCHAR) as 정률규정SEQ," +
                     "  '기존만' as 존재구분 " +
                     "FROM b " +
                     "WHERE NOT EXISTS (SELECT 1 FROM a WHERE a.사원코드=b.사원코드 AND a.증권번호=b.증권번호 AND a.회차=b.회차 AND a.수수료구분명=b.수수료구분명 AND a.rn=b.rn) " +
                     "ORDER BY 증권번호, 회차, 수수료구분명";
             List<Map<String, Object>> rows = jdbcTemplate.queryForList(sql, yyyymm, employeeCode);
+            // 사원명/수금사원명 enrichment
+            enrichDetailWithNames(rows, yyyymm);
             response.put("result", true);
             response.put("content", rows);
             response.put("totalElements", rows.size());
@@ -1459,6 +1732,54 @@ public class CommissionUploadService {
             }
         } catch (Exception ex) {
             log.warn("[QueryCompare] 사원명/조직 enrichment 실패: {}", ex.getMessage());
+        }
+    }
+
+    private void enrichDetailWithNames(List<Map<String, Object>> rows, String yyyymm) {
+        if (rows == null || rows.isEmpty()) return;
+        try {
+            Set<String> allCodes = new HashSet<>();
+            for (Map<String, Object> r : rows) {
+                if (r.get("사원코드") != null) allCodes.add(r.get("사원코드").toString());
+                if (r.get("수금사원코드") != null) allCodes.add(r.get("수금사원코드").toString());
+            }
+            allCodes.remove("");
+            if (allCodes.isEmpty()) return;
+
+            String ph = allCodes.stream().map(c -> "?").collect(Collectors.joining(","));
+            List<Map<String, Object>> emps = jdbcTemplate.queryForList(
+                    "SELECT 사원코드, 사원명 FROM 사원마스터$$ WHERE 사원코드 IN (" + ph + ")",
+                    allCodes.toArray());
+            Map<String, String> nameMap = new HashMap<>();
+            for (Map<String, Object> e : emps) {
+                nameMap.put(e.get("사원코드").toString(), e.get("사원명") != null ? e.get("사원명").toString() : "");
+            }
+
+            // 보험사명 조회 (SY_HRCODE: CD_CODE=보험사코드, NM_CODE=보험사명)
+            Set<String> insurerCodes = rows.stream()
+                    .map(r -> r.get("보험사코드") != null ? r.get("보험사코드").toString() : "")
+                    .filter(s -> !s.isEmpty()).collect(Collectors.toSet());
+            Map<String, String> insurerMap = new HashMap<>();
+            if (!insurerCodes.isEmpty()) {
+                String ph2 = insurerCodes.stream().map(c -> "?").collect(Collectors.joining(","));
+                List<Map<String, Object>> insurers = jdbcTemplate.queryForList(
+                        "SELECT CD_CODE, NM_CODE FROM SY_HRCODE WHERE CD_CODE IN (" + ph2 + ")",
+                        insurerCodes.toArray());
+                for (Map<String, Object> ins : insurers) {
+                    insurerMap.put(ins.get("CD_CODE").toString(), ins.get("NM_CODE") != null ? ins.get("NM_CODE").toString() : "");
+                }
+            }
+
+            for (Map<String, Object> r : rows) {
+                String empCode = r.get("사원코드") != null ? r.get("사원코드").toString() : "";
+                String colCode = r.get("수금사원코드") != null ? r.get("수금사원코드").toString() : "";
+                String insCode = r.get("보험사코드") != null ? r.get("보험사코드").toString() : "";
+                r.put("사원명", nameMap.getOrDefault(empCode, ""));
+                r.put("수금사원명", nameMap.getOrDefault(colCode, ""));
+                r.put("보험사명", insurerMap.getOrDefault(insCode, ""));
+            }
+        } catch (Exception ex) {
+            log.warn("[enrichDetailWithNames] 실패: {}", ex.getMessage());
         }
     }
 
@@ -1865,5 +2186,118 @@ public class CommissionUploadService {
     private Integer getCellInteger(Row row, int col) {
         Long val = getCellLong(row, col);
         return val != null ? val.intValue() : null;
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    //  시책명세서(조직) — GROUP BY 조직별 요약 조회
+    // ═══════════════════════════════════════════════════════════════
+
+    public Map<String, Object> searchSichaekOrgSummary(
+            String performanceMonth, String performanceMonthTo,
+            String storeCode, String employeeCode, boolean activeOnly) {
+
+        Map<String, Object> response = new LinkedHashMap<>();
+        long t0 = System.currentTimeMillis();
+
+        try {
+            // 조직필터 → 사원코드 Set
+            Set<String> employeeCodes = null;
+            if (storeCode != null && !storeCode.isBlank()) {
+                employeeCodes = activeOnly
+                        ? closingDataCacheService.getOrgEmployeeCodes(storeCode)
+                        : closingDataCacheService.getOrgEmployeeCodes(storeCode, true);
+            }
+
+            // QueryDSL GROUP BY 조회
+            List<Map<String, Object>> rows = sichaekUploadQdslRepository.searchOrgSummary(
+                    performanceMonth, performanceMonthTo, employeeCodes, employeeCode);
+
+            // 재직 필터 (조직필터 미사용 + activeOnly인 경우)
+            if (activeOnly && employeeCodes == null) {
+                rows.removeIf(m -> {
+                    String ec = (String) m.get("employeeCode");
+                    return !closingDataCacheService.isActive(ec);
+                });
+            }
+
+            // enrichment: 사원명, 재직 상태
+            var empMap = closingDataCacheService.getEmployeeMap();
+            for (Map<String, Object> m : rows) {
+                String ec = (String) m.get("employeeCode");
+                var emp = empMap.get(ec);
+                m.put("employeeName", emp != null ? emp.getEmployeeName() : ec);
+                m.put("employmentStatus", closingDataCacheService.isActive(ec) ? "재직" : "해촉");
+            }
+
+            long elapsed = System.currentTimeMillis() - t0;
+            log.info("[SichaekOrgSummary] {}건, {}ms, storeCode={}, activeOnly={}",
+                    rows.size(), elapsed, storeCode, activeOnly);
+
+            response.put("result", true);
+            response.put("content", rows);
+            response.put("totalElements", rows.size());
+        } catch (Exception e) {
+            log.error("[SichaekOrgSummary] 조회 실패", e);
+            response.put("result", false);
+            response.put("message", e.getMessage());
+            response.put("content", List.of());
+            response.put("totalElements", 0);
+        }
+
+        return response;
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    //  시책명세서(조직) 상세 — 사원별 개별 계약 건 조회
+    // ═══════════════════════════════════════════════════════════════
+
+    public Map<String, Object> searchSichaekOrgDetail(String performanceMonth, String employeeCode) {
+        Map<String, Object> response = new LinkedHashMap<>();
+        try {
+            var entities = sichaekUploadRepository.findByClosingAndCollectionEmployeeCode(performanceMonth, employeeCode);
+
+            var empMap = closingDataCacheService.getEmployeeMap();
+            var emp = empMap.get(employeeCode);
+            String employeeName = emp != null ? emp.getEmployeeName() : employeeCode;
+
+            List<Map<String, Object>> rows = new ArrayList<>();
+            for (var e : entities) {
+                Map<String, Object> m = new LinkedHashMap<>();
+                m.put("closing", e.getClosing());
+                m.put("seq", e.getSeq());
+                m.put("insuranceCompanyCode", e.getInsuranceCompanyCode());
+                m.put("policyNumber", e.getPolicyNumber());
+                m.put("contractDate", e.getContractDate());
+                m.put("productName", e.getProductName());
+                m.put("premium", e.getPremium());
+                m.put("convertedPremium", e.getConvertedPremium());
+                m.put("paymentInstallment", e.getPaymentInstallment());
+                m.put("paidCommission", e.getPaidCommission());
+                m.put("businessUnitCodeCommission", e.getBusinessUnitCodeCommission());
+                m.put("branchManagerCommission", e.getBranchManagerCommission());
+                m.put("subBranchCodeCommission", e.getSubBranchCodeCommission());
+                m.put("teamCommission", e.getTeamCommission());
+                m.put("contractorName", e.getContractorName());
+                m.put("productCategory", e.getProductCategory());
+                m.put("contractStatus", e.getContractStatus());
+                m.put("category", e.getCategory());
+                m.put("remarks", e.getRemarks());
+                rows.add(m);
+            }
+
+            response.put("result", true);
+            response.put("employeeCode", employeeCode);
+            response.put("employeeName", employeeName);
+            response.put("performanceMonth", performanceMonth);
+            response.put("content", rows);
+            response.put("totalElements", rows.size());
+        } catch (Exception e) {
+            log.error("[SichaekOrgDetail] 조회 실패", e);
+            response.put("result", false);
+            response.put("message", e.getMessage());
+            response.put("content", List.of());
+            response.put("totalElements", 0);
+        }
+        return response;
     }
 }

@@ -692,6 +692,55 @@ public class CommissionController {
         return commissionUploadService.bulkDeleteMaintenance();
     }
 
+    // ── 시책 업로드 (MCB) ──
+
+    // 시책 엑셀 업로드 → TEST_수수료기유지지급액업로드_시책
+    @PostMapping("/regulation/sichaek-upload/upload")
+    public Map<String, Object> uploadSichaekExcel(
+            @RequestPart("file") MultipartFile file,
+            @RequestParam String applyMonth,
+            @RequestParam(defaultValue = "신규") String uploadType,
+            @RequestParam(required = false) String registrar,
+            @RequestParam(required = false) String uploadId) {
+        return commissionUploadService.uploadSichaekExcel(file, applyMonth, uploadType, registrar, uploadId);
+    }
+
+    // TEST_수수료기유지지급액업로드_시책 조회
+    @GetMapping("/regulation/sichaek-upload/test")
+    public Map<String, Object> getSichaekUploadTest(
+            @RequestParam(required = false) String applyMonth,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String insuranceCompanyCode) {
+        return commissionUploadService.searchSichaekTest(applyMonth, employeeCode, insuranceCompanyCode);
+    }
+
+    // TEST_수수료기유지지급액업로드_시책 전체 삭제
+    @DeleteMapping("/regulation/sichaek-upload/bulk-delete")
+    public Map<String, Object> bulkDeleteSichaek() {
+        return commissionUploadService.bulkDeleteSichaek();
+    }
+
+    // 시책명세서(조직) — 조직별 GROUP BY 요약
+    @GetMapping("/sichaek/org-summary")
+    public Map<String, Object> getSichaekOrgSummary(
+            @RequestParam String performanceMonth,
+            @RequestParam(required = false) String performanceMonthTo,
+            @RequestParam(required = false) String storeCode,
+            @RequestParam(required = false) String employeeCode,
+            @RequestParam(required = false) String activeOnly) {
+        return commissionUploadService.searchSichaekOrgSummary(
+                performanceMonth, performanceMonthTo, storeCode, employeeCode,
+                "Y".equals(activeOnly));
+    }
+
+    // 시책명세서(조직) — 사원별 상세 (개별 계약 건)
+    @GetMapping("/sichaek/org-summary/detail")
+    public Map<String, Object> getSichaekOrgDetail(
+            @RequestParam String performanceMonth,
+            @RequestParam String employeeCode) {
+        return commissionUploadService.searchSichaekOrgDetail(performanceMonth, employeeCode);
+    }
+
     // ── 수수료집계 (P_지급수수료계산_통합 SP) ──
 
     // 수수료집계 실행 (mode: ''=신규, '기존'=기존 차감방식)
@@ -769,13 +818,14 @@ public class CommissionController {
                 storeCode, insuranceCompanyType, productInsuranceType, includeEnded);
     }
 
-    // 수수료규정등록(MCB) 규정조회 탭 → 지급_유지규정_사원 테이블 (수수료직급 필터)
+    // 수수료규정등록(MCB) 규정조회 탭 → 지급_유지규정_사원 테이블 (직책코드로 사원 필터)
+    // positionCode: F01=FC, F00=팀장, D00=지점장, C00=본부장
     @GetMapping("/regulation/mcb/view")
     public Map<String, Object> getMcbView(
             @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String insuranceCompanyType,
-            @RequestParam(required = false) String commissionPosition) {
-        return commissionRegulationService.searchMcbView(storeCode, insuranceCompanyType, commissionPosition);
+            @RequestParam(required = false) String positionCode) {
+        return commissionRegulationService.searchMcbView(storeCode, insuranceCompanyType, positionCode);
     }
 
     // 수수료규정등록(MCB) 기존 호환 (수수료규정(수입기준) 유지탭에서 사용)

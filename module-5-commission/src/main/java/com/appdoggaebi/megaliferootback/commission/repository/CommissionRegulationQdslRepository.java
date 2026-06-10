@@ -165,7 +165,7 @@ public class CommissionRegulationQdslRepository {
     public List<Map<String, Object>> searchOvFlatRateRules() {
         long t0 = System.currentTimeMillis();
         String sql = """
-                SELECT SEQ, 조직구분, 지점코드, FC코드, 조직명, FC명, 보종, 보험사코드,
+                SELECT SEQ, 규정단위, 지점코드, FC코드, 증권번호, 조직명, FC명, 보종, 보험사코드,
                        적용구분, 시작일, 종료일, OV비율, OV기준, OV산출방식,
                        OV수령자코드, OV수령자직책, OV수령자명, 비고, 사용여부, 규정타입
                 FROM TEST_OV_정률규정

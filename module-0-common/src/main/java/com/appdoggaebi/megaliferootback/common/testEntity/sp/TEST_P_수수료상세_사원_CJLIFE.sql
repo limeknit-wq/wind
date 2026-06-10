@@ -282,7 +282,7 @@ BEGIN
     FROM   #임시_계약마스터 a
            INNER JOIN TEST_OV_정률규정 r
              ON  r.사용여부   = 'Y'
-             AND r.조직구분   = N'지점'
+             AND r.규정단위   = N'지점'
              AND a.지점코드   = r.지점코드
              AND (r.FC코드     IS NULL OR a.수금사원코드 = r.FC코드)
              AND (r.보험사코드 IS NULL OR a.보험사코드   = r.보험사코드)
@@ -305,7 +305,7 @@ BEGIN
     FROM   #임시_계약마스터 a
            INNER JOIN TEST_OV_정률규정 r
              ON  r.사용여부   = 'Y'
-             AND r.조직구분   = N'센터'
+             AND r.규정단위   = N'센터'
              AND a.센터코드   = r.지점코드
              AND (r.FC코드     IS NULL OR a.수금사원코드 = r.FC코드)
              AND (r.보험사코드 IS NULL OR a.보험사코드   = r.보험사코드)
@@ -328,7 +328,7 @@ BEGIN
     FROM   #임시_계약마스터 a
            INNER JOIN TEST_OV_정률규정 r
              ON  r.사용여부   = 'Y'
-             AND r.조직구분   = N'팀'
+             AND r.규정단위   = N'팀'
              AND a.팀코드     = r.지점코드
              AND (r.FC코드     IS NULL OR a.수금사원코드 = r.FC코드)
              AND (r.보험사코드 IS NULL OR a.보험사코드   = r.보험사코드)
@@ -351,7 +351,7 @@ BEGIN
     FROM   #임시_계약마스터 a
            INNER JOIN TEST_OV_정률규정 r
              ON  r.사용여부   = 'Y'
-             AND r.조직구분  IS NULL
+             AND r.규정단위   = N'개인'
              AND r.FC코드    IS NOT NULL
              AND a.수금사원코드 = r.FC코드
              AND (r.보험사코드 IS NULL OR a.보험사코드 = r.보험사코드)
@@ -363,6 +363,28 @@ BEGIN
                   OR (r.적용구분 = N'유지' AND LEFT(a.계약일자,6) <> LEFT(@마감일자,6)))
              AND (r.OV비율 = 0 OR r.OV수령자코드 IS NOT NULL)
 
+    -- ★ 증권번호 단위 (최우선 — 특정 증권 오버라이드)
+    UPDATE a
+    SET    a.OV산출방식       = r.OV산출방식,
+           a.정률OV수령자직책 = r.OV수령자직책,
+           a.정률OV수령자코드 = r.OV수령자코드,
+           a.정률OV비율       = r.OV비율,
+           a.정률OV기준       = r.OV기준,
+           a.정률규정SEQ      = r.SEQ,
+           a.정률OV규정타입   = r.규정타입
+    FROM   #임시_계약마스터 a
+           INNER JOIN TEST_OV_정률규정 r
+             ON  r.사용여부   = 'Y'
+             AND r.규정단위   = N'증권번호'
+             AND r.증권번호   IS NOT NULL
+             AND a.증권번호   = r.증권번호
+             AND (r.보험사코드 IS NULL OR a.보험사코드 = r.보험사코드)
+             AND a.계약일자  >= r.시작일
+             AND a.계약일자  <= r.종료일
+             AND (r.적용구분 = N'전체'
+                  OR (r.적용구분 = N'초회' AND LEFT(a.계약일자,6) = LEFT(@마감일자,6))
+                  OR (r.적용구분 = N'유지' AND LEFT(a.계약일자,6) <> LEFT(@마감일자,6)))
+             AND (r.OV비율 = 0 OR r.OV수령자코드 IS NOT NULL)
 
 
     -- v3: #임시_계약마스터 인덱스 (UPDATE WHERE 필터 가속)
@@ -749,6 +771,7 @@ BEGIN
         정률규정SEQ
     FROM #임시_계약마스터
     WHERE OV산출방식 = N'정률'
+    AND   초회지급율 <> 0
     -- ★★★ 정률OV 처리내역 로깅 끝 ★★★
 
 
@@ -782,11 +805,12 @@ BEGIN
              WHEN N'FC지급액'   THEN CAST((ISNULL(초회수수료금액,0) + ISNULL(유지수수료금액,0)) * 정률OV비율 / 100.0 AS INT)
              WHEN N'환산보험료'  THEN CAST(환산보험료 * 정률OV비율 / 100.0 AS INT)
              WHEN N'수입금액'   THEN CAST(수입수수료 * 정률OV비율 / 100.0 AS INT)
-             WHEN N'수입차감'   THEN FLOOR(수입수수료 * 정률OV비율 / 100.0) - (ISNULL(초회수수료금액,0) + ISNULL(유지수수료금액,0))
+             WHEN N'수입차감'   THEN CASE WHEN 초회지급율 = 0 THEN 0 ELSE FLOOR(수입수수료 * 정률OV비율 / 100.0) - (ISNULL(초회수수료금액,0) + ISNULL(유지수수료금액,0)) END
              ELSE 0
            END
     FROM   #임시_계약마스터 a
     WHERE  OV산출방식 = N'정률'
+    AND    초회지급율 <> 0
     AND    ISNULL(정률OV수령자직책, N'팀장') = N'팀장'
 
     UPDATE a
@@ -796,11 +820,12 @@ BEGIN
              WHEN N'FC지급액'   THEN CAST((ISNULL(초회수수료금액,0) + ISNULL(유지수수료금액,0)) * 정률OV비율 / 100.0 AS INT)
              WHEN N'환산보험료'  THEN CAST(환산보험료 * 정률OV비율 / 100.0 AS INT)
              WHEN N'수입금액'   THEN CAST(수입수수료 * 정률OV비율 / 100.0 AS INT)
-             WHEN N'수입차감'   THEN FLOOR(수입수수료 * 정률OV비율 / 100.0) - (ISNULL(초회수수료금액,0) + ISNULL(유지수수료금액,0))
+             WHEN N'수입차감'   THEN CASE WHEN 초회지급율 = 0 THEN 0 ELSE FLOOR(수입수수료 * 정률OV비율 / 100.0) - (ISNULL(초회수수료금액,0) + ISNULL(유지수수료금액,0)) END
              ELSE 0
            END
     FROM   #임시_계약마스터 a
     WHERE  OV산출방식 = N'정률'
+    AND    초회지급율 <> 0
     AND    정률OV수령자직책 = N'지점장'
 
     UPDATE a
@@ -810,11 +835,12 @@ BEGIN
              WHEN N'FC지급액'   THEN CAST((ISNULL(초회수수료금액,0) + ISNULL(유지수수료금액,0)) * 정률OV비율 / 100.0 AS INT)
              WHEN N'환산보험료'  THEN CAST(환산보험료 * 정률OV비율 / 100.0 AS INT)
              WHEN N'수입금액'   THEN CAST(수입수수료 * 정률OV비율 / 100.0 AS INT)
-             WHEN N'수입차감'   THEN FLOOR(수입수수료 * 정률OV비율 / 100.0) - (ISNULL(초회수수료금액,0) + ISNULL(유지수수료금액,0))
+             WHEN N'수입차감'   THEN CASE WHEN 초회지급율 = 0 THEN 0 ELSE FLOOR(수입수수료 * 정률OV비율 / 100.0) - (ISNULL(초회수수료금액,0) + ISNULL(유지수수료금액,0)) END
              ELSE 0
            END
     FROM   #임시_계약마스터 a
     WHERE  OV산출방식 = N'정률'
+    AND    초회지급율 <> 0
     AND    정률OV수령자직책 = N'본부장'
 
 

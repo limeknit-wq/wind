@@ -17,6 +17,7 @@ BEGIN
     SET @업적년월말일자 = CONVERT(VARCHAR(8),DATEADD(DD,-1,DATEADD(MM,1,@업적년월+'01')),112);
     SET @마감일자 = @업적년월말일자;
 
+    IF OBJECT_ID('tempdb..#임시_사원마스터') IS NOT NULL DROP TABLE #임시_사원마스터;
     create table #임시_사원마스터(
          사원코드        varchar(10) COLLATE DATABASE_DEFAULT
         ,직급코드        varchar(10) COLLATE DATABASE_DEFAULT
@@ -31,6 +32,7 @@ BEGIN
         ,입사일자        varchar(10) COLLATE DATABASE_DEFAULT
     )
 
+    IF OBJECT_ID('tempdb..#임시_계약마스터') IS NOT NULL DROP TABLE #임시_계약마스터;
     create table #임시_계약마스터(
          증권번호        varchar(50) COLLATE DATABASE_DEFAULT
         ,계약일자        varchar(10) COLLATE DATABASE_DEFAULT
@@ -88,6 +90,7 @@ BEGIN
         ,분배구분           varchar(10) COLLATE DATABASE_DEFAULT
     )
 
+    IF OBJECT_ID('tempdb..#임시_수수료상세_사원') IS NOT NULL DROP TABLE #임시_수수료상세_사원;
     CREATE TABLE #임시_수수료상세_사원(
         업적년월        varchar(10) COLLATE DATABASE_DEFAULT
         ,사원코드       varchar(15) COLLATE DATABASE_DEFAULT
@@ -147,6 +150,7 @@ BEGIN
     from    사원마스터v as a (nolock)
     where   a.사업단 = @본부코드
 
+    IF OBJECT_ID('tempdb..#tmp기초계약정보') IS NOT NULL DROP TABLE #tmp기초계약정보;
     select  a.증권번호,a.계약일자
             ,A.보험사 AS 보험사코드
             ,a.수금사원,a.상품종류,a.납입방법,a.상품명,a.보험료,a.환산보험료,a.종납회차,a.계약상태,a.수입수수료
@@ -157,6 +161,7 @@ BEGIN
             INNER JOIN #임시_사원마스터 AS B ON A.수금사원 = B.사원코드
     where   a.적용월 = left(@마감일자,6)
 
+    IF OBJECT_ID('tempdb..#tmp수수료공유') IS NOT NULL DROP TABLE #tmp수수료공유;
     select  계약코드,보험사코드
             ,(case when (보험사코드 = 'ISR104' and len(증권번호) < 13) then right('0000'+증권번호,13) else 증권번호 end) as 증권번호
             ,사원코드,공유구분,공유율,비고

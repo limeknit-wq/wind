@@ -192,6 +192,8 @@ public class CommissionRegulationService {
     }
 
     // ── 4-1. 수수료규정등록(MCB) 지급규정등록 탭 — 지급_유지규정_사원 ──
+    // SP: P_지급_유지규정_사원조회_메가부산 (구분='현재'/'전체')
+    // 사원마스터V INNER JOIN → 조직계층/사원명/직급/재직구분 + SY_HRCODE → 보험사명
 
     public Map<String, Object> searchMcbRegister(
             String storeCode,
@@ -199,75 +201,8 @@ public class CommissionRegulationService {
 
         Map<String, Object> response = new LinkedHashMap<>();
         try {
-            // 조직 필터: storeCode로 소속 사원코드 Set 확보 (null = 전체)
-            Set<String> empCodes = orgFilterService.getOrgEmployeeCodes(storeCode);
-            List<PaymentMaintenanceRuleEmployee> list = paymentMaintenanceRuleEmployeeRepository.searchRegister(
-                    empCodes, insuranceCompanyType, productInsuranceType, includeEnded);
-
-            var storeNameMap = closingDataCacheService.getStoreNameMap();
-            var insurerNameMap = closingDataCacheService.getInsurerNameMap();
-
-            List<Map<String, Object>> rows = new ArrayList<>();
-            for (PaymentMaintenanceRuleEmployee r : list) {
-                Map<String, Object> row = new LinkedHashMap<>();
-                row.put("seq", r.getSeq());
-                row.put("inputDate", r.getSystemDate() != null ? r.getSystemDate().toString().replace("-", "").substring(0, 8) : "");
-                row.put("headquartersCode", r.getHeadquartersCode());
-                row.put("headquartersName", storeNameMap.getOrDefault(r.getHeadquartersCode(), ""));
-                row.put("branchCode", r.getBranchCode());
-                row.put("branchName", storeNameMap.getOrDefault(r.getBranchCode(), ""));
-                row.put("subBranchCode", r.getSubBranchCode());
-                row.put("subBranchName", storeNameMap.getOrDefault(r.getSubBranchCode(), ""));
-                row.put("teamCode", r.getTeamCode());
-                row.put("teamName", storeNameMap.getOrDefault(r.getTeamCode(), ""));
-                row.put("employeeCode", r.getEmployeeCode());
-                String empName = closingDataCacheService.getEmployeeName(r.getEmployeeCode());
-                row.put("employeeName", empName != null ? empName : "");
-                row.put("commissionPositionGrade", r.getCommissionPositionGrade());
-                row.put("paymentDateValue", r.getPaymentDateValue());
-                row.put("insuranceCompanyCode", r.getInsuranceCompanyCode());
-                row.put("insuranceCompanyName", insurerNameMap.getOrDefault(r.getInsuranceCompanyCode(), ""));
-                row.put("insuranceCompanyType", r.getInsuranceCompanyType());
-                row.put("productInsuranceType", r.getProductInsuranceType());
-                row.put("startDate", r.getStartDate());
-                row.put("endDate", r.getEndDate());
-                row.put("totalPaymentInstallment", r.getTotalPaymentInstallment());
-                row.put("advancePaymentMonth", r.getAdvancePaymentMonth());
-                // 60 pay rates
-                row.put("payRate01", r.getPaymentRate01()); row.put("payRate02", r.getPaymentRate02());
-                row.put("payRate03", r.getPaymentRate03()); row.put("payRate04", r.getPaymentRate04());
-                row.put("payRate05", r.getPaymentRate05()); row.put("payRate06", r.getPaymentRate06());
-                row.put("payRate07", r.getPaymentRate07()); row.put("payRate08", r.getPaymentRate08());
-                row.put("payRate09", r.getPaymentRate09()); row.put("payRate10", r.getPaymentRate10());
-                row.put("payRate11", r.getPaymentRate11()); row.put("payRate12", r.getPaymentRate12());
-                row.put("payRate13", r.getPaymentRate13()); row.put("payRate14", r.getPaymentRate14());
-                row.put("payRate15", r.getPaymentRate15()); row.put("payRate16", r.getPaymentRate16());
-                row.put("payRate17", r.getPaymentRate17()); row.put("payRate18", r.getPaymentRate18());
-                row.put("payRate19", r.getPaymentRate19()); row.put("payRate20", r.getPaymentRate20());
-                row.put("payRate21", r.getPaymentRate21()); row.put("payRate22", r.getPaymentRate22());
-                row.put("payRate23", r.getPaymentRate23()); row.put("payRate24", r.getPaymentRate24());
-                row.put("payRate25", r.getPaymentRate25()); row.put("payRate26", r.getPaymentRate26());
-                row.put("payRate27", r.getPaymentRate27()); row.put("payRate28", r.getPaymentRate28());
-                row.put("payRate29", r.getPaymentRate29()); row.put("payRate30", r.getPaymentRate30());
-                row.put("payRate31", r.getPaymentRate31()); row.put("payRate32", r.getPaymentRate32());
-                row.put("payRate33", r.getPaymentRate33()); row.put("payRate34", r.getPaymentRate34());
-                row.put("payRate35", r.getPaymentRate35()); row.put("payRate36", r.getPaymentRate36());
-                row.put("payRate37", r.getPaymentRate37()); row.put("payRate38", r.getPaymentRate38());
-                row.put("payRate39", r.getPaymentRate39()); row.put("payRate40", r.getPaymentRate40());
-                row.put("payRate41", r.getPaymentRate41()); row.put("payRate42", r.getPaymentRate42());
-                row.put("payRate43", r.getPaymentRate43()); row.put("payRate44", r.getPaymentRate44());
-                row.put("payRate45", r.getPaymentRate45()); row.put("payRate46", r.getPaymentRate46());
-                row.put("payRate47", r.getPaymentRate47()); row.put("payRate48", r.getPaymentRate48());
-                row.put("payRate49", r.getPaymentRate49()); row.put("payRate50", r.getPaymentRate50());
-                row.put("payRate51", r.getPaymentRate51()); row.put("payRate52", r.getPaymentRate52());
-                row.put("payRate53", r.getPaymentRate53()); row.put("payRate54", r.getPaymentRate54());
-                row.put("payRate55", r.getPaymentRate55()); row.put("payRate56", r.getPaymentRate56());
-                row.put("payRate57", r.getPaymentRate57()); row.put("payRate58", r.getPaymentRate58());
-                row.put("payRate59", r.getPaymentRate59()); row.put("payRate60", r.getPaymentRate60());
-                row.put("endType", r.getEndType());
-                row.put("category", r.getCategory());
-                rows.add(row);
-            }
+            List<Map<String, Object>> rows = paymentMaintenanceRuleEmployeeRepository
+                    .searchRegister(storeCode, insuranceCompanyType, productInsuranceType, !includeEnded);
 
             response.put("result", true);
             response.put("message", "조회 성공");
@@ -282,58 +217,19 @@ public class CommissionRegulationService {
         return response;
     }
 
-    // ── 4-2. 수수료규정등록(MCB) 규정조회 탭 — 지급_유지규정_사원 ──
+    // ── 4-2. 수수료규정등록(MCB) 규정조회 탭 — 보험사별 집계 ──
+    // SP: pay:PayRuleReg_Busan_Ins → P_지급_유지규정_보험사조회_메가부산
+    // 사원마스터V INNER JOIN → 사업단 = storeCode, 직책코드 = positionCode
+    // GROUP BY (사업단, 보험사코드, 시작일자, 종료일자, 상품보종, 총지급회차, 선지급월)
+    // MAX(지급율01~60) 집계 → 날짜 필터 없음
 
     public Map<String, Object> searchMcbView(
-            String storeCode, String insuranceCompanyType, String commissionPosition) {
+            String storeCode, String insuranceCompanyType, String positionCode) {
 
         Map<String, Object> response = new LinkedHashMap<>();
         try {
-            Set<String> empCodes = orgFilterService.getOrgEmployeeCodes(storeCode);
-            List<PaymentMaintenanceRuleEmployee> list = paymentMaintenanceRuleEmployeeRepository.searchView(
-                    empCodes, insuranceCompanyType, commissionPosition);
-
-            List<Map<String, Object>> rows = new ArrayList<>();
-            for (PaymentMaintenanceRuleEmployee r : list) {
-                Map<String, Object> row = new LinkedHashMap<>();
-                row.put("productInsuranceType", r.getProductInsuranceType());
-                row.put("startDate", r.getStartDate());
-                row.put("endDate", r.getEndDate());
-                row.put("advancePaymentMonth", r.getAdvancePaymentMonth());
-                row.put("totalPaymentInstallment", r.getTotalPaymentInstallment());
-                // 60 pay rates
-                row.put("payRate01", r.getPaymentRate01()); row.put("payRate02", r.getPaymentRate02());
-                row.put("payRate03", r.getPaymentRate03()); row.put("payRate04", r.getPaymentRate04());
-                row.put("payRate05", r.getPaymentRate05()); row.put("payRate06", r.getPaymentRate06());
-                row.put("payRate07", r.getPaymentRate07()); row.put("payRate08", r.getPaymentRate08());
-                row.put("payRate09", r.getPaymentRate09()); row.put("payRate10", r.getPaymentRate10());
-                row.put("payRate11", r.getPaymentRate11()); row.put("payRate12", r.getPaymentRate12());
-                row.put("payRate13", r.getPaymentRate13()); row.put("payRate14", r.getPaymentRate14());
-                row.put("payRate15", r.getPaymentRate15()); row.put("payRate16", r.getPaymentRate16());
-                row.put("payRate17", r.getPaymentRate17()); row.put("payRate18", r.getPaymentRate18());
-                row.put("payRate19", r.getPaymentRate19()); row.put("payRate20", r.getPaymentRate20());
-                row.put("payRate21", r.getPaymentRate21()); row.put("payRate22", r.getPaymentRate22());
-                row.put("payRate23", r.getPaymentRate23()); row.put("payRate24", r.getPaymentRate24());
-                row.put("payRate25", r.getPaymentRate25()); row.put("payRate26", r.getPaymentRate26());
-                row.put("payRate27", r.getPaymentRate27()); row.put("payRate28", r.getPaymentRate28());
-                row.put("payRate29", r.getPaymentRate29()); row.put("payRate30", r.getPaymentRate30());
-                row.put("payRate31", r.getPaymentRate31()); row.put("payRate32", r.getPaymentRate32());
-                row.put("payRate33", r.getPaymentRate33()); row.put("payRate34", r.getPaymentRate34());
-                row.put("payRate35", r.getPaymentRate35()); row.put("payRate36", r.getPaymentRate36());
-                row.put("payRate37", r.getPaymentRate37()); row.put("payRate38", r.getPaymentRate38());
-                row.put("payRate39", r.getPaymentRate39()); row.put("payRate40", r.getPaymentRate40());
-                row.put("payRate41", r.getPaymentRate41()); row.put("payRate42", r.getPaymentRate42());
-                row.put("payRate43", r.getPaymentRate43()); row.put("payRate44", r.getPaymentRate44());
-                row.put("payRate45", r.getPaymentRate45()); row.put("payRate46", r.getPaymentRate46());
-                row.put("payRate47", r.getPaymentRate47()); row.put("payRate48", r.getPaymentRate48());
-                row.put("payRate49", r.getPaymentRate49()); row.put("payRate50", r.getPaymentRate50());
-                row.put("payRate51", r.getPaymentRate51()); row.put("payRate52", r.getPaymentRate52());
-                row.put("payRate53", r.getPaymentRate53()); row.put("payRate54", r.getPaymentRate54());
-                row.put("payRate55", r.getPaymentRate55()); row.put("payRate56", r.getPaymentRate56());
-                row.put("payRate57", r.getPaymentRate57()); row.put("payRate58", r.getPaymentRate58());
-                row.put("payRate59", r.getPaymentRate59()); row.put("payRate60", r.getPaymentRate60());
-                rows.add(row);
-            }
+            List<Map<String, Object>> rows = paymentMaintenanceRuleEmployeeRepository
+                    .searchView(storeCode, insuranceCompanyType, positionCode);
 
             response.put("result", true);
             response.put("message", "조회 성공");
@@ -432,4 +328,6 @@ public class CommissionRegulationService {
         }
         return response;
     }
+
+    // 사원마스터V 기반 조직 필터는 Repository native query에서 직접 JOIN 처리 (별도 메서드 불필요)
 }
