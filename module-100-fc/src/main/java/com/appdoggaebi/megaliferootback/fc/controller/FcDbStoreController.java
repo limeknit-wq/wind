@@ -28,7 +28,7 @@ public class FcDbStoreController {
 
     /**
      * 잔여 카운트.
-     * @param productSlug charge/megacare/daiku/refund/fingerprint
+     * @param productSlug charge/megacare/daiku/refund/fingerprint/hobby/military/business/lifecycle/civic/kids/finance
      * @param regionGroup ALL/SUDOGWON/CHUNGCHEONG/YEONGNAM/HONAM/GANGWON_JEJU (null/blank → 전국)
      */
     @GetMapping("/stock-count")
@@ -47,6 +47,13 @@ public class FcDbStoreController {
             case "daiku" -> "다큐상조db";
             case "refund" -> "환급금db";
             case "fingerprint" -> "지문적성db";
+            case "hobby" -> "계절별취미db";
+            case "military" -> "군인db";
+            case "business" -> "사업자db";
+            case "lifecycle" -> "생애주기db";
+            case "civic" -> "시민보장db";
+            case "kids" -> "어린이db";
+            case "finance" -> "재무설계db";
             default -> "기타db";
         };
     }

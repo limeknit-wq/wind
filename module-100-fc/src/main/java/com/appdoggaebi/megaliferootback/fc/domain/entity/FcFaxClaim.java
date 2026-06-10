@@ -45,6 +45,10 @@ public class FcFaxClaim {
     @Column(name = "수신팩스번호", nullable = false, length = 20)
     private String faxNumber;
 
+    /** 발신팩스번호 — 전송 시 사용한 본인 소유 발신번호. null 허용 (구 데이터 호환) */
+    @Column(name = "발신팩스번호", length = 20)
+    private String senderNumber;
+
     @Nationalized
     @Column(name = "고객명", nullable = false, length = 50)
     private String customerName;
@@ -83,12 +87,13 @@ public class FcFaxClaim {
     private String deletedYn;
 
     public static FcFaxClaim create(String managerEmployeeCode,
-                                     String recipient, String faxNumber,
+                                     String recipient, String faxNumber, String senderNumber,
                                      String customerName, Long customerId) {
         FcFaxClaim e = new FcFaxClaim();
         e.managerEmployeeCode = managerEmployeeCode;
         e.recipient = recipient;
         e.faxNumber = faxNumber;
+        e.senderNumber = senderNumber;
         e.customerName = customerName;
         e.customerId = customerId;
         e.statusKor = Status.대기.name();

@@ -45,3 +45,15 @@ fc:
     # 외부 서비스 자격증명(크레딧포유 ID/PW 등) AES-256-GCM 저장 암호화 키.
     # 한 번 정해지면 변경 금지 — 변경 시 기존 암호문 모두 복호화 불가.
     aes-key: ${FC_CRYPTO_AES_KEY:${secrets.fc.crypto.aes-key:}}
+  popbill:
+    # 팝빌 팩스 발송 — kr.co.linkhub:popbill-sdk
+    # corp-num: 사업자번호 10자리(하이픈 X), sender-num: 팝빌 포털에 사전 등록된 발신팩스번호
+    # test=true 시 팝빌 테스트 환경, false 시 운영
+    link-id: ${FC_POPBILL_LINK_ID:${secrets.fc.popbill.link-id:}}
+    secret-key: ${FC_POPBILL_SECRET_KEY:${secrets.fc.popbill.secret-key:}}
+    corp-num: ${FC_POPBILL_CORP_NUM:${secrets.fc.popbill.corp-num:}}
+    user-id: ${FC_POPBILL_USER_ID:${secrets.fc.popbill.user-id:}}
+    sender-num: ${FC_POPBILL_SENDER_NUM:${secrets.fc.popbill.sender-num:}}
+    sender-name: ${FC_POPBILL_SENDER_NAME:${secrets.fc.popbill.sender-name:메가라이프}}
+    test: ${FC_POPBILL_TEST:${secrets.fc.popbill.test:true}}
+    webhook-key: ${FC_POPBILL_WEBHOOK_KEY:${secrets.fc.popbill.webhook-key:}}

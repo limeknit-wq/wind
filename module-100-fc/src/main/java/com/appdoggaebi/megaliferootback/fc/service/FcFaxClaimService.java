@@ -7,11 +7,13 @@ import com.appdoggaebi.megaliferootback.fc.domain.entity.FcInsurerNumber;
 import com.appdoggaebi.megaliferootback.fc.external.PdfMergeService;
 import com.appdoggaebi.megaliferootback.fc.external.PopbillFaxClient;
 import com.appdoggaebi.megaliferootback.fc.repository.FcFaxClaimQdslRepository;
+import com.appdoggaebi.megaliferootback.fc.repository.FcFaxSenderNumberQdslRepository;
 import com.appdoggaebi.megaliferootback.fc.repository.FcInsurerNumberQdslRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -56,6 +58,7 @@ public class FcFaxClaimService {
 
     private final FcFaxClaimQdslRepository repository;
     private final FcInsurerNumberQdslRepository insurerNumberRepository;
+    private final FcFaxSenderNumberQdslRepository senderNumberRepository;
     private final FcS3CommonService s3CommonService;
     private final PdfMergeService pdfMergeService;
     private final PopbillFaxClient popbillFaxClient;
@@ -82,10 +85,14 @@ public class FcFaxClaimService {
      */
     @Transactional
     public Long create(String managerEmployeeCode,
-                       String recipientInsurer, String customerName, Long customerId,
+                       String recipientInsurer, String senderNumber,
+                       String customerName, Long customerId,
                        List<MultipartFile> files) {
         if (recipientInsurer == null || recipientInsurer.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "수신처를 선택해 주세요.");
+        }
+        if (senderNumber == null || senderNumber.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "발신번호를 선택해 주세요.");
         }
         if (customerName == null || customerName.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "고객명을 입력해 주세요.");
@@ -97,9 +104,15 @@ public class FcFaxClaimService {
         // 수신팩스번호 조회 (담당자 본인 소유)
         String faxNumber = lookupFaxNumber(managerEmployeeCode, recipientInsurer);
 
+        // 발신번호 본인 소유 검증 — 다른 FC 등록 번호로 위조 발송 차단
+        String senderDigits = senderNumber.replaceAll("\\D", "");
+        senderNumberRepository.findOwnedBySenderNumber(managerEmployeeCode, senderDigits)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST, "본인 소유 발신번호가 아닙니다. 발신번호 등록 후 다시 시도해 주세요."));
+
         // 이력 INSERT (대기 상태)
         FcFaxClaim claim = repository.save(
-                FcFaxClaim.create(managerEmployeeCode, recipientInsurer, faxNumber, customerName.trim(), customerId)
+                FcFaxClaim.create(managerEmployeeCode, recipientInsurer, faxNumber, senderDigits, customerName.trim(), customerId)
         );
 
         // 첨부 파일 S3 업로드 + 첨부 INSERT
@@ -125,12 +138,12 @@ public class FcFaxClaimService {
                 throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "파일 읽기 실패: " + f.getOriginalFilename());
             }
         }
-        CompletableFuture.runAsync(() -> processSendAsync(claimId, customerName.trim(), faxNumber, mergeInputs), asyncExecutor);
+        CompletableFuture.runAsync(() -> processSendAsync(claimId, senderDigits, customerName.trim(), faxNumber, mergeInputs), asyncExecutor);
         return claimId;
     }
 
     /** 비동기 — PDF 병합 + S3 저장 + 팝빌 호출 + 상태 갱신. 별도 트랜잭션. */
-    private void processSendAsync(Long claimId, String recipientName, String faxNumber, List<PdfMergeService.Input> inputs) {
+    private void processSendAsync(Long claimId, String senderNumber, String recipientName, String faxNumber, List<PdfMergeService.Input> inputs) {
         try {
             // 1) PDF 병합
             PdfMergeService.Result merged = pdfMergeService.merge(inputs);
@@ -147,10 +160,10 @@ public class FcFaxClaimService {
             // 3) 이력에 병합 PDF 정보 저장
             applyAsync(claimId, c -> c.attachMergedPdf(mergedKey, (long) merged.mergedPdfBytes.length));
 
-            // 4) 팝빌 호출 (stub — 키 없으면 throw)
+            // 4) 팝빌 호출
             String receiptNum;
             try {
-                receiptNum = popbillFaxClient.send(recipientName, faxNumber, merged.mergedPdfBytes, "claim.pdf");
+                receiptNum = popbillFaxClient.send(senderNumber, recipientName, faxNumber, merged.mergedPdfBytes, "claim.pdf");
             } catch (Exception e) {
                 applyAsync(claimId, c -> c.markFailed(e.getMessage()));
                 log.warn("[fax-claim async] 팝빌 발송 실패 claimId={} reason={}", claimId, e.getMessage());
@@ -214,9 +227,10 @@ public class FcFaxClaimService {
     }
 
     private String lookupFaxNumber(String managerEmployeeCode, String insurer) {
-        // FC_보험사번호 에서 동일 insurer 첫 행의 팩스번호 사용
+        // FC_보험사번호 에서 동일 insurer 첫 행의 팩스번호 사용.
+        // Pageable.unpaged() 는 search() 내부의 getOffset() 에서 UnsupportedOperationException — PageRequest 로 일반 페이지 전달.
         List<FcInsurerNumber> matches = insurerNumberRepository.search(managerEmployeeCode, insurer,
-                Pageable.unpaged()).getContent();
+                PageRequest.of(0, 1000)).getContent();
         FcInsurerNumber matched = matches.stream().filter(r -> r.getInsurer().equals(insurer)).findFirst().orElse(null);
         if (matched == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
