@@ -183,6 +183,7 @@ import AllowanceOrg from '../../pages/user/5_commission/4_allowance/0_AllowanceO
 import AllowancePersonal from '../../pages/user/5_commission/4_allowance/1_AllowancePersonal';
 import AllowanceBu from '../../pages/user/5_commission/4_allowance/2_AllowanceBu';
 import AllowanceBuPeriod from '../../pages/user/5_commission/4_allowance/3_AllowanceBuPeriod';
+import SichaekOrg from '../../pages/user/5_commission/4_allowance/4_SichaekOrg';
 
 // ── 6. 경리회계 ──
 // 입출금관리
@@ -462,6 +463,7 @@ export const routeMap: Record<string, ComponentType> = {
   '/commission/allowance/personal': AllowancePersonal,
   '/commission/allowance/bu': AllowanceBu,
   '/commission/allowance/bu-period': AllowanceBuPeriod,
+  '/commission/sichaek/org': SichaekOrg,
 
   // ── 6. 경리회계 ──
   '/accounting/deposit-withdrawal/fc-account-transfer': FcAccountTransfer,

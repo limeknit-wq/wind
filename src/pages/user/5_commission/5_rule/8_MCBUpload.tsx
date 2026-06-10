@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { commissionApi } from '../../../../api/5_commission';
 import { commonApi } from '../../../../api/common';
 import { loadingStore } from '../../../../store/loadingStore';
@@ -12,6 +12,8 @@ import {
 } from '../../../../components/shared/FilterField';
 import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
 import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
+import { identifyInsurance, arrayBufferToFile } from '../../../../commission-cal/fileUtils';
+import type { WorkerResponse } from '../../../../commission-cal/types';
 
 function startProgressPolling(uploadId: string, label?: string) {
   const interval = setInterval(async () => {
@@ -63,7 +65,7 @@ function getLastMonth(): string {
 }
 
 export default function MCBUpload() {
-  const [activeTab, setActiveTab] = useState<'upload' | 'search'>('upload');
+  const [activeTab, setActiveTab] = useState<'upload' | 'search' | 'sichaek'>('upload');
 
   /* 업로드 탭 */
   const [uploadMonth, setUploadMonth] = useState(getLastMonth);
@@ -77,6 +79,27 @@ export default function MCBUpload() {
   const [searchMonth, setSearchMonth] = useState(getLastMonth);
   const [employeeCode, setEmployeeCode] = useState('');
   const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
+
+  /* 시책등록 탭 */
+  const [sichaekMonth, setSichaekMonth] = useState(getLastMonth);
+  const [sichaekFiles, setSichaekFiles] = useState<File[]>([]);
+  const [processing, setProcessing] = useState(false);
+  const [sichaekResults, setSichaekResults] = useState<{ name: string; count: number; status: string }[]>([]);
+  const [sichaekLogs, setSichaekLogs] = useState<{ time: string; level: string; message: string }[]>([]);
+  const [dragging, setDragging] = useState(false);
+  const sichaekInputRef = useRef<HTMLInputElement>(null);
+  const logEndRef = useRef<HTMLDivElement>(null);
+  const dragCounter = useRef(0);
+
+  const addLog = useCallback((level: string, message: string) => {
+    const now = new Date();
+    const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+    setSichaekLogs(prev => [...prev, { time, level, message }]);
+  }, []);
+
+  useEffect(() => {
+    logEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [sichaekLogs]);
 
   const handleMonthQuick = (type: string, setter: (v: string) => void) => {
     const d = new Date();
@@ -98,7 +121,7 @@ export default function MCBUpload() {
     for (const file of Array.from(files)) {
       const ext = file.name.split('.').pop()?.toLowerCase();
       if (ext !== 'xlsx' && ext !== 'xls') {
-        alert(`엑셀 파일(.xlsx, .xls)만 업로드 가능합니다: ${file.name}`);
+        alert(`엑셀 파일(.xlsx, .xls, .xlsb)만 업로드 가능합니다: ${file.name}`);
         e.target.value = '';
         return;
       }
@@ -185,15 +208,217 @@ export default function MCBUpload() {
     }
   };
 
+  /* ── 시책등록 핸들러 ── */
+
+  const addSichaekFiles = useCallback((fileList: File[]) => {
+    const validFiles = fileList.filter(f => {
+      const ext = f.name.split('.').pop()?.toLowerCase();
+      return ext === 'xlsx' || ext === 'xls' || ext === 'xlsb';
+    });
+    if (validFiles.length === 0) {
+      alert('엑셀 파일(.xlsx, .xls, .xlsb)만 업로드 가능합니다.');
+      return;
+    }
+    if (validFiles.length < fileList.length) {
+      alert(`엑셀 파일이 아닌 ${fileList.length - validFiles.length}개 파일은 제외되었습니다.`);
+    }
+    setSichaekFiles(prev => {
+      const existingNames = new Set(prev.map(f => f.name));
+      const newFiles = validFiles.filter(f => !existingNames.has(f.name));
+      return [...prev, ...newFiles];
+    });
+  }, []);
+
+  const handleSichaekFilesChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+    addSichaekFiles(Array.from(files));
+    e.target.value = '';
+  };
+
+  const handleDragEnter = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    dragCounter.current++;
+    setDragging(true);
+  }, []);
+
+  const handleDragLeave = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    dragCounter.current--;
+    if (dragCounter.current === 0) setDragging(false);
+  }, []);
+
+  const handleDragOver = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+  }, []);
+
+  const handleDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    dragCounter.current = 0;
+    setDragging(false);
+    if (processing) return;
+    const files = Array.from(e.dataTransfer.files);
+    if (files.length > 0) addSichaekFiles(files);
+  }, [processing, addSichaekFiles]);
+
+  const removeSichaekFile = useCallback((index: number) => {
+    setSichaekFiles(prev => prev.filter((_, i) => i !== index));
+  }, []);
+
+  const handleSichaekProcess = async () => {
+    if (!sichaekMonth) { alert('업적년월을 선택하세요.'); return; }
+    if (sichaekFiles.length === 0) { alert('시상 데이터 파일을 선택하세요.'); return; }
+
+    const matched = sichaekFiles.filter(f => identifyInsurance(f.name));
+    if (matched.length === 0) { alert('매칭되는 보험사 파일이 없습니다.'); return; }
+
+    if (!confirm(`${matched.length}개 보험사 파일을 처리하고 서버에 업로드합니다.\n계속하시겠습니까?`)) return;
+
+    setProcessing(true);
+    setSichaekResults([]);
+    setSichaekLogs([]);
+    loadingStore.setProgress({ current: 0, total: matched.length, label: '시책 처리 준비 중...' });
+
+    try {
+      // 파일을 ArrayBuffer로 변환
+      const fileBuffers = await Promise.all(
+        matched.map(async f => ({
+          name: f.name,
+          buffer: await f.arrayBuffer(),
+        })),
+      );
+
+      // CPU 코어 수 기반 Worker 풀 (최소 2, 최대 8)
+      const poolSize = Math.min(
+        Math.max(navigator.hardwareConcurrency || 4, 2),
+        8,
+        fileBuffers.length,
+      );
+      addLog('info', `총 ${fileBuffers.length}개 파일 처리 시작 (Worker ${poolSize}개 병렬)`);
+
+      // 파일을 Worker 수만큼 청크로 분배
+      const chunks: typeof fileBuffers[] = Array.from({ length: poolSize }, () => []);
+      fileBuffers.forEach((f, i) => chunks[i % poolSize].push(f));
+
+      // 완료 카운터 (progress 표시용)
+      let doneCount = 0;
+
+      // Worker 병렬 실행
+      const workerPromises = chunks
+        .filter(chunk => chunk.length > 0)
+        .map(chunk => {
+          const w = new Worker(
+            new URL('../../../../commission-cal/worker.ts', import.meta.url),
+            { type: 'module' },
+          );
+          return new Promise<NonNullable<WorkerResponse['results']>>((resolve, reject) => {
+            w.onmessage = (e: MessageEvent<WorkerResponse>) => {
+              const msg = e.data;
+              if (msg.type === 'log') {
+                addLog(msg.logLevel || 'info', msg.message || '');
+              } else if (msg.type === 'progress') {
+                doneCount++;
+                loadingStore.setProgress({
+                  current: doneCount,
+                  total: fileBuffers.length,
+                  label: msg.label,
+                });
+              } else if (msg.type === 'result') {
+                w.terminate();
+                resolve(msg.results ?? []);
+              } else if (msg.type === 'error') {
+                w.terminate();
+                reject(new Error(msg.error));
+              }
+            };
+            w.onerror = (err) => { w.terminate(); reject(new Error(err.message)); };
+
+            const transferable = chunk.map(f => f.buffer);
+            w.postMessage({ type: 'process', files: chunk }, transferable);
+          });
+        });
+
+      const chunkResults = await Promise.all(workerPromises);
+      const workerResult = chunkResults.flat();
+
+      // 결과를 서버에 업로드
+      const applyMonth = sichaekMonth.replace('-', '');
+      const uploadResults: { name: string; count: number; status: string }[] = [];
+      let totalSuccess = 0;
+
+      addLog('info', `서버 업로드 시작 (${workerResult.length}개 보험사)`);
+
+      for (let i = 0; i < workerResult.length; i++) {
+        const r = workerResult[i];
+        loadingStore.setProgress({
+          current: i,
+          total: workerResult.length,
+          label: `서버 업로드: ${r.insuranceName}`,
+        });
+
+        addLog('info', `[${r.insuranceName}] 서버 업로드 중...`);
+
+        const file = arrayBufferToFile(r.buffer, r.fileName);
+        const uploadId = crypto.randomUUID();
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('applyMonth', applyMonth);
+        formData.append('uploadType', i === 0 ? '신규' : '추가');
+        formData.append('uploadId', uploadId);
+
+        try {
+          const res = await commissionApi.uploadSichaekExcel(formData);
+          const d = res.data;
+          if (d.result) {
+            totalSuccess += d.successCount || 0;
+            uploadResults.push({ name: r.insuranceName, count: r.rowCount, status: `${d.successCount}건 업로드` });
+            addLog('success', `[${r.insuranceName}] 업로드 완료 — ${d.successCount}건`);
+          } else {
+            uploadResults.push({ name: r.insuranceName, count: r.rowCount, status: `실패: ${d.message || '알 수 없는 오류'}` });
+            addLog('error', `[${r.insuranceName}] 업로드 실패: ${d.message || '알 수 없는 오류'}`);
+          }
+        } catch (err: any) {
+          const errMsg = err?.response?.data?.message || err?.message || '서버 오류';
+          uploadResults.push({ name: r.insuranceName, count: r.rowCount, status: `실패: ${errMsg}` });
+          addLog('error', `[${r.insuranceName}] 업로드 실패: ${errMsg}`);
+        }
+      }
+
+      loadingStore.clearProgress();
+      setSichaekResults(uploadResults);
+      addLog('info', `전체 완료: ${workerResult.length}개 보험사, 총 ${totalSuccess.toLocaleString()}건 업로드`);
+      alert(`시책 처리 완료\n처리 보험사: ${workerResult.length}개\n총 업로드: ${totalSuccess.toLocaleString()}건`);
+
+      setSearchMonth(sichaekMonth);
+    } catch (err: any) {
+      loadingStore.clearProgress();
+      alert(`시책 처리 실패: ${err?.message || '알 수 없는 오류'}`);
+    } finally {
+      setProcessing(false);
+    }
+  };
+
   return (
     <div className="page-content">
       <input
         ref={fileInputRef}
         type="file"
-        accept=".xlsx,.xls"
+        accept=".xlsx,.xls,.xlsb"
         multiple
         style={{ display: 'none' }}
         onChange={handleFileChange}
+      />
+      <input
+        ref={sichaekInputRef}
+        type="file"
+        accept=".xlsx,.xls,.xlsb"
+        multiple
+        style={{ display: 'none' }}
+        onChange={handleSichaekFilesChange}
       />
 
       <div className="tab-bar" style={{ marginBottom: 8 }}>
@@ -201,6 +426,8 @@ export default function MCBUpload() {
           onClick={() => setActiveTab('upload')}>업로드</button>
         <button type="button" className={`tab-item${activeTab === 'search' ? ' active' : ''}`}
           onClick={() => setActiveTab('search')}>조회</button>
+        <button type="button" className={`tab-item${activeTab === 'sichaek' ? ' active' : ''}`}
+          onClick={() => setActiveTab('sichaek')}>시책등록</button>
       </div>
 
       {activeTab === 'upload' && (
@@ -254,6 +481,154 @@ export default function MCBUpload() {
             </button>
             <span style={{ fontSize: 11, color: '#888' }}>TEST_수수료기유지지급액업로드 전체 삭제</span>
           </div>
+        </>
+      )}
+
+      {activeTab === 'sichaek' && (
+        <>
+          <FilterArea onSearch={() => {}}>
+            <FilterRow>
+              <MonthFilter label="·업적년월" value={sichaekMonth} onChange={setSichaekMonth} />
+              <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('당월', setSichaekMonth)}>당월</button>
+              <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('전월', setSichaekMonth)}>전월</button>
+              <button type="button" className="btn btn-sm" onClick={() => handleMonthQuick('전전월', setSichaekMonth)}>전전월</button>
+            </FilterRow>
+          </FilterArea>
+
+          {/* 드래그앤드롭 영역 */}
+          <div
+            onDragEnter={handleDragEnter}
+            onDragLeave={handleDragLeave}
+            onDragOver={handleDragOver}
+            onDrop={handleDrop}
+            onClick={() => !processing && sichaekInputRef.current?.click()}
+            style={{
+              margin: '8px 0',
+              border: `2px dashed ${dragging ? 'var(--accent, #2563eb)' : 'var(--border-color, #ccc)'}`,
+              borderRadius: 6,
+              padding: sichaekFiles.length > 0 ? '12px 16px' : '32px 16px',
+              textAlign: 'center',
+              backgroundColor: dragging ? 'rgba(37, 99, 235, 0.05)' : 'var(--bg-secondary, #fafafa)',
+              cursor: processing ? 'not-allowed' : 'pointer',
+              transition: 'border-color 0.2s, background-color 0.2s',
+              opacity: processing ? 0.6 : 1,
+            }}
+          >
+            {sichaekFiles.length === 0 ? (
+              <div>
+                <div style={{ fontSize: 13, color: 'var(--text-muted, #888)', marginBottom: 4 }}>
+                  보험사별 시상 데이터 엑셀 파일을 여기에 드래그하거나 클릭하여 선택
+                </div>
+                <div style={{ fontSize: 11, color: 'var(--text-muted, #aaa)' }}>
+                  .xlsx, .xls, .xlsb 파일 (복수 선택 가능)
+                </div>
+              </div>
+            ) : (
+              <div onClick={(e) => e.stopPropagation()}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                  <span style={{ fontSize: 12, fontWeight: 600 }}>{sichaekFiles.length}개 파일</span>
+                  <div style={{ display: 'flex', gap: 6 }}>
+                    <button type="button" className="btn btn-sm"
+                      onClick={() => sichaekInputRef.current?.click()}
+                      disabled={processing}
+                      style={{ fontSize: 11, padding: '2px 8px' }}>
+                      추가
+                    </button>
+                    <button type="button" className="btn btn-sm"
+                      onClick={() => setSichaekFiles([])}
+                      disabled={processing}
+                      style={{ fontSize: 11, padding: '2px 8px' }}>
+                      전체삭제
+                    </button>
+                  </div>
+                </div>
+                <div style={{ textAlign: 'left', maxHeight: 160, overflowY: 'auto' }}>
+                  {sichaekFiles.map((f, i) => {
+                    const matched = identifyInsurance(f.name);
+                    return (
+                      <div key={i} style={{ fontSize: 12, marginBottom: 2, display: 'flex', alignItems: 'center', gap: 4 }}>
+                        {matched
+                          ? <span style={{ color: 'var(--accent)', whiteSpace: 'nowrap' }}>[{matched.name}]</span>
+                          : <span style={{ color: '#cc0000', whiteSpace: 'nowrap' }}>[매칭실패]</span>
+                        }
+                        <span style={{ color: 'var(--text-muted)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.name}</span>
+                        {!processing && (
+                          <button type="button"
+                            onClick={() => removeSichaekFile(i)}
+                            style={{ background: 'none', border: 'none', color: '#999', cursor: 'pointer', padding: '0 2px', fontSize: 14, lineHeight: 1 }}
+                            title="제거">
+                            x
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div style={{ display: 'flex', gap: 8, margin: '4px 0 8px' }}>
+            <button type="button" className="btn btn-sm btn-primary"
+              onClick={handleSichaekProcess}
+              disabled={processing || sichaekFiles.length === 0}>
+              {processing ? '처리 중...' : '시책 처리 시작'}
+            </button>
+          </div>
+
+          {/* 처리 로그 */}
+          {sichaekLogs.length > 0 && (
+            <div style={{
+              marginTop: 8,
+              border: '1px solid var(--border-color, #ddd)',
+              borderRadius: 4,
+              backgroundColor: '#1e1e1e',
+              maxHeight: 240,
+              overflowY: 'auto',
+              padding: '8px 12px',
+              fontFamily: 'monospace',
+              fontSize: 12,
+              lineHeight: 1.6,
+            }}>
+              {sichaekLogs.map((log, i) => (
+                <div key={i} style={{
+                  color: log.level === 'success' ? '#4ec969'
+                    : log.level === 'error' ? '#f47067'
+                    : log.level === 'warn' ? '#e09b13'
+                    : '#ccc',
+                }}>
+                  <span style={{ color: '#666' }}>{log.time}</span>{' '}
+                  {log.message}
+                </div>
+              ))}
+              <div ref={logEndRef} />
+            </div>
+          )}
+
+          {/* 처리 결과 */}
+          {sichaekResults.length > 0 && (
+            <div style={{ marginTop: 8 }}>
+              <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 4 }}>처리 결과</div>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
+                <thead>
+                  <tr style={{ backgroundColor: 'var(--bg-secondary, #f5f5f5)' }}>
+                    <th style={{ padding: '4px 8px', textAlign: 'left', borderBottom: '1px solid var(--border-color, #ddd)' }}>보험사</th>
+                    <th style={{ padding: '4px 8px', textAlign: 'right', borderBottom: '1px solid var(--border-color, #ddd)' }}>추출 건수</th>
+                    <th style={{ padding: '4px 8px', textAlign: 'left', borderBottom: '1px solid var(--border-color, #ddd)' }}>업로드 상태</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sichaekResults.map((r, i) => (
+                    <tr key={i}>
+                      <td style={{ padding: '4px 8px', borderBottom: '1px solid var(--border-color, #eee)' }}>{r.name}</td>
+                      <td style={{ padding: '4px 8px', textAlign: 'right', borderBottom: '1px solid var(--border-color, #eee)' }}>{r.count.toLocaleString()}</td>
+                      <td style={{ padding: '4px 8px', borderBottom: '1px solid var(--border-color, #eee)', color: r.status.startsWith('실패') ? '#cc0000' : 'inherit' }}>{r.status}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </>
       )}
 

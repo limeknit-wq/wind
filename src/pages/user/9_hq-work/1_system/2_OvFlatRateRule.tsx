@@ -3,9 +3,10 @@ import { commissionApi } from '../../../../api/5_commission';
 
 interface OvRule {
   SEQ: number;
-  조직구분: string | null;
+  규정단위: string | null;
   지점코드: string | null;
   FC코드: string | null;
+  증권번호: string | null;
   조직명: string | null;
   FC명: string | null;
   보종: string | null;
@@ -26,9 +27,10 @@ interface OvRule {
 
 const COLUMNS: { key: keyof OvRule; label: string; width?: number; align?: 'center' | 'right' }[] = [
   { key: 'SEQ', label: 'SEQ', width: 50, align: 'center' },
-  { key: '조직구분', label: '조직구분', width: 70, align: 'center' },
+  { key: '규정단위', label: '규정단위', width: 70, align: 'center' },
   { key: '지점코드', label: '지점코드', width: 100 },
   { key: 'FC코드', label: 'FC코드', width: 90 },
+  { key: '증권번호', label: '증권번호', width: 100 },
   { key: '조직명', label: '조직명', width: 130 },
   { key: 'FC명', label: 'FC명', width: 80 },
   { key: '보종', label: '보종', width: 60, align: 'center' },

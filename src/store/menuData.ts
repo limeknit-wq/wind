@@ -436,6 +436,7 @@ export const sideMenuData: Record<string, MenuItem[]> = {
         { id: 'allowance-personal', label: '수당명세서(본인)', path: '/commission/allowance/personal' },
         { id: 'allowance-bu', label: '수당명세서(사업단)', path: '/commission/allowance/bu' },
         { id: 'allowance-bu-period', label: '수당명세서(사업단)_시점별', path: '/commission/allowance/bu-period' },
+        { id: 'sichaek-org', label: '시책명세서(조직)', path: '/commission/sichaek/org' },
       ],
     },
   ],

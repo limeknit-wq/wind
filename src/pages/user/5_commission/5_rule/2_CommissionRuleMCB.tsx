@@ -68,7 +68,7 @@ export default function CommissionRuleMCB() {
   const [searchTotalCount, setSearchTotalCount] = useState(0);
   const [searchOrgValues, setSearchOrgValues] = useState<string[]>(['', '', '', '', '']);
   const [searchInsurerType, setSearchInsurerType] = useState('생보');
-  const [searchPosition, setSearchPosition] = useState('FC');
+  const [searchPosition, setSearchPosition] = useState('F01');
 
   const fetchRegData = useCallback(async () => {
     try {
@@ -118,7 +118,7 @@ export default function CommissionRuleMCB() {
       const res = await commissionApi.getRegulationMcbView({
         storeCode: getStoreCode(searchOrgValues),
         insuranceCompanyType: searchInsurerType,
-        commissionPosition: searchPosition,
+        positionCode: searchPosition,
       });
       const d = res.data;
       const items2 = Array.isArray(d) ? d : d.content ?? [];
@@ -237,10 +237,10 @@ export default function CommissionRuleMCB() {
                 value={searchPosition}
                 onChange={setSearchPosition}
                 options={[
-                  { label: 'FC', value: 'FC' },
-                  { label: '팀장', value: '팀장' },
-                  { label: '지점장', value: '지점장' },
-                  { label: '본부장', value: '본부장' },
+                  { label: 'FC', value: 'F01' },
+                  { label: '팀장', value: 'F00' },
+                  { label: '지점장', value: 'D00' },
+                  { label: '본부장', value: 'C00' },
                 ]}
                 width={100}
               />

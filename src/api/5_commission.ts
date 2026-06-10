@@ -324,9 +324,9 @@ export const commissionApi = {
     storeCode?: string; insuranceCompanyType?: string; productInsuranceType?: string; includeEnded?: boolean;
   }) => apiClient.get('/v1/commission/regulation/mcb/register', { params }),
 
-  /** 수수료규정등록(MCB) 규정조회 탭 */
+  /** 수수료규정등록(MCB) 규정조회 탭 — positionCode: F01=FC, F00=팀장, D00=지점장, C00=본부장 */
   getRegulationMcbView: (params?: {
-    storeCode?: string; insuranceCompanyType?: string; commissionPosition?: string;
+    storeCode?: string; insuranceCompanyType?: string; positionCode?: string;
   }) => apiClient.get('/v1/commission/regulation/mcb/view', { params }),
 
   /** 수수료규정등록(MCB) 기존 호환 (수입기준 유지탭) */
@@ -420,6 +420,22 @@ export const commissionApi = {
   bulkDeleteMaintenance: () =>
     apiClient.delete('/v1/commission/regulation/maintenance-upload/bulk-delete'),
 
+  /** 시책 엑셀 업로드 → TEST_수수료기유지지급액업로드_시책 */
+  uploadSichaekExcel: (formData: FormData) =>
+    apiClient.post('/v1/commission/regulation/sichaek-upload/upload', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 300000,
+    }),
+
+  /** TEST_수수료기유지지급액업로드_시책 조회 */
+  getSichaekUploadTest: (params?: {
+    applyMonth?: string; employeeCode?: string; insuranceCompanyCode?: string;
+  }) => apiClient.get('/v1/commission/regulation/sichaek-upload/test', { params }),
+
+  /** TEST_수수료기유지지급액업로드_시책 전체 삭제 */
+  bulkDeleteSichaek: () =>
+    apiClient.delete('/v1/commission/regulation/sichaek-upload/bulk-delete'),
+
   /** 수수료집계 실행 (mode: ''=신규, '기존'=기존 차감방식) */
   executeCommissionCalc: (params: {
     closingDate: string; headquartersCode: string; registrar?: string; mode?: string;
@@ -460,4 +476,19 @@ export const commissionApi = {
 
   /** OV정률규정 조회 */
   getOvFlatRateRules: () => apiClient.get('/v1/commission/regulation/ov-flat-rate'),
+
+  /** 시책명세서(조직) — 조직별 GROUP BY 요약 */
+  getSichaekOrgSummary: (params?: {
+    performanceMonth?: string;
+    performanceMonthTo?: string;
+    storeCode?: string;
+    employeeCode?: string;
+    activeOnly?: string;
+  }) => apiClient.get('/v1/commission/sichaek/org-summary', { params }),
+
+  /** 시책명세서(조직) — 사원별 상세 (개별 계약 건) */
+  getSichaekOrgDetail: (params: {
+    performanceMonth: string;
+    employeeCode: string;
+  }) => apiClient.get('/v1/commission/sichaek/org-summary/detail', { params }),
 };

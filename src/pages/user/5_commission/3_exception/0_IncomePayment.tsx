@@ -250,33 +250,37 @@ export default function IncomePayment() {
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 11 }}>
             <thead>
               <tr style={{ borderBottom: '1px solid #ddd', backgroundColor: '#f9fafb' }}>
-                <th style={{ textAlign: 'left', padding: '3px 4px' }}>집계구분</th>
                 <th style={{ textAlign: 'left', padding: '3px 4px' }}>사원</th>
                 <th style={{ textAlign: 'left', padding: '3px 4px' }}>수금사원</th>
+                <th style={{ textAlign: 'left', padding: '3px 4px' }}>보험사</th>
                 <th style={{ textAlign: 'left', padding: '3px 4px' }}>증권번호</th>
                 <th style={{ textAlign: 'center', padding: '3px 4px' }}>회차</th>
+                <th style={{ textAlign: 'left', padding: '3px 4px' }}>계약일자</th>
                 <th style={{ textAlign: 'left', padding: '3px 4px' }}>구분</th>
                 <th style={{ textAlign: 'left', padding: '3px 4px' }}>구분명</th>
                 <th style={{ textAlign: 'right', padding: '3px 4px' }}>신규</th>
                 <th style={{ textAlign: 'right', padding: '3px 4px' }}>기존</th>
                 <th style={{ textAlign: 'right', padding: '3px 4px' }}>차이</th>
                 <th style={{ textAlign: 'center', padding: '3px 4px' }}>존재</th>
+                <th style={{ textAlign: 'center', padding: '3px 4px' }}>정률SEQ</th>
               </tr>
             </thead>
             <tbody>
               {filteredEmpDetailRows.map((d: any, i: number) => (
                 <tr key={i} style={{ borderBottom: '1px solid #f0f0f0', backgroundColor: d['존재구분'] !== '양쪽' ? '#fef3c7' : undefined }}>
-                  <td style={{ padding: '2px 4px', fontSize: 10 }}>{d['수수료집계구분']}</td>
-                  <td style={{ padding: '2px 4px' }}>{d['사원코드']}</td>
-                  <td style={{ padding: '2px 4px' }}>{d['수금사원코드']}</td>
+                  <td style={{ padding: '2px 4px' }}>{d['사원코드']}{d['사원명'] ? `(${d['사원명']})` : ''}</td>
+                  <td style={{ padding: '2px 4px' }}>{d['수금사원코드']}{d['수금사원명'] ? `(${d['수금사원명']})` : ''}</td>
+                  <td style={{ padding: '2px 4px', fontSize: 10 }}>{d['보험사코드']}{d['보험사명'] ? `(${d['보험사명']})` : ''}</td>
                   <td style={{ padding: '2px 4px' }}>{d['증권번호']}</td>
                   <td style={{ padding: '2px 4px', textAlign: 'center' }}>{d['회차']}</td>
+                  <td style={{ padding: '2px 4px', fontSize: 10 }}>{d['계약일자']}</td>
                   <td style={{ padding: '2px 4px' }}>{d['수수료구분']}</td>
                   <td style={{ padding: '2px 4px' }}>{d['수수료구분명']}</td>
                   <td style={{ padding: '2px 4px', textAlign: 'right' }}>{d['신규지급액'] != null ? Number(d['신규지급액']).toLocaleString() : '-'}</td>
                   <td style={{ padding: '2px 4px', textAlign: 'right' }}>{d['기존지급액'] != null ? Number(d['기존지급액']).toLocaleString() : '-'}</td>
                   <td style={{ padding: '2px 4px', textAlign: 'right', color: '#dc2626', fontWeight: 600 }}>{Number(d['지급액차이']).toLocaleString()}</td>
                   <td style={{ padding: '2px 4px', textAlign: 'center', color: d['존재구분'] !== '양쪽' ? '#7c3aed' : undefined }}>{d['존재구분']}</td>
+                  <td style={{ padding: '2px 4px', textAlign: 'center', fontSize: 10 }}>{d['정률규정SEQ'] || ''}</td>
                 </tr>
               ))}
             </tbody>
