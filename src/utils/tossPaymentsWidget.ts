@@ -36,7 +36,7 @@ export function getTossPayments() {
  * @param amount       결제 금액 (원 단위 정수)
  * @param paymentMethodSelector  결제수단 위젯을 그릴 DOM selector (예: '#payment-method')
  * @param agreementSelector      약관 위젯 selector (예: '#agreement')
- * @param variantKey   (옵션) 위젯 변형 키. 기본 결제수단='root' / 약관='AGREEMENT' (토스 콘솔 등록값 기준)
+ * @param variantKey   (옵션) 위젯 변형 키. 기본 결제수단='root-test' / 약관='AGREEMENT' (토스 콘솔 등록값 기준)
  *
  * @returns widgets 인스턴스. setAmount 재호출 / requestPayment 호출에 사용.
  */
@@ -91,7 +91,7 @@ export async function mountPaymentWidgets(opts: {
     await Promise.all([
       widgets.renderPaymentMethods({
         selector: opts.paymentMethodSelector,
-        variantKey: opts.paymentMethodVariantKey ?? 'root',
+        variantKey: opts.paymentMethodVariantKey ?? 'root-test',
       }),
       widgets.renderAgreement({
         selector: opts.agreementSelector,
