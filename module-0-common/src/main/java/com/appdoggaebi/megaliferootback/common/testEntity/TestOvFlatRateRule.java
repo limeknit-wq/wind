@@ -26,6 +26,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "TEST_OV_정률규정")
 @Getter
+@Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
 @Builder
@@ -36,6 +37,9 @@ public class TestOvFlatRateRule {
     @Column(name = "SEQ")
     private Integer seq;
 
+    @Column(name = "규정단위", length = 10)
+    private String ruleUnit;
+
     /** 대상 지점코드 */
     @Column(name = "지점코드", length = 15, nullable = false)
     private String storeCode;
@@ -43,6 +47,25 @@ public class TestOvFlatRateRule {
     /** 특정 FC 지정 (null이면 지점 전체) */
     @Column(name = "FC코드", length = 15)
     private String fcCode;
+
+    @Column(name = "증권번호", length = 20)
+    private String policyNumber;
+
+    @Column(name = "조직명", length = 30)
+    private String orgName;
+
+    @Column(name = "FC명", length = 20)
+    private String fcName;
+
+    @Column(name = "보종", length = 10)
+    private String productCategory;
+
+    /** 보험사코드 (보험사별 비율 다를 경우, null이면 전체) */
+    @Column(name = "보험사코드", length = 50)
+    private String insuranceCompanyCode;
+
+    @Column(name = "적용구분", length = 10)
+    private String applyType;
 
     /** 적용 시작일 (YYYYMMDD) */
     @Column(name = "시작일", length = 8, nullable = false)
@@ -52,16 +75,8 @@ public class TestOvFlatRateRule {
     @Column(name = "종료일", length = 8, nullable = false)
     private String endDate;
 
-    /** OV 수령자 직책: '팀장','지점장','본부장' (직책 기반 자동 조회, 우선 적용) */
-    @Column(name = "OV수령자직책", length = 10)
-    private String ovRecipientPosition;
-
-    /** OV 수령자 사원코드 (직책이 NULL일 때 폴백 — 특정인 직접 지정) */
-    @Column(name = "OV수령자코드", length = 15)
-    private String ovRecipientCode;
-
     /** OV 비율 (%) */
-    @Column(name = "OV비율", precision = 5, scale = 2, nullable = false)
+    @Column(name = "OV비율", precision = 18, scale = 10, nullable = false)
     private BigDecimal ovRate;
 
     /** OV 계산 기준: 'FC지급액', '환산보험료', '수입금액' */
@@ -72,12 +87,25 @@ public class TestOvFlatRateRule {
     @Column(name = "OV산출방식", length = 10, nullable = false)
     private String ovCalcMethod;
 
-    /** 보험사코드 (보험사별 비율 다를 경우, null이면 전체) */
-    @Column(name = "보험사코드", length = 50)
-    private String insuranceCompanyCode;
+    /** OV 수령자 사원코드 */
+    @Column(name = "OV수령자코드", length = 15)
+    private String ovRecipientCode;
+
+    /** OV 수령자 직책: '팀장','지점장','본부장' */
+    @Column(name = "OV수령자직책", length = 10)
+    private String ovRecipientPosition;
+
+    @Column(name = "OV수령자명", length = 20)
+    private String ovRecipientName;
 
     @Column(name = "비고", length = 200)
     private String remarks;
+
+    @Column(name = "사용여부", length = 1)
+    private String useYn;
+
+    @Column(name = "규정타입", length = 10)
+    private String ruleType;
 
     @Column(name = "등록자", length = 15)
     private String registrar;

@@ -3,6 +3,8 @@ package com.appdoggaebi.megaliferootback.commission.service;
 import com.appdoggaebi.megaliferootback.commission.domain.entity.*;
 import com.appdoggaebi.megaliferootback.commission.repository.*;
 import com.appdoggaebi.megaliferootback.common.service.OrgFilterService;
+import com.appdoggaebi.megaliferootback.common.testEntity.TestOvFlatRateRule;
+import com.appdoggaebi.megaliferootback.common.testEntity.TestOvFlatRateRuleRepository;
 import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -25,6 +27,8 @@ public class CommissionRegulationService {
     private final PaymentMaintenanceRuleEmployeeQdslRepository paymentMaintenanceRuleEmployeeRepository;
     private final CommissionContractUploadQdslRepository commissionContractUploadRepository;
     private final CommissionRegulationQdslRepository commissionRegulationRepository;
+    private final TestOvFlatRateRuleRepository ovFlatRateRuleRepository;
+    private final PaymentMaintenanceRuleEmployeeRepository mcbJpaRepository;
     private final ClosingDataCacheService closingDataCacheService;
     private final OrgFilterService orgFilterService;
 
@@ -197,12 +201,14 @@ public class CommissionRegulationService {
 
     public Map<String, Object> searchMcbRegister(
             String storeCode,
-            String insuranceCompanyType, String productInsuranceType, boolean includeEnded) {
+            String insuranceCompanyType, String insuranceCompanyCode,
+            String productInsuranceType, String employeeCode, boolean includeEnded) {
 
         Map<String, Object> response = new LinkedHashMap<>();
         try {
             List<Map<String, Object>> rows = paymentMaintenanceRuleEmployeeRepository
-                    .searchRegister(storeCode, insuranceCompanyType, productInsuranceType, !includeEnded);
+                    .searchRegister(storeCode, insuranceCompanyType, insuranceCompanyCode,
+                            productInsuranceType, employeeCode, !includeEnded);
 
             response.put("result", true);
             response.put("message", "조회 성공");
@@ -224,12 +230,13 @@ public class CommissionRegulationService {
     // MAX(지급율01~60) 집계 → 날짜 필터 없음
 
     public Map<String, Object> searchMcbView(
-            String storeCode, String insuranceCompanyType, String positionCode) {
+            String storeCode, String insuranceCompanyType,
+            String insuranceCompanyCode, String positionCode) {
 
         Map<String, Object> response = new LinkedHashMap<>();
         try {
             List<Map<String, Object>> rows = paymentMaintenanceRuleEmployeeRepository
-                    .searchView(storeCode, insuranceCompanyType, positionCode);
+                    .searchView(storeCode, insuranceCompanyType, insuranceCompanyCode, positionCode);
 
             response.put("result", true);
             response.put("message", "조회 성공");
@@ -240,6 +247,27 @@ public class CommissionRegulationService {
             response.put("result", false);
             response.put("message", e.getMessage());
             response.put("content", List.of());
+        }
+        return response;
+    }
+
+    // ── 4-3. 수수료규정등록(MCB) 규정삭제 ──
+
+    @Transactional
+    public Map<String, Object> deleteMcbRegulation(Integer seq) {
+        Map<String, Object> response = new LinkedHashMap<>();
+        try {
+            if (!mcbJpaRepository.existsById(seq)) {
+                throw new RuntimeException("SEQ " + seq + " 없음");
+            }
+            mcbJpaRepository.deleteById(seq);
+            log.info("[MCB규정] SEQ {} 삭제 완료", seq);
+            response.put("result", true);
+            response.put("message", "SEQ " + seq + " 삭제 완료");
+        } catch (Exception e) {
+            log.error("[MCB규정] SEQ {} 삭제 실패", seq, e);
+            response.put("result", false);
+            response.put("message", e.getMessage());
         }
         return response;
     }
@@ -308,6 +336,72 @@ public class CommissionRegulationService {
 
     public Map<String, Object> searchOvFlatRateRules() {
         return wrapResponse("OV정률규정", () -> commissionRegulationRepository.searchOvFlatRateRules());
+    }
+
+    @Transactional
+    public Map<String, Object> updateOvFlatRateRule(Integer seq, Map<String, Object> body) {
+        Map<String, Object> response = new LinkedHashMap<>();
+        try {
+            TestOvFlatRateRule rule = ovFlatRateRuleRepository.findById(seq)
+                    .orElseThrow(() -> new RuntimeException("SEQ " + seq + " 없음"));
+
+            if (body.containsKey("규정단위"))     rule.setRuleUnit(toStr(body.get("규정단위")));
+            if (body.containsKey("지점코드"))     rule.setStoreCode(toStr(body.get("지점코드")));
+            if (body.containsKey("FC코드"))       rule.setFcCode(toStr(body.get("FC코드")));
+            if (body.containsKey("증권번호"))     rule.setPolicyNumber(toStr(body.get("증권번호")));
+            if (body.containsKey("조직명"))       rule.setOrgName(toStr(body.get("조직명")));
+            if (body.containsKey("FC명"))         rule.setFcName(toStr(body.get("FC명")));
+            if (body.containsKey("보종"))         rule.setProductCategory(toStr(body.get("보종")));
+            if (body.containsKey("보험사코드"))   rule.setInsuranceCompanyCode(toStr(body.get("보험사코드")));
+            if (body.containsKey("적용구분"))     rule.setApplyType(toStr(body.get("적용구분")));
+            if (body.containsKey("시작일"))       rule.setStartDate(toStr(body.get("시작일")));
+            if (body.containsKey("종료일"))       rule.setEndDate(toStr(body.get("종료일")));
+            if (body.containsKey("OV비율"))       rule.setOvRate(new java.math.BigDecimal(body.get("OV비율").toString()));
+            if (body.containsKey("OV기준"))       rule.setOvBasis(toStr(body.get("OV기준")));
+            if (body.containsKey("OV산출방식"))   rule.setOvCalcMethod(toStr(body.get("OV산출방식")));
+            if (body.containsKey("OV수령자코드")) rule.setOvRecipientCode(toStr(body.get("OV수령자코드")));
+            if (body.containsKey("OV수령자직책")) rule.setOvRecipientPosition(toStr(body.get("OV수령자직책")));
+            if (body.containsKey("OV수령자명"))   rule.setOvRecipientName(toStr(body.get("OV수령자명")));
+            if (body.containsKey("비고"))         rule.setRemarks(toStr(body.get("비고")));
+            if (body.containsKey("사용여부"))     rule.setUseYn(toStr(body.get("사용여부")));
+            if (body.containsKey("규정타입"))     rule.setRuleType(toStr(body.get("규정타입")));
+            rule.setModifyDate(java.time.LocalDateTime.now());
+
+            ovFlatRateRuleRepository.save(rule);
+            log.info("[OV정률규정] SEQ {} 수정 완료: {}", seq, body);
+            response.put("result", true);
+            response.put("message", "SEQ " + seq + " 수정 완료");
+        } catch (Exception e) {
+            log.error("[OV정률규정] SEQ {} 수정 실패", seq, e);
+            response.put("result", false);
+            response.put("message", e.getMessage());
+        }
+        return response;
+    }
+
+    @Transactional
+    public Map<String, Object> deleteOvFlatRateRule(Integer seq) {
+        Map<String, Object> response = new LinkedHashMap<>();
+        try {
+            if (!ovFlatRateRuleRepository.existsById(seq)) {
+                throw new RuntimeException("SEQ " + seq + " 없음");
+            }
+            ovFlatRateRuleRepository.deleteById(seq);
+            log.info("[OV정률규정] SEQ {} 삭제 완료", seq);
+            response.put("result", true);
+            response.put("message", "SEQ " + seq + " 삭제 완료");
+        } catch (Exception e) {
+            log.error("[OV정률규정] SEQ {} 삭제 실패", seq, e);
+            response.put("result", false);
+            response.put("message", e.getMessage());
+        }
+        return response;
+    }
+
+    private String toStr(Object v) {
+        if (v == null) return null;
+        String s = v.toString().trim();
+        return s.isEmpty() ? null : s;
     }
 
     // ── 공통 응답 래퍼 ──

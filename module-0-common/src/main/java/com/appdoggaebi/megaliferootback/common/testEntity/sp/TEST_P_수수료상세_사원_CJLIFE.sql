@@ -87,9 +87,9 @@ BEGIN
         ,지점장총지급회차   INT DEFAULT 0
         ,본부장총지급회차   INT DEFAULT 0
 
-        ,팀장기본지급율     numeric(5,1) default 0
-        ,지점장기본지급율   numeric(5,1) default 0
-        ,본부장기본지급율   numeric(5,1) default 0
+        ,팀장기본지급율     decimal(18,10) default 0
+        ,지점장기본지급율   decimal(18,10) default 0
+        ,본부장기본지급율   decimal(18,10) default 0
 
         ,팀장지급율         numeric(5,1) default 0
         ,지점장지급율       numeric(5,1) default 0
@@ -107,7 +107,7 @@ BEGIN
         ,OV산출방식         varchar(10) COLLATE DATABASE_DEFAULT DEFAULT '차감'
         ,정률OV수령자직책   varchar(10) COLLATE DATABASE_DEFAULT
         ,정률OV수령자코드   varchar(15) COLLATE DATABASE_DEFAULT
-        ,정률OV비율         numeric(5,2) default 0
+        ,정률OV비율         decimal(18,10) default 0
         ,정률OV기준         varchar(10) COLLATE DATABASE_DEFAULT
         ,정률규정SEQ         int default 0
         ,정률OV규정타입      varchar(10) COLLATE DATABASE_DEFAULT
@@ -141,6 +141,7 @@ BEGIN
         ,계약일자       varchar(10) COLLATE DATABASE_DEFAULT
         ,상품보종       varchar(20) COLLATE DATABASE_DEFAULT
         ,정산월초       numeric(18,0) default 0
+        ,정률규정SEQ    int default 0
         ,등록자         varchar(15) COLLATE DATABASE_DEFAULT
         ,비고           varchar(200) COLLATE DATABASE_DEFAULT
     )
@@ -847,7 +848,7 @@ BEGIN
 
    insert into #임시_수수료상세_사원(
         업적년월,사원코드,본부코드,지사코드,지점코드,센터코드,팀코드,수수료명,제휴사,증권번호,회차,수수료구분,지급구분,수수료집계구분
-        ,상품종류,상품명,납입보험료,환산보험료,지급율,지급액,마감구분,수금사원코드,수수료구분명,계약일자,상품보종,정산월초
+        ,상품종류,상품명,납입보험료,환산보험료,지급율,지급액,마감구분,수금사원코드,수수료구분명,계약일자,상품보종,정산월초,정률규정SEQ
     )
     select  LEFT(@마감일자,6) AS 업적년월
             ,수금사원코드,본부코드,지사코드,지점코드,센터코드,팀코드
@@ -863,7 +864,7 @@ BEGIN
                    else 0
               end)
             ,초회수수료금액
-            ,'Y' as 마감구분,수금사원코드,'초회지급수수료' as 수수료구분명,계약일자,상품보종,SEQNO
+            ,'Y' as 마감구분,수금사원코드,'초회지급수수료' as 수수료구분명,계약일자,상품보종,SEQNO,정률규정SEQ
     from    #임시_계약마스터
     where   초회수수료금액 <> 0
     union all
@@ -878,7 +879,7 @@ BEGIN
                    when 상품보종 = '자동차' then 자동차지급율
                    else 0
               end)
-            ,유지수수료금액,'Y' as 마감구분,수금사원코드,'유지지급수수료' as 수수료구분명,계약일자,상품보종,SEQNO
+            ,유지수수료금액,'Y' as 마감구분,수금사원코드,'유지지급수수료' as 수수료구분명,계약일자,상품보종,SEQNO,정률규정SEQ
     from    #임시_계약마스터
     where   유지수수료금액 <> 0
     union all
@@ -893,7 +894,7 @@ BEGIN
                    when 상품보종 = '자동차' then 자동차지급율
                    else 0
               end)
-            ,환수수수료금액,'Y' as 마감구분,수금사원코드,'환수수수료' as 수수료구분명,계약일자,상품보종,SEQNO
+            ,환수수수료금액,'Y' as 마감구분,수금사원코드,'환수수수료' as 수수료구분명,계약일자,상품보종,SEQNO,정률규정SEQ
     from    #임시_계약마스터
     where   환수수수료금액 <> 0
     union all
@@ -905,7 +906,7 @@ BEGIN
             ,상품보종,상품명,월초보험료,환산보험료
             ,팀장기본지급율
             ,팀장금액
-            ,'Y' as 마감구분,수금사원코드,'팀장수수료' as 수수료구분명,계약일자,상품보종,SEQNO
+            ,'Y' as 마감구분,수금사원코드,'팀장수수료' as 수수료구분명,계약일자,상품보종,SEQNO,정률규정SEQ
     from    #임시_계약마스터
     where   팀장금액 <> 0
     union all
@@ -913,7 +914,7 @@ BEGIN
             ,지점장코드,본부코드,지사코드,지점코드,센터코드,팀코드
             ,'지점장수수료' as 수수료명,보험사코드,증권번호,납입회차,'관리자' as 수수료구분,'지급' as 지급구분
             ,'수입'+CONVERT(VARCHAR(6),ROW_NUMBER() OVER (PARTITION BY @마감일자 ORDER BY @마감일자)) as 수수료집계구분
-            ,상품보종,상품명,월초보험료,환산보험료,지점장기본지급율,지점장금액,'Y' as 마감구분,수금사원코드,'지점장수수료' as 수수료구분명,계약일자,상품보종,SEQNO
+            ,상품보종,상품명,월초보험료,환산보험료,지점장기본지급율,지점장금액,'Y' as 마감구분,수금사원코드,'지점장수수료' as 수수료구분명,계약일자,상품보종,SEQNO,정률규정SEQ
     from    #임시_계약마스터
     where   지점장금액 <> 0
     union all
@@ -921,7 +922,7 @@ BEGIN
             ,본부장코드,본부코드,지사코드,지점코드,센터코드,팀코드
             ,'본부장수수료' as 수수료명,보험사코드,증권번호,납입회차,'관리자' as 수수료구분,'지급' as 지급구분
             ,'수입'+CONVERT(VARCHAR(6),ROW_NUMBER() OVER (PARTITION BY @마감일자 ORDER BY @마감일자)) as 수수료집계구분
-            ,상품보종,상품명,월초보험료,환산보험료,본부장기본지급율,본부장금액,'Y' as 마감구분,수금사원코드,'본부장수수료' as 수수료구분명,계약일자,상품보종,SEQNO
+            ,상품보종,상품명,월초보험료,환산보험료,본부장기본지급율,본부장금액,'Y' as 마감구분,수금사원코드,'본부장수수료' as 수수료구분명,계약일자,상품보종,SEQNO,정률규정SEQ
     from    #임시_계약마스터
     where   본부장금액 <> 0
 
@@ -933,14 +934,14 @@ BEGIN
            (업적년월,사원코드,본부코드,지사코드,지점코드,센터코드,팀코드
            ,수수료명,제휴사,증권번호,회차,수수료구분,지급구분,수수료집계구분,상품명
            ,납입보험료,환산보험료,지급율,지급액,마감구분,수금사원코드,수수료구분명,계약일자,상품종류,정산월초
-           ,등록자,시스템일자)
+           ,정률규정SEQ,등록자,시스템일자)
     select  @업적년월
             ,사원코드
             ,@본부코드
             ,지사코드,지점코드,센터코드,팀코드
             ,수수료명,제휴사,증권번호,회차,수수료구분,지급구분,수수료집계구분,상품명
             ,납입보험료,환산보험료,지급율,지급액,마감구분,수금사원코드,수수료구분명,계약일자,상품보종,정산월초
-            ,@등록자,GETDATE()
+            ,ISNULL(정률규정SEQ,0),@등록자,GETDATE()
     from    #임시_수수료상세_사원
 
 
@@ -976,6 +977,3 @@ BEGIN
     DROP TABLE #임시_수수료상세_사원;
 
 END
-
-
-(1 row affected)

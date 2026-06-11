@@ -1350,6 +1350,9 @@ public class CommissionUploadService {
                 jdbcTemplate.update("INSERT INTO TEST_수수료상세_사원_기존 SELECT * FROM TEST_수수료상세_사원 WHERE 업적년월 = ?", yyyymm);
                 jdbcTemplate.update("DELETE FROM TEST_수수료집계_사원_기존 WHERE 업적년월 = ?", yyyymm);
                 jdbcTemplate.update("INSERT INTO TEST_수수료집계_사원_기존 SELECT * FROM TEST_수수료집계_사원 WHERE 업적년월 = ?", yyyymm);
+                // 기존 집계가 변경한 TEST_미환수마스터 원복 (신규 실행 시 동일 상태 보장)
+                jdbcTemplate.update("DELETE FROM TEST_미환수마스터 WHERE 미환수일자 = ? AND 본부코드 = ?",
+                        finalDate, headquartersCode);
                 // 메인 테이블 클리어 (기존 결과는 _기존에 보관)
                 jdbcTemplate.update("DELETE FROM TEST_수수료상세_사원 WHERE 업적년월 = ?", yyyymm);
                 jdbcTemplate.update("DELETE FROM TEST_수수료집계_사원 WHERE 업적년월 = ?", yyyymm);
@@ -1531,7 +1534,7 @@ public class CommissionUploadService {
                     "     (SELECT 사원코드, SUM(지급액) as fc합계 FROM TEST_수수료상세_사원_기존 " +
                     "      WHERE 업적년월 = ? AND 수수료구분 = 'FC' GROUP BY 사원코드) b " +
                     "ON a.사원코드 = b.사원코드 " +
-                    "WHERE ISNULL(a.fc합계,0) <> ISNULL(b.fc합계,0) " +
+                    "WHERE ABS(ISNULL(a.fc합계,0) - ISNULL(b.fc합계,0)) > 1 " +
                     "ORDER BY ABS(ISNULL(a.fc합계,0) - ISNULL(b.fc합계,0)) DESC",
                     yyyymm, yyyymm);
 
@@ -1563,7 +1566,7 @@ public class CommissionUploadService {
                     "     (SELECT 사원코드, COUNT(*) as ov건수, SUM(지급액) as ov합계 FROM TEST_수수료상세_사원_기존 " +
                     "      WHERE 업적년월 = ? AND 수수료구분 <> 'FC' GROUP BY 사원코드) b " +
                     "ON a.사원코드 = b.사원코드 " +
-                    "WHERE ISNULL(a.ov합계,0) <> ISNULL(b.ov합계,0) " +
+                    "WHERE ABS(ISNULL(a.ov합계,0) - ISNULL(b.ov합계,0)) > 1 " +
                     "ORDER BY ABS(ISNULL(a.ov합계,0) - ISNULL(b.ov합계,0)) DESC",
                     yyyymm, yyyymm);
             result.put("ovDiffs", ovDiffs);
@@ -1594,7 +1597,7 @@ public class CommissionUploadService {
                         "FULL OUTER JOIN " +
                         "     (SELECT 사원코드, 실지급액, 지급수수료, 환수수수료 FROM TEST_수수료집계_사원_기존 WHERE 업적년월 = ?) b " +
                         "ON a.사원코드 = b.사원코드 " +
-                        "WHERE ISNULL(a.실지급액,0) <> ISNULL(b.실지급액,0) " +
+                        "WHERE ABS(ISNULL(a.실지급액,0) - ISNULL(b.실지급액,0)) > 1 " +
                         "   OR a.사원코드 IS NULL OR b.사원코드 IS NULL " +
                         "ORDER BY ABS(ISNULL(a.실지급액,0) - ISNULL(b.실지급액,0)) DESC",
                         yyyymm, yyyymm);
@@ -1639,15 +1642,20 @@ public class CommissionUploadService {
         try {
             String filterCond = "(사원코드 = @emp OR 수금사원코드 = @emp)";
             // CTE: ROW_NUMBER로 같은 (사원+증번+회차+구분명) 내 행 순서 부여
+            // 수수료구분명 정규화: 기존 SP는 수수료구분='팀장'/수수료구분명='', 신규 SP는 수수료구분='관리자'/수수료구분명='팀장수수료'
+            // → 기존의 '팀장'→'팀장수수료', '지점장'→'지점장수수료', '본부장'→'본부장수수료'로 매핑하여 JOIN
+            String matchKey = "CASE WHEN 수수료구분 IN (N'팀장',N'지점장',N'본부장') THEN 수수료구분 + N'수수료' ELSE ISNULL(수수료구분명,'') END";
             String sql =
                     "DECLARE @ym VARCHAR(6) = ?, @emp VARCHAR(20) = ?; " +
                     "WITH a AS (" +
                     "  SELECT 사원코드, 수금사원코드, 증권번호, 회차, 수수료구분, 수수료구분명, 수수료집계구분, 지급액, 지급율, 계약일자, 제휴사, ISNULL(정률규정SEQ,0) as 정률규정SEQ," +
-                    "    ROW_NUMBER() OVER (PARTITION BY 사원코드, 증권번호, 회차, 수수료구분명 ORDER BY 지급액) as rn" +
+                    "    " + matchKey + " as match_key," +
+                    "    ROW_NUMBER() OVER (PARTITION BY 사원코드, 증권번호, 회차, " + matchKey + " ORDER BY 지급액) as rn" +
                     "  FROM TEST_수수료상세_사원 WHERE 업적년월 = @ym AND " + filterCond +
                     "), b AS (" +
                     "  SELECT 사원코드, 수금사원코드, 증권번호, 회차, 수수료구분, 수수료구분명, 수수료집계구분, 지급액, 지급율, 계약일자, 제휴사, ISNULL(정률규정SEQ,0) as 정률규정SEQ," +
-                    "    ROW_NUMBER() OVER (PARTITION BY 사원코드, 증권번호, 회차, 수수료구분명 ORDER BY 지급액) as rn" +
+                    "    " + matchKey + " as match_key," +
+                    "    ROW_NUMBER() OVER (PARTITION BY 사원코드, 증권번호, 회차, " + matchKey + " ORDER BY 지급액) as rn" +
                     "  FROM TEST_수수료상세_사원_기존 WHERE 업적년월 = @ym AND " + filterCond +
                     ") " +
                     // 신규 기준 LEFT JOIN
@@ -1660,8 +1668,8 @@ public class CommissionUploadService {
                     "  a.정률규정SEQ as 신규정률규정SEQ, ISNULL(b.정률규정SEQ,0) as 기존정률규정SEQ," +
                     "  CASE WHEN a.정률규정SEQ <> ISNULL(b.정률규정SEQ,0) THEN CAST(a.정률규정SEQ AS VARCHAR) + '/' + CAST(ISNULL(b.정률규정SEQ,0) AS VARCHAR) ELSE CAST(a.정률규정SEQ AS VARCHAR) END as 정률규정SEQ," +
                     "  CASE WHEN b.rn IS NULL THEN '신규만' ELSE '양쪽' END as 존재구분 " +
-                    "FROM a LEFT JOIN b ON a.사원코드=b.사원코드 AND a.증권번호=b.증권번호 AND a.회차=b.회차 AND a.수수료구분명=b.수수료구분명 AND a.rn=b.rn " +
-                    "WHERE b.rn IS NULL OR a.지급액 <> b.지급액 " +
+                    "FROM a LEFT JOIN b ON a.사원코드=b.사원코드 AND a.증권번호=b.증권번호 AND a.회차=b.회차 AND a.match_key=b.match_key AND a.rn=b.rn " +
+                    "WHERE b.rn IS NULL OR ABS(ISNULL(a.지급액,0) - ISNULL(b.지급액,0)) > 1 " +
                     "UNION ALL " +
                     // 기존에만 있는 row
                     "SELECT b.사원코드, b.수금사원코드, b.증권번호, b.회차," +
@@ -1674,7 +1682,7 @@ public class CommissionUploadService {
                     "  CAST(b.정률규정SEQ AS VARCHAR) as 정률규정SEQ," +
                     "  '기존만' as 존재구분 " +
                     "FROM b " +
-                    "WHERE NOT EXISTS (SELECT 1 FROM a WHERE a.사원코드=b.사원코드 AND a.증권번호=b.증권번호 AND a.회차=b.회차 AND a.수수료구분명=b.수수료구분명 AND a.rn=b.rn) " +
+                    "WHERE NOT EXISTS (SELECT 1 FROM a WHERE a.사원코드=b.사원코드 AND a.증권번호=b.증권번호 AND a.회차=b.회차 AND a.match_key=b.match_key AND a.rn=b.rn) " +
                     "ORDER BY 증권번호, 회차, 수수료구분명";
             List<Map<String, Object>> rows = jdbcTemplate.queryForList(sql, yyyymm, employeeCode);
             // 사원명/수금사원명 enrichment

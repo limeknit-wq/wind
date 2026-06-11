@@ -2,8 +2,10 @@ package com.appdoggaebi.megaliferootback.system.controller;
 
 import com.appdoggaebi.megaliferootback.common.domain.response.GenericPageResponse;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
+import com.appdoggaebi.megaliferootback.system.domain.entity.SyHRCODE;
 import com.appdoggaebi.megaliferootback.system.repository.SyBusinessDBBManagementRepository;
 import com.appdoggaebi.megaliferootback.system.repository.SyClosingStoreMasterQdslRepository;
+import com.appdoggaebi.megaliferootback.system.repository.SyHRCODERepository;
 import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -20,6 +22,7 @@ public class SystemGenericController {
 
     private final SyBusinessDBBManagementRepository buPasswordRepository;
     private final SyClosingStoreMasterQdslRepository closingStoreMasterRepository;
+    private final SyHRCODERepository syHRCODERepository;
     private final ClosingDataCacheService closingDataCacheService;
 
     @GetMapping("/bu-password")
@@ -84,6 +87,22 @@ public class SystemGenericController {
             return m;
         }).collect(Collectors.toList());
         return GenericPageResponse.success(result, (long) result.size(), 1, result.size(), 0);
+    }
+
+    /**
+     * SY_HRCODE 코드 목록 조회
+     * GET /api/v1/system/generic/hrcode?clCode=IS10
+     * → [{ code: "F01", name: "FC" }, ...]
+     */
+    @GetMapping("/hrcode")
+    public List<Map<String, String>> getHrCodes(@RequestParam String clCode) {
+        List<SyHRCODE> codes = syHRCODERepository.findByClCodeIgnoreCaseAndCdCodeNot(clCode, "*");
+        return codes.stream().map(c -> {
+            Map<String, String> m = new LinkedHashMap<>();
+            m.put("code", c.getCdCode() != null ? c.getCdCode().trim() : "");
+            m.put("name", c.getNmCode() != null ? c.getNmCode().trim() : "");
+            return m;
+        }).collect(Collectors.toList());
     }
 
     /**

@@ -812,20 +812,25 @@ public class CommissionController {
     public Map<String, Object> getMcbRegister(
             @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String insuranceCompanyType,
+            @RequestParam(required = false) String insuranceCompanyCode,
             @RequestParam(required = false) String productInsuranceType,
+            @RequestParam(required = false) String employeeCode,
             @RequestParam(required = false, defaultValue = "false") boolean includeEnded) {
         return commissionRegulationService.searchMcbRegister(
-                storeCode, insuranceCompanyType, productInsuranceType, includeEnded);
+                storeCode, insuranceCompanyType, insuranceCompanyCode,
+                productInsuranceType, employeeCode, includeEnded);
     }
 
     // 수수료규정등록(MCB) 규정조회 탭 → 지급_유지규정_사원 테이블 (직책코드로 사원 필터)
-    // positionCode: F01=FC, F00=팀장, D00=지점장, C00=본부장
+    // positionCode: SY_HRCODE IS10 에서 동적 로드
     @GetMapping("/regulation/mcb/view")
     public Map<String, Object> getMcbView(
             @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String insuranceCompanyType,
+            @RequestParam(required = false) String insuranceCompanyCode,
             @RequestParam(required = false) String positionCode) {
-        return commissionRegulationService.searchMcbView(storeCode, insuranceCompanyType, positionCode);
+        return commissionRegulationService.searchMcbView(
+                storeCode, insuranceCompanyType, insuranceCompanyCode, positionCode);
     }
 
     // 수수료규정등록(MCB) 기존 호환 (수수료규정(수입기준) 유지탭에서 사용)
@@ -918,5 +923,25 @@ public class CommissionController {
     @GetMapping("/regulation/ov-flat-rate")
     public Map<String, Object> getOvFlatRateRules() {
         return commissionRegulationService.searchOvFlatRateRules();
+    }
+
+    // TEST_OV_정률규정 수정
+    @PutMapping("/regulation/ov-flat-rate/{seq}")
+    public Map<String, Object> updateOvFlatRateRule(
+            @PathVariable Integer seq,
+            @RequestBody Map<String, Object> body) {
+        return commissionRegulationService.updateOvFlatRateRule(seq, body);
+    }
+
+    // 지급_유지규정_사원 (MCB) 삭제
+    @DeleteMapping("/regulation/mcb/{seq}")
+    public Map<String, Object> deleteMcbRegulation(@PathVariable Integer seq) {
+        return commissionRegulationService.deleteMcbRegulation(seq);
+    }
+
+    // TEST_OV_정률규정 삭제
+    @DeleteMapping("/regulation/ov-flat-rate/{seq}")
+    public Map<String, Object> deleteOvFlatRateRule(@PathVariable Integer seq) {
+        return commissionRegulationService.deleteOvFlatRateRule(seq);
     }
 }

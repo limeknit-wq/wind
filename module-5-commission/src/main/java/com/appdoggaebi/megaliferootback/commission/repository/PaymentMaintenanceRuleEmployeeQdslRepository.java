@@ -79,7 +79,9 @@ public class PaymentMaintenanceRuleEmployeeQdslRepository {
      */
     public List<Map<String, Object>> searchRegister(
             String storeCode, String insuranceCompanyType,
-            String productInsuranceType, boolean currentOnly) {
+            String insuranceCompanyCode,
+            String productInsuranceType, String employeeCode,
+            boolean currentOnly) {
 
         long t0 = System.currentTimeMillis();
 
@@ -88,6 +90,8 @@ public class PaymentMaintenanceRuleEmployeeQdslRepository {
         BooleanBuilder builder = new BooleanBuilder()
                 .and(storeCodeLike(storeCode))
                 .and(insuranceCompanyTypeLike(insuranceCompanyType))
+                .and(insuranceCompanyCodeEq(insuranceCompanyCode))
+                .and(employeeCodeEq(employeeCode))
                 .and(productInsuranceTypeLike(productInsuranceType));
         if (currentOnly) {
             builder.and(currentDateBetweenStartEnd());
@@ -215,7 +219,8 @@ public class PaymentMaintenanceRuleEmployeeQdslRepository {
      * </pre>
      */
     public List<Map<String, Object>> searchView(
-            String storeCode, String insuranceCompanyType, String positionCode) {
+            String storeCode, String insuranceCompanyType,
+            String insuranceCompanyCode, String positionCode) {
 
         long t0 = System.currentTimeMillis();
 
@@ -224,6 +229,7 @@ public class PaymentMaintenanceRuleEmployeeQdslRepository {
         BooleanBuilder builder = new BooleanBuilder()
                 .and(storeCodeEq(storeCode))
                 .and(insuranceCompanyTypeEq(insuranceCompanyType))
+                .and(insuranceCompanyCodeEq(insuranceCompanyCode))
                 .and(positionCodeEq(positionCode));
 
         // SELECT 식 구성: 7(그룹) + 1(보험사명 MAX) + 60(지급율 MAX) = 68
@@ -328,6 +334,20 @@ public class PaymentMaintenanceRuleEmployeeQdslRepository {
         return hasText(type)
                 ? paymentMaintenanceRuleEmployee.productInsuranceType.like(type + "%")
                 : paymentMaintenanceRuleEmployee.productInsuranceType.isNotNull();
+    }
+
+    /**
+     * A.보험사코드 = insuranceCompanyCode (exact match)
+     */
+    private BooleanExpression insuranceCompanyCodeEq(String code) {
+        return hasText(code) ? paymentMaintenanceRuleEmployee.insuranceCompanyCode.eq(code) : null;
+    }
+
+    /**
+     * A.사원코드 = employeeCode (exact match)
+     */
+    private BooleanExpression employeeCodeEq(String code) {
+        return hasText(code) ? paymentMaintenanceRuleEmployee.employeeCode.eq(code) : null;
     }
 
     /**
