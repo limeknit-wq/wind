@@ -692,7 +692,7 @@ export default function IncomePayment() {
       {/* ── 수수료집계 실행 다이얼로그 ── */}
       {calcDialogOpen && (
         <div className="modal-overlay" onClick={() => !calcLoading && setCalcDialogOpen(false)}>
-          <div className="modal-dialog" style={{ maxWidth: 900, width: '95vw', maxHeight: '85vh', padding: 0, display: 'flex', flexDirection: 'column' }}
+          <div className="modal-dialog" style={{ maxWidth: 1400, width: '95vw', maxHeight: '85vh', padding: 0, display: 'flex', flexDirection: 'column' }}
             onClick={(e) => e.stopPropagation()}>
             <div style={{ padding: '14px 20px', borderBottom: '1px solid #e5e7eb', fontWeight: 600, fontSize: 15, flexShrink: 0 }}>
               수수료집계 실행 (TEST_P_지급수수료계산_통합)

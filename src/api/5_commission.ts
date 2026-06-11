@@ -321,13 +321,18 @@ export const commissionApi = {
 
   /** 수수료규정등록(MCB) 지급규정등록 탭 */
   getRegulationMcbRegister: (params?: {
-    storeCode?: string; insuranceCompanyType?: string; productInsuranceType?: string; includeEnded?: boolean;
+    storeCode?: string; insuranceCompanyType?: string; insuranceCompanyCode?: string;
+    productInsuranceType?: string; employeeCode?: string; includeEnded?: boolean;
   }) => apiClient.get('/v1/commission/regulation/mcb/register', { params }),
 
-  /** 수수료규정등록(MCB) 규정조회 탭 — positionCode: F01=FC, F00=팀장, D00=지점장, C00=본부장 */
+  /** 수수료규정등록(MCB) 규정조회 탭 — positionCode: SY_HRCODE IS10 동적 로드 */
   getRegulationMcbView: (params?: {
-    storeCode?: string; insuranceCompanyType?: string; positionCode?: string;
+    storeCode?: string; insuranceCompanyType?: string; insuranceCompanyCode?: string; positionCode?: string;
   }) => apiClient.get('/v1/commission/regulation/mcb/view', { params }),
+
+  /** 수수료규정등록(MCB) 규정삭제 */
+  deleteRegulationMcb: (seq: number) =>
+    apiClient.delete(`/v1/commission/regulation/mcb/${seq}`),
 
   /** 수수료규정등록(MCB) 기존 호환 (수입기준 유지탭) */
   getRegulationMcb: (params?: {
@@ -476,6 +481,12 @@ export const commissionApi = {
 
   /** OV정률규정 조회 */
   getOvFlatRateRules: () => apiClient.get('/v1/commission/regulation/ov-flat-rate'),
+  /** OV정률규정 수정 */
+  updateOvFlatRateRule: (seq: number, body: Record<string, unknown>) =>
+    apiClient.put(`/v1/commission/regulation/ov-flat-rate/${seq}`, body),
+  /** OV정률규정 삭제 */
+  deleteOvFlatRateRule: (seq: number) =>
+    apiClient.delete(`/v1/commission/regulation/ov-flat-rate/${seq}`),
 
   /** 시책명세서(조직) — 조직별 GROUP BY 요약 */
   getSichaekOrgSummary: (params?: {

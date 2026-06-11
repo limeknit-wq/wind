@@ -1,18 +1,38 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { commissionApi } from '../../../../api/5_commission';
+import { systemApi } from '../../../../api/9_system';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import BasicTable from '../../../../components/shared/BasicTable';
 import {
   OrgFilter,
+  InsurerFilter,
   RadioFilter,
   SelectFilter,
+  SearchInput,
   getStoreCode,
 } from '../../../../components/shared/FilterField';
+import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';
+import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
 
-/* 지급규정등록 탭 컬럼 — SAZ 100컬럼 기준, 60회차 */
-const ruleRegColumns = [
-  { key: 'ruleDelete', label: '규정삭제', width: 60 },
+/* 지급규정등록 탭 컬럼 — 60회차 */
+const buildRuleRegColumns = (onDelete: (seq: number) => void) => [
+  {
+    key: 'ruleDelete', label: '규정삭제', width: 60, align: 'center' as const,
+    render: (_: any, row: any) => (
+      <button
+        type="button"
+        onClick={() => onDelete(row.seq)}
+        style={{
+          background: 'none', border: 'none', color: '#ef4444',
+          cursor: 'pointer', fontSize: 13, padding: '2px 6px', lineHeight: 1,
+        }}
+        title="규정삭제"
+      >
+        X
+      </button>
+    ),
+  },
   { key: 'paymentDateValue', label: '지급제한일자', width: 90 },
   { key: 'inputDate', label: '입력일자', width: 80 },
   { key: 'headquartersName', label: '사업단', width: 80 },
@@ -38,7 +58,7 @@ const ruleRegColumns = [
   })),
 ];
 
-/* 규정조회 탭 컬럼 — SAZ 67컬럼 기준, 60회차 */
+/* 규정조회 탭 컬럼 — 60회차 */
 const ruleSearchColumns = [
   { key: 'productInsuranceType', label: '상품보종', width: 70 },
   { key: 'startDate', label: '시작일자', width: 85 },
@@ -60,40 +80,66 @@ export default function CommissionRuleMCB() {
   const [regTotalCount, setRegTotalCount] = useState(0);
   const [regOrgValues, setRegOrgValues] = useState<string[]>(['', '', '', '', '']);
   const [regInsurerType, setRegInsurerType] = useState('생보');
+  const [regInsurerCode, setRegInsurerCode] = useState('');
   const [regProductType, setRegProductType] = useState('');
   const [regSearchType, setRegSearchType] = useState('현재규정');
+  const [regEmployeeCode, setRegEmployeeCode] = useState('');
+  const [regEmployeeDialogOpen, setRegEmployeeDialogOpen] = useState(false);
 
   /* 규정조회 탭 상태 */
   const [searchData, setSearchData] = useState<any[]>([]);
   const [searchTotalCount, setSearchTotalCount] = useState(0);
   const [searchOrgValues, setSearchOrgValues] = useState<string[]>(['', '', '', '', '']);
   const [searchInsurerType, setSearchInsurerType] = useState('생보');
-  const [searchPosition, setSearchPosition] = useState('F01');
+  const [searchPosition, setSearchPosition] = useState('');
+
+  /* 직책코드 옵션 (SY_HRCODE IS10) */
+  const [positionOptions, setPositionOptions] = useState<{ label: string; value: string }[]>([]);
+
+  const ALLOWED_POSITIONS = ['사업단장','본부장','지점장','지점장(A)','센터장','팀장','FC','팀장(A)','FC(리더)'];
+
+  useEffect(() => {
+    systemApi.getHrCodes('IS10').then(res => {
+      const items = Array.isArray(res.data) ? res.data : [];
+      const opts = items
+        .filter(item => ALLOWED_POSITIONS.includes(item.name || item.code))
+        .map(item => ({
+          label: item.name || item.code,
+          value: item.code,
+        }));
+      setPositionOptions(opts);
+      if (opts.length > 0 && !searchPosition) {
+        setSearchPosition(opts[0].value);
+      }
+    }).catch(() => {});
+  }, []);
 
   const fetchRegData = useCallback(async () => {
     try {
       const res = await commissionApi.getRegulationMcbRegister({
         storeCode: getStoreCode(regOrgValues),
         insuranceCompanyType: regInsurerType,
+        insuranceCompanyCode: regInsurerCode || undefined,
         productInsuranceType: regProductType || undefined,
+        employeeCode: regEmployeeCode || undefined,
         includeEnded: regSearchType === '전체규정',
       });
       const d = res.data;
       const items = Array.isArray(d) ? d : d.content ?? [];
       const mapped = items.map((r: any) => {
         const row: any = {
-          ruleDelete: '',
+          seq: r.seq,
           paymentDateValue: r.paymentDateValue,
           inputDate: r.inputDate,
           headquartersName: r.headquartersName,
           branchName: r.branchName,
           subBranchName: r.subBranchName,
-          centerName: '',
+          centerName: r.centerName,
           teamName: r.teamName,
           employeeCode: r.employeeCode,
           employeeName: r.employeeName,
           commissionPositionGrade: r.commissionPositionGrade,
-          resignedStatus: '',
+          resignedStatus: r.resignedStatus,
           insuranceCompanyType: r.insuranceCompanyType,
           insuranceCompanyName: r.insuranceCompanyName,
           advancePaymentMonth: r.advancePaymentMonth,
@@ -111,7 +157,22 @@ export default function CommissionRuleMCB() {
       setRegData(mapped);
       setRegTotalCount(d.totalElements ?? mapped.length);
     } catch (e) { console.error('MCB 규정 조회 실패', e); }
-  }, [regOrgValues, regInsurerType, regProductType, regSearchType]);
+  }, [regOrgValues, regInsurerType, regInsurerCode, regProductType, regSearchType, regEmployeeCode]);
+
+  const handleDelete = useCallback(async (seq: number) => {
+    if (!confirm(`SEQ ${seq} 규정을 삭제하시겠습니까?`)) return;
+    try {
+      const res = await commissionApi.deleteRegulationMcb(seq);
+      if (res.data?.result) {
+        setRegData(prev => prev.filter(r => r.seq !== seq));
+        setRegTotalCount(prev => prev - 1);
+      } else {
+        alert(res.data?.message || '삭제 실패');
+      }
+    } catch (e: any) {
+      alert(e?.message || '삭제 실패');
+    }
+  }, []);
 
   const fetchSearchData = useCallback(async () => {
     try {
@@ -141,6 +202,8 @@ export default function CommissionRuleMCB() {
     } catch (e) { console.error('MCB 규정조회 실패', e); }
   }, [searchOrgValues, searchInsurerType, searchPosition]);
 
+  const ruleRegColumns = buildRuleRegColumns(handleDelete);
+
   return (
     <div className="page-content">
       {/* 탭 */}
@@ -169,15 +232,11 @@ export default function CommissionRuleMCB() {
               <OrgFilter values={regOrgValues} onChange={setRegOrgValues} />
             </FilterRow>
             <FilterRow>
-              <RadioFilter
-                label="·보험사"
-                name="regInsurerType"
-                value={regInsurerType}
-                onChange={setRegInsurerType}
-                options={[
-                  { label: '생보', value: '생보' },
-                  { label: '손보', value: '손보' },
-                ]}
+              <InsurerFilter
+                typeValue={regInsurerType}
+                companyValue={regInsurerCode}
+                onTypeChange={setRegInsurerType}
+                onCompanyChange={setRegInsurerCode}
               />
               <SelectFilter
                 label="·보종"
@@ -202,6 +261,15 @@ export default function CommissionRuleMCB() {
                 ]}
               />
             </FilterRow>
+            <FilterRow>
+              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-primary)', marginRight: 4 }}>·사원</span>
+              <SearchInput
+                value={regEmployeeCode}
+                onChange={setRegEmployeeCode}
+                placeholder="사원코드"
+                onSearch={() => setRegEmployeeDialogOpen(true)}
+              />
+            </FilterRow>
           </FilterArea>
 
           <BasicTable
@@ -209,7 +277,16 @@ export default function CommissionRuleMCB() {
             data={regData}
             totalCount={regTotalCount}
             title="수수료규정등록(MCB) 지급규정등록"
-            pageSize={10000}
+            pageSize={20}
+          />
+
+          <EmployeeSearchDialog
+            open={regEmployeeDialogOpen}
+            onClose={() => setRegEmployeeDialogOpen(false)}
+            onSelect={(emp: EmployeeSearchResult) => {
+              setRegEmployeeCode(emp.employeeCode);
+            }}
+            title="사원 선택"
           />
         </>
       )}
@@ -236,13 +313,8 @@ export default function CommissionRuleMCB() {
                 label="·직책"
                 value={searchPosition}
                 onChange={setSearchPosition}
-                options={[
-                  { label: 'FC', value: 'F01' },
-                  { label: '팀장', value: 'F00' },
-                  { label: '지점장', value: 'D00' },
-                  { label: '본부장', value: 'C00' },
-                ]}
-                width={100}
+                options={positionOptions}
+                width={120}
               />
             </FilterRow>
           </FilterArea>
@@ -252,7 +324,7 @@ export default function CommissionRuleMCB() {
             data={searchData}
             totalCount={searchTotalCount}
             title="수수료규정등록(MCB) 규정조회"
-            pageSize={10000}
+            pageSize={20}
           />
         </>
       )}

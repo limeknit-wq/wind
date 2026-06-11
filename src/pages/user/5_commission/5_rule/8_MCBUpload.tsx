@@ -345,6 +345,43 @@ export default function MCBUpload() {
       const chunkResults = await Promise.all(workerPromises);
       const workerResult = chunkResults.flat();
 
+      // 모든 보험사 결과를 하나의 Excel 파일로 합쳐서 다운로드 (동적 import)
+      const XLSXMerge = await import('xlsx');
+      const mergedWb = XLSXMerge.utils.book_new();
+      let allDataRows: any[][] = [];
+      let headerRow: any[] | null = null;
+
+      for (const r of workerResult) {
+        const wb = XLSXMerge.read(new Uint8Array(r.buffer), { type: 'array' });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        if (!ws) continue;
+        const rows = XLSXMerge.utils.sheet_to_json<any[]>(ws, { header: 1, defval: null });
+        if (rows.length === 0) continue;
+        if (!headerRow) {
+          headerRow = rows[0];
+        }
+        allDataRows = allDataRows.concat(rows.slice(1));
+      }
+
+      if (headerRow) {
+        const mergedData = [headerRow, ...allDataRows];
+        const mergedWs = XLSXMerge.utils.aoa_to_sheet(mergedData);
+        XLSXMerge.utils.book_append_sheet(mergedWb, mergedWs, '기유지수수료업로드');
+        const outBuf = XLSXMerge.write(mergedWb, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer;
+        const blob = new Blob([outBuf], {
+          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `output_시책_전체_${sichaekMonth.replace('-', '')}.xlsx`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        addLog('info', `전체 통합 파일 다운로드 완료 (${allDataRows.length}건)`);
+      }
+
       // 결과를 서버에 업로드
       const applyMonth = sichaekMonth.replace('-', '');
       const uploadResults: { name: string; count: number; status: string }[] = [];
