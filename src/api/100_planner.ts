@@ -614,9 +614,15 @@ export const plannerApi = {
     downloadExcel: (params?: { keyword?: string; status?: string }) =>
       apiClient.get<Blob>('/v1/fc/fax-claims/excel', { params, responseType: 'blob' }),
 
-    /** 상세 */
+    /** 상세 모달용 — 발신번호/외부ID/첨부 리스트 포함. */
     getOne: (id: number) =>
-      apiClient.get<PlannerFaxClaimItem>(`/v1/fc/fax-claims/${id}`),
+      apiClient.get<import('../types').PlannerFaxClaimDetail>(`/v1/fc/fax-claims/${id}`),
+    /** 첨부 다운로드 presigned URL (Content-Disposition=attachment, 10분 TTL) */
+    attachmentUrl: (attachmentId: number) =>
+      apiClient.get<{ url: string }>(`/v1/fc/fax-claims/attachments/${attachmentId}/download-url`),
+    /** 첨부 미리보기(inline) presigned URL — 새 탭에서 바로 렌더 (10분 TTL) */
+    attachmentViewUrl: (attachmentId: number) =>
+      apiClient.get<{ url: string }>(`/v1/fc/fax-claims/attachments/${attachmentId}/view-url`),
 
     /** 신규 전송 — multipart. 응답: { id }. 발송은 백그라운드. */
     create: (params: {
@@ -642,6 +648,9 @@ export const plannerApi = {
 
   // ── 청구 검토 (AI 보험금 청구 가능성 분석) ──
   claimReview: {
+    /** 검토 이력 페이지. verdict null → 전체. */
+    getList: (params?: { verdict?: string; page?: number; size?: number }) =>
+      apiClient.get<PageResponse<import('../types').PlannerClaimReviewListItem>>('/v1/fc/claim-reviews', { params }),
     /** 진료내역서 + 약관 multipart 업로드 → Gemini multimodal 분석 → 결과 JSON. */
     analyze: (params: { situation: string; medicalFiles: File[]; policyFiles: File[] }) => {
       const fd = new FormData();
@@ -650,12 +659,18 @@ export const plannerApi = {
       for (const f of params.policyFiles) fd.append('policyFiles', f);
       return apiClient.post<import('../types').PlannerClaimReviewResult>('/v1/fc/claim-reviews', fd);
     },
-    /** 저장된 결과 단건 다시 조회 (검토 내역 페이지에서 사용). */
+    /** 저장된 결과 단건 다시 조회 (검토 이력 행 클릭 시). */
     getOne: (id: number) =>
       apiClient.get<import('../types').PlannerClaimReviewResult>(`/v1/fc/claim-reviews/${id}`),
     /** 소프트 삭제 */
     remove: (id: number) =>
       apiClient.delete<null>(`/v1/fc/claim-reviews/${id}`),
+    /** 첨부 다운로드 presigned URL (Content-Disposition=attachment, 10분 TTL) */
+    attachmentUrl: (attachmentId: number) =>
+      apiClient.get<{ url: string }>(`/v1/fc/claim-reviews/attachments/${attachmentId}/download-url`),
+    /** 첨부 미리보기(inline) presigned URL — 새 탭에서 바로 렌더 (10분 TTL) */
+    attachmentViewUrl: (attachmentId: number) =>
+      apiClient.get<{ url: string }>(`/v1/fc/claim-reviews/attachments/${attachmentId}/view-url`),
   },
 
   // ── 팝빌 (본인 팩스 발신번호 풀 + 관리 페이지 URL) ──

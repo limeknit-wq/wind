@@ -27428,6 +27428,303 @@ input.has-value {
 /* 보고서 페이지네이션 — 교육/특강 페이지의 .fce-pagination/.fce-page-btn 재사용 */
 .fcid-report-list + .fce-pagination { margin-top: 14px; }
 
+/* 보험 청구 & 검토 이력 — 필터 칩 (검색 라인 왼쪽 정렬) */
+.fcclm-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.fcclm-chip {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-primary);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: 'Pretendard', sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.fcclm-chip:hover { background: rgba(255, 255, 255, 0.05); }
+.fcclm-chip.is-active {
+  background: var(--accent-primary, #0A88FF);
+  border-color: var(--accent-primary, #0A88FF);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+[data-theme="light"] .fcclm-chip {
+  border-color: #D6D6D6;
+  background: #FFFFFF;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcclm-chip:hover { background: #F5F5F5; }
+[data-theme="light"] .fcclm-chip.is-active {
+  background: #FF7033;
+  border-color: #FF7033;
+  color: #FFFFFF;
+}
+
+/* 검토 결과 모달 — FcModal 표준 셸 사용 (헤더·오버레이·닫기 디자인 자동 통일).
+   여기서는 모달 body 내부 컨텐츠 컨테이너만 정의. */
+.fccr-detail-modal .fc-modal-body {
+  /* FcModal 의 .fc-modal-body 기본 padding 유지하면서 스크롤바만 숨김 */
+  scrollbar-width: none;
+}
+.fccr-detail-modal .fc-modal-body::-webkit-scrollbar { display: none; }
+
+.fccr-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 검토일시 — 헤더 직하단 작은 텍스트 */
+.fccr-modal-time {
+  margin: 0 0 4px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+[data-theme="light"] .fccr-modal-time { color: #989898; }
+
+/* 문의/답변 섹션 라벨 + 디바이더 */
+.fccr-section-label {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-top: 4px;
+}
+/* "답변" 라벨은 문의 카드 묶음과 시각적으로 구분되도록 위 여백 추가 */
+.fccr-section-label--answer { margin-top: 18px; }
+[data-theme="light"] .fccr-section-label { color: #1C1C1C; }
+.fccr-divider {
+  height: 1px;
+  background: var(--border-primary);
+  margin: 8px 0;
+}
+[data-theme="light"] .fccr-divider { background: #E3E3E3; }
+
+/* 카드 항목 — 일반 ul/ol (평탄) */
+.fccr-card-list-ul--plain,
+.fccr-card-list-ol--plain {
+  margin: 0;
+  padding-left: 20px;
+  list-style: disc;
+  display: flex; flex-direction: column; gap: 6px;
+  font-size: 13px; line-height: 1.55;
+  color: var(--text-primary);
+}
+.fccr-card-list-ol--plain { list-style: decimal; }
+[data-theme="light"] .fccr-card-list-ul--plain,
+[data-theme="light"] .fccr-card-list-ol--plain { color: #1C1C1C; }
+
+/* "전체 복사" 라벨 버튼 */
+.fccr-copy-all-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--border-primary);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: 'Pretendard', sans-serif;
+  font-size: 12px;
+  cursor: pointer;
+}
+.fccr-copy-all-btn .material-symbols-rounded { font-size: 14px; }
+.fccr-copy-all-btn:hover { background: rgba(255, 255, 255, 0.05); color: var(--text-primary); }
+.fccr-copy-all-btn.is-copied {
+  background: rgba(34, 197, 94, 0.16);
+  border-color: rgba(34, 197, 94, 0.45);
+  color: #16a34a;
+}
+[data-theme="light"] .fccr-copy-all-btn { border-color: #D6D6D6; background: #FFFFFF; }
+[data-theme="light"] .fccr-copy-all-btn:hover { background: #F5F5F5; color: #1C1C1C; }
+[data-theme="light"] .fccr-copy-all-btn.is-copied { background: #ECFDF5; border-color: #BBF7D0; color: #15803D; }
+
+/* 검토 결과 모달 — 메타·청구상황·복사 버튼·액션 */
+.fccr-modal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.fccr-modal-meta strong { color: var(--text-primary); font-weight: 600; margin-left: 4px; }
+[data-theme="light"] .fccr-modal-meta strong { color: #1C1C1C; }
+
+.fccr-card-head-row {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 8px;
+}
+.fccr-card-head-row .fccr-card-title { margin: 0; }
+
+.fccr-situation-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  color: var(--text-primary);
+}
+[data-theme="light"] .fccr-situation-text { color: #1C1C1C; }
+
+/* 항목 리스트 — 복사 버튼이 행 끝에 정렬되도록 li flex */
+.fccr-card-list-ul,
+.fccr-card-list-ol {
+  margin: 0; padding: 0; list-style: none;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.fccr-card-list-ul li,
+.fccr-card-list-ol li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-primary);
+}
+.fccr-card-list-ul li > span:first-child,
+.fccr-card-list-ol li > span:first-child { flex: 1; min-width: 0; }
+[data-theme="light"] .fccr-card-list-ul li,
+[data-theme="light"] .fccr-card-list-ol li { color: #1C1C1C; }
+
+/* ol 은 번호가 자동으로 안 나오니까 카운터로 보강 */
+.fccr-card-list-ol { counter-reset: rec; }
+.fccr-card-list-ol li::before {
+  counter-increment: rec;
+  content: counter(rec) ".";
+  min-width: 18px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.fccr-copy-btn {
+  flex-shrink: 0;
+  width: 26px; height: 26px;
+  border: 1px solid var(--border-primary);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.fccr-copy-btn:hover { background: rgba(255, 255, 255, 0.05); color: var(--text-primary); }
+.fccr-copy-btn .material-symbols-rounded { font-size: 16px; }
+.fccr-copy-btn.is-copied {
+  background: rgba(34, 197, 94, 0.16);
+  border-color: rgba(34, 197, 94, 0.45);
+  color: #16a34a;
+}
+[data-theme="light"] .fccr-copy-btn { border-color: #D6D6D6; background: #FFFFFF; }
+[data-theme="light"] .fccr-copy-btn:hover { background: #F5F5F5; color: #1C1C1C; }
+[data-theme="light"] .fccr-copy-btn.is-copied { background: #ECFDF5; border-color: #BBF7D0; color: #15803D; }
+
+.fccr-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* 팩스 상세 모달 — 상태 row + 정보 dl */
+.fccr-fax-status-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.fccr-fax-meta-item { font-size: 13px; color: var(--text-muted); }
+[data-theme="light"] .fccr-fax-meta-item { color: #696969; }
+.fccr-fax-fail-reason {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: #dc2626;
+  line-height: 1.5;
+}
+[data-theme="light"] .fccr-fax-fail-reason { color: #B91C1C; }
+
+.fccr-fax-info {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 8px 14px;
+  margin: 0;
+  font-size: 13px;
+}
+.fccr-fax-info dt {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+[data-theme="light"] .fccr-fax-info dt { color: #696969; }
+.fccr-fax-info dd {
+  margin: 0;
+  color: var(--text-primary);
+  word-break: break-all;
+}
+[data-theme="light"] .fccr-fax-info dd { color: #1C1C1C; }
+
+/* 첨부 파일 리스트 (모달 내) */
+.fccr-attach-count { color: var(--text-muted); font-weight: 500; font-size: 13px; margin-left: 4px; }
+.fccr-attach-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.fccr-attach-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-primary);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.02);
+}
+[data-theme="light"] .fccr-attach-item { border-color: #E3E3E3; background: #FAFAFA; }
+.fccr-attach-icon { font-size: 20px; color: var(--text-muted); flex-shrink: 0; }
+.fccr-attach-meta { flex: 1; min-width: 0; }
+.fccr-attach-name {
+  font-size: 13px;
+  color: var(--text-primary);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+[data-theme="light"] .fccr-attach-name { color: #1C1C1C; }
+.fccr-attach-size { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.fccr-attach-actions { display: inline-flex; gap: 6px; flex-shrink: 0; }
+.fccr-attach-action {
+  width: 32px; height: 32px;
+  border: 1px solid var(--border-primary);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.fccr-attach-action:hover { background: rgba(10, 136, 255, 0.12); color: var(--accent-primary, #0A88FF); }
+.fccr-attach-action .material-symbols-rounded { font-size: 18px; }
+[data-theme="light"] .fccr-attach-action { border-color: #D6D6D6; background: #FFFFFF; }
+[data-theme="light"] .fccr-attach-action:hover { background: #FFF7ED; color: #FF7033; }
+
+/* 검토 이력 — 판정 태그 (테이블 내부 inline) */
+.fccr-verdict-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.fccr-verdict-tag--good { background: rgba(34, 197, 94, 0.14); color: #16a34a; }
+.fccr-verdict-tag--mid  { background: rgba(245, 158, 11, 0.14); color: #d97706; }
+.fccr-verdict-tag--bad  { background: rgba(239, 68, 68, 0.14); color: #dc2626; }
+[data-theme="light"] .fccr-verdict-tag--good { background: #ECFDF5; color: #15803D; }
+[data-theme="light"] .fccr-verdict-tag--mid  { background: #FFFBEB; color: #A16207; }
+[data-theme="light"] .fccr-verdict-tag--bad  { background: #FEF2F2; color: #B91C1C; }
+
 /* 진료·투약 raw 테이블 — PDF 본체 통합 전 임시 표시 */
 .fcid-treatment-table-wrap {
   overflow-x: auto;

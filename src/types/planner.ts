@@ -739,6 +739,29 @@ export interface PlannerInsurerNumberWriteRequest {
 
 // ── 팩스 전송 (보험 청구) ──
 
+/** 검토 이력 목록 항목 — GET /v1/fc/claim-reviews 응답 row. */
+export interface PlannerClaimReviewListItem {
+  id: number;
+  registeredAt: string;                 // yyyy-MM-dd HH:mm
+  situationPreview: string;             // 청구상황 앞 60자 + ...
+  verdict: 'likely' | 'risky' | 'unlikely' | null;
+  probabilityPercent: number | null;
+  summary: string | null;
+  medicalFileCount: number;
+  policyFileCount: number;
+  modelUsed: string | null;
+  errorMessage: string | null;
+}
+
+/** 청구 검토 첨부 파일 메타 (S3 보관). */
+export interface PlannerClaimReviewAttachment {
+  id: number;
+  kind: 'medical' | 'policy';
+  fileName: string;
+  fileSize: number;
+  mime?: string;
+}
+
 /** 청구 검토 (AI 분석) 결과 — POST /v1/fc/claim-reviews 응답. */
 export interface PlannerClaimReviewResult {
   id: number;
@@ -753,6 +776,37 @@ export interface PlannerClaimReviewResult {
   };
   recommendations: string[];
   modelUsed?: string;
+  // 모달 메타 (getOne 응답)
+  situation?: string;
+  registeredAt?: string;
+  medicalFileCount?: number;
+  policyFileCount?: number;
+  attachments?: PlannerClaimReviewAttachment[];
+}
+
+/** 팩스 전송 첨부 (S3 보관). */
+export interface PlannerFaxAttachment {
+  id: number;
+  fileName: string;
+  fileSize: number;
+  mime?: string;
+}
+
+/** 팩스 상세 모달 응답 — getOne. */
+export interface PlannerFaxClaimDetail {
+  id: number;
+  registeredAt: string;
+  customerName: string;
+  customerId: number | null;
+  recipient: string;
+  faxNumber: string;
+  senderNumber: string | null;
+  status: '대기' | '전송중' | '성공' | '실패';
+  pageCount: number | null;
+  externalId: string | null;
+  failureReason: string | null;
+  completedAt: string | null;
+  attachments: PlannerFaxAttachment[];
 }
 
 /** 팩스 전송 이력 항목 — 전체 청구 내역 테이블 + 상세 공용. */

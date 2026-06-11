@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { PlannerTopBar, FcSelect, PlannerPageHeader, FcModal } from '../../components/fc';
 import { TrashIcon } from '../../components/shared/icons';
 import { plannerApi } from '../../api/100_planner';
@@ -40,7 +40,18 @@ interface CustomerSuggest {
 
 export default function PlannerClaimRequest() {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<'전송' | '검토'>('전송');
+  const location = useLocation() as { state?: { prefilledSituation?: string; focusTab?: 'review' | 'send' } };
+  const [activeTab, setActiveTab] = useState<'전송' | '검토'>(
+    location.state?.focusTab === 'review' ? '검토' : '전송'
+  );
+  const [prefilledSituation, setPrefilledSituation] = useState<string | undefined>(location.state?.prefilledSituation);
+  // navigate state 는 한번 적용 후 페이지 새로고침/재진입 시 재적용 안 되게 클리어
+  useEffect(() => {
+    if (location.state?.prefilledSituation || location.state?.focusTab) {
+      window.history.replaceState({}, '');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [insurer, setInsurer] = useState('');
   const [name, setName] = useState('');
   const [files, setFiles] = useState<AttachedFile[]>([]);
@@ -297,7 +308,7 @@ export default function PlannerClaimRequest() {
         </div>
 
         {activeTab === '검토' && (
-          <ClaimReviewPanel />
+          <ClaimReviewPanel prefilledSituation={prefilledSituation} onConsumed={() => setPrefilledSituation(undefined)} />
         )}
 
         {activeTab === '전송' && (
@@ -647,16 +658,28 @@ interface ReviewResult {
 }
 
 const REVIEW_ACCEPT = '.jpg,.jpeg,.png,.pdf,application/pdf,image/*';
-const REVIEW_MAX_TOTAL_BYTES = 20 * 1024 * 1024;
+const REVIEW_MAX_TOTAL_BYTES = 50 * 1024 * 1024;
 
-function ClaimReviewPanel() {
+function ClaimReviewPanel({ prefilledSituation, onConsumed }: {
+  prefilledSituation?: string;
+  onConsumed?: () => void;
+} = {}) {
   const [medicalFiles, setMedicalFiles] = useState<File[]>([]);
   const [policyFiles, setPolicyFiles] = useState<File[]>([]);
-  const [situation, setSituation] = useState('');
+  const [situation, setSituation] = useState(prefilledSituation ?? '');
   const [analyzing, setAnalyzing] = useState(false);
   const [result, setResult] = useState<ReviewResult | null>(null);
   const [isDragMedical, setIsDragMedical] = useState(false);
   const [isDragPolicy, setIsDragPolicy] = useState(false);
+
+  // 청구 검토 이력 모달에서 "이 상황 다시 분석" 으로 진입한 경우 한 번 채워넣고 부모에게 소비 알림
+  useEffect(() => {
+    if (prefilledSituation && !situation) {
+      setSituation(prefilledSituation);
+      onConsumed?.();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prefilledSituation]);
 
   const medicalInputRef = useRef<HTMLInputElement | null>(null);
   const policyInputRef = useRef<HTMLInputElement | null>(null);
@@ -767,7 +790,7 @@ function ClaimReviewPanel() {
             }}
           >
             <p className="fccl-dropzone-title">첨부할 파일을 끌어다 놓거나, 파일 선택 버튼을 눌러주세요.</p>
-            <p className="fccl-dropzone-sub">JPG · PNG · PDF · 총합 최대 20MB</p>
+            <p className="fccl-dropzone-sub">JPG · PNG · PDF · 총합 최대 50MB</p>
             <button type="button" className="fccl-dropzone-btn" onClick={() => medicalInputRef.current?.click()}>
               파일 선택
             </button>
@@ -809,7 +832,7 @@ function ClaimReviewPanel() {
             }}
           >
             <p className="fccl-dropzone-title">첨부할 파일을 끌어다 놓거나, 파일 선택 버튼을 눌러주세요.</p>
-            <p className="fccl-dropzone-sub">JPG · PNG · PDF · 총합 최대 20MB</p>
+            <p className="fccl-dropzone-sub">JPG · PNG · PDF · 총합 최대 50MB</p>
             <button type="button" className="fccl-dropzone-btn" onClick={() => policyInputRef.current?.click()}>
               파일 선택
             </button>
@@ -839,7 +862,7 @@ function ClaimReviewPanel() {
 
         {overSize && (
           <p style={{ margin: 0, fontSize: 12, color: '#dc2626' }}>
-            첨부 총합이 20MB 를 초과했습니다. 일부 파일을 삭제해 주세요.
+            첨부 총합이 50MB 를 초과했습니다. 일부 파일을 삭제해 주세요.
           </p>
         )}
 
@@ -890,13 +913,13 @@ function ClaimReviewPanel() {
               <p className="fccr-verdict-summary">{result.summary}</p>
             </div>
 
-            <GroundCard title="약관 근거" emoji="📜" items={result.groundsByCategory.contract} />
-            <GroundCard title="판례·분쟁조정 근거" emoji="⚖️" items={result.groundsByCategory.precedent} />
-            <GroundCard title="의학적 검토" emoji="🩺" items={result.groundsByCategory.medical} />
-            <GroundCard title="주의·리스크" emoji="⚠️" items={result.groundsByCategory.risk} tone="warn" />
+            <GroundCard title="약관 근거" items={result.groundsByCategory.contract} />
+            <GroundCard title="판례·분쟁조정 근거" items={result.groundsByCategory.precedent} />
+            <GroundCard title="의학적 검토" items={result.groundsByCategory.medical} />
+            <GroundCard title="주의·리스크" items={result.groundsByCategory.risk} tone="warn" />
 
             <div className="fccr-card fccr-recommend">
-              <h4 className="fccr-card-title">💡 권장 보완 액션</h4>
+              <h4 className="fccr-card-title">권장 보완 액션</h4>
               <ol className="fccr-recommend-list">
                 {result.recommendations.map((r, i) => <li key={i}>{r}</li>)}
               </ol>
@@ -912,11 +935,11 @@ function ClaimReviewPanel() {
   );
 }
 
-function GroundCard({ title, emoji, items, tone }: { title: string; emoji: string; items: string[]; tone?: 'warn' }) {
+function GroundCard({ title, items, tone }: { title: string; items: string[]; tone?: 'warn' }) {
   if (!items || items.length === 0) return null;
   return (
     <div className={`fccr-card${tone === 'warn' ? ' fccr-card--warn' : ''}`}>
-      <h4 className="fccr-card-title">{emoji} {title}</h4>
+      <h4 className="fccr-card-title">{title}</h4>
       <ul className="fccr-card-list">
         {items.map((it, i) => <li key={i}>{it}</li>)}
       </ul>
