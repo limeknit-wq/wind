@@ -276,6 +276,50 @@ public class FcFaxClaimService {
         return toItem(c, repository.countAttachments(c.getId()));
     }
 
+    /** 상세 모달용 — 발신번호/외부ID/첨부 리스트 포함. */
+    @Transactional(readOnly = true)
+    public FaxClaimDetail getDetail(Long id, String managerEmployeeCode) {
+        FcFaxClaim c = repository.findOwnedById(id, managerEmployeeCode)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        var attachments = repository.findAttachments(c.getId()).stream()
+                .map(a -> new FaxAttachmentItem(
+                        a.getId(),
+                        a.getFileName(),
+                        a.getFileSize(),
+                        a.getMime()
+                ))
+                .toList();
+        return new FaxClaimDetail(
+                c.getId(),
+                DATETIME_FMT.format(c.getRegisteredAt()),
+                c.getCustomerName(),
+                c.getCustomerId(),
+                c.getRecipient(),
+                c.getFaxNumber(),
+                c.getSenderNumber(),
+                c.getStatusKor(),
+                c.getPageCount(),
+                c.getExternalId(),
+                c.getFailureReason(),
+                c.getCompletedAt() == null ? null : DATETIME_FMT.format(c.getCompletedAt()),
+                attachments
+        );
+    }
+
+    /** 팩스 첨부 다운로드 presigned URL — 본인 소유 검증. */
+    public String presignedAttachmentUrl(Long attachmentId, String managerEmployeeCode) {
+        var att = repository.findOwnedAttachment(attachmentId, managerEmployeeCode)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "첨부를 찾을 수 없습니다"));
+        return s3CommonService.presignedGetUrl(att.getFilePath(), att.getFileName());
+    }
+
+    /** 팩스 첨부 미리보기(inline) presigned URL — 새 탭에서 PDF/이미지 직접 렌더. */
+    public String presignedAttachmentInlineUrl(Long attachmentId, String managerEmployeeCode) {
+        var att = repository.findOwnedAttachment(attachmentId, managerEmployeeCode)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "첨부를 찾을 수 없습니다"));
+        return s3CommonService.presignedInlineUrl(att.getFilePath());
+    }
+
     @Transactional
     public void delete(Long id, String managerEmployeeCode) {
         FcFaxClaim c = repository.findOwnedById(id, managerEmployeeCode)
@@ -325,5 +369,29 @@ public class FcFaxClaimService {
             int attachmentCount,
             String failureReason,
             String completedAt
+    ) {}
+
+    /** 상세 모달용 — getDetail() 응답. */
+    public record FaxClaimDetail(
+            Long id,
+            String registeredAt,
+            String customerName,
+            Long customerId,
+            String recipient,
+            String faxNumber,
+            String senderNumber,
+            String status,
+            Integer pageCount,
+            String externalId,
+            String failureReason,
+            String completedAt,
+            List<FaxAttachmentItem> attachments
+    ) {}
+
+    public record FaxAttachmentItem(
+            Long id,
+            String fileName,
+            Long fileSize,
+            String mime
     ) {}
 }

@@ -97,7 +97,28 @@ public class FcFaxClaimController {
             @CurrentFcUser FcUserContext fcUser,
             @PathVariable Long id
     ) {
-        return ResponseEntity.ok(FcApiResponse.ok(service.getOne(id, fcUser.getNoEmp())));
+        // 상세 모달용 — 발신번호/외부ID/첨부 리스트 포함
+        return ResponseEntity.ok(FcApiResponse.ok(service.getDetail(id, fcUser.getNoEmp())));
+    }
+
+    /** 팩스 첨부 파일 다운로드 presigned URL (10분 TTL). */
+    @GetMapping("/attachments/{attachmentId}/download-url")
+    public ResponseEntity<?> getAttachmentUrl(
+            @CurrentFcUser FcUserContext fcUser,
+            @PathVariable Long attachmentId
+    ) {
+        String url = service.presignedAttachmentUrl(attachmentId, fcUser.getNoEmp());
+        return ResponseEntity.ok(FcApiResponse.ok(java.util.Map.of("url", url)));
+    }
+
+    /** 팩스 첨부 파일 미리보기(inline) presigned URL — 새 탭 직접 렌더. */
+    @GetMapping("/attachments/{attachmentId}/view-url")
+    public ResponseEntity<?> getAttachmentViewUrl(
+            @CurrentFcUser FcUserContext fcUser,
+            @PathVariable Long attachmentId
+    ) {
+        String url = service.presignedAttachmentInlineUrl(attachmentId, fcUser.getNoEmp());
+        return ResponseEntity.ok(FcApiResponse.ok(java.util.Map.of("url", url)));
     }
 
     @DeleteMapping("/{id}")

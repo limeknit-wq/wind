@@ -1,7 +1,9 @@
 package com.appdoggaebi.megaliferootback.fc.repository;
 
 import com.appdoggaebi.megaliferootback.fc.domain.entity.FcClaimReview;
+import com.appdoggaebi.megaliferootback.fc.domain.entity.FcClaimReviewAttachment;
 import com.appdoggaebi.megaliferootback.fc.domain.entity.QFcClaimReview;
+import com.appdoggaebi.megaliferootback.fc.domain.entity.QFcClaimReviewAttachment;
 import com.querydsl.core.BooleanBuilder;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
@@ -22,6 +24,7 @@ public class FcClaimReviewQdslRepository {
     private final JPAQueryFactory queryFactory;
     private final EntityManager em;
     private static final QFcClaimReview r = QFcClaimReview.fcClaimReview;
+    private static final QFcClaimReviewAttachment a = QFcClaimReviewAttachment.fcClaimReviewAttachment;
 
     public FcClaimReviewQdslRepository(EntityManager em) {
         this.em = em;
@@ -33,6 +36,29 @@ public class FcClaimReviewQdslRepository {
         if (review.getId() == null) em.persist(review);
         else review = em.merge(review);
         return review;
+    }
+
+    @Transactional
+    public FcClaimReviewAttachment saveAttachment(FcClaimReviewAttachment att) {
+        em.persist(att);
+        return att;
+    }
+
+    public List<FcClaimReviewAttachment> findAttachments(Long claimReviewId) {
+        return queryFactory.selectFrom(a)
+                .where(a.claimReviewId.eq(claimReviewId))
+                .orderBy(a.kind.asc(), a.orderNo.asc())
+                .fetch();
+    }
+
+    public Optional<FcClaimReviewAttachment> findOwnedAttachment(Long attachmentId, String managerEmployeeCode) {
+        FcClaimReviewAttachment row = queryFactory.selectFrom(a)
+                .join(r).on(r.id.eq(a.claimReviewId))
+                .where(a.id.eq(attachmentId),
+                       r.deletedYn.eq("F"),
+                       r.managerEmployeeCode.eq(managerEmployeeCode))
+                .fetchOne();
+        return Optional.ofNullable(row);
     }
 
     public Optional<FcClaimReview> findOwnedById(Long id, String managerEmployeeCode) {

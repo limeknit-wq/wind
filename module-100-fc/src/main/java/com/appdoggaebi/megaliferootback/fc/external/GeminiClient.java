@@ -73,6 +73,19 @@ public class GeminiClient {
      */
     public Result generateWithMultipleMedia(String prompt, List<MediaPart> media) {
         if (media == null || media.isEmpty()) return generateInternal(prompt, null, null);
+        return generateMultiInternal(prompt, encodeMedia(media), /*proOnly*/ false);
+    }
+
+    /**
+     * Pro 전용 다중 멀티모달 — 청구 검토처럼 분석 품질이 우선이고
+     * 속도/비용보다 정확도가 중요한 케이스에 사용. flash 폴백 없이 pro 만 1차 + 재시도 1회.
+     */
+    public Result generateWithMultipleMediaPro(String prompt, List<MediaPart> media) {
+        if (media == null || media.isEmpty()) return generateInternal(prompt, null, null);
+        return generateMultiInternal(prompt, encodeMedia(media), /*proOnly*/ true);
+    }
+
+    private List<Map<String, String>> encodeMedia(List<MediaPart> media) {
         // base64 1회 변환 후 재시도들 사이에 재사용 (CPU/메모리 절약)
         List<Map<String, String>> encoded = new java.util.ArrayList<>();
         for (MediaPart m : media) {
@@ -82,12 +95,23 @@ public class GeminiClient {
                     "mimeType", m.mimeType
             ));
         }
-        return generateMultiInternal(prompt, encoded);
+        return encoded;
     }
 
-    private Result generateMultiInternal(String prompt, List<Map<String, String>> encoded) {
+    private Result generateMultiInternal(String prompt, List<Map<String, String>> encoded, boolean proOnly) {
         if (props.getApiKey() == null || props.getApiKey().isBlank()) {
             log.warn("[gemini] fc.gemini.api-key 미설정");
+            return null;
+        }
+        if (proOnly) {
+            // Pro 전용 — flash 폴백 없음. 1차 + retry 1회 (총 2회).
+            String r1 = callMulti(props.getProModel(), prompt, encoded);
+            if (r1 != null) return new Result(r1, props.getProModel());
+            try { Thread.sleep(props.getRetryDelayMs()); }
+            catch (InterruptedException e) { Thread.currentThread().interrupt(); return null; }
+            String r2 = callMulti(props.getProModel(), prompt, encoded);
+            if (r2 != null) return new Result(r2, props.getProModel());
+            log.error("[gemini-multi-pro] 모든 시도 실패");
             return null;
         }
         String r1 = callMulti(props.getFlashModel(), prompt, encoded);
@@ -113,7 +137,8 @@ public class GeminiClient {
                     "contents", List.of(Map.of("role", "user", "parts", parts)),
                     "generationConfig", Map.of(
                             "responseMimeType", "application/json",
-                            "temperature", 0.6
+                            // 분석·사실 작업이라 일관성 우선 (창의성 작업은 단일 call() 의 0.7 그대로).
+                            "temperature", 0.25
                     )
             );
             String raw = webClient.post()

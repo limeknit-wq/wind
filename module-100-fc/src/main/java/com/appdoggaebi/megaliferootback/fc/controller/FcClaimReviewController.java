@@ -5,6 +5,9 @@ import com.appdoggaebi.megaliferootback.fc.security.CurrentFcUser;
 import com.appdoggaebi.megaliferootback.fc.security.FcUserContext;
 import com.appdoggaebi.megaliferootback.fc.service.FcClaimReviewService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -27,6 +30,19 @@ import java.util.List;
 public class FcClaimReviewController {
 
     private final FcClaimReviewService service;
+
+    /** 검토 이력 페이지. verdict null/blank → 전체. */
+    @GetMapping
+    public ResponseEntity<?> list(
+            @CurrentFcUser FcUserContext fcUser,
+            @RequestParam(required = false) String verdict,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        Pageable pageable = PageRequest.of(Math.max(0, page), Math.max(1, size));
+        Page<FcClaimReviewService.ReviewListItem> result = service.search(fcUser.getNoEmp(), verdict, pageable);
+        return ResponseEntity.ok(FcApiResponse.page(result));
+    }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?> analyze(
@@ -55,5 +71,25 @@ public class FcClaimReviewController {
     ) {
         service.delete(id, fcUser.getNoEmp());
         return ResponseEntity.ok(FcApiResponse.ok(null));
+    }
+
+    /** 첨부 파일 다운로드 presigned URL (Content-Disposition=attachment, 10분 TTL). */
+    @GetMapping("/attachments/{attachmentId}/download-url")
+    public ResponseEntity<?> getAttachmentUrl(
+            @CurrentFcUser FcUserContext fcUser,
+            @PathVariable Long attachmentId
+    ) {
+        String url = service.presignedAttachmentUrl(attachmentId, fcUser.getNoEmp());
+        return ResponseEntity.ok(FcApiResponse.ok(java.util.Map.of("url", url)));
+    }
+
+    /** 첨부 파일 미리보기(새 창 inline) presigned URL — PDF/이미지 브라우저 렌더. 10분 TTL. */
+    @GetMapping("/attachments/{attachmentId}/view-url")
+    public ResponseEntity<?> getAttachmentViewUrl(
+            @CurrentFcUser FcUserContext fcUser,
+            @PathVariable Long attachmentId
+    ) {
+        String url = service.presignedAttachmentInlineUrl(attachmentId, fcUser.getNoEmp());
+        return ResponseEntity.ok(FcApiResponse.ok(java.util.Map.of("url", url)));
     }
 }

@@ -1,6 +1,8 @@
 package com.appdoggaebi.megaliferootback.fc.service;
 
+import com.appdoggaebi.megaliferootback.fc.common.FcS3CommonService;
 import com.appdoggaebi.megaliferootback.fc.domain.entity.FcClaimReview;
+import com.appdoggaebi.megaliferootback.fc.domain.entity.FcClaimReviewAttachment;
 import com.appdoggaebi.megaliferootback.fc.external.GeminiClient;
 import com.appdoggaebi.megaliferootback.fc.repository.FcClaimReviewQdslRepository;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -33,9 +35,10 @@ public class FcClaimReviewService {
 
     private final FcClaimReviewQdslRepository repository;
     private final GeminiClient geminiClient;
+    private final FcS3CommonService s3Service;
     private final ObjectMapper mapper = new ObjectMapper();
 
-    private static final long MAX_TOTAL_BYTES = 20L * 1024 * 1024; // 20MB
+    private static final long MAX_TOTAL_BYTES = 50L * 1024 * 1024; // 50MB
 
     @Transactional
     public ReviewResultPayload analyze(String managerEmployeeCode,
@@ -56,7 +59,7 @@ public class FcClaimReviewService {
         long totalBytes = sumSize(medicalFiles) + sumSize(policyFiles);
         if (totalBytes > MAX_TOTAL_BYTES) {
             throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE,
-                    "첨부 총합 20MB 를 초과했습니다.");
+                    "첨부 총합 50MB 를 초과했습니다.");
         }
 
         // 2) DB row 생성 (분석 전 상태)
@@ -70,9 +73,9 @@ public class FcClaimReviewService {
         appendFiles(media, medicalFiles);
         appendFiles(media, policyFiles);
 
-        // 4) 프롬프트 빌드 + Gemini 호출
+        // 4) 프롬프트 빌드 + Gemini 호출 — 청구 검토는 분석 품질 최우선이라 Pro 전용 (flash 폴백 없음)
         String prompt = buildPrompt(situation.trim(), medicalFiles.size(), policyFiles.size());
-        GeminiClient.Result result = geminiClient.generateWithMultipleMedia(prompt, media);
+        GeminiClient.Result result = geminiClient.generateWithMultipleMediaPro(prompt, media);
         if (result == null || result.text == null || result.text.isBlank()) {
             entity.markFailed("Gemini 응답이 비어 있습니다.");
             repository.save(entity);
@@ -88,23 +91,43 @@ public class FcClaimReviewService {
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
                     "AI 응답 형식이 올바르지 않습니다.");
         }
-        String verdict = normalizeVerdict(asString(parsed.get("verdict")));
         Integer probability = asInt(parsed.get("probabilityPercent"));
+        // verdict 는 LLM 응답 대신 확률 기준으로 자동 산정 (일관성 보장).
+        // 보수안: 65% 이상 = likely / 35~64% = risky / 34% 이하 = unlikely.
+        String verdict = deriveVerdict(probability, asString(parsed.get("verdict")));
         String summary = asString(parsed.get("summary"));
 
         entity.applyResult(result.text, verdict, probability, summary, result.modelUsed);
         repository.save(entity);
 
-        // 6) 응답 payload (프론트가 그대로 사용)
-        return new ReviewResultPayload(
-                entity.getId(),
-                verdict,
-                probability,
-                summary,
-                parsed.get("groundsByCategory"),
-                parsed.get("recommendations"),
-                result.modelUsed
-        );
+        // 6) S3 업로드 — 분석 후에도 모달에서 다운로드 가능하도록 보관
+        uploadAndPersistAttachments(entity.getId(), medicalFiles, "medical");
+        uploadAndPersistAttachments(entity.getId(), policyFiles, "policy");
+
+        // 7) 응답 payload (프론트가 그대로 사용)
+        return toPayload(entity, parsed);
+    }
+
+    private void uploadAndPersistAttachments(Long reviewId, List<MultipartFile> files, String kind) {
+        if (files == null || files.isEmpty()) return;
+        String keyPrefix = "fc/claim-review/" + reviewId + "/" + kind;
+        int order = 0;
+        for (MultipartFile f : files) {
+            if (f == null || f.isEmpty()) continue;
+            try {
+                FcS3CommonService.UploadResult up = s3Service.upload(f, keyPrefix);
+                FcClaimReviewAttachment att = FcClaimReviewAttachment.create(
+                        reviewId, kind,
+                        up.originalName() != null ? up.originalName() : f.getOriginalFilename(),
+                        up.storedName(), up.key(), up.size(),
+                        f.getContentType(), order++);
+                repository.saveAttachment(att);
+            } catch (Exception e) {
+                // S3 업로드 실패는 분석 결과 자체에 영향 주지 않게 로그만 남김 (FC 가 다시 분석 가능)
+                log.warn("[claim-review] S3 업로드 실패 reviewId={} kind={} file={}: {}",
+                        reviewId, kind, f.getOriginalFilename(), e.getMessage());
+            }
+        }
     }
 
     @Transactional
@@ -119,6 +142,19 @@ public class FcClaimReviewService {
         FcClaimReview r = repository.findOwnedById(id, managerEmployeeCode)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         Map<String, Object> parsed = r.getResultJson() != null ? parseJson(r.getResultJson()) : Map.of();
+        return toPayload(r, parsed);
+    }
+
+    private ReviewResultPayload toPayload(FcClaimReview r, Map<String, Object> parsed) {
+        List<AttachmentItem> attachments = repository.findAttachments(r.getId()).stream()
+                .map(a -> new AttachmentItem(
+                        a.getId(),
+                        a.getKind(),
+                        a.getFileName(),
+                        a.getFileSize(),
+                        a.getMime()
+                ))
+                .toList();
         return new ReviewResultPayload(
                 r.getId(),
                 r.getVerdict(),
@@ -126,13 +162,64 @@ public class FcClaimReviewService {
                 r.getSummary(),
                 parsed != null ? parsed.get("groundsByCategory") : null,
                 parsed != null ? parsed.get("recommendations") : null,
-                r.getModelUsed()
+                r.getModelUsed(),
+                r.getSituation(),
+                r.getRegisteredAt() == null ? null
+                        : r.getRegisteredAt().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")),
+                r.getMedicalFileCount(),
+                r.getPolicyFileCount(),
+                attachments
         );
     }
 
-    public Page<FcClaimReview> search(String managerEmployeeCode, String verdict, Pageable pageable) {
-        return repository.search(managerEmployeeCode, verdict, pageable);
+    /** 첨부 다운로드 presigned URL (Content-Disposition=attachment, 10분 TTL). */
+    public String presignedAttachmentUrl(Long attachmentId, String managerEmployeeCode) {
+        FcClaimReviewAttachment att = repository.findOwnedAttachment(attachmentId, managerEmployeeCode)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "첨부를 찾을 수 없습니다"));
+        return s3Service.presignedGetUrl(att.getFilePath(), att.getFileName());
     }
+
+    /** 첨부 미리보기(새 창 inline) presigned URL — PDF/이미지 브라우저 직접 렌더. 10분 TTL. */
+    public String presignedAttachmentInlineUrl(Long attachmentId, String managerEmployeeCode) {
+        FcClaimReviewAttachment att = repository.findOwnedAttachment(attachmentId, managerEmployeeCode)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "첨부를 찾을 수 없습니다"));
+        return s3Service.presignedInlineUrl(att.getFilePath());
+    }
+
+    public Page<ReviewListItem> search(String managerEmployeeCode, String verdict, Pageable pageable) {
+        return repository.search(managerEmployeeCode, verdict, pageable).map(this::toListItem);
+    }
+
+    private ReviewListItem toListItem(FcClaimReview r) {
+        String preview = r.getSituation();
+        if (preview != null && preview.length() > 60) preview = preview.substring(0, 60) + "...";
+        return new ReviewListItem(
+                r.getId(),
+                r.getRegisteredAt() == null ? null
+                        : r.getRegisteredAt().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")),
+                preview,
+                r.getVerdict(),
+                r.getProbabilityPercent(),
+                r.getSummary(),
+                r.getMedicalFileCount(),
+                r.getPolicyFileCount(),
+                r.getModelUsed(),
+                r.getErrorMessage()
+        );
+    }
+
+    public record ReviewListItem(
+            Long id,
+            String registeredAt,
+            String situationPreview,
+            String verdict,
+            Integer probabilityPercent,
+            String summary,
+            Integer medicalFileCount,
+            Integer policyFileCount,
+            String modelUsed,
+            String errorMessage
+    ) {}
 
     // ── 내부 ──────────────────────────────────────────────────────
 
@@ -194,6 +281,10 @@ public class FcClaimReviewService {
                 - 한국어로 답변.
                 - JSON 외 텍스트(설명/안내) 금지.
                 - 100%% 단정은 피하고 "받을 가능성이 높다 / 낮다 / 불확실하다" 식의 확률적 표현 사용.
+
+                [문장 작성 규칙 — 반드시 준수]
+                1. 이모지·이모티콘·장식 기호 일절 사용 금지 (✨🩺📜⚠️💡 등).
+                2. 모호한 일반화 금지. "의학적 필요성이 인정됩니다", "보장 가능성이 있습니다" 같은 추상 표현 대신 진단명·치료 횟수·약관 조항 번호·판례 사건 번호·금감원 분쟁조정사례 번호를 구체적으로 인용하세요. FC 가 그대로 청구서에 옮겨 쓸 수 있도록.
                 """.formatted(medicalCount, policyCount, situation);
     }
 
@@ -213,6 +304,17 @@ public class FcClaimReviewService {
             log.warn("[claim-review] JSON 파싱 실패: {}", e.getMessage());
             return null;
         }
+    }
+
+    /**
+     * 확률 기반 verdict 산정 — 보수안.
+     * 65% 이상 likely, 35~64% risky, 34% 이하 unlikely. probability 가 null 이면 LLM 응답 폴백.
+     */
+    private static String deriveVerdict(Integer probability, String llmVerdict) {
+        if (probability == null) return normalizeVerdict(llmVerdict);
+        if (probability >= 65) return "likely";
+        if (probability >= 35) return "risky";
+        return "unlikely";
     }
 
     private static String normalizeVerdict(String v) {
@@ -244,6 +346,20 @@ public class FcClaimReviewService {
             String summary,
             Object groundsByCategory,
             Object recommendations,
-            String modelUsed
+            String modelUsed,
+            // ── 모달 메타 ──
+            String situation,
+            String registeredAt,
+            Integer medicalFileCount,
+            Integer policyFileCount,
+            List<AttachmentItem> attachments
+    ) {}
+
+    public record AttachmentItem(
+            Long id,
+            String kind,       // medical / policy
+            String fileName,
+            Long fileSize,
+            String mime
     ) {}
 }

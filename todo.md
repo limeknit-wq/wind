@@ -12,22 +12,10 @@
 
 ## 🔥 PRIORITY 1 — 직전 사이클 마무리 (반나절~1일)
 
-### A. 보험 청구 — 전체 청구 내역 페이지 보강
-**위치**: `megalife-front/src/pages/fc/PlannerClaim.tsx` + `megalife-back/module-100-fc/.../FcFaxClaimController.java`
-**📖 메모리**: `reference_fc_popbill_fax_flow.md`, `reference_fc_fax_claim_flow.md`
-
-- [ ] **상태 필터 칩** (대기/전송중/성공/실패) — 현재 keyword 검색만 있음. 칩 클릭 시 statusKor 필터 적용
-- [ ] **엑셀 다운로드 endpoint** — `GET /api/v1/fc/fax-claims/excel?keyword=&status=` — 본인 소유 이력만, Apache POI 사용 (기존 customer 엑셀 패턴 미러)
-
-### B. 청구 상세 페이지 신규 — 가장 큰 미작업 (Task #4)
-**위치**: `megalife-front/src/pages/fc/PlannerClaimDetail.tsx` (신규), 라우트 `/planner/claim/{id}`
-**📖 메모리**: `reference_fc_popbill_fax_flow.md`
-
-전체 청구 내역에서 행 클릭 → 상세 페이지로 이동. 필요한 것:
-- [ ] 백엔드: `GET /api/v1/fc/fax-claims/{id}/merged-pdf-url` — 병합 PDF presigned URL (이미 `mergedPdfPath` 저장돼 있음)
-- [ ] 백엔드: `GET /api/v1/fc/fax-claims/{id}/attachments/{aid}/download-url` — 원본 첨부 다운로드
-- [ ] 백엔드: `POST /api/v1/fc/fax-claims/{id}/resend` — 재발송 (병합 PDF 그대로 새 receiptNum 발급)
-- [ ] 프론트: 상세 페이지 — 좌측 미리보기 (병합 PDF iframe), 우측 메타 + 첨부 리스트 + 재발송 버튼
+### B. 청구 상세 — 잔여 (모달은 완료, 별도 페이지/병합PDF는 보류)
+- [ ] 병합 PDF 자체 다운로드/미리보기 (현재 원본 첨부만 노출. DB 에 mergedPdfPath 저장됨)
+- [ ] 재발송 버튼 — 모달에 추가, 병합 PDF 그대로 새 receiptNum 발급
+- [ ] webhook → polling 전환 또는 동시 (stale backup scheduler 만 있음)
 
 ### C. 보고서 출력 — 실데이터 동작 검증 (Task #6, #7)
 **위치**: `megalife-front/src/pages/fc/PlannerInsuranceReport.tsx` + `components/fc/insurance_report/`
@@ -94,6 +82,39 @@
 - [ ] 일정 멀티데이 / 반복 일정 지원
 - [ ] 일정 알림 발송 (앱 push / SMS / 이메일)
 - [ ] 보고서 종류 다양화 (현재 'AI보험분석' 고정) — 다른 종류 보고서 추가 시 확장
+
+---
+
+## ✅ 완료된 사이클 (2026-06-11 ~ 2026-06-12)
+
+### A. 전체 청구 내역 보강 (PlannerClaim)
+- [x] 상태 필터 칩 (전체/성공/실패/대기/전송중) — Repository `search()` + status 파라미터, statusKor 정확 일치
+- [x] 엑셀 다운로드 endpoint (`GET /fax-claims/excel?keyword=&status=`) — SXSSF 9컬럼 + UTF-8 파일명
+- [x] 페이지 통합 — title "청구 & 검토 이력", 상위 탭 (팩스 전송 이력 / 검토 이력)
+- [x] 사이드바 라벨 갱신 — "팩스 전송" → "보험 청구 & 검토", "전체 청구 내역" → "청구 & 검토 이력"
+
+### B. 청구 상세 페이지 (대신 모달로 진행)
+- [x] 행 클릭 → `FaxDetailModal` (FcModal 표준 size=lg) — 상태/페이지수/완료일시 row, 기본 정보 dl, 첨부 view+download
+- [x] `getOne` 응답을 `FaxClaimDetail` 로 확장 (발신번호/실패사유/완료일시 + attachments[])
+- [x] 첨부 presigned URL — `GET /fax-claims/attachments/{id}/{download-url,view-url}` 신규 (10분 TTL)
+- [x] 관리 컬럼 stopPropagation 으로 삭제 ↔ row click 분리
+- [ ] 별도 상세 페이지 (`/planner/claim/{id}`) — 모달로 충분해서 우선 보류
+
+### C. 청구 검토 (AI 보험금 청구 가능성 분석) — 신규 도메인
+- [x] `FC_청구검토` + `FC_청구검토_첨부` 테이블 + DDL (베타 적용 완료)
+- [x] `GeminiClient.generateWithMultipleMediaPro()` — pro 전용 + flash 폴백 없음 + temperature 0.25
+- [x] `FcClaimReviewService.analyze()` — multipart → Gemini → JSON 파싱 → DB 저장 + S3 업로드
+- [x] verdict 백엔드 강제 산정 (65/35 컷, 보수안)
+- [x] 프롬프트 [문장 작성 규칙] 2개 (이모지 금지 + 구체 인용 강제). 이전 8개에서 축소
+- [x] 첨부 view/download presigned URL endpoint
+- [x] 프론트 `PlannerClaimRequest` 청구 검토 탭 (`ClaimReviewPanel`) — 드롭존 2개 + situation textarea + 결과 카드
+- [x] 검토 이력 탭 + 행 클릭 → `ReviewDetailModal` (FcModal 표준) — 문의/답변 라벨 분리 + 청구상황/첨부/판정/4 근거 카드/권장 보완 + 카드별 "복사" 버튼
+- [x] "이 상황 다시 분석" → navigate state 로 PlannerClaimRequest 청구 검토 탭 + situation pre-fill
+
+### 폴리시·인프라
+- [x] `application.yml` 공통 multipart 한도 (200MB/500MB) — 로컬 dev 프로필 413 회피
+- [x] 신규 메모리 `reference_fc_claim_review.md`
+- [x] `reference_fc_fax_claim_flow.md` 갱신 (사이드바 라벨 / API / 상세 모달)
 
 ---
 

@@ -127,6 +127,17 @@ public class FcFaxClaimQdslRepository {
                 .fetch();
     }
 
+    /** 본인 소유 검증 포함된 첨부 단건 조회 — presigned URL 발급 전 권한 체크. */
+    public Optional<FcFaxClaimAttachment> findOwnedAttachment(Long attachmentId, String managerEmployeeCode) {
+        FcFaxClaimAttachment row = queryFactory.selectFrom(fcFaxClaimAttachment)
+                .join(fcFaxClaim).on(fcFaxClaim.id.eq(fcFaxClaimAttachment.faxClaimId))
+                .where(fcFaxClaimAttachment.id.eq(attachmentId),
+                       fcFaxClaim.deletedYn.eq("F"),
+                       fcFaxClaim.managerEmployeeCode.eq(managerEmployeeCode))
+                .fetchOne();
+        return Optional.ofNullable(row);
+    }
+
     public int countAttachments(Long faxClaimId) {
         Long c = queryFactory.select(fcFaxClaimAttachment.count())
                 .from(fcFaxClaimAttachment)
