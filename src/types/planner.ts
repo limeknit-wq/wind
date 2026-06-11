@@ -739,6 +739,22 @@ export interface PlannerInsurerNumberWriteRequest {
 
 // ── 팩스 전송 (보험 청구) ──
 
+/** 청구 검토 (AI 분석) 결과 — POST /v1/fc/claim-reviews 응답. */
+export interface PlannerClaimReviewResult {
+  id: number;
+  verdict: 'likely' | 'risky' | 'unlikely';
+  probabilityPercent: number;
+  summary: string;
+  groundsByCategory: {
+    contract: string[];
+    precedent: string[];
+    medical: string[];
+    risk: string[];
+  };
+  recommendations: string[];
+  modelUsed?: string;
+}
+
 /** 팩스 전송 이력 항목 — 전체 청구 내역 테이블 + 상세 공용. */
 export interface PlannerFaxClaimItem {
   id: number;

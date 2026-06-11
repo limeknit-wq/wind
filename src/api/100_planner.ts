@@ -606,9 +606,13 @@ export const plannerApi = {
 
   // ── 팩스 전송 (보험 청구 > 팩스 전송 + 전체 청구 내역) ──
   faxClaim: {
-    /** 본인 소유 팩스 전송 이력 페이지. keyword 는 고객명/수신처 contains. */
-    getList: (params?: { keyword?: string; page?: number; size?: number }) =>
+    /** 본인 소유 팩스 전송 이력 페이지. keyword 는 고객명/수신처 contains, status 는 statusKor 정확 일치. */
+    getList: (params?: { keyword?: string; status?: string; page?: number; size?: number }) =>
       apiClient.get<PageResponse<PlannerFaxClaimItem>>('/v1/fc/fax-claims', { params }),
+
+    /** 엑셀 다운로드 — 본인 소유 이력만, keyword/status 필터 동일 적용. Blob 반환. */
+    downloadExcel: (params?: { keyword?: string; status?: string }) =>
+      apiClient.get<Blob>('/v1/fc/fax-claims/excel', { params, responseType: 'blob' }),
 
     /** 상세 */
     getOne: (id: number) =>
@@ -634,6 +638,24 @@ export const plannerApi = {
     /** 소프트 삭제 */
     remove: (id: number) =>
       apiClient.delete<null>(`/v1/fc/fax-claims/${id}`),
+  },
+
+  // ── 청구 검토 (AI 보험금 청구 가능성 분석) ──
+  claimReview: {
+    /** 진료내역서 + 약관 multipart 업로드 → Gemini multimodal 분석 → 결과 JSON. */
+    analyze: (params: { situation: string; medicalFiles: File[]; policyFiles: File[] }) => {
+      const fd = new FormData();
+      fd.append('situation', params.situation);
+      for (const f of params.medicalFiles) fd.append('medicalFiles', f);
+      for (const f of params.policyFiles) fd.append('policyFiles', f);
+      return apiClient.post<import('../types').PlannerClaimReviewResult>('/v1/fc/claim-reviews', fd);
+    },
+    /** 저장된 결과 단건 다시 조회 (검토 내역 페이지에서 사용). */
+    getOne: (id: number) =>
+      apiClient.get<import('../types').PlannerClaimReviewResult>(`/v1/fc/claim-reviews/${id}`),
+    /** 소프트 삭제 */
+    remove: (id: number) =>
+      apiClient.delete<null>(`/v1/fc/claim-reviews/${id}`),
   },
 
   // ── 팝빌 (본인 팩스 발신번호 풀 + 관리 페이지 URL) ──

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PlannerTopBar, FcSelect } from '../../components/fc';
-import { ChevronLeftIcon, ChevronRightIcon, SearchIcon, DownloadIcon } from '../../components/shared/icons';
+import { ChevronLeftIcon, ChevronRightIcon, SearchIcon, DownloadIcon, TrashIcon } from '../../components/shared/icons';
 import { plannerApi } from '../../api/100_planner';
 import type { PlannerFaxClaimItem } from '../../types';
 
@@ -33,22 +33,33 @@ const STATUS_TONE: Record<string, string> = {
   '실패': 'fail',
 };
 
+const STATUS_CHIPS: { label: string; value: string | null }[] = [
+  { label: '전체',   value: null },
+  { label: '성공',   value: '성공' },
+  { label: '실패',   value: '실패' },
+  { label: '대기',   value: '대기' },
+  { label: '전송중', value: '전송중' },
+];
+
 /* ── Main ── */
 export default function PlannerClaim() {
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<string | null>(null);
   const [sort, setSort] = useState('최신순');
   const [page, setPage] = useState(0);
   const [rows, setRows] = useState<PlannerFaxClaimItem[]>([]);
   const [totalElements, setTotalElements] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(false);
+  const [downloading, setDownloading] = useState(false);
 
   const fetchList = useCallback(async () => {
     setLoading(true);
     try {
       const res = await plannerApi.faxClaim.getList({
         keyword: query.trim() || undefined,
+        status: statusFilter || undefined,
         page,
         size: PAGE_SIZE,
       });
@@ -60,11 +71,48 @@ export default function PlannerClaim() {
     } finally {
       setLoading(false);
     }
-  }, [query, page]);
+  }, [query, statusFilter, page]);
 
   useEffect(() => { void fetchList(); }, [fetchList]);
 
   const handleQueryChange = (v: string) => { setQuery(v); setPage(0); };
+  const handleStatusChange = (v: string | null) => { setStatusFilter(v); setPage(0); };
+
+  const handleDelete = async (id: number, customerName: string) => {
+    if (!confirm(`'${customerName}' 청구 이력을 삭제하시겠습니까?`)) return;
+    try {
+      await plannerApi.faxClaim.remove(id);
+      void fetchList();
+    } catch (e: any) {
+      alert(e?.response?.data?.message || '삭제에 실패했습니다.');
+    }
+  };
+
+  const handleDownloadExcel = async () => {
+    if (downloading) return;
+    setDownloading(true);
+    try {
+      const res = await plannerApi.faxClaim.downloadExcel({
+        keyword: query.trim() || undefined,
+        status: statusFilter || undefined,
+      });
+      // 응답 인터셉터를 통해 data 만 노출되므로 Blob 직접 처리
+      const blob = res.data instanceof Blob ? res.data : new Blob([res.data as BlobPart]);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const ts = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '').slice(0, 13).replace(/^(\d{8})(\d{4})$/, '$1_$2');
+      a.download = `팩스전송이력_${ts}.xlsx`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (e: any) {
+      alert(e?.response?.data?.message || '엑셀 다운로드에 실패했습니다.');
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   const currentPage1 = page + 1;
   const chunkStart = Math.floor(page / CHUNK_SIZE) * CHUNK_SIZE;
@@ -101,8 +149,22 @@ export default function PlannerClaim() {
         <div className="fcclm-page-header">
           <div>
             <h1 className="fcclm-title">전체 청구 내역</h1>
-            <p className="fcclm-subtitle">정확한 서류를 첨부하시면 심사가 빠르게 진행됩니다.</p>
+            <p className="fcclm-subtitle">보험 청구 내역을 확인하고 관리하세요.</p>
           </div>
+        </div>
+
+        {/* 상태 필터 탭 — 고객관리의 fcc-status-tabs 패턴 재사용 (탭 좌우 padding 포함) */}
+        <div className="fcdd-tabs fcc-status-tabs">
+          {STATUS_CHIPS.map((c) => (
+            <button
+              key={c.label}
+              type="button"
+              className={`fcdd-tab${statusFilter === c.value ? ' active' : ''}`}
+              onClick={() => handleStatusChange(c.value)}
+            >
+              {c.label}
+            </button>
+          ))}
         </div>
 
         {/* Filter row — 우측 정렬: 검색 → 정렬 → 엑셀 순 */}
@@ -123,9 +185,14 @@ export default function PlannerClaim() {
             onChange={setSort}
             options={['최신순', '오래된순', '금액순']}
           />
-          <button className="fcc-excel-btn" type="button">
+          <button
+            className="fcc-excel-btn"
+            type="button"
+            onClick={() => void handleDownloadExcel()}
+            disabled={downloading}
+          >
             <DownloadIcon size={16} />
-            엑셀 다운로드
+            {downloading ? '내려받는 중...' : '엑셀 다운로드'}
           </button>
         </div>
 
@@ -182,10 +249,14 @@ export default function PlannerClaim() {
                         <td className="fcc-td">
                           <button
                             className="fcclm-more-btn"
-                            aria-label="더보기"
-                            onClick={(e) => e.stopPropagation()}
+                            aria-label="삭제"
+                            title="삭제"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              void handleDelete(r.id, r.customerName);
+                            }}
                           >
-                            <span className="material-symbols-rounded">more_vert</span>
+                            <TrashIcon size={18} />
                           </button>
                         </td>
                       </tr>

@@ -40,6 +40,7 @@ interface CustomerSuggest {
 
 export default function PlannerClaimRequest() {
   const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState<'전송' | '검토'>('전송');
   const [insurer, setInsurer] = useState('');
   const [name, setName] = useState('');
   const [files, setFiles] = useState<AttachedFile[]>([]);
@@ -273,10 +274,33 @@ export default function PlannerClaimRequest() {
 
       <div className="fccl-content">
         <PlannerPageHeader
-          title="팩스 전송"
-          subtitle="수신처와 자료를 확인하고 팩스로 전송하세요."
+          title="보험 청구 & 검토"
+          subtitle="청구 자료를 검토하고 팩스로 전송하세요."
         />
 
+        {/* 탭 — 전체 청구 내역과 동일한 fcc-status-tabs 패턴 */}
+        <div className="fcdd-tabs fcc-status-tabs">
+          <button
+            type="button"
+            className={`fcdd-tab${activeTab === '전송' ? ' active' : ''}`}
+            onClick={() => setActiveTab('전송')}
+          >
+            팩스 전송
+          </button>
+          <button
+            type="button"
+            className={`fcdd-tab${activeTab === '검토' ? ' active' : ''}`}
+            onClick={() => setActiveTab('검토')}
+          >
+            청구 검토
+          </button>
+        </div>
+
+        {activeTab === '검토' && (
+          <ClaimReviewPanel />
+        )}
+
+        {activeTab === '전송' && (
         <div className="fccl-layout fccl-layout--split">
           {/* Left — 미리보기 카드 (팩스 표지 + 전송 자료) */}
           <div className="fccl-side-col">
@@ -481,6 +505,7 @@ export default function PlannerClaimRequest() {
             </section>
           </div>
         </div>
+        )}
       </div>
 
       <FcModal
@@ -595,6 +620,306 @@ export default function PlannerClaimRequest() {
 
         </div>
       </FcModal>
+    </div>
+  );
+}
+
+/* ────────────────────────────────────────────────────────────────────
+ * 청구 검토 (보험금 청구 사전/사후 AI 검토)
+ * - 좌측: 진료내역서/약관 업로드 + 청구 상황 textarea
+ * - 우측: 판정(확률/색상) + 근거 카드(약관/판례/의학/주의) + 권장 액션
+ * - 현재는 mock 결과 (Step 1). Step 2 에서 백엔드 + Gemini multimodal 통합 + DB 저장.
+ * ──────────────────────────────────────────────────────────────────── */
+
+type ReviewVerdict = 'likely' | 'risky' | 'unlikely';
+
+interface ReviewResult {
+  verdict: ReviewVerdict;
+  probabilityPercent: number;
+  summary: string;
+  groundsByCategory: {
+    contract: string[];     // 약관 근거
+    precedent: string[];    // 판례 근거
+    medical: string[];      // 의학적 검토
+    risk: string[];         // 주의/리스크
+  };
+  recommendations: string[];
+}
+
+const REVIEW_ACCEPT = '.jpg,.jpeg,.png,.pdf,application/pdf,image/*';
+const REVIEW_MAX_TOTAL_BYTES = 20 * 1024 * 1024;
+
+function ClaimReviewPanel() {
+  const [medicalFiles, setMedicalFiles] = useState<File[]>([]);
+  const [policyFiles, setPolicyFiles] = useState<File[]>([]);
+  const [situation, setSituation] = useState('');
+  const [analyzing, setAnalyzing] = useState(false);
+  const [result, setResult] = useState<ReviewResult | null>(null);
+  const [isDragMedical, setIsDragMedical] = useState(false);
+  const [isDragPolicy, setIsDragPolicy] = useState(false);
+
+  const medicalInputRef = useRef<HTMLInputElement | null>(null);
+  const policyInputRef = useRef<HTMLInputElement | null>(null);
+
+  const totalBytes =
+    medicalFiles.reduce((acc, f) => acc + f.size, 0) +
+    policyFiles.reduce((acc, f) => acc + f.size, 0);
+  const overSize = totalBytes > REVIEW_MAX_TOTAL_BYTES;
+
+  const canAnalyze =
+    !analyzing &&
+    !overSize &&
+    medicalFiles.length > 0 &&
+    policyFiles.length > 0 &&
+    situation.trim().length >= 10;
+
+  const formatFileSize = (b: number): string => {
+    if (b < 1024) return `${b} B`;
+    if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
+    return `${(b / (1024 * 1024)).toFixed(1)} MB`;
+  };
+
+  const addFiles = (kind: 'medical' | 'policy', incoming: FileList | File[]) => {
+    const arr = Array.from(incoming).filter((f) => {
+      const ok = /\.(jpe?g|png|pdf)$/i.test(f.name) || f.type === 'application/pdf' || f.type.startsWith('image/');
+      return ok;
+    });
+    if (arr.length === 0) return;
+    if (kind === 'medical') setMedicalFiles((prev) => [...prev, ...arr]);
+    else setPolicyFiles((prev) => [...prev, ...arr]);
+  };
+
+  const onPickMedical = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) addFiles('medical', e.target.files);
+    e.target.value = '';
+  };
+  const onPickPolicy = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) addFiles('policy', e.target.files);
+    e.target.value = '';
+  };
+  const removeMedical = (idx: number) =>
+    setMedicalFiles((prev) => prev.filter((_, i) => i !== idx));
+  const removePolicy = (idx: number) =>
+    setPolicyFiles((prev) => prev.filter((_, i) => i !== idx));
+
+  const startAnalyze = async () => {
+    if (!canAnalyze) return;
+    setAnalyzing(true);
+    setResult(null);
+    try {
+      const res = await plannerApi.claimReview.analyze({
+        situation: situation.trim(),
+        medicalFiles,
+        policyFiles,
+      });
+      const d = res.data;
+      // 응답 verdict 정규화 (백엔드가 normalize 했지만 방어)
+      const v: ReviewVerdict =
+        d.verdict === 'likely' || d.verdict === 'risky' || d.verdict === 'unlikely'
+          ? d.verdict : 'risky';
+      setResult({
+        verdict: v,
+        probabilityPercent: d.probabilityPercent ?? 50,
+        summary: d.summary ?? '',
+        groundsByCategory: {
+          contract: d.groundsByCategory?.contract ?? [],
+          precedent: d.groundsByCategory?.precedent ?? [],
+          medical: d.groundsByCategory?.medical ?? [],
+          risk: d.groundsByCategory?.risk ?? [],
+        },
+        recommendations: d.recommendations ?? [],
+      });
+    } catch (e: any) {
+      alert(e?.response?.data?.message || 'AI 분석에 실패했습니다.');
+    } finally {
+      setAnalyzing(false);
+    }
+  };
+
+  const resetAll = () => {
+    setMedicalFiles([]);
+    setPolicyFiles([]);
+    setSituation('');
+    setResult(null);
+  };
+
+  const verdictMeta = (v: ReviewVerdict): { label: string; tone: 'good' | 'mid' | 'bad' } => {
+    if (v === 'likely') return { label: '받을 확률 높음', tone: 'good' };
+    if (v === 'risky') return { label: '받기 어려울 수 있음', tone: 'mid' };
+    return { label: '받기 어려워 보임', tone: 'bad' };
+  };
+
+  return (
+    <div className="fccr-layout">
+      {/* 좌측 — 입력 */}
+      <section className="fccr-input">
+        <div className="fccr-section">
+          <h3 className="fccr-section-title">진료내역서</h3>
+          <p className="fccr-section-desc">진료기록, 영수증, 영상검사 결과 등</p>
+          <div
+            className={`fccl-dropzone${isDragMedical ? ' is-dragover' : ''}`}
+            onDragOver={(e) => { e.preventDefault(); setIsDragMedical(true); }}
+            onDragLeave={() => setIsDragMedical(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setIsDragMedical(false);
+              if (e.dataTransfer.files) addFiles('medical', e.dataTransfer.files);
+            }}
+          >
+            <p className="fccl-dropzone-title">첨부할 파일을 끌어다 놓거나, 파일 선택 버튼을 눌러주세요.</p>
+            <p className="fccl-dropzone-sub">JPG · PNG · PDF · 총합 최대 20MB</p>
+            <button type="button" className="fccl-dropzone-btn" onClick={() => medicalInputRef.current?.click()}>
+              파일 선택
+            </button>
+            <input
+              ref={medicalInputRef}
+              type="file"
+              multiple
+              accept={REVIEW_ACCEPT}
+              hidden
+              onChange={onPickMedical}
+            />
+          </div>
+          {medicalFiles.length > 0 && (
+            <ul className="fccr-file-list">
+              {medicalFiles.map((f, idx) => (
+                <li key={idx} className="fccr-file-item">
+                  <span className="fccr-file-name">{f.name}</span>
+                  <span className="fccr-file-size">{formatFileSize(f.size)}</span>
+                  <button type="button" className="fccr-file-remove" onClick={() => removeMedical(idx)} aria-label="삭제">
+                    <TrashIcon size={16} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <div className="fccr-section">
+          <h3 className="fccr-section-title">가입 약관 / 보장 내역</h3>
+          <p className="fccr-section-desc">증권, 약관, 보장설계서 등</p>
+          <div
+            className={`fccl-dropzone${isDragPolicy ? ' is-dragover' : ''}`}
+            onDragOver={(e) => { e.preventDefault(); setIsDragPolicy(true); }}
+            onDragLeave={() => setIsDragPolicy(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setIsDragPolicy(false);
+              if (e.dataTransfer.files) addFiles('policy', e.dataTransfer.files);
+            }}
+          >
+            <p className="fccl-dropzone-title">첨부할 파일을 끌어다 놓거나, 파일 선택 버튼을 눌러주세요.</p>
+            <p className="fccl-dropzone-sub">JPG · PNG · PDF · 총합 최대 20MB</p>
+            <button type="button" className="fccl-dropzone-btn" onClick={() => policyInputRef.current?.click()}>
+              파일 선택
+            </button>
+            <input
+              ref={policyInputRef}
+              type="file"
+              multiple
+              accept={REVIEW_ACCEPT}
+              hidden
+              onChange={onPickPolicy}
+            />
+          </div>
+          {policyFiles.length > 0 && (
+            <ul className="fccr-file-list">
+              {policyFiles.map((f, idx) => (
+                <li key={idx} className="fccr-file-item">
+                  <span className="fccr-file-name">{f.name}</span>
+                  <span className="fccr-file-size">{formatFileSize(f.size)}</span>
+                  <button type="button" className="fccr-file-remove" onClick={() => removePolicy(idx)} aria-label="삭제">
+                    <TrashIcon size={16} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        {overSize && (
+          <p style={{ margin: 0, fontSize: 12, color: '#dc2626' }}>
+            첨부 총합이 20MB 를 초과했습니다. 일부 파일을 삭제해 주세요.
+          </p>
+        )}
+
+        <div className="fccr-section">
+          <h3 className="fccr-section-title">청구 상황 <span className="fccl-required">*</span></h3>
+          <p className="fccr-section-desc">반려 사유 또는 청구하려는 내용을 자세히 적어주세요. 자세할수록 정확도가 올라갑니다.</p>
+          <textarea
+            className="fccr-textarea"
+            rows={6}
+            placeholder={`예시) 30대 여성 고객, 어깨 회전근개 손상으로 외래 도수치료 25회 받았고 잔여 5회 청구 시도 중. 최초 5회는 정상 지급, 그 후 10회분이 의료자문 회부로 반려됨. 보장 가능 여부와 보완 자료 검토 부탁드립니다.`}
+            value={situation}
+            onChange={(e) => setSituation(e.target.value)}
+          />
+        </div>
+
+        <div className="fccr-action-row">
+          <button type="button" className="fccr-reset-btn" onClick={resetAll} disabled={analyzing}>
+            초기화
+          </button>
+          <button type="button" className="fccr-analyze-btn" onClick={startAnalyze} disabled={!canAnalyze}>
+            {analyzing ? 'AI 분석 중...' : 'AI 분석 시작'}
+          </button>
+        </div>
+      </section>
+
+      {/* 우측 — 결과 */}
+      <section className="fccr-result">
+        {!result && !analyzing && (
+          <div className="fccr-empty">
+            <p>좌측에 진료내역서·약관을 업로드하고 청구 상황을 작성한 뒤 <strong>AI 분석 시작</strong>을 눌러주세요.</p>
+            <p className="fccr-empty-sub">약관·판례·의학적 관점에서 보험금 청구 가능성을 분석해 드립니다.</p>
+          </div>
+        )}
+        {analyzing && (
+          <div className="fccr-loading">
+            <div className="fccr-loading-spinner" />
+            <p>약관·판례·의학적 근거를 검토하고 있습니다...</p>
+            <p className="fccr-empty-sub">보통 30초~1분 소요됩니다.</p>
+          </div>
+        )}
+        {result && !analyzing && (
+          <>
+            <div className={`fccr-verdict fccr-verdict--${verdictMeta(result.verdict).tone}`}>
+              <div className="fccr-verdict-head">
+                <span className="fccr-verdict-label">{verdictMeta(result.verdict).label}</span>
+                <span className="fccr-verdict-pct">{result.probabilityPercent}%</span>
+              </div>
+              <p className="fccr-verdict-summary">{result.summary}</p>
+            </div>
+
+            <GroundCard title="약관 근거" emoji="📜" items={result.groundsByCategory.contract} />
+            <GroundCard title="판례·분쟁조정 근거" emoji="⚖️" items={result.groundsByCategory.precedent} />
+            <GroundCard title="의학적 검토" emoji="🩺" items={result.groundsByCategory.medical} />
+            <GroundCard title="주의·리스크" emoji="⚠️" items={result.groundsByCategory.risk} tone="warn" />
+
+            <div className="fccr-card fccr-recommend">
+              <h4 className="fccr-card-title">💡 권장 보완 액션</h4>
+              <ol className="fccr-recommend-list">
+                {result.recommendations.map((r, i) => <li key={i}>{r}</li>)}
+              </ol>
+            </div>
+
+            <p className="fccr-disclaimer">
+              본 분석은 약관·판례 정보를 기반으로 한 참고용 의견이며, 실제 보험금 지급 여부는 보험사 심사 결과에 따라 달라질 수 있습니다.
+            </p>
+          </>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function GroundCard({ title, emoji, items, tone }: { title: string; emoji: string; items: string[]; tone?: 'warn' }) {
+  if (!items || items.length === 0) return null;
+  return (
+    <div className={`fccr-card${tone === 'warn' ? ' fccr-card--warn' : ''}`}>
+      <h4 className="fccr-card-title">{emoji} {title}</h4>
+      <ul className="fccr-card-list">
+        {items.map((it, i) => <li key={i}>{it}</li>)}
+      </ul>
     </div>
   );
 }
