@@ -81,15 +81,9 @@ public class FcFaxClaimQdslRepository {
                 .fetchOne());
     }
 
-    /** 본인 소유 + 미삭제 페이지. keyword 는 고객명/수신처 contains. 정렬: 등록일시 DESC. */
-    public Page<FcFaxClaim> search(String managerEmployeeCode, String keyword, Pageable pageable) {
-        BooleanBuilder where = new BooleanBuilder();
-        where.and(fcFaxClaim.deletedYn.eq("F"));
-        where.and(fcFaxClaim.managerEmployeeCode.eq(managerEmployeeCode));
-        if (keyword != null && !keyword.isBlank()) {
-            String kw = keyword.trim();
-            where.and(fcFaxClaim.customerName.contains(kw).or(fcFaxClaim.recipient.contains(kw)));
-        }
+    /** 본인 소유 + 미삭제 페이지. keyword 는 고객명/수신처 contains, status 는 statusKor 정확 일치. 정렬: 등록일시 DESC. */
+    public Page<FcFaxClaim> search(String managerEmployeeCode, String keyword, String status, Pageable pageable) {
+        BooleanBuilder where = buildSearchWhere(managerEmployeeCode, keyword, status);
         Long totalBoxed = queryFactory.select(fcFaxClaim.count())
                 .from(fcFaxClaim).where(where).fetchOne();
         long total = totalBoxed == null ? 0L : totalBoxed;
@@ -101,6 +95,29 @@ public class FcFaxClaimQdslRepository {
                 .limit(pageable.getPageSize())
                 .fetch();
         return new PageImpl<>(content, pageable, total);
+    }
+
+    /** 엑셀 export 용 — 본인 소유 + 미삭제 전체 (페이지 없이). */
+    public List<FcFaxClaim> searchAll(String managerEmployeeCode, String keyword, String status) {
+        BooleanBuilder where = buildSearchWhere(managerEmployeeCode, keyword, status);
+        return queryFactory.selectFrom(fcFaxClaim)
+                .where(where)
+                .orderBy(fcFaxClaim.registeredAt.desc())
+                .fetch();
+    }
+
+    private BooleanBuilder buildSearchWhere(String managerEmployeeCode, String keyword, String status) {
+        BooleanBuilder where = new BooleanBuilder();
+        where.and(fcFaxClaim.deletedYn.eq("F"));
+        where.and(fcFaxClaim.managerEmployeeCode.eq(managerEmployeeCode));
+        if (keyword != null && !keyword.isBlank()) {
+            String kw = keyword.trim();
+            where.and(fcFaxClaim.customerName.contains(kw).or(fcFaxClaim.recipient.contains(kw)));
+        }
+        if (status != null && !status.isBlank()) {
+            where.and(fcFaxClaim.statusKor.eq(status.trim()));
+        }
+        return where;
     }
 
     public List<FcFaxClaimAttachment> findAttachments(Long faxClaimId) {

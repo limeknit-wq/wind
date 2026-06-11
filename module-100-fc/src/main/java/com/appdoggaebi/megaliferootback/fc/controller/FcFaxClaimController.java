@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -20,6 +21,10 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 
@@ -59,12 +64,32 @@ public class FcFaxClaimController {
     public ResponseEntity<?> list(
             @CurrentFcUser FcUserContext fcUser,
             @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String status,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
         Pageable pageable = PageRequest.of(Math.max(0, page), Math.max(1, size));
-        Page<FcFaxClaimService.FaxClaimItem> result = service.search(fcUser.getNoEmp(), keyword, pageable);
+        Page<FcFaxClaimService.FaxClaimItem> result = service.search(fcUser.getNoEmp(), keyword, status, pageable);
         return ResponseEntity.ok(FcApiResponse.page(result));
+    }
+
+    private static final DateTimeFormatter FILE_TS_FMT = DateTimeFormatter.ofPattern("yyyyMMdd_HHmm");
+
+    /** 엑셀 다운로드 — 본인 소유 이력만, keyword/status 필터 동일 적용. */
+    @GetMapping("/excel")
+    public ResponseEntity<byte[]> downloadExcel(
+            @CurrentFcUser FcUserContext fcUser,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String status
+    ) {
+        byte[] bytes = service.buildExcelBytes(fcUser.getNoEmp(), keyword, status);
+        String fileName = "팩스전송이력_" + FILE_TS_FMT.format(LocalDateTime.now()) + ".xlsx";
+        String encoded = URLEncoder.encode(fileName, StandardCharsets.UTF_8).replace("+", "%20");
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename*=UTF-8''" + encoded)
+                .body(bytes);
     }
 
     @GetMapping("/{id}")

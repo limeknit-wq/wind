@@ -206,9 +206,67 @@ public class FcFaxClaimService {
     }
 
     @Transactional(readOnly = true)
-    public Page<FaxClaimItem> search(String managerEmployeeCode, String keyword, Pageable pageable) {
-        return repository.search(managerEmployeeCode, keyword, pageable)
+    public Page<FaxClaimItem> search(String managerEmployeeCode, String keyword, String status, Pageable pageable) {
+        return repository.search(managerEmployeeCode, keyword, status, pageable)
                 .map(c -> toItem(c, repository.countAttachments(c.getId())));
+    }
+
+    /** 엑셀 export — 본인 소유 전체 (페이지 없이). */
+    @Transactional(readOnly = true)
+    public List<FaxClaimItem> searchAll(String managerEmployeeCode, String keyword, String status) {
+        return repository.searchAll(managerEmployeeCode, keyword, status).stream()
+                .map(c -> toItem(c, repository.countAttachments(c.getId())))
+                .toList();
+    }
+
+    /** 엑셀 바이너리 생성 — 본인 소유 + (옵션) keyword/status 필터링 적용. */
+    @Transactional(readOnly = true)
+    public byte[] buildExcelBytes(String managerEmployeeCode, String keyword, String status) {
+        List<FaxClaimItem> rows = searchAll(managerEmployeeCode, keyword, status);
+        String[] headers = {
+                "등록일시", "고객명", "수신처", "수신팩스번호", "상태", "페이지수", "첨부수", "완료일시", "실패사유"
+        };
+        try (org.apache.poi.xssf.streaming.SXSSFWorkbook wb = new org.apache.poi.xssf.streaming.SXSSFWorkbook(500)) {
+            org.apache.poi.ss.usermodel.Sheet sheet = wb.createSheet("팩스전송이력");
+            org.apache.poi.ss.usermodel.CellStyle headerStyle = wb.createCellStyle();
+            org.apache.poi.ss.usermodel.Font headerFont = wb.createFont();
+            headerFont.setBold(true);
+            headerStyle.setFont(headerFont);
+            headerStyle.setAlignment(org.apache.poi.ss.usermodel.HorizontalAlignment.CENTER);
+
+            org.apache.poi.ss.usermodel.Row headerRow = sheet.createRow(0);
+            for (int i = 0; i < headers.length; i++) {
+                org.apache.poi.ss.usermodel.Cell cell = headerRow.createCell(i);
+                cell.setCellValue(headers[i]);
+                cell.setCellStyle(headerStyle);
+            }
+
+            int rowIdx = 1;
+            for (FaxClaimItem r : rows) {
+                org.apache.poi.ss.usermodel.Row row = sheet.createRow(rowIdx++);
+                row.createCell(0).setCellValue(r.registeredAt() == null ? "" : r.registeredAt());
+                row.createCell(1).setCellValue(r.customerName() == null ? "" : r.customerName());
+                row.createCell(2).setCellValue(r.recipient() == null ? "" : r.recipient());
+                row.createCell(3).setCellValue(r.faxNumber() == null ? "" : r.faxNumber());
+                row.createCell(4).setCellValue(r.status() == null ? "" : r.status());
+                row.createCell(5).setCellValue(r.pageCount() == null ? 0 : r.pageCount());
+                row.createCell(6).setCellValue(r.attachmentCount());
+                row.createCell(7).setCellValue(r.completedAt() == null ? "" : r.completedAt());
+                row.createCell(8).setCellValue(r.failureReason() == null ? "" : r.failureReason());
+            }
+
+            // SXSSF 는 column width 자동 계산 안 함 — 첫 row 기준으로 trackAllColumnsForAutoSizing 호출 필요하지만,
+            // 비용 부담 큼. 합리적인 고정 폭으로 설정.
+            int[] widths = { 4400, 3200, 4800, 4000, 1800, 1800, 1800, 4400, 6000 };
+            for (int i = 0; i < widths.length; i++) sheet.setColumnWidth(i, widths[i]);
+
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            wb.write(out);
+            wb.dispose();
+            return out.toByteArray();
+        } catch (java.io.IOException e) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "엑셀 생성 실패: " + e.getMessage());
+        }
     }
 
     @Transactional(readOnly = true)
