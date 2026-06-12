@@ -71,13 +71,22 @@ const SECTION_LABELS: Record<ReportSectionKey, { ko: string; en: string }> = {
 
 export default function Report({ report, enabledSections }: ReportProps) {
   const { customer, insurance, estimates } = report;
-  const enabled: ReadonlySet<ReportSectionKey> = enabledSections
+  const enabledRaw: ReadonlySet<ReportSectionKey> = enabledSections
     ? (enabledSections instanceof Set ? enabledSections : new Set(enabledSections))
     : new Set(ALL_SECTION_KEYS);
-  const on = (k: ReportSectionKey) => enabled.has(k);
 
-  // 활성 순서대로 동적 INDEX 번호 재배정 (목차 + 각 IndexCover 가 같은 번호를 보게)
-  const enabledOrdered = ALL_SECTION_KEYS.filter((k) => enabled.has(k));
+  // 데이터-주도 자동 생략 — 토글이 ON 이어도 데이터가 비면 섹션·목차·INDEX 슬롯에서 제외.
+  // 새 섹션 추가 시 자체 데이터 가용 여부를 여기에 같이 등록할 것.
+  const sectionAvailable = (k: ReportSectionKey): boolean => {
+    if (k === 'treatment') return !!(report.treatments && report.treatments.length > 0);
+    return true;
+  };
+
+  // 활성 순서대로 동적 INDEX 번호 재배정 (목차 + 각 IndexCover 가 같은 번호를 보게).
+  // 토글 OFF 거나 데이터 빈 섹션은 enabledOrdered 에서 제외 — idx / TOC / on() 모두 같은 진실 소스 참조.
+  const enabledOrdered = ALL_SECTION_KEYS.filter((k) => enabledRaw.has(k) && sectionAvailable(k));
+  const enabledFinal = new Set(enabledOrdered);
+  const on = (k: ReportSectionKey) => enabledFinal.has(k);
   const idx = enabledOrdered.reduce<Record<string, number>>((acc, k, i) => {
     acc[k] = i + 1;
     return acc;
@@ -144,8 +153,8 @@ export default function Report({ report, enabledSections }: ReportProps) {
         </>
       )}
 
-      {/* 진료 및 투약 내역 */}
-      {on('treatment') && report.treatments && report.treatments.length > 0 && (
+      {/* 진료 및 투약 내역 — on() 이 이미 sectionAvailable 검사 포함 (데이터 빈 경우 자동 off) */}
+      {on('treatment') && (
         <>
           <IndexCover
             index={idx.treatment}
@@ -154,7 +163,7 @@ export default function Report({ report, enabledSections }: ReportProps) {
             footnoteHeading="진료 및 투약 안내"
             footnoteBody="국민건강보험공단에서 제공하는 최근 진료·처방 내역입니다. 진료 1회차(병원 방문) 단위로 묶어 표시하며, 같은 날 병원·약국 동선이 자연스럽게 함께 표기됩니다."
           />
-          <TreatmentPage customer={customer} treatments={report.treatments} />
+          <TreatmentPage customer={customer} treatments={report.treatments ?? []} />
         </>
       )}
 

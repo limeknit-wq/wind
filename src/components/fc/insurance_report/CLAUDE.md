@@ -104,6 +104,12 @@ insurance_report/
 
 `Report.tsx` 의 `ALL_SECTION_KEYS` 가 단일 진실 소스. `enabledSections` prop 으로 활성 섹션만 PDF 에 포함하고, ContentsPage 와 각 IndexCover 의 번호는 활성 순서대로 1..N 으로 재배정된다.
 
+### 데이터-주도 자동 생략 (2026-06-12)
+
+`Report.tsx` 의 `sectionAvailable(k)` — 토글이 ON 이어도 데이터가 비면 enabledOrdered / idx / TOC / `on()` 에서 한꺼번에 제외. 현재 `treatment` 만 등록 (`report.treatments?.length > 0`). 신규 섹션에 데이터-주도 skip 이 필요하면 이 함수에 한 줄 추가하면 끝.
+
+자동 보관(`reportArchive.upload`) 은 `enabledSections` 미지정 → 전체 풀 버전 PDF 로 저장. 토글 패널과 무관. 단, 데이터 빈 섹션은 풀 버전에도 빠짐 (sectionAvailable 통과 못 함). 의도적 — 빈 페이지는 분쟁 시점에도 의미 없음.
+
 | 기본# | key | 섹션 | 페이지 |
 |---|---|---|---|
 | 1 | holdings    | 보유계약 리스트 | HoldingsSummary + OnePageCoverage + ContractDetailPage(다수) + HoldingsAppendix + PaymentHistoryPage |
