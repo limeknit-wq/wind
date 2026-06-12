@@ -31,25 +31,56 @@ export interface InsuranceEstimates {
   saju?: SajuResult;
 }
 
+/**
+ * Phase A (페이지 ① 종합운세) — 4기둥 + 세운 + 종합/4구역/월별주의.
+ * 기존 saju 5항목은 backward compat 으로 optional 유지 (Phase A 에서 미사용).
+ */
 export interface SajuResult {
-  saju: {
-    /** 종합 운세 */
+  /** 4기둥 + 세운 (백엔드 deterministic 계산값). Phase A 신규. */
+  pillars?: SajuPillars;
+  /** 종합운세 본문 한 단락. Phase A 신규. */
+  overall?: string;
+  /** 4구역 운세. Phase A 신규. */
+  fortunes?: SajuFortunes;
+  /** 월별 주의 시기 5행. Phase A 신규. */
+  monthlyAlerts?: SajuMonthlyAlert[];
+  /** 기존 5항목 — Phase A 에서는 채워지지 않을 수 있음. */
+  saju?: {
     general: string;
-    /** 건강 운 — 진단/위험도 자연스럽게 반영 */
     health: string;
-    /** 사업 운 */
     business: string;
-    /** 금전 운 */
     finance: string;
-    /** 연애 운 */
     love: string;
   };
-  /** 건강 데이터 기반 보장 인사이트 (2~4개) */
-  coverageInsights: SajuCoverageInsight[];
+  /** 건강 데이터 기반 보장 인사이트 (Phase A 미사용) */
+  coverageInsights?: SajuCoverageInsight[];
   /** 산출 시점 (캐싱 비교용 ISO) */
   generatedAt: string;
   /** 사용된 모델 */
   modelUsed: string;
+}
+
+export interface SajuPillars {
+  yearGanji: string;        // "辛未"
+  monthGanji: string;       // "癸巳"
+  dayGanji: string;         // "甲子"
+  hourGanji: string | null; // 시간 미입력 시 null
+  seunYear: string;         // "2026"
+  seunGanji: string;        // "丙午"
+  seunElementDesc: string;  // "火 旺"
+}
+
+export interface SajuFortunes {
+  health: string;   // 건강 운 2~3문장
+  wealth: string;   // 금전 운 2~3문장
+  family: string;   // 가족 운 2~3문장
+  career: string;   // 커리어 운 2~3문장
+}
+
+export interface SajuMonthlyAlert {
+  month: string;    // "2026.06"
+  element: string;  // "火 旺", "水 始" 등
+  point: string;    // 한 문장 주의 포인트
 }
 
 export interface SajuCoverageInsight {
@@ -219,6 +250,12 @@ export interface CustomerInfo {
   branchName?: string;
   analysisDate?: string;    // 분석일 (YYYY년 M월 D일)
   examDate?: string;        // 가장 최근 검진일 (YYYY년 M월 D일)
+  /** 사주풀이용 — "양력" / "음력" / null. Phase A 백엔드는 양력 가정. */
+  calendarType?: string;
+  /** 사주풀이 시주 산출용. 0~23. null 가능(시주 미상). */
+  birthHour?: number | null;
+  /** 보조 (분 단위). 0~59. */
+  birthMinute?: number | null;
 }
 
 // ───────────── 검진 ─────────────

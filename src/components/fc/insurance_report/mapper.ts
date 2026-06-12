@@ -478,6 +478,12 @@ export interface BuildReportInput {
     birthDate?: string;
     managerName?: string;
     branchName?: string;
+    /** 사주풀이용 — "양력"/"음력"/null. */
+    calendarType?: string;
+    /** 사주풀이 시주용. 0~23. */
+    birthHour?: number | null;
+    /** 보조 (분). */
+    birthMinute?: number | null;
   };
 }
 
@@ -572,6 +578,9 @@ export function buildReport({ health, contract, treatment, customer }: BuildRepo
     branchName: customer.branchName,
     analysisDate: todayKor(),
     examDate: healthDomain.latest?.ymd ? formatYmdKor(healthDomain.latest.ymd) : undefined,
+    calendarType: customer.calendarType,
+    birthHour: customer.birthHour,
+    birthMinute: customer.birthMinute,
   };
 
   const estimates: InsuranceEstimates = {};
