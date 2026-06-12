@@ -32,16 +32,18 @@
 
 ## 🚀 PRIORITY 2 — 다음 사이클 (반나절~2일)
 
-### E. DB스토어 proxy 연동 (1~2일, 사용자 가치 ★)
-**위치**: `module-200-rc-proxy/dbstore/` (신규), `megalife-front/src/pages/fc/PlannerDbStore.tsx`
+### E. DB스토어 proxy 연동 ✅ (2026-06-12 마무리)
+**위치**: `module-200-rc-proxy/dbstore/`, `megalife-front/src/pages/fc/PlannerDbStore.tsx`
 **📖 메모리**: `reference_fc_db_purchase_pool.md`
 
-- [ ] 백엔드: `module-200-rc-proxy/dbstore/` — root-common-back 의 dbstore 호출 클라이언트
-- [ ] 엔드포인트 `/api/v1/fc/dbstore/*` — 상품 목록 / 구매
-- [ ] **구매 시 자동 FC_고객 등록** (출처='DB스토어', dbStoreItemId + 캠페인명)
-- [ ] 프론트: `PlannerDbStore.tsx` mock 제거 → 실 API
-- [ ] DB유형 코드 동기화 (현재 백/프 하드코딩)
-- [ ] 시너지: 구매 → 자동 고객 등록 → 일정 / AI 추천 자동 연결
+- [x] 백엔드: `module-200-rc-proxy/dbstore/` — root-common-back 의 dbstore 호출 클라이언트 (`RootCommonDbStoreClient`)
+- [x] 엔드포인트 `/api/v1/fc/dbstore/stock-count` — 잔여 카운트만 노출 (예약/구매는 결제 흐름 내부)
+- [x] **구매 시 자동 FC_고객 등록** (`insertCustomerFromLead`, 출처='DB스토어')
+- [x] DB유형 코드 12종 동기화 (slugToDbTypeCode + rootcommon db유형 테이블)
+- [x] E-1: 신규 7종 DB 유형 시드 (hobby/military/business/lifecycle/civic/kids/finance, 각 50건)
+- [x] E-2: `PlannerDbStore.tsx` mock 제거 → 실 stockCount API + 잔여/품절 prefix
+- [x] E-3: EDU_PURCHASE 흐름 검증 (prepare/payPointOnly/confirm/abandon + 중복 차단 409)
+- [x] 시너지: 구매 → 자동 고객 등록 → 일정 / AI 추천 자동 연결
 
 ### F. 운영·품질 보강 (반나절~1일, 안전 강화)
 **위치**: `scripts/test-customer-isolation.sh` 등
@@ -115,12 +117,37 @@
 - [x] 재발송 / webhook 전환 항목 todo 에서 제거 (재발송은 라이브 후 패턴 보고 결정, webhook+stale backup 이미 운영 중)
 
 ### 다음 사이클 진행 순서 (확정)
-**E → G → C → 보류 → F**
-- E: DB 스토어 root-common proxy (사용자 매출 직결)
+**~~E~~ → G → C → 보류 → F** (E 2026-06-12 완료)
+- ~~E: DB 스토어 root-common proxy~~ ✅ 완료
 - G: AI 음성 분석 고도화
 - C: AI 보험 분석 보고서 출력 검증
 - 보류 항목 정리 (보고서 종류 2종 분기 등)
 - F: 운영·품질 보강 (마지막에 일괄)
+
+---
+
+## ✅ 완료 — E 프로젝트 (DB 스토어 풀 연동, 2026-06-12)
+
+### E-1. 신규 7종 DB 유형 시드
+- [x] `db유형` 테이블 INSERT — hobby/military/business/lifecycle/civic/kids/finance (정렬순서 60~120)
+- [x] `db유형매칭` 키워드 7개 등록 — 메타 캠페인 자동 분류용
+- [x] `db스토어상품` 350건 시드 (7종 × 50건, 17개 시/도 분포)
+- [x] `/api/v1/dbstore/stock-count` 12종 검증 — 모두 50 반환
+
+### E-2. PlannerDbStore 실 API 연동
+- [x] mock `timeAgo` 제거 — `stockCount` API 12종 병렬 호출
+- [x] 잔여 prefix: `잔여 N건` / `품절` / `잔여 확인 중` / `잔여 정보 없음`
+- [x] 품절 카드 disabled + dim (FEATURED/grid/list 3종 동일 처리)
+- [x] CSS — `fcd-card--soldout`, `fcd-featured--soldout`, `fcd-listitem--soldout`, `fcd-featured-stock`, `fcd-featured-badge--soldout`
+
+### E-3. EDU_PURCHASE 흐름 검증
+- [x] prepare (Toss): productId 검증 + 중복 차단 (FC_교육구매 UNIQUE) + 카탈로그 메타 스냅샷
+- [x] payPointOnly (토스 우회 100% 포인트): 동일 검증 + 단일 트랜잭션 처리
+- [x] confirm → applyPostPaid → applyEduPurchase: FC_교육구매 INSERT
+- [x] abandon (DELETE `/{orderId}/abandon`): READY+paymentKey NULL DELETE, 풀 release 불필요
+- [x] 취소 정책: POINT_CHARGE만 허용, EDU 환불 거절 (수강권 즉시 노출 정책)
+- [x] 청소 스케줄러: DB_PURCHASE와 동일 (15분 stale READY DELETE)
+- [x] 실증: fc-test1 + productId=8 + 14900P → 라이센스 INSERT 성공 → 중복 호출 409 → abandon 정상 (테스트 후 DB 원복)
 
 ---
 
