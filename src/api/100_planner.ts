@@ -623,6 +623,12 @@ export const plannerApi = {
     /** 첨부 미리보기(inline) presigned URL — 새 탭에서 바로 렌더 (10분 TTL) */
     attachmentViewUrl: (attachmentId: number) =>
       apiClient.get<{ url: string }>(`/v1/fc/fax-claims/attachments/${attachmentId}/view-url`),
+    /** 발송본(병합 PDF) 다운로드 presigned URL */
+    mergedPdfUrl: (id: number) =>
+      apiClient.get<{ url: string }>(`/v1/fc/fax-claims/${id}/merged-pdf/download-url`),
+    /** 발송본(병합 PDF) 미리보기 presigned URL */
+    mergedPdfViewUrl: (id: number) =>
+      apiClient.get<{ url: string }>(`/v1/fc/fax-claims/${id}/merged-pdf/view-url`),
 
     /** 신규 전송 — multipart. 응답: { id }. 발송은 백그라운드. */
     create: (params: {

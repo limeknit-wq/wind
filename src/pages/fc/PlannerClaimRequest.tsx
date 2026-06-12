@@ -276,7 +276,7 @@ export default function PlannerClaimRequest() {
       <PlannerTopBar
         breadcrumb={[
           { label: '보험 청구', onClick: () => navigate('/planner/claim') },
-          { label: '팩스 전송' },
+          { label: '보험 청구 & 검토' },
         ]}
         cartCount={2}
         onCartClick={() => navigate('/planner/cart')}

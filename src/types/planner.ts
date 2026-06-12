@@ -807,6 +807,8 @@ export interface PlannerFaxClaimDetail {
   failureReason: string | null;
   completedAt: string | null;
   attachments: PlannerFaxAttachment[];
+  /** 발송본 (병합 PDF) S3 보관 여부 — 모달에서 "실제 발송본" 카드 노출 분기 */
+  mergedPdfReady: boolean;
 }
 
 /** 팩스 전송 이력 항목 — 전체 청구 내역 테이블 + 상세 공용. */

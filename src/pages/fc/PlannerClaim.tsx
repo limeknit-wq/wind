@@ -170,7 +170,7 @@ export default function PlannerClaim() {
       <PlannerTopBar
         breadcrumb={[
           { label: '보험 청구', onClick: () => navigate('/planner/claim') },
-          { label: '전체 청구 내역' },
+          { label: '전체 이력' },
         ]}
         cartCount={2}
         onCartClick={() => navigate('/planner/cart')}
@@ -182,7 +182,7 @@ export default function PlannerClaim() {
         {/* Page header */}
         <div className="fcclm-page-header">
           <div>
-            <h1 className="fcclm-title">청구 & 검토 이력</h1>
+            <h1 className="fcclm-title">전체 이력</h1>
             <p className="fcclm-subtitle">팩스 전송 이력과 AI 청구 검토 이력을 한 곳에서 확인하세요.</p>
           </div>
         </div>
@@ -732,6 +732,22 @@ function FaxDetailModal({ open, loading, data, onClose }: {
       document.body.appendChild(a); a.click(); a.remove();
     } catch (e: any) { alert(e?.response?.data?.message || '다운로드 실패'); }
   };
+  const handleViewMerged = async (id: number) => {
+    try {
+      const res = await plannerApi.faxClaim.mergedPdfViewUrl(id);
+      window.open(res.data.url, '_blank', 'noopener,noreferrer');
+    } catch (e: any) { alert(e?.response?.data?.message || '미리보기 실패'); }
+  };
+  const handleDownloadMerged = async (id: number, customerName: string, recipient: string) => {
+    try {
+      const res = await plannerApi.faxClaim.mergedPdfUrl(id);
+      const a = document.createElement('a');
+      a.href = res.data.url;
+      a.download = `${customerName}_${recipient}.pdf`;
+      a.target = '_blank'; a.rel = 'noopener noreferrer';
+      document.body.appendChild(a); a.click(); a.remove();
+    } catch (e: any) { alert(e?.response?.data?.message || '다운로드 실패'); }
+  };
   const formatSize = (b: number): string => {
     if (b < 1024) return `${b} B`;
     if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
@@ -774,6 +790,28 @@ function FaxDetailModal({ open, loading, data, onClose }: {
                 <dt>발신팩스번호</dt><dd>{formatPhoneDash(data.senderNumber)}</dd>
               </dl>
             </div>
+
+            {/* 발송본 (병합 PDF) — 실제 보험사에 전송된 단일 PDF */}
+            {data.mergedPdfReady && (
+              <div className="fccr-card">
+                <div className="fccr-card-head-row">
+                  <h4 className="fccr-card-title">발송본 (병합 PDF)</h4>
+                  <div className="fccr-attach-actions">
+                    <button type="button" className="fccr-attach-action" onClick={() => void handleViewMerged(data.id)}
+                            aria-label="미리보기" title="새 창에서 보기">
+                      <span className="material-symbols-rounded">visibility</span>
+                    </button>
+                    <button type="button" className="fccr-attach-action" onClick={() => void handleDownloadMerged(data.id, data.customerName, data.recipient)}
+                            aria-label="다운로드" title="다운로드">
+                      <span className="material-symbols-rounded">download</span>
+                    </button>
+                  </div>
+                </div>
+                <p style={{ margin: '6px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
+                  분쟁/감사 시 실제 보험사에 전달된 자료를 확인할 수 있습니다.
+                </p>
+              </div>
+            )}
 
             {/* 첨부 */}
             {data.attachments && data.attachments.length > 0 && (

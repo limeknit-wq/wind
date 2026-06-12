@@ -57,7 +57,7 @@ const menuItems: MenuItem[] = [
     path: '/planner/claim',
     subItems: [
       { label: '보험 청구 & 검토', key: 'request', path: '/planner/claim/request' },
-      { label: '청구 & 검토 이력', key: 'list', path: '/planner/claim' },
+      { label: '전체 이력', key: 'list', path: '/planner/claim' },
       { label: '보험사 번호', key: 'insurer-numbers', path: '/planner/claim/insurer-numbers' },
     ],
   },
