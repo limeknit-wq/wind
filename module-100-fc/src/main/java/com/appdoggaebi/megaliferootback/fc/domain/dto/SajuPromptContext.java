@@ -57,8 +57,14 @@ public class SajuPromptContext {
 
     public static class Customer {
         private String name;
-        private String gender;     // "남" | "여" | null
-        private String birthDate;  // "YYYYMMDD" 또는 null
+        private String gender;        // "남" | "여" | null
+        private String birthDate;     // "YYYYMMDD" 또는 null
+        /** "양력" / "음력" / null — Phase A 미사용, 양력으로 가정 */
+        private String calendarType;
+        /** 0~23 출생 시. null 가능 (시주 미상). */
+        private Integer birthHour;
+        /** 0~59 출생 분. null 가능. */
+        private Integer birthMinute;
 
         public String getName() { return name; }
         public void setName(String name) { this.name = name; }
@@ -68,5 +74,14 @@ public class SajuPromptContext {
 
         public String getBirthDate() { return birthDate; }
         public void setBirthDate(String birthDate) { this.birthDate = birthDate; }
+
+        public String getCalendarType() { return calendarType; }
+        public void setCalendarType(String calendarType) { this.calendarType = calendarType; }
+
+        public Integer getBirthHour() { return birthHour; }
+        public void setBirthHour(Integer birthHour) { this.birthHour = birthHour; }
+
+        public Integer getBirthMinute() { return birthMinute; }
+        public void setBirthMinute(Integer birthMinute) { this.birthMinute = birthMinute; }
     }
 }

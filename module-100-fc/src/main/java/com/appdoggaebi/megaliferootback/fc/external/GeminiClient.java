@@ -54,6 +54,25 @@ public class GeminiClient {
     }
 
     /**
+     * Pro 전용 텍스트 생성 — flash 폴백 없음, pro 1차 + retry 1회 (총 2회).
+     * 응답 품질이 우선이고 latency 가 다소 늘어도 괜찮은 케이스(사주풀이 등)에 사용.
+     */
+    public Result generatePro(String prompt) {
+        if (props.getApiKey() == null || props.getApiKey().isBlank()) {
+            log.warn("[gemini] fc.gemini.api-key 미설정");
+            return null;
+        }
+        String r1 = call(props.getProModel(), prompt, null, null);
+        if (r1 != null) return new Result(r1, props.getProModel());
+        try { Thread.sleep(props.getRetryDelayMs()); }
+        catch (InterruptedException e) { Thread.currentThread().interrupt(); return null; }
+        String r2 = call(props.getProModel(), prompt, null, null);
+        if (r2 != null) return new Result(r2, props.getProModel());
+        log.error("[gemini-pro] 모든 시도 실패");
+        return null;
+    }
+
+    /**
      * 음성·이미지 등 멀티모달 입력과 함께 호출.
      * Gemini inlineData (base64) 사용 — 파일 크기 ~20MB 권장.
      *

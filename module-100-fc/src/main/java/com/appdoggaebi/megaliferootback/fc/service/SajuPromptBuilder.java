@@ -6,13 +6,44 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 /**
- * 사주풀이 프롬프트 빌더. 프론트 saju-engine.ts buildPrompt 와 동일 텍스트.
- * 프롬프트 자체는 자산이므로 백엔드 격리. 모델/문구 튜닝은 이 파일만 수정.
+ * 사주풀이 프롬프트 빌더 — Phase A (페이지 ① 종합운세).
+ *
+ * <h3>입력</h3>
+ * <ul>
+ *   <li>{@link SajuPromptContext} — 의료/보험 컨텍스트</li>
+ *   <li>{@link SajuPillarCalculator.Pillars} — deterministic 산출된 4기둥 + 세운</li>
+ * </ul>
+ *
+ * <h3>출력 스키마</h3>
+ * <pre>
+ * {
+ *   "overall":   "종합 운세 5~7문장",
+ *   "fortunes": {
+ *     "health":  "건강 운 2~3문장",
+ *     "wealth":  "금전 운 2~3문장",
+ *     "family":  "가족 운 2~3문장",
+ *     "career":  "커리어 운 2~3문장"
+ *   },
+ *   "monthlyAlerts": [
+ *     { "month": "YYYY.MM", "element": "火 旺 | 水 始 | 金 旺 ...",
+ *       "point": "한 문장 주의 포인트" }
+ *   ]
+ * }
+ * </pre>
+ *
+ * <h3>한자 정책 (Phase A 부터 반전)</h3>
+ * <ul>
+ *   <li>사주 4기둥/세운/오행/천간/지지 표기는 <b>한자 사용 권장</b> — 명리학 정통 표기.
+ *       예: {@code 辛未}, {@code 癸巳}, {@code 火 旺}.</li>
+ *   <li>본문은 한글 위주, 핵심 사주 용어만 한자 병기 허용 ({@code 火 기운}, {@code 甲木 일간} 등).</li>
+ *   <li>의학·재무 어휘 직접 노출은 여전히 회피 (사주명리학의 언어로 풀이).</li>
+ * </ul>
  */
 @Component
 public class SajuPromptBuilder {
 
-    public String build(SajuPromptContext ctx) {
+    /** Phase A — 새 페이지 ① 응답 스키마. */
+    public String build(SajuPromptContext ctx, SajuPillarCalculator.Pillars pillars) {
         SajuPromptContext.Customer customer = ctx.getCustomer() != null
                 ? ctx.getCustomer()
                 : new SajuPromptContext.Customer();
@@ -29,86 +60,106 @@ public class SajuPromptBuilder {
         String topCancers = joinOrEmpty(ctx.getTopCancers(), " / ", "없음");
         String topGaps = joinOrEmpty(ctx.getTopGaps(), " / ", "없음");
 
-        return "당신은 한국 사주명리학에 통달한 명리학자입니다. 아래 [백그라운드 컨텍스트]는 이 사람의 현재 상태를 이해하기 위한 참고 정보일 뿐, 사주풀이 결과에는 절대 직접 언급하지 않습니다. 사주풀이는 오로지 전통 사주명리학의 언어와 운기로만 표현되어야 합니다.\n"
-                + "\n"
-                + "[고객]\n"
-                + "- 이름: " + name + "\n"
-                + "- 성별: " + gender + "\n"
-                + "- 생년월일: " + birthDate + "\n"
-                + "\n"
-                + "[백그라운드 컨텍스트 — 결과에 절대 직접 노출 금지, 톤·강조점 결정에만 활용]\n"
-                + "- 생체나이: " + bioAge + "\n"
-                + "- 흡연: " + smoking + "\n"
-                + "- 핵심 수치: " + metrics + "\n"
-                + "- 본인 진단/약물치료: " + ownDiseases + "\n"
-                + "- 가족력: " + familyHistory + "\n"
-                + "- 위험도 상위(경고 이상): 질병 " + topDiseases + " | 암 " + topCancers + "\n"
-                + "- 부족 보장 TOP: " + topGaps + "\n"
-                + "\n"
-                + "응답 형식 (반드시 유효한 JSON, 다른 텍스트 없이):\n"
-                + "{\n"
-                + "  \"saju\": {\n"
-                + "    \"general\": \"타고난 기운 + 앞으로의 큰 흐름 + (특히 올해는 ~) 5~7줄\",\n"
-                + "    \"health\": \"타고난 건강 흐름 + 앞으로 살펴야 할 부분 + (올해 강조점) 5~7줄\",\n"
-                + "    \"business\": \"타고난 사업적 자질 + 앞으로의 직업 흐름 + (올해 포인트) 5~7줄\",\n"
-                + "    \"finance\": \"타고난 재물 흐름 + 앞으로의 자산 운영 + (올해 포인트) 5~7줄\",\n"
-                + "    \"love\": \"타고난 인연 흐름 + 앞으로의 관계 운 + (올해 포인트) 5~7줄\"\n"
-                + "  },\n"
-                + "  \"coverageInsights\": [\n"
-                + "    { \"concern\": \"...\", \"recommendation\": \"...\", \"severity\": \"high\" }\n"
-                + "  ]\n"
-                + "}\n"
-                + "\n"
-                + "[saju 5항목 작성 규칙 — 매우 중요]\n"
-                + "0. **시점 톤 — 하이브리드**:\n"
-                + "   - 메인은 **타고난 기운과 앞으로의 큰 흐름** (장기 톤). \"타고난 사주는 ~\", \"본래 ~한 기운이 강합니다\", \"앞으로도 ~ 흐름이 따라오니 ~\" 같은 표현을 기본으로.\n"
-                + "   - 포인트로 **\"특히 올해는 ~\"** 같이 한 해 강조점을 1~2번 자연스럽게 섞어주세요.\n"
-                + "   - \"여생\", \"평생\" 같이 무거운 표현은 피하고 \"앞으로의 흐름\", \"타고난 기운\", \"긴 흐름 안에서\" 같이 부드럽게.\n"
-                + "1. **백그라운드 컨텍스트 절대 직접 언급 금지**: \"검진 결과\", \"진단받은\", \"BMI\", \"혈압\", \"콜레스테롤\", \"흡연\", \"음주\", \"가족력\", \"위험도\", \"+OO%\", \"동년배 대비\", \"산출 결과\" 등 데이터 분석가의 어휘를 절대 쓰지 마세요. 의학 용어/병명도 가능한 회피.\n"
-                + "2. **한자 절대 출력 금지**: 한국어로만 작성. \"甲\", \"水\", \"木\", \"金\", \"土\", \"(水)\", \"(木)\" 같은 한자 또는 괄호 안 한자 표기를 출력하지 마세요. 오행은 \"목(木)\" 대신 그냥 \"목 기운\", \"수 기운\"처럼 한글로만 표현. 천간/지지도 \"갑(甲)\" 대신 \"갑목\" 같은 한글 표기로.\n"
-                + "3. **사주명리학의 언어로만**: 오행(목/화/토/금/수)의 기운, 천간(갑을병정...) · 지지(자축인묘...), 음양, 운기, 흐름 등 전통 사주의 표현 사용. 예) \"수의 기운이 다소 약해 신장과 방광 계통의 흐름을 길게 살피는 것이 좋습니다\" \"본래 토 기운이 들어와 안정된 흐름이 따라옵니다\".\n"
-                + "4. **결과에 명리학적 근거를 자연스럽게 깔기**: 마치 사주를 직접 본 명리학자가 말하듯. 백그라운드의 현실을 사주의 흐름으로 '재해석'해서 표현.\n"
-                + "5. **건강 항목**: 백그라운드의 건강 약점을 사주의 기운(화가 과해 심장, 수가 약해 신장 등)으로 풀어 쓰되, 의학 진단 형식(\"∼병이 우려됩니다\") 금지. \"타고난 흐름상 ∼을 길게 살피는 것이 좋으며, 특히 올해는 ∼\" 같은 장기 + 시점 강조 톤.\n"
-                + "6. **금전 항목**: 보장 부족을 직접 말하지 말고 \"재물의 흐름에 빈 곳이 있어 긴 호흡으로 보호막을 갖추는 것이 좋다\"는 식의 사주적 은유로 표현.\n"
-                + "7. **톤**: 따뜻하고 긍정적, 단정·경고 표현 자제. 각 항목 5~7줄(약 200~300자) 한국어.\n"
-                + "8. **이름은 자연스럽게 한 번씩 호명** (\"" + name + "님의 사주는...\" 식, \"올해 사주\" 같은 1년 한정 표현은 피함).\n"
-                + "\n"
-                + "[coverageInsights 작성 규칙 — 중요]\n"
-                + "- saju 5항목과 분리된 별도 섹션이라 직접적 표현 OK이지만, **concern은 부족함을 알리는 표현 절대 금지**. 신뢰감을 떨어뜨립니다.\n"
-                + "- **금지 예**: \"상해입원의료비 부족\", \"암 보장 부족\", \"심혈관 진단비 부족\", \"보장 갭 OO만원\" 등.\n"
-                + "- **권장 예**: \"건강 흐름과 의료비 대비 점검\", \"심뇌혈관 보장 강화 시기\", \"암 진단·치료 보장 균형\", \"갑작스런 사고 대비\", \"노후 의료비 흐름 정비\" 같이 12~18자 사이의 **포괄적·테마형 타이틀**로 작성.\n"
-                + "- recommendation은 한두 문장으로 구체적인 권고 (어떤 보장 점검 권장, 왜인지 자연스럽게 — 단, \"OO만원 부족\" 같은 수치 노출 금지).\n"
-                + "- severity: high(즉시 점검 필요) / medium(권장) / low(참고).\n"
-                + "- 백그라운드의 가족력·진단·위험도가 있으면 그것을 우선 반영해 2~4개.\n"
-                + "\n"
-                + "응답은 JSON만. 다른 설명·머리말·코드블록 마크 금지.\n";
+        String pillarStr = pillars.yearGanji() + " / " + pillars.monthGanji()
+                + " / " + pillars.dayGanji()
+                + " / " + (pillars.hourGanji() != null ? pillars.hourGanji() : "—");
+        String seunStr = pillars.seunYear() + " 세운 " + pillars.seunGanji() + " (" + pillars.seunElementDesc() + ")";
+        String dayStem = pillars.dayStem();
+        String dayElement = elementOfStem(dayStem);
+
+        StringBuilder sb = new StringBuilder();
+        sb.append("당신은 한국 사주명리학에 통달한 명리학자입니다. 아래 사주 4기둥과 세운을 기반으로 ");
+        sb.append(name).append(" 님의 운세를 한국어로 풀어냅니다.\n");
+        sb.append("[백그라운드 컨텍스트] 의료·보험 정보는 운세의 톤·강조점을 잡는 참고일 뿐, 직접 언급하지 마세요.\n");
+        sb.append("\n");
+
+        sb.append("[고객]\n");
+        sb.append("- 이름: ").append(name).append("\n");
+        sb.append("- 성별: ").append(gender).append("\n");
+        sb.append("- 생년월일: ").append(birthDate).append("\n");
+        sb.append("\n");
+
+        sb.append("[사주 정보 — deterministic 계산값, 그대로 사용]\n");
+        sb.append("- 4기둥(연주/월주/일주/시주): ").append(pillarStr).append("\n");
+        sb.append("- 일간(日干): ").append(dayStem).append(" (").append(dayElement).append(")\n");
+        sb.append("- 세운: ").append(seunStr).append("\n");
+        sb.append("\n");
+
+        sb.append("[백그라운드 컨텍스트 — 결과 본문에 직접 노출 금지]\n");
+        sb.append("- 생체나이: ").append(bioAge).append("\n");
+        sb.append("- 흡연: ").append(smoking).append("\n");
+        sb.append("- 핵심 수치: ").append(metrics).append("\n");
+        sb.append("- 본인 진단/약물치료: ").append(ownDiseases).append("\n");
+        sb.append("- 가족력: ").append(familyHistory).append("\n");
+        sb.append("- 위험도 상위(경고 이상): 질병 ").append(topDiseases).append(" | 암 ").append(topCancers).append("\n");
+        sb.append("- 부족 보장 TOP: ").append(topGaps).append("\n");
+        sb.append("\n");
+
+        sb.append("응답 형식 (반드시 유효한 JSON, 다른 텍스트·코드블록 금지):\n");
+        sb.append("{\n");
+        sb.append("  \"overall\": \"종합 운세 한 단락 (5~7문장, 약 220~320자). 일간 특성 + 세운의 큰 흐름 + 활동량/결단력/건강 부담 등 한 해 키워드를 자연스럽게 엮어주세요. 마지막에 1~2문장은 '특히 ~월에는 ~ 자제하시는 것이 좋습니다' 같은 구체 시점 조언.\",\n");
+        sb.append("  \"fortunes\": {\n");
+        sb.append("    \"health\": \"2~3문장. 봄·여름·가을·겨울 등 계절 흐름 + 살펴야 할 부위/습관.\",\n");
+        sb.append("    \"wealth\": \"2~3문장. 자산 정리 시기 / 신중·확장 시점 / 세제 적기 등 흐름 중심.\",\n");
+        sb.append("    \"family\": \"2~3문장. 가족 경사 가능성 / 부모님 살펴야 할 시기 / 자녀·배우자 흐름.\",\n");
+        sb.append("    \"career\": \"2~3문장. 역할 확장 / 책임 변화 / 인사이동 가능성 등 흐름 중심.\"\n");
+        sb.append("  },\n");
+        sb.append("  \"monthlyAlerts\": [\n");
+        sb.append("    { \"month\": \"").append(pillars.seunYear()).append(".MM\", \"element\": \"火 旺|水 始|金 旺 같은 짧은 라벨\", \"point\": \"한 문장 주의/권유 포인트\" }\n");
+        sb.append("  ]\n");
+        sb.append("}\n");
+        sb.append("\n");
+
+        sb.append("[작성 규칙]\n");
+        sb.append("1. 한자 사용 정책: **사주 용어(辛未, 癸巳, 甲木, 火 旺 등)는 한자 표기 권장**. 본문은 한글 위주, 핵심 용어만 한자 병기 가능 (예: \"甲木 일간으로\", \"丙午 세운은 火 기운이 강해\"). 의미 불명확한 한자 단어 나열 금지.\n");
+        sb.append("2. 톤: 따뜻하고 긍정적, 단정·경고 표현 자제. \"여생/평생\" 같은 무거운 표현 금지.\n");
+        sb.append("3. 사주명리학 어휘 사용: 오행(목/화/토/금/수), 천간/지지, 일간, 세운, 운기, 흐름.\n");
+        sb.append("4. 백그라운드 직접 언급 금지: \"BMI\", \"검진 결과\", \"진단받은\", \"+OO%\", \"위험도\" 등 데이터 분석가의 어휘 금지. 단, 본 보고서 내 \"02번(생체나이)\", \"10번(질병)\" 같은 챕터 번호 인용은 1~2회 허용.\n");
+        sb.append("5. 의학/재무 직접 권고 금지: \"약을 드세요\", \"OO만원 가입하세요\" 같은 직접 권고 금지. \"무리한 야근·음주 자제\", \"종합검진 권장\", \"보장 가입 적기\" 같은 부드러운 권고만.\n");
+        sb.append("6. 이름은 자연스럽게 한 번씩 호명. \"" + name + "님의 사주는…\" / \"" + name + " 님께서…\" 같은 정중체.\n");
+        sb.append("7. monthlyAlerts 는 정확히 5개. 세운 년도(").append(pillars.seunYear()).append(") 기준 6월~12월 사이에서 의미 있는 5개월 선택 (PDF 예시: 06, 08, 10, 11, 12). 월별 element 라벨은 짧게 (\"火 旺\", \"水 始\" 등).\n");
+        sb.append("8. monthlyAlerts.point 은 한 문장(40~70자). 배경 컨텍스트의 위험 키워드(심혈관·종합검진·연말정산 등)를 사주적 시점 조언으로 연결.\n");
+        sb.append("\n");
+        sb.append("응답은 JSON만. 다른 설명·머리말·코드블록 마크 금지.\n");
+
+        return sb.toString();
+    }
+
+    /** Phase A 이전 호환 — 일부 다른 호출자가 있을 수 있어 유지. */
+    @Deprecated
+    public String build(SajuPromptContext ctx) {
+        SajuPromptContext.Customer customer = ctx.getCustomer() != null ? ctx.getCustomer() : new SajuPromptContext.Customer();
+        return "당신은 한국 사주명리학에 통달한 명리학자입니다. " + orDash(customer.getName()) + " 님의 사주를 풀어주세요. "
+                + "응답은 JSON: {\"saju\":{\"general\":\"...\",\"health\":\"...\",\"business\":\"...\",\"finance\":\"...\",\"love\":\"...\"},\"coverageInsights\":[]}";
+    }
+
+    /** 천간 → 오행 한글 표기. */
+    private static String elementOfStem(String stem) {
+        return switch (stem) {
+            case "甲", "乙" -> "목";
+            case "丙", "丁" -> "화";
+            case "戊", "己" -> "토";
+            case "庚", "辛" -> "금";
+            case "壬", "癸" -> "수";
+            default -> "";
+        };
     }
 
     /**
-     * 한자/CJK 통합한자 제거 — Pretendard 폰트 글리프 폴백으로 인한 깨짐 방지.
+     * (사용 중지) Phase A 부터 한자 허용 — 호환을 위해 정의만 유지.
      */
+    @Deprecated
     public static String stripHanja(String s) {
-        if (s == null || s.isEmpty()) return s;
-        return s
-                .replaceAll("[\\u4E00-\\u9FFF\\u3400-\\u4DBF\\uF900-\\uFAFF]", "")
-                .replaceAll("\\(\\s*\\)", "")
-                .replaceAll("[ \\t]{2,}", " ")
-                .trim();
+        // Phase A: 한자 허용 — pass-through. 호출자가 추가 정제 원하면 직접.
+        return s;
     }
 
-    private static String orDash(String v) {
-        return v == null || v.isBlank() ? "-" : v;
-    }
-
-    private static String orValue(String v, String fallback) {
-        return v == null || v.isBlank() ? fallback : v;
-    }
-
+    private static String orDash(String v) { return v == null || v.isBlank() ? "-" : v; }
+    private static String orValue(String v, String fallback) { return v == null || v.isBlank() ? fallback : v; }
     private static String joinOrDash(List<String> list, String sep) {
         if (list == null || list.isEmpty()) return "-";
         return String.join(sep, list);
     }
-
     private static String joinOrEmpty(List<String> list, String sep, String emptyLabel) {
         if (list == null || list.isEmpty()) return emptyLabel;
         return String.join(sep, list);
