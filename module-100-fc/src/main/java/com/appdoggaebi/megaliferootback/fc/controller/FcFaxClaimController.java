@@ -101,6 +101,26 @@ public class FcFaxClaimController {
         return ResponseEntity.ok(FcApiResponse.ok(service.getDetail(id, fcUser.getNoEmp())));
     }
 
+    /** 발송본 PDF (병합 결과) 다운로드 presigned URL — 분쟁/감사 대응. */
+    @GetMapping("/{id}/merged-pdf/download-url")
+    public ResponseEntity<?> getMergedPdfUrl(
+            @CurrentFcUser FcUserContext fcUser,
+            @PathVariable Long id
+    ) {
+        String url = service.presignedMergedPdfUrl(id, fcUser.getNoEmp());
+        return ResponseEntity.ok(FcApiResponse.ok(java.util.Map.of("url", url)));
+    }
+
+    /** 발송본 PDF (병합 결과) 미리보기 presigned URL — 새 탭에서 직접 렌더. */
+    @GetMapping("/{id}/merged-pdf/view-url")
+    public ResponseEntity<?> getMergedPdfViewUrl(
+            @CurrentFcUser FcUserContext fcUser,
+            @PathVariable Long id
+    ) {
+        String url = service.presignedMergedPdfInlineUrl(id, fcUser.getNoEmp());
+        return ResponseEntity.ok(FcApiResponse.ok(java.util.Map.of("url", url)));
+    }
+
     /** 팩스 첨부 파일 다운로드 presigned URL (10분 TTL). */
     @GetMapping("/attachments/{attachmentId}/download-url")
     public ResponseEntity<?> getAttachmentUrl(

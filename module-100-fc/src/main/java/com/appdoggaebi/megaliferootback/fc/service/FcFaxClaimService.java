@@ -302,8 +302,30 @@ public class FcFaxClaimService {
                 c.getExternalId(),
                 c.getFailureReason(),
                 c.getCompletedAt() == null ? null : DATETIME_FMT.format(c.getCompletedAt()),
-                attachments
+                attachments,
+                c.getMergedPdfPath() != null && !c.getMergedPdfPath().isBlank()
         );
+    }
+
+    /** 병합 PDF (실제 발송본) presigned URL — Content-Disposition=attachment. 본인 소유 검증. */
+    public String presignedMergedPdfUrl(Long faxClaimId, String managerEmployeeCode) {
+        FcFaxClaim c = repository.findOwnedById(faxClaimId, managerEmployeeCode)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        if (c.getMergedPdfPath() == null || c.getMergedPdfPath().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "병합본이 아직 준비되지 않았습니다");
+        }
+        String fileName = c.getCustomerName() + "_" + c.getRecipient() + ".pdf";
+        return s3CommonService.presignedGetUrl(c.getMergedPdfPath(), fileName);
+    }
+
+    /** 병합 PDF 미리보기(inline) presigned URL — 새 탭에서 직접 렌더. */
+    public String presignedMergedPdfInlineUrl(Long faxClaimId, String managerEmployeeCode) {
+        FcFaxClaim c = repository.findOwnedById(faxClaimId, managerEmployeeCode)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        if (c.getMergedPdfPath() == null || c.getMergedPdfPath().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "병합본이 아직 준비되지 않았습니다");
+        }
+        return s3CommonService.presignedInlineUrl(c.getMergedPdfPath());
     }
 
     /** 팩스 첨부 다운로드 presigned URL — 본인 소유 검증. */
@@ -385,7 +407,8 @@ public class FcFaxClaimService {
             String externalId,
             String failureReason,
             String completedAt,
-            List<FaxAttachmentItem> attachments
+            List<FaxAttachmentItem> attachments,
+            boolean mergedPdfReady           // 발송본 PDF S3 보관 여부
     ) {}
 
     public record FaxAttachmentItem(

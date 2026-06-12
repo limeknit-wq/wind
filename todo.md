@@ -12,11 +12,6 @@
 
 ## 🔥 PRIORITY 1 — 직전 사이클 마무리 (반나절~1일)
 
-### B. 청구 상세 — 잔여 (모달은 완료, 별도 페이지/병합PDF는 보류)
-- [ ] 병합 PDF 자체 다운로드/미리보기 (현재 원본 첨부만 노출. DB 에 mergedPdfPath 저장됨)
-- [ ] 재발송 버튼 — 모달에 추가, 병합 PDF 그대로 새 receiptNum 발급
-- [ ] webhook → polling 전환 또는 동시 (stale backup scheduler 만 있음)
-
 ### C. 보고서 출력 — 실데이터 동작 검증 (Task #6, #7)
 **위치**: `megalife-front/src/pages/fc/PlannerInsuranceReport.tsx` + `components/fc/insurance_report/`
 **📖 메모리**: `reference_fc_insurance_report_flow.md`, `reference_fc_report_archive_flow.md`, `feedback_pdf_no_italic.md`
@@ -115,6 +110,17 @@
 - [x] `application.yml` 공통 multipart 한도 (200MB/500MB) — 로컬 dev 프로필 413 회피
 - [x] 신규 메모리 `reference_fc_claim_review.md`
 - [x] `reference_fc_fax_claim_flow.md` 갱신 (사이드바 라벨 / API / 상세 모달)
+- [x] 사이드바/페이지 title "청구 & 검토 이력" → "전체 이력" + breadcrumb 정리
+- [x] 발송본(병합 PDF) presigned URL endpoint (download/view) + FaxDetailModal 카드 추가 — 분쟁/감사 대응
+- [x] 재발송 / webhook 전환 항목 todo 에서 제거 (재발송은 라이브 후 패턴 보고 결정, webhook+stale backup 이미 운영 중)
+
+### 다음 사이클 진행 순서 (확정)
+**E → G → C → 보류 → F**
+- E: DB 스토어 root-common proxy (사용자 매출 직결)
+- G: AI 음성 분석 고도화
+- C: AI 보험 분석 보고서 출력 검증
+- 보류 항목 정리 (보고서 종류 2종 분기 등)
+- F: 운영·품질 보강 (마지막에 일괄)
 
 ---
 
