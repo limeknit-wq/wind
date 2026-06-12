@@ -55,13 +55,13 @@
 - [ ] **AI 호출량 / 토큰 모니터링** — CloudWatch 또는 단순 카운터
 - [ ] **Gemini Tier 1 한도 알림** — 임계치 설정
 
-### G. AI 음성 분석 고도화 (반나절)
-**위치**: `FcCustomerVoice*` + `PlannerCustomerVoice.tsx`
+### G. AI 음성 분석 고도화 ✅ (2026-06-12 완료)
+**위치**: `FcCustomerVoice*` + `PlannerCustomerDetail.tsx` 음성 탭
 **📖 메모리**: `reference_fc_customer_domain.md`
 
-- [ ] 동일 voice 재분석 시 이전 결과 audit-log
-- [ ] 분석 진행률 표시 (현재 단순 spinner)
-- [ ] 음성 분석 prompt 튜닝 (사용자 피드백 수집 후)
+- [x] 분석 진행률 표시 — lazy async + 3s 폴링 + 단계 chip + 경과 시간 카운터
+- [-] 동일 voice 재분석 시 이전 결과 audit-log — 사용자 결정 "그냥 덮어쓰기가 낫다" 로 보류
+- [-] 음성 분석 prompt 튜닝 — 사용자 피드백 수집 후 진행 (보류)
 
 ### H. 메모리·문서 보완
 - [ ] 격리 회귀 스크립트 위치 메모리 기록

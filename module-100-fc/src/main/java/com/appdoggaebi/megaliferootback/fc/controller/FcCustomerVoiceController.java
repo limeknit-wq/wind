@@ -66,6 +66,17 @@ public class FcCustomerVoiceController {
         return ResponseEntity.ok(FcApiResponse.ok(item));
     }
 
+    /** 폴링용 단일 GET — async 분석 상태(processing/ready/failed) 추적. */
+    @GetMapping("/{voiceId}")
+    public ResponseEntity<?> getOne(
+            @CurrentFcUser FcUserContext fcUser,
+            @PathVariable Long customerId,
+            @PathVariable Long voiceId
+    ) {
+        FcCustomerVoiceItem item = voiceService.getOne(customerId, voiceId, fcUser.getNoEmp());
+        return ResponseEntity.ok(FcApiResponse.ok(item));
+    }
+
     @DeleteMapping("/{voiceId}")
     public ResponseEntity<?> delete(
             @CurrentFcUser FcUserContext fcUser,
