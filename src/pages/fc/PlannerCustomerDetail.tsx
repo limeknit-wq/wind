@@ -48,6 +48,41 @@ const DB_TYPE_CODE_TO_LABEL: Record<string, string> = Object.fromEntries(
 
 const PROGRESS_OPTIONS: PlannerCustomerProgressStatus[] = ['대기', '진행', '계약', '취소'];
 
+/**
+ * 음성 분석 진행 단계 표시.
+ * 백엔드는 단일 PROCESSING 상태로만 노출하므로 단계는 elapsed 기준으로 추정 — 사용자 인지 부담 완화용.
+ *
+ * - 0~2초: '음성 업로드 확인'
+ * - 3~25초: 'AI가 음성을 듣고 있어요'
+ * - 26초~: '추천 스크립트 정리 중'
+ */
+function VoiceAnalyzeProgress({ elapsedSec }: { elapsedSec: number }) {
+  const stage = elapsedSec <= 2 ? 0 : elapsedSec <= 25 ? 1 : 2;
+  const steps = [
+    { label: '음성 업로드 확인' },
+    { label: 'AI가 음성을 듣고 있어요' },
+    { label: '추천 스크립트 정리 중' },
+  ];
+  return (
+    <div className="fcid-voice-progress">
+      <div className="fcid-voice-progress-steps">
+        {steps.map((s, i) => {
+          const state = i < stage ? 'done' : i === stage ? 'active' : 'pending';
+          return (
+            <div key={s.label} className={`fcid-voice-progress-step fcid-voice-progress-step--${state}`}>
+              <span className="fcid-voice-progress-dot" />
+              <span className="fcid-voice-progress-label">{s.label}</span>
+            </div>
+          );
+        })}
+      </div>
+      <div className="fcid-voice-progress-elapsed">
+        AI 분석 중… <strong>{elapsedSec}</strong>초 경과
+      </div>
+    </div>
+  );
+}
+
 export default function PlannerCustomerDetail() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
@@ -177,9 +212,16 @@ export default function PlannerCustomerDetail() {
   }, [timelineTab, timeline.length]);
   const [voiceFiles, setVoiceFiles] = useState<PlannerCustomerVoiceItem[]>([]);
   const [voiceUploading, setVoiceUploading] = useState(false);
-  const [voiceAnalyzing, setVoiceAnalyzing] = useState(false);
   const [selectedVoiceId, setSelectedVoiceId] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  /**
+   * 음성 분석 폴링 중인 voiceId.
+   * processing 상태로 응답 받으면 set → 3초마다 getOne → ready/failed 면 unset.
+   * unmount/탭 전환 시 cleanup.
+   */
+  const [pollingVoiceId, setPollingVoiceId] = useState<number | null>(null);
+  /** processing 시각으로부터의 경과 시간(초). 1초 간격 tick. */
+  const [analyzeElapsed, setAnalyzeElapsed] = useState<number>(0);
 
   const fetchVoiceList = useCallback(async () => {
     if (!customerId || Number.isNaN(customerId)) return;
@@ -190,6 +232,12 @@ export default function PlannerCustomerDetail() {
       setSelectedVoiceId((prev) =>
         prev != null && list.some((v) => v.id === prev) ? prev : list[0]?.id ?? null,
       );
+      // 다른 세션·탭·새로고침으로 진행 중인 분석이 있으면 자동 폴링 재개
+      const stillProcessing = list.find((v) => v.analysisStatus === 'processing');
+      if (stillProcessing) {
+        setPollingVoiceId(stillProcessing.id);
+        setAnalyzeElapsed(0);
+      }
     } catch (err) {
       console.error(err);
     }
@@ -277,30 +325,85 @@ export default function PlannerCustomerDetail() {
     voiceFiles.find((v) => v.id === selectedVoiceId) ?? voiceFiles[0] ?? null;
   const aiScript = selectedVoice?.aiAnalysisResult ?? '';
 
+  /**
+   * 분석 lazy 트리거. POST /analyze 는 즉시 PROCESSING 응답 반환.
+   * processing 응답 받으면 pollingVoiceId 세팅 → 별도 effect 에서 3초마다 getOne.
+   * ready/failed 도달 시 폴링 해제 + (첫 분석이면) timeline 새로고침.
+   */
   const handleAnalyze = async () => {
     const target = selectedVoice;
     if (!target) {
       alert('분석할 음성 파일을 업로드해주세요.');
       return;
     }
-    if (voiceAnalyzing) return;
+    // 이미 polling 중이면 idempotent (백엔드도 멱등)
+    if (pollingVoiceId === target.id) return;
     try {
-      setVoiceAnalyzing(true);
-      const wasFirstAnalysis = target.analyzedAt == null;
       const res = await plannerApi.customer.voice.analyze(customerId, target.id);
       const updated = res.data as unknown as PlannerCustomerVoiceItem;
       setVoiceFiles((prev) => prev.map((v) => (v.id === updated.id ? updated : v)));
       setSelectedVoiceId(updated.id);
-      // 첫 분석이면 서버가 통화 요약을 접촉이력에 자동 1줄 추가했으므로 타임라인도 새로고침
-      if (wasFirstAnalysis) {
-        void fetchTimeline();
+      if (updated.analysisStatus === 'processing') {
+        setPollingVoiceId(updated.id);
+        setAnalyzeElapsed(0);
+      } else if (updated.analysisStatus === 'failed') {
+        alert('분석 실패: ' + (updated.analysisError ?? '알 수 없는 오류'));
       }
+      // ready 인 경우는 백그라운드 처리가 매우 빨리 끝났을 때 (드뭄). 아래 polling effect 에서도 잡힘.
     } catch (err) {
       alert('분석 실패: ' + (err instanceof Error ? err.message : '알 수 없는 오류'));
-    } finally {
-      setVoiceAnalyzing(false);
     }
   };
+
+  // 폴링: pollingVoiceId 있으면 3초마다 getOne. ready/failed 도착 시 stop.
+  useEffect(() => {
+    if (pollingVoiceId == null) return;
+    let cancelled = false;
+    const tick = async () => {
+      try {
+        const res = await plannerApi.customer.voice.getOne(customerId, pollingVoiceId);
+        if (cancelled) return;
+        const updated = res.data as unknown as PlannerCustomerVoiceItem;
+        const wasFirstAnalysis =
+          voiceFiles.find((v) => v.id === updated.id)?.analyzedAt == null
+          && updated.analyzedAt != null;
+        setVoiceFiles((prev) => prev.map((v) => (v.id === updated.id ? updated : v)));
+        if (updated.analysisStatus === 'ready') {
+          setPollingVoiceId(null);
+          if (wasFirstAnalysis) void fetchTimeline(); // 서버가 transcript 를 접촉이력에 자동 INSERT 했으므로
+        } else if (updated.analysisStatus === 'failed') {
+          setPollingVoiceId(null);
+          alert('분석 실패: ' + (updated.analysisError ?? '서버가 응답하지 못했습니다'));
+        }
+      } catch (err) {
+        // 단발 실패는 무시 (네트워크 등). 다음 tick 에서 재시도.
+        console.warn('voice poll fail:', err);
+      }
+    };
+    // 즉시 1번 + 3초 간격
+    void tick();
+    const handle = window.setInterval(() => { void tick(); }, 3000);
+    return () => { cancelled = true; window.clearInterval(handle); };
+  }, [pollingVoiceId, customerId, voiceFiles, fetchTimeline]);
+
+  // 경과 시간 ticker: pollingVoiceId 있는 동안만 1초 간격으로 +1
+  useEffect(() => {
+    if (pollingVoiceId == null) return;
+    const handle = window.setInterval(() => setAnalyzeElapsed((s) => s + 1), 1000);
+    return () => window.clearInterval(handle);
+  }, [pollingVoiceId]);
+
+  // 탭 떠나면 폴링 중단 (불필요한 트래픽 방지). 백엔드는 그대로 진행되므로 다시 들어오면 list 에서 상태 복원.
+  useEffect(() => {
+    if (timelineTab !== 'voice' && pollingVoiceId != null) {
+      setPollingVoiceId(null);
+    }
+  }, [timelineTab, pollingVoiceId]);
+
+  /** 현재 선택된 voice 가 polling 대상 + processing 상태인지. UI 분기용. */
+  const voiceAnalyzing = pollingVoiceId != null
+    && selectedVoice?.id === pollingVoiceId
+    && selectedVoice?.analysisStatus === 'processing';
   const [newMemo, setNewMemo] = useState('');
   const [memoSaving, setMemoSaving] = useState(false);
   const [statusSaving, setStatusSaving] = useState(false);
@@ -913,21 +1016,36 @@ export default function PlannerCustomerDetail() {
                         onClick={() => void handleAnalyze()}
                         disabled={voiceAnalyzing || !selectedVoice}
                       >
-                        <span>{voiceAnalyzing ? '분석 중...' : '음성 분석하기'}</span>
+                        <span>
+                          {voiceAnalyzing
+                            ? '분석 중…'
+                            : selectedVoice?.analysisStatus === 'ready'
+                              ? '다시 분석하기'
+                              : selectedVoice?.analysisStatus === 'failed'
+                                ? '다시 시도'
+                                : '음성 분석하기'}
+                        </span>
                         <ArrowRightIcon size={16} />
                       </button>
                     </div>
                     <div className="fcid-voice-right">
-                      <div className={`fcid-voice-script${aiScript ? '' : ' is-empty'}`}>
+                      <div className={`fcid-voice-script${aiScript || voiceAnalyzing ? '' : ' is-empty'}`}>
                         <div className="fcid-voice-script-title">
                           <img src={aiInsightIconUrl} alt="" className="fcid-voice-script-icon" />
                           추천 스크립트
                         </div>
-                        <div className="fcid-voice-script-body">
-                          {voiceAnalyzing
-                            ? 'AI가 음성을 분석하고 있습니다...'
-                            : aiScript || '음성분석을 시작하면 추천 스크립트가 표시됩니다.'}
-                        </div>
+                        {voiceAnalyzing ? (
+                          <VoiceAnalyzeProgress elapsedSec={analyzeElapsed} />
+                        ) : (
+                          <div className="fcid-voice-script-body">
+                            {aiScript || '음성분석을 시작하면 추천 스크립트가 표시됩니다.'}
+                          </div>
+                        )}
+                        {selectedVoice?.analysisStatus === 'failed' && !voiceAnalyzing && (
+                          <div className="fcid-voice-script-error">
+                            지난 분석이 실패했습니다: {selectedVoice.analysisError ?? '알 수 없는 오류'}
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>

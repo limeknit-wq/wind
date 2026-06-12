@@ -706,14 +706,26 @@ export interface PlannerWeatherDetail {
 }
 
 // ── 고객 음성 (Phase F) ──
+/**
+ * 분석 상태:
+ * - `idle` — 한 번도 분석 안 함
+ * - `processing` — Gemini 호출 진행 중 (프론트는 3초 간격 폴링)
+ * - `ready` — 분석 완료, aiAnalysisResult 채워짐
+ * - `failed` — 실패. analysisError 에 사유. 재호출 가능
+ */
+export type PlannerVoiceAnalysisStatus = 'idle' | 'processing' | 'ready' | 'failed';
+
 export interface PlannerCustomerVoiceItem {
   id: number;
   fileName: string;
   fileSize: number | null;
   durationSeconds: number | null;
   aiAnalysisResult: string | null;
-  analyzedAt: string | null;         // yyyy-MM-dd HH:mm or null
-  registeredAt: string;              // yyyy-MM-dd HH:mm
+  analyzedAt: string | null;            // yyyy-MM-dd HH:mm or null
+  registeredAt: string;                 // yyyy-MM-dd HH:mm
+  analysisStatus: PlannerVoiceAnalysisStatus;
+  analysisStartedAt: string | null;     // yyyy-MM-dd HH:mm:ss, processing 시 경과 시간 계산용
+  analysisError: string | null;         // failed 시 사유, 그 외 null
 }
 
 // ── 보험사 번호 (보험 청구 > 보험사 번호) ──

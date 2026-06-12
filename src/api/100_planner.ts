@@ -480,10 +480,20 @@ export const plannerApi = {
         return apiClient.post<{ id: number }>(`/v1/fc/customers/${customerId}/voices`, fd);
       },
 
-      /** AI 분석 (Gemini multimodal). 재호출 시 결과 덮어씀. */
+      /**
+       * AI 분석 lazy trigger. 응답의 analysisStatus 가 'processing' 이면
+       * {@link getOne} 으로 3초마다 폴링하여 'ready'/'failed' 로 전환되는 걸 감지.
+       */
       analyze: (customerId: number, voiceId: number) =>
         apiClient.post<PlannerCustomerVoiceItem>(
           `/v1/fc/customers/${customerId}/voices/${voiceId}/analyze`
+        ),
+
+      /** 단일 음성 GET — 폴링 전용 (skipLoading 으로 인디케이터 안 띄움). */
+      getOne: (customerId: number, voiceId: number) =>
+        apiClient.get<PlannerCustomerVoiceItem>(
+          `/v1/fc/customers/${customerId}/voices/${voiceId}`,
+          { skipLoading: true } as any
         ),
 
       /** 음성 삭제 (S3 + DB soft delete). */
