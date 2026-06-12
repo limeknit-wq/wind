@@ -6139,6 +6139,34 @@ input.has-value {
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
 }
 
+.fcd-featured--soldout {
+  cursor: not-allowed;
+  filter: grayscale(0.4);
+  opacity: 0.7;
+}
+.fcd-featured--soldout .fcd-featured-cta {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+.fcd-featured-badge--soldout {
+  background: rgba(229, 115, 115, 0.95) !important;
+  color: #fff !important;
+}
+.fcd-featured-stock {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.18);
+  white-space: nowrap;
+}
+.fcd-featured-stock--soldout {
+  background: rgba(229, 115, 115, 0.95);
+  color: #fff;
+}
+
 .fcd-featured--auto {
   background:
     linear-gradient(90deg, rgba(10, 100, 200, 0.55) 0%, rgba(10, 100, 200, 0) 60%),
@@ -6626,6 +6654,15 @@ input.has-value {
   box-shadow: 0px 0px 12px 0px #FF9E1640;
 }
 
+.fcd-listitem--soldout {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.fcd-listitem-time--soldout {
+  color: #e57373 !important;
+  font-weight: 600;
+}
+
 .fcd-listitem-logo {
   width: 62px;
   height: 62px;
@@ -6759,6 +6796,20 @@ input.has-value {
   border-color: rgba(98,96,246,0.4);
   box-shadow: 0 8px 24px rgba(0,0,0,0.35);
   transform: translateY(-1px);
+}
+
+.fcd-card--soldout {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.fcd-card--soldout:hover {
+  border-color: #2c2d33;
+  box-shadow: none;
+  transform: none;
+}
+.fcd-card-time--soldout {
+  color: #e57373 !important;
+  font-weight: 600;
 }
 
 .fcd-card-top {
