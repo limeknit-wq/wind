@@ -1665,8 +1665,7 @@ public class CommissionUploadService {
                     "  ISNULL(a.지급액,0) - ISNULL(b.지급액,0) as 지급액차이," +
                     "  a.지급율 as 신규지급율, b.지급율 as 기존지급율," +
                     "  ISNULL(a.계약일자,'') as 계약일자, ISNULL(a.제휴사,'') as 보험사코드," +
-                    "  a.정률규정SEQ as 신규정률규정SEQ, ISNULL(b.정률규정SEQ,0) as 기존정률규정SEQ," +
-                    "  CASE WHEN a.정률규정SEQ <> ISNULL(b.정률규정SEQ,0) THEN CAST(a.정률규정SEQ AS VARCHAR) + '/' + CAST(ISNULL(b.정률규정SEQ,0) AS VARCHAR) ELSE CAST(a.정률규정SEQ AS VARCHAR) END as 정률규정SEQ," +
+                    "  a.정률규정SEQ as 정률규정SEQ," +
                     "  CASE WHEN b.rn IS NULL THEN '신규만' ELSE '양쪽' END as 존재구분 " +
                     "FROM a LEFT JOIN b ON a.사원코드=b.사원코드 AND a.증권번호=b.증권번호 AND a.회차=b.회차 AND a.match_key=b.match_key AND a.rn=b.rn " +
                     "WHERE b.rn IS NULL OR ABS(ISNULL(a.지급액,0) - ISNULL(b.지급액,0)) > 1 " +
@@ -1678,8 +1677,7 @@ public class CommissionUploadService {
                     "  0 - ISNULL(b.지급액,0) as 지급액차이," +
                     "  NULL as 신규지급율, b.지급율 as 기존지급율," +
                     "  ISNULL(b.계약일자,'') as 계약일자, ISNULL(b.제휴사,'') as 보험사코드," +
-                    "  0 as 신규정률규정SEQ, b.정률규정SEQ as 기존정률규정SEQ," +
-                    "  CAST(b.정률규정SEQ AS VARCHAR) as 정률규정SEQ," +
+                    "  0 as 정률규정SEQ," +
                     "  '기존만' as 존재구분 " +
                     "FROM b " +
                     "WHERE NOT EXISTS (SELECT 1 FROM a WHERE a.사원코드=b.사원코드 AND a.증권번호=b.증권번호 AND a.회차=b.회차 AND a.match_key=b.match_key AND a.rn=b.rn) " +
