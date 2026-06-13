@@ -60,6 +60,9 @@ CREATE TABLE FC_고객_접촉이력 (
 CREATE INDEX idx_FC_고객_접촉이력_고객 ON FC_고객_접촉이력 (고객일련번호, 접촉일시 DESC);
 
 -- 3) FC_고객_음성 ----------------------------------------------------------
+-- 분석 흐름: lazy async (2026-06-12, G). analyze 호출 → 분석상태='P' + 백그라운드 Gemini → R/F
+-- 프론트는 분석상태='P' 응답 받으면 3초 폴링 (GET /voices/{id}).
+-- 분석시작일시 90초 초과 PROCESSING 은 stale 로 판정 (다음 analyze 호출 시 fallback).
 CREATE TABLE FC_고객_음성 (
     일련번호                BIGINT IDENTITY(1,1) PRIMARY KEY,
     고객일련번호            BIGINT               NOT NULL,            -- FC_고객.일련번호
@@ -68,8 +71,11 @@ CREATE TABLE FC_고객_음성 (
     파일경로                NVARCHAR(1000)       NULL,                -- S3 key (customer-voice/{고객ID}/...)
     파일크기                BIGINT               NULL,
     재생시간초              INT                  NULL,
-    AI분석결과              NVARCHAR(MAX)        NULL,                -- 추천 스크립트, NULL=미분석
-    분석일시                DATETIME2            NULL,                -- NULL=미분석
+    AI분석결과              NVARCHAR(MAX)        NULL,                -- 추천 스크립트, NULL=미분석. READY/FAILED 상태에서 채워짐
+    분석일시                DATETIME2            NULL,                -- NULL=한 번도 READY 도달 X. 첫 분석 여부 판정에 사용
+    분석상태                NCHAR(1)             NOT NULL CONSTRAINT df_FC_고객_음성_분석상태 DEFAULT N'I',  -- I=Idle/P=Processing/R=Ready/F=Failed
+    분석시작일시            DATETIME2            NULL,                -- PROCESSING 진입 시각. stale (90초 초과) 판정용
+    분석실패사유            NVARCHAR(500)        NULL,                -- FAILED 사유. READY/IDLE/PROCESSING 시 NULL
     작성자코드              NVARCHAR(10)         NOT NULL,
     등록일시                DATETIME2            NOT NULL DEFAULT SYSDATETIME(),
     삭제여부                NCHAR(1)             NOT NULL DEFAULT 'F'

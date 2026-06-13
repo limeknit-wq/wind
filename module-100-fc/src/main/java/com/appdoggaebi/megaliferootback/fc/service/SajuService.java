@@ -1,7 +1,6 @@
 package com.appdoggaebi.megaliferootback.fc.service;
 
 import com.appdoggaebi.megaliferootback.fc.external.GeminiClient;
-import com.appdoggaebi.megaliferootback.fc.domain.response.SajuCoverageInsight;
 import com.appdoggaebi.megaliferootback.fc.domain.dto.SajuPromptContext;
 import com.appdoggaebi.megaliferootback.fc.domain.response.SajuResult;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -11,64 +10,106 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.Year;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * 사주풀이 서비스 — Phase A (페이지 ① 종합운세).
+ *
+ * <ol>
+ *   <li>고객 생년월일(+선택 시간) 으로 {@link SajuPillarCalculator} 호출 → 4기둥 + 세운</li>
+ *   <li>{@link SajuPromptBuilder#build(SajuPromptContext, SajuPillarCalculator.Pillars)} 로 프롬프트 조립</li>
+ *   <li>Gemini Pro 호출 ({@link GeminiClient#generatePro})</li>
+ *   <li>응답 JSON → {@link SajuResult} 매핑</li>
+ * </ol>
+ *
+ * <p>실패(컨텍스트 누락 / Gemini null / 파싱 실패) 시 null 반환 — 프론트는 placeholder 처리.
+ */
 @Service
 public class SajuService {
 
     private static final Logger log = LoggerFactory.getLogger(SajuService.class);
+    private static final DateTimeFormatter BIRTH_FMT = DateTimeFormatter.ofPattern("yyyyMMdd");
 
     private final SajuPromptBuilder promptBuilder;
+    private final SajuPillarCalculator pillarCalculator;
     private final GeminiClient geminiClient;
     private final ObjectMapper mapper = new ObjectMapper();
 
-    public SajuService(SajuPromptBuilder promptBuilder, GeminiClient geminiClient) {
+    public SajuService(SajuPromptBuilder promptBuilder,
+                       SajuPillarCalculator pillarCalculator,
+                       GeminiClient geminiClient) {
         this.promptBuilder = promptBuilder;
+        this.pillarCalculator = pillarCalculator;
         this.geminiClient = geminiClient;
     }
 
     /**
-     * @return Gemini 응답 파싱 결과. 전부 실패 시 null (프론트는 placeholder 처리).
+     * 사주풀이 산출.
+     *
+     * @return Gemini 응답 + pillars 채운 결과. 실패 시 null.
      */
     public SajuResult compute(SajuPromptContext context) {
         if (context == null) {
             throw new IllegalArgumentException("프롬프트 컨텍스트 누락");
         }
-        String prompt = promptBuilder.build(context);
-        GeminiClient.Result raw = geminiClient.generate(prompt);
-        if (raw == null) return null;
 
+        // 1) 4기둥 + 세운 산출 — 생년월일 없으면 사주 자체 불가능 → null
+        SajuPillarCalculator.Pillars pillars;
+        try {
+            pillars = computePillars(context);
+        } catch (Exception e) {
+            log.warn("[saju] 4기둥 산출 실패: {}", e.getMessage());
+            return null;
+        }
+        if (pillars == null) return null;
+
+        // 2) 프롬프트 + Gemini Pro 호출
+        String prompt = promptBuilder.build(context, pillars);
+        GeminiClient.Result raw = geminiClient.generatePro(prompt);
+        if (raw == null) {
+            log.warn("[saju] Gemini Pro 응답 없음");
+            return null;
+        }
+
+        // 3) JSON 파싱 → SajuResult 매핑
         try {
             JsonNode root = mapper.readTree(raw.text);
-            JsonNode sajuNode = root.get("saju");
-            JsonNode insightsNode = root.get("coverageInsights");
-            if (sajuNode == null || insightsNode == null) {
-                log.warn("[saju] {} 응답 스키마 오류 (saju 또는 coverageInsights 누락)", raw.modelUsed);
-                return null;
-            }
-
             SajuResult result = new SajuResult();
 
-            SajuResult.Saju saju = new SajuResult.Saju();
-            saju.setGeneral(SajuPromptBuilder.stripHanja(textOf(sajuNode, "general")));
-            saju.setHealth(SajuPromptBuilder.stripHanja(textOf(sajuNode, "health")));
-            saju.setBusiness(SajuPromptBuilder.stripHanja(textOf(sajuNode, "business")));
-            saju.setFinance(SajuPromptBuilder.stripHanja(textOf(sajuNode, "finance")));
-            saju.setLove(SajuPromptBuilder.stripHanja(textOf(sajuNode, "love")));
-            result.setSaju(saju);
+            // pillars 채움 — deterministic 값이라 AI 응답과 별개
+            result.setPillars(toPillarsDto(pillars));
 
-            List<SajuCoverageInsight> insights = new ArrayList<>();
-            if (insightsNode.isArray()) {
-                for (JsonNode n : insightsNode) {
-                    SajuCoverageInsight it = new SajuCoverageInsight();
-                    it.setConcern(SajuPromptBuilder.stripHanja(textOf(n, "concern")));
-                    it.setRecommendation(SajuPromptBuilder.stripHanja(textOf(n, "recommendation")));
-                    it.setSeverity(textOf(n, "severity"));
-                    insights.add(it);
+            // overall
+            result.setOverall(textOf(root, "overall"));
+
+            // fortunes
+            JsonNode fortunesNode = root.get("fortunes");
+            if (fortunesNode != null && fortunesNode.isObject()) {
+                SajuResult.Fortunes f = new SajuResult.Fortunes();
+                f.setHealth(textOf(fortunesNode, "health"));
+                f.setWealth(textOf(fortunesNode, "wealth"));
+                f.setFamily(textOf(fortunesNode, "family"));
+                f.setCareer(textOf(fortunesNode, "career"));
+                result.setFortunes(f);
+            }
+
+            // monthlyAlerts
+            JsonNode alertsNode = root.get("monthlyAlerts");
+            List<SajuResult.MonthlyAlert> alerts = new ArrayList<>();
+            if (alertsNode != null && alertsNode.isArray()) {
+                for (JsonNode a : alertsNode) {
+                    SajuResult.MonthlyAlert item = new SajuResult.MonthlyAlert();
+                    item.setMonth(textOf(a, "month"));
+                    item.setElement(textOf(a, "element"));
+                    item.setPoint(textOf(a, "point"));
+                    alerts.add(item);
                 }
             }
-            result.setCoverageInsights(insights);
+            result.setMonthlyAlerts(alerts);
 
             result.setGeneratedAt(Instant.now().toString());
             result.setModelUsed(raw.modelUsed);
@@ -77,6 +118,46 @@ public class SajuService {
             log.warn("[saju] 응답 JSON 파싱 실패: {}", e.getMessage());
             return null;
         }
+    }
+
+    /**
+     * 4기둥 산출 — birthDate 가 yyyyMMdd 8자리. 누락/형식오류 시 null.
+     * 세운 년도는 현재 시스템 시간 기준 년도 (입춘 전이면 전년).
+     */
+    private SajuPillarCalculator.Pillars computePillars(SajuPromptContext ctx) {
+        SajuPromptContext.Customer c = ctx.getCustomer();
+        if (c == null || c.getBirthDate() == null) return null;
+        String birth = c.getBirthDate().trim().replace("-", "").replace(".", "");
+        if (birth.length() != 8 || !birth.matches("\\d{8}")) return null;
+        LocalDate date;
+        try {
+            date = LocalDate.parse(birth, BIRTH_FMT);
+        } catch (Exception e) {
+            return null;
+        }
+        int seunYear = currentSeunYear();
+        return pillarCalculator.calculate(date, c.getCalendarType(), c.getBirthHour(), c.getBirthMinute(), seunYear);
+    }
+
+    /** 현재 년도 — 입춘(2/4) 이전이면 전년. */
+    private static int currentSeunYear() {
+        LocalDate now = LocalDate.now();
+        int year = now.getYear();
+        if (now.isBefore(LocalDate.of(year, 2, 4))) year -= 1;
+        // Year.now() 와 동일하지만 입춘 보정 후 반환 (Year import 보호)
+        return Year.of(year).getValue();
+    }
+
+    private static SajuResult.Pillars toPillarsDto(SajuPillarCalculator.Pillars p) {
+        SajuResult.Pillars dto = new SajuResult.Pillars();
+        dto.setYearGanji(p.yearGanji());
+        dto.setMonthGanji(p.monthGanji());
+        dto.setDayGanji(p.dayGanji());
+        dto.setHourGanji(p.hourGanji());
+        dto.setSeunYear(p.seunYear());
+        dto.setSeunGanji(p.seunGanji());
+        dto.setSeunElementDesc(p.seunElementDesc());
+        return dto;
     }
 
     private static String textOf(JsonNode node, String field) {

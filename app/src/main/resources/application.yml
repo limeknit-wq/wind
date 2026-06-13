@@ -14,6 +14,12 @@ spring:
     web:
       pageable:
         max-page-size: 100000
+  # 모든 프로필 공통 multipart 한도 — 청구 검토 등 다파일 업로드 대비.
+  # 베타에선 application-beta.yml 이 동일 값으로 override (안전 중복).
+  servlet:
+    multipart:
+      max-file-size: 200MB
+      max-request-size: 500MB
   devtools:
     restart:
       additional-exclude: "build/**,.gradle/**,node_modules/**"

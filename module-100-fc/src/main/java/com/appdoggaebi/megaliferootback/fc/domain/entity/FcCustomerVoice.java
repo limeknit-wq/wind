@@ -66,6 +66,18 @@ public class FcCustomerVoice {
     @Column(name = "삭제여부", nullable = false, length = 1)
     private String deletedYn;
 
+    /** 분석 상태 코드 — I(IDLE)/P(PROCESSING)/R(READY)/F(FAILED). {@link FcCustomerVoiceAnalysisStatus} 참고. */
+    @Column(name = "분석상태", nullable = false, length = 1)
+    private String analysisStatus;
+
+    /** PROCESSING 진입 시각. stale 판정용 (90초 초과 시 IDLE/FAILED 로 fallback). */
+    @Column(name = "분석시작일시")
+    private LocalDateTime analysisStartedAt;
+
+    @Nationalized
+    @Column(name = "분석실패사유", length = 500)
+    private String analysisError;
+
     public static FcCustomerVoice create(Long customerId, String fileName, String storedFileName,
                                          String filePath, Long fileSize, Integer durationSeconds,
                                          String authorEmployeeCode) {
@@ -79,16 +91,43 @@ public class FcCustomerVoice {
         v.authorEmployeeCode = authorEmployeeCode;
         v.registeredAt = LocalDateTime.now();
         v.deletedYn = "F";
+        v.analysisStatus = FcCustomerVoiceAnalysisStatus.IDLE.getCode();
         return v;
     }
 
-    /** AI 분석 결과 저장 (재분석 시 덮어쓰기). */
-    public void applyAnalysis(String aiAnalysisResult) {
+    public FcCustomerVoiceAnalysisStatus getAnalysisStatusEnum() {
+        return analysisStatus == null
+                ? FcCustomerVoiceAnalysisStatus.IDLE
+                : FcCustomerVoiceAnalysisStatus.fromCode(analysisStatus);
+    }
+
+    /** 분석 시작 — analyze 동기 진입 시점에 IDLE/READY/FAILED → PROCESSING. */
+    public void markProcessing() {
+        this.analysisStatus = FcCustomerVoiceAnalysisStatus.PROCESSING.getCode();
+        this.analysisStartedAt = LocalDateTime.now();
+        this.analysisError = null;
+    }
+
+    /** 분석 완료 — async processor 에서 PROCESSING → READY. {@code aiAnalysisResult/analyzedAt} 갱신. */
+    public void markReady(String aiAnalysisResult) {
+        this.analysisStatus = FcCustomerVoiceAnalysisStatus.READY.getCode();
         this.aiAnalysisResult = aiAnalysisResult;
         this.analyzedAt = LocalDateTime.now();
+        this.analysisError = null;
+    }
+
+    /** 분석 실패 — async processor 에서 PROCESSING → FAILED. 이전 결과(aiAnalysisResult) 유지. */
+    public void markFailed(String reason) {
+        this.analysisStatus = FcCustomerVoiceAnalysisStatus.FAILED.getCode();
+        this.analysisError = truncate(reason, 500);
     }
 
     public void markDeleted() {
         this.deletedYn = "T";
+    }
+
+    private static String truncate(String s, int max) {
+        if (s == null) return null;
+        return s.length() <= max ? s : s.substring(0, max);
     }
 }
