@@ -30,6 +30,15 @@ public class SajuResult {
     /** 월별 주의 시기 (Phase A 신규) */
     private List<MonthlyAlert> monthlyAlerts;
 
+    /** 5오행 100분위 + 해석 (Phase B 신규) */
+    private FiveElements fiveElements;
+
+    /** 음양 비율 + 해석 (Phase B 신규) */
+    private YinYang yinYang;
+
+    /** 오행 코칭 — 헤드라인/본문/권고 3행 (Phase B 신규) */
+    private FiveElementCoaching fiveElementCoaching;
+
     /** 기존 5항목 — Phase A 에서는 미사용. Phase B/C/D 진행하며 채우거나 deprecate */
     private Saju saju;
     private List<SajuCoverageInsight> coverageInsights;
@@ -47,6 +56,15 @@ public class SajuResult {
 
     public List<MonthlyAlert> getMonthlyAlerts() { return monthlyAlerts; }
     public void setMonthlyAlerts(List<MonthlyAlert> monthlyAlerts) { this.monthlyAlerts = monthlyAlerts; }
+
+    public FiveElements getFiveElements() { return fiveElements; }
+    public void setFiveElements(FiveElements fiveElements) { this.fiveElements = fiveElements; }
+
+    public YinYang getYinYang() { return yinYang; }
+    public void setYinYang(YinYang yinYang) { this.yinYang = yinYang; }
+
+    public FiveElementCoaching getFiveElementCoaching() { return fiveElementCoaching; }
+    public void setFiveElementCoaching(FiveElementCoaching fiveElementCoaching) { this.fiveElementCoaching = fiveElementCoaching; }
 
     public Saju getSaju() { return saju; }
     public void setSaju(Saju saju) { this.saju = saju; }
@@ -115,6 +133,73 @@ public class SajuResult {
         public void setElement(String element) { this.element = element; }
         public String getPoint() { return point; }
         public void setPoint(String point) { this.point = point; }
+    }
+
+    /** 5오행 100분위 + AI 해석 (Phase B 신규). 분위는 deterministic, 해석은 Gemini. */
+    public static class FiveElements {
+        private FiveElement wood;
+        private FiveElement fire;
+        private FiveElement earth;
+        private FiveElement metal;
+        private FiveElement water;
+
+        public FiveElement getWood() { return wood; }
+        public void setWood(FiveElement wood) { this.wood = wood; }
+        public FiveElement getFire() { return fire; }
+        public void setFire(FiveElement fire) { this.fire = fire; }
+        public FiveElement getEarth() { return earth; }
+        public void setEarth(FiveElement earth) { this.earth = earth; }
+        public FiveElement getMetal() { return metal; }
+        public void setMetal(FiveElement metal) { this.metal = metal; }
+        public FiveElement getWater() { return water; }
+        public void setWater(FiveElement water) { this.water = water; }
+    }
+
+    /** 5오행 1행 — 분위 + 해석. */
+    public static class FiveElement {
+        /** 0~100 분위 (deterministic). */
+        private int percentile;
+        /** AI 해석 1~2문장. */
+        private String interpretation;
+
+        public int getPercentile() { return percentile; }
+        public void setPercentile(int percentile) { this.percentile = percentile; }
+        public String getInterpretation() { return interpretation; }
+        public void setInterpretation(String interpretation) { this.interpretation = interpretation; }
+    }
+
+    /** 음양 비율 + AI 해석. */
+    public static class YinYang {
+        /** 양 분위 (deterministic). 음 분위 = 100 - yangPercentile. */
+        private int yangPercentile;
+        private int yinPercentile;
+        /** 양 기운 AI 해석 1문장. */
+        private String yang;
+        /** 음 기운 AI 해석 1문장. */
+        private String yin;
+
+        public int getYangPercentile() { return yangPercentile; }
+        public void setYangPercentile(int yangPercentile) { this.yangPercentile = yangPercentile; }
+        public int getYinPercentile() { return yinPercentile; }
+        public void setYinPercentile(int yinPercentile) { this.yinPercentile = yinPercentile; }
+        public String getYang() { return yang; }
+        public void setYang(String yang) { this.yang = yang; }
+        public String getYin() { return yin; }
+        public void setYin(String yin) { this.yin = yin; }
+    }
+
+    /** 오행 코칭 — 헤드라인 + 본문 + 권고 3행. */
+    public static class FiveElementCoaching {
+        private String headline;
+        private String body;
+        private List<String> recommendations;
+
+        public String getHeadline() { return headline; }
+        public void setHeadline(String headline) { this.headline = headline; }
+        public String getBody() { return body; }
+        public void setBody(String body) { this.body = body; }
+        public List<String> getRecommendations() { return recommendations; }
+        public void setRecommendations(List<String> recommendations) { this.recommendations = recommendations; }
     }
 
     /** 기존 5항목 — Phase A 미사용 (backward compat). */

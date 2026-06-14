@@ -6,6 +6,7 @@ import org.springframework.stereotype.Component;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 사주풀이 프롬프트 빌더 — Phase A (페이지 ① 종합운세).
@@ -44,8 +45,10 @@ import java.util.List;
 @Component
 public class SajuPromptBuilder {
 
-    /** Phase A — 새 페이지 ① 응답 스키마. */
-    public String build(SajuPromptContext ctx, SajuPillarCalculator.Pillars pillars) {
+    /** Phase A+B — 페이지 ①(종합운세) + 페이지 ④(오행 100분위) 통합 응답 스키마. */
+    public String build(SajuPromptContext ctx,
+                        SajuPillarCalculator.Pillars pillars,
+                        SajuFiveElementCalculator.Distribution distribution) {
         SajuPromptContext.Customer customer = ctx.getCustomer() != null
                 ? ctx.getCustomer()
                 : new SajuPromptContext.Customer();
@@ -87,6 +90,19 @@ public class SajuPromptBuilder {
         sb.append("- 세운: ").append(seunStr).append("\n");
         sb.append("\n");
 
+        // ── 오행/음양 분포 (deterministic) — 페이지 ④ 해석용 컨텍스트 ──
+        Map<String, Integer> percentiles = distribution.elementPercentiles();
+        sb.append("[오행 100분위 — deterministic 산출값, 해석 시 그대로 참고]\n");
+        for (var entry : percentiles.entrySet()) {
+            String label = elementCategoryLabel(entry.getValue());
+            sb.append("- ").append(entry.getKey()).append(": ")
+                    .append(entry.getValue()).append("분위 (").append(label).append(")\n");
+        }
+        sb.append("- 가장 강한 오행: ").append(distribution.strongest()).append("\n");
+        sb.append("- 가장 약한 오행: ").append(distribution.weakest()).append("\n");
+        sb.append("- 음양 비율: 양 ").append(distribution.yangPercentile()).append("% / 음 ").append(distribution.yinPercentile()).append("%\n");
+        sb.append("\n");
+
         sb.append("[백그라운드 컨텍스트 — 결과 본문에 직접 노출 금지]\n");
         sb.append("- 생체나이: ").append(bioAge).append("\n");
         sb.append("- 흡연: ").append(smoking).append("\n");
@@ -114,7 +130,27 @@ public class SajuPromptBuilder {
         sb.append("  },\n");
         sb.append("  \"monthlyAlerts\": [\n");
         sb.append("    { \"month\": \"YYYY.MM\", \"element\": \"火 旺|水 始|金 旺 같은 짧은 라벨\", \"point\": \"한 문장 주의/권유 포인트\" }\n");
-        sb.append("  ]\n");
+        sb.append("  ],\n");
+        sb.append("  \"fiveElements\": {\n");
+        sb.append("    \"wood\":  \"목(木) 분위에 맞춰 강/약 톤. 일간과 관계 한 줄, 본인 의미 한 줄. 정확히 1~2문장.\",\n");
+        sb.append("    \"fire\":  \"화(火) 동일 가이드.\",\n");
+        sb.append("    \"earth\": \"토(土) 동일 가이드.\",\n");
+        sb.append("    \"metal\": \"금(金) 동일 가이드.\",\n");
+        sb.append("    \"water\": \"수(水) 동일 가이드.\"\n");
+        sb.append("  },\n");
+        sb.append("  \"yinYang\": {\n");
+        sb.append("    \"yang\": \"양 기운 정확히 1문장. 활동성·외향성 톤. 4기둥에서 양 기운의 자리 1~2개 언급 (예: 일간 甲木 + 月支 巳火 중심).\",\n");
+        sb.append("    \"yin\":  \"음 기운 정확히 1문장. 신중함·내향성 톤. 4기둥에서 음 기운의 자리 1~2개 언급.\"\n");
+        sb.append("  },\n");
+        sb.append("  \"fiveElementCoaching\": {\n");
+        sb.append("    \"headline\": \"한 줄 한글 헤드라인 (12~22자, 가장 약한 오행 또는 가장 강한 오행 키워드로). 예: '토(土) 보강이 평생 과제'.\",\n");
+        sb.append("    \"body\": \"3~5문장. 강/약 분포 → 일간 특성 → 직업·생활 흐름 자연 연결. 한자 병기는 1~2회.\",\n");
+        sb.append("    \"recommendations\": [\n");
+        sb.append("      \"권고 1 — 부족 오행 보강 (자연 환경/식습관/취미 등 일상 차원, 한 문장)\",\n");
+        sb.append("      \"권고 2 — 강한 오행 활용 (직업·관계·취미 강점, 한 문장)\",\n");
+        sb.append("      \"권고 3 — 균형 유지 또는 절제 (과한 부분, 한 문장)\"\n");
+        sb.append("    ]\n");
+        sb.append("  }\n");
         sb.append("}\n");
         sb.append("\n");
 
@@ -127,10 +163,22 @@ public class SajuPromptBuilder {
         sb.append("6. 이름은 자연스럽게 한 번씩 호명. \"" + name + "님의 사주는…\" / \"" + name + " 님께서…\" 같은 정중체.\n");
         sb.append("7. **monthlyAlerts 는 정확히 12개**. 다음 12개월 — ").append(firstMonth).append(" ~ ").append(lastMonth).append(" 순서로 빠짐없이 채워주세요. 사용해야 할 month 값(YYYY.MM 형식): ").append(monthListLiteral).append(". 월별 element 라벨은 짧게 (\"火 旺\", \"水 始\", \"金 旺\" 등 한자 표기).\n");
         sb.append("8. monthlyAlerts.point 은 한 문장(40~70자). 배경 컨텍스트의 위험 키워드(심혈관·종합검진·연말정산 등)를 사주적 시점 조언으로 연결.\n");
+        sb.append("9. fiveElements 각 항목: 위 deterministic 분위(50 기준 강/약)에 맞춰 톤을 잡아주세요. 약한 오행(분위<40)은 '보강 필요', 강한 오행(분위>60)은 '강함/원천' 톤. 분위 숫자 자체는 본문에 노출 금지 (PDF 가 별도 표시).\n");
+        sb.append("10. fiveElementCoaching.headline 은 가장 약한 오행 보강을 주제로 작성하기를 권장. body 는 강·약 분포 + 일간 특성을 사주적 톤으로 풀어 쓰되 의료·재무 직접 권고 금지. recommendations 는 정확히 3개.\n");
+        sb.append("11. yinYang 각 항목: 양 % / 음 % 비율과 4기둥 자리(일간/月支/月干/年柱 등)를 자연스럽게 1~2개 언급. 분위 숫자 자체 노출은 금지.\n");
         sb.append("\n");
         sb.append("응답은 JSON만. 다른 설명·머리말·코드블록 마크 금지.\n");
 
         return sb.toString();
+    }
+
+    /** 오행 분위 → 카테고리 한글 라벨. */
+    private static String elementCategoryLabel(int percentile) {
+        if (percentile >= 80) return "매우 강함";
+        if (percentile >= 60) return "강함";
+        if (percentile >= 45) return "균형";
+        if (percentile >= 30) return "약함";
+        return "매우 약함";
     }
 
     /** 현재 월부터 N개월의 YYYY.MM 라벨 (시스템 시간 기준). */

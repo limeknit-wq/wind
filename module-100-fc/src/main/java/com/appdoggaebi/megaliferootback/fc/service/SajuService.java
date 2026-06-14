@@ -15,6 +15,7 @@ import java.time.Year;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 사주풀이 서비스 — Phase A (페이지 ① 종합운세).
@@ -36,14 +37,17 @@ public class SajuService {
 
     private final SajuPromptBuilder promptBuilder;
     private final SajuPillarCalculator pillarCalculator;
+    private final SajuFiveElementCalculator fiveElementCalculator;
     private final GeminiClient geminiClient;
     private final ObjectMapper mapper = new ObjectMapper();
 
     public SajuService(SajuPromptBuilder promptBuilder,
                        SajuPillarCalculator pillarCalculator,
+                       SajuFiveElementCalculator fiveElementCalculator,
                        GeminiClient geminiClient) {
         this.promptBuilder = promptBuilder;
         this.pillarCalculator = pillarCalculator;
+        this.fiveElementCalculator = fiveElementCalculator;
         this.geminiClient = geminiClient;
     }
 
@@ -67,8 +71,11 @@ public class SajuService {
         }
         if (pillars == null) return null;
 
-        // 2) 프롬프트 + Gemini Pro 호출
-        String prompt = promptBuilder.build(context, pillars);
+        // 2) 오행/음양 100분위 산출 (deterministic) — Phase B
+        SajuFiveElementCalculator.Distribution distribution = fiveElementCalculator.calculate(pillars);
+
+        // 3) 프롬프트 + Gemini Pro 호출 (페이지 ① + ④ 통합)
+        String prompt = promptBuilder.build(context, pillars, distribution);
         GeminiClient.Result raw = geminiClient.generatePro(prompt);
         if (raw == null) {
             log.warn("[saju] Gemini Pro 응답 없음");
@@ -110,6 +117,29 @@ public class SajuService {
                 }
             }
             result.setMonthlyAlerts(alerts);
+
+            // Phase B — fiveElements (분위 deterministic + AI 해석 합성)
+            result.setFiveElements(buildFiveElements(distribution, root.get("fiveElements")));
+
+            // Phase B — yinYang (분위 deterministic + AI 해석 합성)
+            result.setYinYang(buildYinYang(distribution, root.get("yinYang")));
+
+            // Phase B — fiveElementCoaching (전부 AI)
+            JsonNode coachingNode = root.get("fiveElementCoaching");
+            if (coachingNode != null && coachingNode.isObject()) {
+                SajuResult.FiveElementCoaching coaching = new SajuResult.FiveElementCoaching();
+                coaching.setHeadline(textOf(coachingNode, "headline"));
+                coaching.setBody(textOf(coachingNode, "body"));
+                JsonNode recsNode = coachingNode.get("recommendations");
+                List<String> recs = new ArrayList<>();
+                if (recsNode != null && recsNode.isArray()) {
+                    for (JsonNode r : recsNode) {
+                        if (!r.isNull()) recs.add(r.asText());
+                    }
+                }
+                coaching.setRecommendations(recs);
+                result.setFiveElementCoaching(coaching);
+            }
 
             result.setGeneratedAt(Instant.now().toString());
             result.setModelUsed(raw.modelUsed);
@@ -158,6 +188,40 @@ public class SajuService {
         dto.setSeunGanji(p.seunGanji());
         dto.setSeunElementDesc(p.seunElementDesc());
         return dto;
+    }
+
+    /** 분위(deterministic) + AI 해석 합성. AI 해석 누락 시 placeholder. */
+    private static SajuResult.FiveElements buildFiveElements(SajuFiveElementCalculator.Distribution dist, JsonNode aiNode) {
+        SajuResult.FiveElements fe = new SajuResult.FiveElements();
+        Map<String, Integer> percentiles = dist.elementPercentiles();
+        fe.setWood(elementOf(percentiles.get("목"), aiText(aiNode, "wood")));
+        fe.setFire(elementOf(percentiles.get("화"), aiText(aiNode, "fire")));
+        fe.setEarth(elementOf(percentiles.get("토"), aiText(aiNode, "earth")));
+        fe.setMetal(elementOf(percentiles.get("금"), aiText(aiNode, "metal")));
+        fe.setWater(elementOf(percentiles.get("수"), aiText(aiNode, "water")));
+        return fe;
+    }
+
+    private static SajuResult.FiveElement elementOf(Integer percentile, String interp) {
+        SajuResult.FiveElement el = new SajuResult.FiveElement();
+        el.setPercentile(percentile == null ? 50 : percentile);
+        el.setInterpretation(interp);
+        return el;
+    }
+
+    private static SajuResult.YinYang buildYinYang(SajuFiveElementCalculator.Distribution dist, JsonNode aiNode) {
+        SajuResult.YinYang yy = new SajuResult.YinYang();
+        yy.setYangPercentile(dist.yangPercentile());
+        yy.setYinPercentile(dist.yinPercentile());
+        yy.setYang(aiText(aiNode, "yang"));
+        yy.setYin(aiText(aiNode, "yin"));
+        return yy;
+    }
+
+    private static String aiText(JsonNode node, String field) {
+        if (node == null) return null;
+        JsonNode v = node.get(field);
+        return v == null || v.isNull() ? null : v.asText();
     }
 
     private static String textOf(JsonNode node, String field) {
