@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
   tableHeader: {
     flexDirection: 'row',
     backgroundColor: COLORS.primary,
-    paddingVertical: 7,
+    paddingVertical: 6,
     paddingHorizontal: 10,
   },
   th: {
@@ -160,13 +160,13 @@ const styles = StyleSheet.create({
   thPoint: { flex: 1 },
   tableRow: {
     flexDirection: 'row',
-    paddingVertical: 8,
+    paddingVertical: 5,
     paddingHorizontal: 10,
     borderBottom: `0.5pt solid ${COLORS.border}`,
     alignItems: 'center',
   },
   td: {
-    fontSize: 9.5,
+    fontSize: 9,
     color: COLORS.text,
   },
   tdMonth: { width: 70 },
@@ -194,11 +194,6 @@ const styles = StyleSheet.create({
   },
 });
 
-function formatBirth(b?: string): string {
-  if (!b || b.length < 8) return '-';
-  return `${b.slice(0, 4)}.${b.slice(4, 6)}.${b.slice(6, 8)}`;
-}
-
 function buildPillarsLabel(saju?: SajuResult): string {
   const p = saju?.pillars;
   if (!p) return '— / — / — / —';
@@ -212,11 +207,6 @@ function buildSeunLabel(saju?: SajuResult): string {
   return `${p.seunYear} 세운 ${p.seunGanji} (${p.seunElementDesc})`;
 }
 
-function calendarLabel(cal?: string): string {
-  if (cal === '음력') return '(음력)';
-  return '(양력)';
-}
-
 export default function SajuPage({ customer, saju }: Props) {
   const fortunes = saju?.fortunes ?? PLACEHOLDER_FORTUNES;
   const monthlyAlerts: SajuMonthlyAlert[] = saju?.monthlyAlerts ?? [];
@@ -228,14 +218,8 @@ export default function SajuPage({ customer, saju }: Props) {
       <CustomerStrip customer={customer} />
 
       <View style={styles.body}>
-        {/* ── 사주 정보 스트립 ── */}
+        {/* ── 사주 정보 스트립 (성함/생년월일은 위 CustomerStrip 과 중복이라 생략) ── */}
         <View style={styles.infoStrip}>
-          <Text style={styles.infoLabel}>성함</Text>
-          <Text style={styles.infoValue}>{customer.name}</Text>
-          <Text style={styles.infoLabel}>생년월일</Text>
-          <Text style={styles.infoValue}>
-            {formatBirth(customer.birthDate)} {calendarLabel(customer.calendarType)}
-          </Text>
           <Text style={styles.infoLabel}>사주</Text>
           <Text style={styles.infoValueHanja}>{buildPillarsLabel(saju)}</Text>
           <Text style={styles.infoLabel}>·</Text>
