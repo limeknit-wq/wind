@@ -172,6 +172,67 @@ public class SajuPromptBuilder {
         return sb.toString();
     }
 
+    /**
+     * Phase C — 토정비결 별도 호출 프롬프트.
+     * 본괘 번호는 deterministic 산출값이 주어지고, AI 는 그 본괘에 맞는 정통 토정비결 정보를 응답.
+     */
+    public String buildTojeong(SajuPromptContext ctx,
+                               SajuPillarCalculator.Pillars pillars,
+                               TojeongCalculator.GwaNumber gwa) {
+        SajuPromptContext.Customer customer = ctx.getCustomer() != null
+                ? ctx.getCustomer()
+                : new SajuPromptContext.Customer();
+        String name = orDash(customer.getName());
+
+        int seunYear = Integer.parseInt(pillars.seunYear());
+        String seunGanji = pillars.seunGanji();
+        String pillarStr = pillars.yearGanji() + " / " + pillars.monthGanji()
+                + " / " + pillars.dayGanji()
+                + " / " + (pillars.hourGanji() != null ? pillars.hourGanji() : "—");
+
+        StringBuilder sb = new StringBuilder();
+        sb.append("당신은 정통 토정비결(土亭祕訣) 명리학자입니다. 토정 이지함 선생이 정리한 144괘 체계로 ").append(name).append(" 님의 ").append(seunYear).append("년(").append(seunGanji).append("年) 운세를 풀어냅니다.\n");
+        sb.append("\n");
+
+        sb.append("[고객]\n");
+        sb.append("- 이름: ").append(name).append("\n");
+        sb.append("- 사주 4기둥: ").append(pillarStr).append("\n");
+        sb.append("- ").append(seunYear).append("년 세운: ").append(seunGanji).append("\n");
+        sb.append("\n");
+
+        sb.append("[deterministic 산출값 — 그대로 사용]\n");
+        sb.append("- 본괘 번호: ").append(gwa.number()).append("괘 (상괘 ").append(gwa.upper()).append(", 중괘 ").append(gwa.middle()).append(", 하괘 ").append(gwa.lower()).append(")\n");
+        sb.append("- 음력 생년월일: ").append(gwa.lunarYear()).append("년 ").append(gwa.isLeapMonth() ? "윤 " : "").append(gwa.lunarMonth()).append("월 ").append(gwa.lunarDay()).append("일\n");
+        sb.append("\n");
+
+        sb.append("응답 형식 (반드시 유효한 JSON, 다른 텍스트·코드블록 금지):\n");
+        sb.append("{\n");
+        sb.append("  \"mainGwa\": {\n");
+        sb.append("    \"hanja\": \"본괘 한자 4자 (예: 水雷屯). 토정비결 144괘 정통 자료의 ").append(gwa.number()).append("괘 한자명. 모르면 144괘 패턴(상괘 8자 × 중괘 6자 × 하괘 3자 조합)에 맞춰 적절히 작성.\",\n");
+        sb.append("    \"hangul\": \"본괘 한글 (예: 수뢰둔). 위 hanja의 한자음.\",\n");
+        sb.append("    \"oneLineSummary\": \"한 줄 요약 (예: '싹이 트되, 뿌리를 깊이 내리는 해'). 본괘의 상징 + ").append(seunYear).append("년 흐름.\",\n");
+        sb.append("    \"fortuneSummary\": \"길흉 종합 한 줄 (예: '선난후이 — 먼저 어렵고 나중 쉬움'). 본괘 정통 평가.\"\n");
+        sb.append("  },\n");
+        sb.append("  \"mainGwaInterpretation\": \"본괘 풀이 3~5문장 (약 200~300자). 본괘의 상징(예: 만물이 처음 싹을 틔우는 형상) + ").append(name).append(" 님의 사주 4기둥 특성 + ").append(seunYear).append("년 세운 흐름을 자연스럽게 엮어 풀이.\",\n");
+        sb.append("  \"monthlyTojeong\": [\n");
+        sb.append("    { \"month\": 1, \"idiomHanja\": \"四字 한자 4자\", \"idiomHangul\": \"한글 사자성어\", \"interpretation\": \"한 문장 풀이 (30~60자)\", \"fortune\": \"평길|길|주의|긴급\" }\n");
+        sb.append("  ],\n");
+        sb.append("  \"overallComment\": \"토정비결 종합 코멘트 2~3문장 (약 150~220자). 한 해의 큰 흐름 + 12개월 중 특히 주의해야 할 시기 1~2개월 강조.\"\n");
+        sb.append("}\n");
+        sb.append("\n");
+
+        sb.append("[작성 규칙]\n");
+        sb.append("1. 한자 사용 권장: 본괘 hanja / 사자성어 idiomHanja 는 반드시 한자 4자. 본문에도 핵심 키워드는 한자 병기 가능.\n");
+        sb.append("2. monthlyTojeong 는 정확히 12개 (1월~12월). 각 사자성어는 정통 토정비결 사자성어가 있으면 그것 사용 (예: 春信初動/淵深魚遊/春風滿園/林木茂盛/火氣方旺/親恩當報/秋穀漸熟/落葉歸根/井泉不渴/換衣節候/星輝指路/歲暮充倉 같은 절기·계절 키워드).\n");
+        sb.append("3. fortune 라벨 4종 — 평길(平吉, 보통), 길(吉, 좋음), 주의(注意, 조심), 긴급(緊急, 큰 주의). 한 해에 적절히 분포 — 주의/긴급은 2~3개월 정도로 제한.\n");
+        sb.append("4. 톤: 따뜻하고 긍정적, 과도한 경고 자제. \"여생/평생/죽음\" 같은 무거운 표현 금지.\n");
+        sb.append("5. 의학·재무 직접 권고 금지. \"건강검진 권장\", \"세금 정리\", \"가족 모임\" 같은 부드러운 권고만.\n");
+        sb.append("6. 이름은 자연스럽게 1~2번만 호명. 너무 자주 쓰지 말 것.\n");
+        sb.append("\n");
+        sb.append("응답은 JSON만. 다른 설명·머리말·코드블록 마크 금지.\n");
+        return sb.toString();
+    }
+
     /** 오행 분위 → 카테고리 한글 라벨. */
     private static String elementCategoryLabel(int percentile) {
         if (percentile >= 80) return "매우 강함";

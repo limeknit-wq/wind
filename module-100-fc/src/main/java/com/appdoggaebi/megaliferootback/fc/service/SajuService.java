@@ -16,6 +16,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * 사주풀이 서비스 — Phase A (페이지 ① 종합운세).
@@ -38,16 +39,19 @@ public class SajuService {
     private final SajuPromptBuilder promptBuilder;
     private final SajuPillarCalculator pillarCalculator;
     private final SajuFiveElementCalculator fiveElementCalculator;
+    private final TojeongCalculator tojeongCalculator;
     private final GeminiClient geminiClient;
     private final ObjectMapper mapper = new ObjectMapper();
 
     public SajuService(SajuPromptBuilder promptBuilder,
                        SajuPillarCalculator pillarCalculator,
                        SajuFiveElementCalculator fiveElementCalculator,
+                       TojeongCalculator tojeongCalculator,
                        GeminiClient geminiClient) {
         this.promptBuilder = promptBuilder;
         this.pillarCalculator = pillarCalculator;
         this.fiveElementCalculator = fiveElementCalculator;
+        this.tojeongCalculator = tojeongCalculator;
         this.geminiClient = geminiClient;
     }
 
@@ -74,11 +78,43 @@ public class SajuService {
         // 2) 오행/음양 100분위 산출 (deterministic) — Phase B
         SajuFiveElementCalculator.Distribution distribution = fiveElementCalculator.calculate(pillars);
 
-        // 3) 프롬프트 + Gemini Pro 호출 (페이지 ① + ④ 통합)
-        String prompt = promptBuilder.build(context, pillars, distribution);
-        GeminiClient.Result raw = geminiClient.generatePro(prompt);
+        // 3) 토정비결 본괘 산출 (deterministic) — Phase C
+        TojeongCalculator.GwaNumber tojeongGwa = null;
+        try {
+            SajuPromptContext.Customer c = context.getCustomer();
+            if (c != null && c.getBirthDate() != null) {
+                String birth = c.getBirthDate().trim().replace("-", "").replace(".", "");
+                if (birth.length() == 8 && birth.matches("\\d{8}")) {
+                    LocalDate date = LocalDate.parse(birth, BIRTH_FMT);
+                    tojeongGwa = tojeongCalculator.calculate(date, c.getCalendarType(), c.getBirthHour());
+                }
+            }
+        } catch (Exception e) {
+            log.warn("[saju] 토정비결 본괘 산출 실패: {} — 토정비결 페이지는 누락", e.getMessage());
+        }
+
+        // 4) Gemini 두 호출 병렬 실행 — main(페이지 ①+④) + tojeong(페이지 ②) 분리
+        String mainPrompt = promptBuilder.build(context, pillars, distribution);
+        final TojeongCalculator.GwaNumber capturedGwa = tojeongGwa;
+        CompletableFuture<GeminiClient.Result> mainFuture =
+                CompletableFuture.supplyAsync(() -> geminiClient.generatePro(mainPrompt));
+        CompletableFuture<GeminiClient.Result> tojeongFuture = capturedGwa == null
+                ? CompletableFuture.completedFuture(null)
+                : CompletableFuture.supplyAsync(() ->
+                    geminiClient.generatePro(promptBuilder.buildTojeong(context, pillars, capturedGwa)));
+
+        GeminiClient.Result raw;
+        GeminiClient.Result tojeongRaw;
+        try {
+            raw = mainFuture.join();
+            tojeongRaw = tojeongFuture.join();
+        } catch (Exception e) {
+            log.warn("[saju] 병렬 호출 실패: {}", e.getMessage());
+            return null;
+        }
         if (raw == null) {
-            log.warn("[saju] Gemini Pro 응답 없음");
+            log.warn("[saju] 메인 응답 없음 — 토정비결은 별개 처리");
+            // tojeong 만 성공해도 main 없으면 페이지 ①/④ 불가. 전체 실패 처리.
             return null;
         }
 
@@ -123,6 +159,52 @@ public class SajuService {
 
             // Phase B — yinYang (분위 deterministic + AI 해석 합성)
             result.setYinYang(buildYinYang(distribution, root.get("yinYang")));
+
+            // Phase C — 토정비결 (별도 호출 응답 + deterministic 본괘 번호 합성)
+            if (tojeongGwa != null && tojeongRaw != null) {
+                try {
+                    JsonNode tojeongRoot = mapper.readTree(tojeongRaw.text);
+                    SajuResult.Tojeong tj = new SajuResult.Tojeong();
+
+                    JsonNode mainGwaNode = tojeongRoot.get("mainGwa");
+                    SajuResult.MainGwa mg = new SajuResult.MainGwa();
+                    mg.setNumber(tojeongGwa.number());
+                    if (mainGwaNode != null && mainGwaNode.isObject()) {
+                        mg.setHanja(textOf(mainGwaNode, "hanja"));
+                        mg.setHangul(textOf(mainGwaNode, "hangul"));
+                        mg.setOneLineSummary(textOf(mainGwaNode, "oneLineSummary"));
+                        mg.setFortuneSummary(textOf(mainGwaNode, "fortuneSummary"));
+                    }
+                    tj.setMainGwa(mg);
+                    tj.setMainGwaInterpretation(textOf(tojeongRoot, "mainGwaInterpretation"));
+                    tj.setOverallComment(textOf(tojeongRoot, "overallComment"));
+
+                    JsonNode monthlyNode = tojeongRoot.get("monthlyTojeong");
+                    List<SajuResult.MonthlyTojeong> monthly = new ArrayList<>();
+                    if (monthlyNode != null && monthlyNode.isArray()) {
+                        for (JsonNode m : monthlyNode) {
+                            SajuResult.MonthlyTojeong row = new SajuResult.MonthlyTojeong();
+                            JsonNode monthVal = m.get("month");
+                            row.setMonth(monthVal != null && monthVal.isInt() ? monthVal.asInt() : 0);
+                            row.setIdiomHanja(textOf(m, "idiomHanja"));
+                            row.setIdiomHangul(textOf(m, "idiomHangul"));
+                            row.setInterpretation(textOf(m, "interpretation"));
+                            row.setFortune(textOf(m, "fortune"));
+                            monthly.add(row);
+                        }
+                    }
+                    tj.setMonthlyTojeong(monthly);
+                    result.setTojeong(tj);
+                } catch (Exception e) {
+                    log.warn("[saju] 토정비결 응답 파싱 실패: {} — 본괘만 노출", e.getMessage());
+                    // 본괘 번호라도 보여주도록 fallback
+                    SajuResult.Tojeong tj = new SajuResult.Tojeong();
+                    SajuResult.MainGwa mg = new SajuResult.MainGwa();
+                    mg.setNumber(tojeongGwa.number());
+                    tj.setMainGwa(mg);
+                    result.setTojeong(tj);
+                }
+            }
 
             // Phase B — fiveElementCoaching (전부 AI)
             JsonNode coachingNode = root.get("fiveElementCoaching");

@@ -39,6 +39,9 @@ public class SajuResult {
     /** 오행 코칭 — 헤드라인/본문/권고 3행 (Phase B 신규) */
     private FiveElementCoaching fiveElementCoaching;
 
+    /** 토정비결 (Phase C 신규). 본괘 번호/이름은 deterministic+AI. 본괘 풀이/12개월/종합 코멘트는 AI. */
+    private Tojeong tojeong;
+
     /** 기존 5항목 — Phase A 에서는 미사용. Phase B/C/D 진행하며 채우거나 deprecate */
     private Saju saju;
     private List<SajuCoverageInsight> coverageInsights;
@@ -65,6 +68,9 @@ public class SajuResult {
 
     public FiveElementCoaching getFiveElementCoaching() { return fiveElementCoaching; }
     public void setFiveElementCoaching(FiveElementCoaching fiveElementCoaching) { this.fiveElementCoaching = fiveElementCoaching; }
+
+    public Tojeong getTojeong() { return tojeong; }
+    public void setTojeong(Tojeong tojeong) { this.tojeong = tojeong; }
 
     public Saju getSaju() { return saju; }
     public void setSaju(Saju saju) { this.saju = saju; }
@@ -200,6 +206,77 @@ public class SajuResult {
         public void setBody(String body) { this.body = body; }
         public List<String> getRecommendations() { return recommendations; }
         public void setRecommendations(List<String> recommendations) { this.recommendations = recommendations; }
+    }
+
+    /** 토정비결 — 본괘 + 본괘 풀이 + 12개월 + 종합 코멘트. */
+    public static class Tojeong {
+        /** 본괘 정보 — 번호/이름/한 줄 요약/길흉. */
+        private MainGwa mainGwa;
+        /** 본괘 풀이 본문 (3~5문장). */
+        private String mainGwaInterpretation;
+        /** 12개월 운세 (월/사자성어/풀이/길흉 라벨). */
+        private List<MonthlyTojeong> monthlyTojeong;
+        /** 종합 코멘트 (2~3문장). */
+        private String overallComment;
+
+        public MainGwa getMainGwa() { return mainGwa; }
+        public void setMainGwa(MainGwa mainGwa) { this.mainGwa = mainGwa; }
+        public String getMainGwaInterpretation() { return mainGwaInterpretation; }
+        public void setMainGwaInterpretation(String mainGwaInterpretation) { this.mainGwaInterpretation = mainGwaInterpretation; }
+        public List<MonthlyTojeong> getMonthlyTojeong() { return monthlyTojeong; }
+        public void setMonthlyTojeong(List<MonthlyTojeong> monthlyTojeong) { this.monthlyTojeong = monthlyTojeong; }
+        public String getOverallComment() { return overallComment; }
+        public void setOverallComment(String overallComment) { this.overallComment = overallComment; }
+    }
+
+    /** 본괘 정보. */
+    public static class MainGwa {
+        /** 본괘 번호 (예: 351). deterministic. */
+        private int number;
+        /** 한자명 (예: 水雷屯). AI. */
+        private String hanja;
+        /** 한글명 (예: 수뢰둔). AI. */
+        private String hangul;
+        /** 한 줄 요약 (예: "싹이 트되, 뿌리를 깊이 내리는 해"). AI. */
+        private String oneLineSummary;
+        /** 길흉 종합 (예: "선난후이 — 먼저 어렵고 나중 쉬움"). AI. */
+        private String fortuneSummary;
+
+        public int getNumber() { return number; }
+        public void setNumber(int number) { this.number = number; }
+        public String getHanja() { return hanja; }
+        public void setHanja(String hanja) { this.hanja = hanja; }
+        public String getHangul() { return hangul; }
+        public void setHangul(String hangul) { this.hangul = hangul; }
+        public String getOneLineSummary() { return oneLineSummary; }
+        public void setOneLineSummary(String oneLineSummary) { this.oneLineSummary = oneLineSummary; }
+        public String getFortuneSummary() { return fortuneSummary; }
+        public void setFortuneSummary(String fortuneSummary) { this.fortuneSummary = fortuneSummary; }
+    }
+
+    /** 12개월 운세 1행. */
+    public static class MonthlyTojeong {
+        /** 월 (1~12). */
+        private int month;
+        /** 사자성어 한자 (예: 春信初動). */
+        private String idiomHanja;
+        /** 사자성어 한글 (예: 춘신초동). */
+        private String idiomHangul;
+        /** 풀이 1~2문장. */
+        private String interpretation;
+        /** 길흉 라벨 — 평길/길/주의/긴급. */
+        private String fortune;
+
+        public int getMonth() { return month; }
+        public void setMonth(int month) { this.month = month; }
+        public String getIdiomHanja() { return idiomHanja; }
+        public void setIdiomHanja(String idiomHanja) { this.idiomHanja = idiomHanja; }
+        public String getIdiomHangul() { return idiomHangul; }
+        public void setIdiomHangul(String idiomHangul) { this.idiomHangul = idiomHangul; }
+        public String getInterpretation() { return interpretation; }
+        public void setInterpretation(String interpretation) { this.interpretation = interpretation; }
+        public String getFortune() { return fortune; }
+        public void setFortune(String fortune) { this.fortune = fortune; }
     }
 
     /** 기존 5항목 — Phase A 미사용 (backward compat). */
