@@ -50,6 +50,8 @@ export interface SajuResult {
   yinYang?: SajuYinYang;
   /** 오행 코칭 — 헤드라인/본문/권고 3행 (Phase B 신규). */
   fiveElementCoaching?: SajuFiveElementCoaching;
+  /** 토정비결 — 본괘 + 풀이 + 12개월 + 종합 코멘트 (Phase C 신규). */
+  tojeong?: SajuTojeong;
   /** 기존 5항목 — Phase A 에서는 채워지지 않을 수 있음. */
   saju?: {
     general: string;
@@ -116,6 +118,30 @@ export interface SajuFiveElementCoaching {
   headline: string | null;
   body: string | null;
   recommendations: string[];  // 정확히 3개
+}
+
+// Phase C — 토정비결
+export interface SajuTojeongMainGwa {
+  number: number;                    // 본괘 번호 (예: 351, deterministic)
+  hanja: string | null;              // 한자 (예: 水雷屯)
+  hangul: string | null;             // 한글 (예: 수뢰둔)
+  oneLineSummary: string | null;
+  fortuneSummary: string | null;
+}
+
+export interface SajuMonthlyTojeong {
+  month: number;                     // 1~12
+  idiomHanja: string | null;
+  idiomHangul: string | null;
+  interpretation: string | null;
+  fortune: string | null;            // 평길/길/주의/긴급
+}
+
+export interface SajuTojeong {
+  mainGwa: SajuTojeongMainGwa | null;
+  mainGwaInterpretation: string | null;
+  monthlyTojeong: SajuMonthlyTojeong[];
+  overallComment: string | null;
 }
 
 export interface SajuCoverageInsight {
