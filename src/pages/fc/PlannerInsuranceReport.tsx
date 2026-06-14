@@ -56,8 +56,8 @@ interface ReportState {
   };
 }
 
-const SAJU_TIMEOUT_MS = 60_000;
-const LOADING_STAGE_BOUNDARIES_SEC = [15, 35]; // 0~14s 보험, 15~34s 건강, 35~60s 사주 (네트워크 여유)
+const SAJU_TIMEOUT_MS = 120_000;
+const LOADING_STAGE_BOUNDARIES_SEC = [25, 70]; // 0~24s 보험, 25~69s 건강, 70~120s 사주 (Phase C 토정비결 추가 반영)
 
 /**
  * 보고서 생성 중 로딩 상태 — 사주 enrichment 대기 동안 표시.

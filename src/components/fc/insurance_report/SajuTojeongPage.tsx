@@ -1,6 +1,6 @@
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
 import { COLORS, FONT } from './tokens';
-import { SectionHeader, CustomerStrip } from './PageChrome';
+import { SectionHeader } from './PageChrome';
 import type { CustomerInfo, SajuResult } from '../../../types/insurance_report';
 
 /**
@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
     color: COLORS.textOnPrimary,
   },
   mthMonth: { width: 36 },
-  mthIdiom: { width: 130 },
+  mthIdiom: { width: 140 },
   mthInterp: { flex: 1 },
   mthFortune: { width: 50, textAlign: 'right' },
   monthlyRow: {
@@ -144,10 +144,13 @@ const styles = StyleSheet.create({
     color: COLORS.text,
   },
   mtdMonth: { width: 36 },
-  mtdIdiom: { width: 130, flexDirection: 'column' },
-  mtdIdiomHanja: { fontSize: 10, fontWeight: FONT.weight.semibold, color: COLORS.text },
-  mtdIdiomHangul: { fontSize: 8, color: COLORS.textMuted, marginTop: 1 },
-  mtdInterp: { flex: 1, color: COLORS.textSecondary, lineHeight: 1.55, paddingHorizontal: 6 },
+  mtdIdiom: {
+    width: 140,
+    fontSize: 10,
+    fontWeight: FONT.weight.semibold,
+    color: COLORS.text,
+  },
+  mtdInterp: { flex: 1, fontSize: 8, color: COLORS.textSecondary, lineHeight: 1.55, paddingHorizontal: 6 },
   fortunePill: {
     width: 44,
     paddingVertical: 2,
@@ -205,7 +208,6 @@ export default function SajuTojeongPage({ customer, saju }: Props) {
   return (
     <Page size="A4" style={styles.page}>
       <SectionHeader titleKo={`사주풀이 — 토정비결`} titleEn={`Tojeong Reading${seunYear ? ' — ' + seunYear + '년' : ''}`} fixed={false} paddingTop={0} />
-      <CustomerStrip customer={customer} />
 
       <View style={styles.body}>
         {/* 안내 banner */}
@@ -241,13 +243,9 @@ export default function SajuTojeongPage({ customer, saju }: Props) {
         </View>
         <Text style={styles.interpretation}>{interpretation}</Text>
 
-        {/* 12개월 표 */}
+        {/* 12개월 표 — 섹션 라벨 없이 바로 표 노출 */}
         {monthly.length > 0 && (
           <>
-            <View style={styles.sectionLabel}>
-              <View style={styles.sectionLabelBar} />
-              <Text style={styles.sectionLabelText}>{seunYear ? `${seunYear}년 ` : ''}월별 운세</Text>
-            </View>
             <View style={styles.monthlyTable} wrap={false}>
               <View style={styles.monthlyHeader}>
                 <Text style={[styles.mth, styles.mthMonth]}>월</Text>
@@ -257,14 +255,14 @@ export default function SajuTojeongPage({ customer, saju }: Props) {
               </View>
               {monthly.map((m, i) => {
                 const fortuneColor = m.fortune ? FORTUNE_COLOR[m.fortune] ?? '#8B8E94' : '#8B8E94';
+                const idiom = m.idiomHanja
+                  ? (m.idiomHangul ? `${m.idiomHanja} (${m.idiomHangul})` : m.idiomHanja)
+                  : '—';
                 return (
                   <View key={i} style={styles.monthlyRow}>
                     <Text style={[styles.mtd, styles.mtdMonth]}>{`${m.month}월`}</Text>
-                    <View style={styles.mtdIdiom}>
-                      <Text style={styles.mtdIdiomHanja}>{m.idiomHanja ?? '—'}</Text>
-                      <Text style={styles.mtdIdiomHangul}>{m.idiomHangul ?? ''}</Text>
-                    </View>
-                    <Text style={[styles.mtd, styles.mtdInterp]}>{m.interpretation ?? '—'}</Text>
+                    <Text style={styles.mtdIdiom}>{idiom}</Text>
+                    <Text style={styles.mtdInterp}>{m.interpretation ?? '—'}</Text>
                     <View style={[styles.fortunePill, { backgroundColor: fortuneColor }]}>
                       <Text style={styles.fortunePillText}>{m.fortune ?? '—'}</Text>
                     </View>
