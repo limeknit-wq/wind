@@ -3,6 +3,8 @@ package com.appdoggaebi.megaliferootback.fc.service;
 import com.appdoggaebi.megaliferootback.fc.domain.dto.SajuPromptContext;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -95,17 +97,23 @@ public class SajuPromptBuilder {
         sb.append("- 부족 보장 TOP: ").append(topGaps).append("\n");
         sb.append("\n");
 
+        // 월별 주의 시기 — 현재 월부터 12개월 (rolling 1년)
+        List<String> rollingMonths = buildRollingMonths(12);
+        String firstMonth = rollingMonths.get(0);
+        String lastMonth = rollingMonths.get(rollingMonths.size() - 1);
+        String monthListLiteral = String.join(", ", rollingMonths);
+
         sb.append("응답 형식 (반드시 유효한 JSON, 다른 텍스트·코드블록 금지):\n");
         sb.append("{\n");
         sb.append("  \"overall\": \"종합 운세 한 단락 (5~7문장, 약 220~320자). 일간 특성 + 세운의 큰 흐름 + 활동량/결단력/건강 부담 등 한 해 키워드를 자연스럽게 엮어주세요. 마지막에 1~2문장은 '특히 ~월에는 ~ 자제하시는 것이 좋습니다' 같은 구체 시점 조언.\",\n");
         sb.append("  \"fortunes\": {\n");
-        sb.append("    \"health\": \"2~3문장. 봄·여름·가을·겨울 등 계절 흐름 + 살펴야 할 부위/습관.\",\n");
-        sb.append("    \"wealth\": \"2~3문장. 자산 정리 시기 / 신중·확장 시점 / 세제 적기 등 흐름 중심.\",\n");
-        sb.append("    \"family\": \"2~3문장. 가족 경사 가능성 / 부모님 살펴야 할 시기 / 자녀·배우자 흐름.\",\n");
-        sb.append("    \"career\": \"2~3문장. 역할 확장 / 책임 변화 / 인사이동 가능성 등 흐름 중심.\"\n");
+        sb.append("    \"health\": \"정확히 2문장. 계절 흐름 + 살펴야 할 부위/습관.\",\n");
+        sb.append("    \"wealth\": \"정확히 2문장. 자산 정리 시기 / 신중·확장 시점 / 세제 적기 등 흐름 중심.\",\n");
+        sb.append("    \"family\": \"정확히 2문장. 가족 경사 가능성 / 부모님 살펴야 할 시기 / 자녀·배우자 흐름.\",\n");
+        sb.append("    \"career\": \"정확히 2문장. 역할 확장 / 책임 변화 / 인사이동 가능성 등 흐름 중심.\"\n");
         sb.append("  },\n");
         sb.append("  \"monthlyAlerts\": [\n");
-        sb.append("    { \"month\": \"").append(pillars.seunYear()).append(".MM\", \"element\": \"火 旺|水 始|金 旺 같은 짧은 라벨\", \"point\": \"한 문장 주의/권유 포인트\" }\n");
+        sb.append("    { \"month\": \"YYYY.MM\", \"element\": \"火 旺|水 始|金 旺 같은 짧은 라벨\", \"point\": \"한 문장 주의/권유 포인트\" }\n");
         sb.append("  ]\n");
         sb.append("}\n");
         sb.append("\n");
@@ -117,12 +125,23 @@ public class SajuPromptBuilder {
         sb.append("4. 백그라운드 직접 언급 금지: \"BMI\", \"검진 결과\", \"진단받은\", \"+OO%\", \"위험도\" 등 데이터 분석가의 어휘 금지. 단, 본 보고서 내 \"02번(생체나이)\", \"10번(질병)\" 같은 챕터 번호 인용은 1~2회 허용.\n");
         sb.append("5. 의학/재무 직접 권고 금지: \"약을 드세요\", \"OO만원 가입하세요\" 같은 직접 권고 금지. \"무리한 야근·음주 자제\", \"종합검진 권장\", \"보장 가입 적기\" 같은 부드러운 권고만.\n");
         sb.append("6. 이름은 자연스럽게 한 번씩 호명. \"" + name + "님의 사주는…\" / \"" + name + " 님께서…\" 같은 정중체.\n");
-        sb.append("7. monthlyAlerts 는 정확히 5개. 세운 년도(").append(pillars.seunYear()).append(") 기준 6월~12월 사이에서 의미 있는 5개월 선택 (PDF 예시: 06, 08, 10, 11, 12). 월별 element 라벨은 짧게 (\"火 旺\", \"水 始\" 등).\n");
+        sb.append("7. **monthlyAlerts 는 정확히 12개**. 다음 12개월 — ").append(firstMonth).append(" ~ ").append(lastMonth).append(" 순서로 빠짐없이 채워주세요. 사용해야 할 month 값(YYYY.MM 형식): ").append(monthListLiteral).append(". 월별 element 라벨은 짧게 (\"火 旺\", \"水 始\", \"金 旺\" 등 한자 표기).\n");
         sb.append("8. monthlyAlerts.point 은 한 문장(40~70자). 배경 컨텍스트의 위험 키워드(심혈관·종합검진·연말정산 등)를 사주적 시점 조언으로 연결.\n");
         sb.append("\n");
         sb.append("응답은 JSON만. 다른 설명·머리말·코드블록 마크 금지.\n");
 
         return sb.toString();
+    }
+
+    /** 현재 월부터 N개월의 YYYY.MM 라벨 (시스템 시간 기준). */
+    private static List<String> buildRollingMonths(int count) {
+        List<String> out = new ArrayList<>(count);
+        LocalDate cursor = LocalDate.now().withDayOfMonth(1);
+        for (int i = 0; i < count; i++) {
+            out.add(String.format("%04d.%02d", cursor.getYear(), cursor.getMonthValue()));
+            cursor = cursor.plusMonths(1);
+        }
+        return out;
     }
 
     /** Phase A 이전 호환 — 일부 다른 호출자가 있을 수 있어 유지. */
