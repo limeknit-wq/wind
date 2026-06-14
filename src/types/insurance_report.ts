@@ -44,6 +44,12 @@ export interface SajuResult {
   fortunes?: SajuFortunes;
   /** 월별 주의 시기 5행. Phase A 신규. */
   monthlyAlerts?: SajuMonthlyAlert[];
+  /** 5오행 100분위 + 해석 (Phase B 신규). */
+  fiveElements?: SajuFiveElements;
+  /** 음양 분위 + 해석 (Phase B 신규). */
+  yinYang?: SajuYinYang;
+  /** 오행 코칭 — 헤드라인/본문/권고 3행 (Phase B 신규). */
+  fiveElementCoaching?: SajuFiveElementCoaching;
   /** 기존 5항목 — Phase A 에서는 채워지지 않을 수 있음. */
   saju?: {
     general: string;
@@ -81,6 +87,35 @@ export interface SajuMonthlyAlert {
   month: string;    // "2026.06"
   element: string;  // "火 旺", "水 始" 등
   point: string;    // 한 문장 주의 포인트
+}
+
+// Phase B — 오행/음양 100분위
+export interface SajuFiveElement {
+  /** 0~100 분위 (deterministic). */
+  percentile: number;
+  /** AI 해석 1~2문장. */
+  interpretation: string | null;
+}
+
+export interface SajuFiveElements {
+  wood: SajuFiveElement;   // 목
+  fire: SajuFiveElement;   // 화
+  earth: SajuFiveElement;  // 토
+  metal: SajuFiveElement;  // 금
+  water: SajuFiveElement;  // 수
+}
+
+export interface SajuYinYang {
+  yangPercentile: number;  // 0~100
+  yinPercentile: number;
+  yang: string | null;     // AI 해석 1문장
+  yin: string | null;
+}
+
+export interface SajuFiveElementCoaching {
+  headline: string | null;
+  body: string | null;
+  recommendations: string[];  // 정확히 3개
 }
 
 export interface SajuCoverageInsight {

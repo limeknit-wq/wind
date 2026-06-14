@@ -57,8 +57,9 @@ const styles = StyleSheet.create({
     rowGap: 4,
   },
   infoLabel: {
-    fontSize: 9,
-    color: COLORS.textMuted,
+    fontSize: 11,
+    fontWeight: FONT.weight.medium,
+    color: '#606060',
     marginRight: 4,
   },
   infoValue: {
@@ -110,15 +111,15 @@ const styles = StyleSheet.create({
   },
   quadCard: {
     width: '48.5%',
-    border: `0.5pt solid ${COLORS.border}`,
-    borderRadius: 4,
+    border: '0.5pt solid #CDD0D5',
+    borderRadius: 8,
     paddingVertical: 12,
     paddingHorizontal: 14,
   },
   quadHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 6,
+    marginBottom: 10,
   },
   quadIcon: {
     width: 12,
@@ -185,7 +186,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: FONT.weight.bold,
     color: COLORS.primary,
-    marginBottom: 4,
+    marginBottom: 10,
   },
   infoBoxBullet: {
     fontSize: 9,
@@ -213,71 +214,81 @@ export default function SajuPage({ customer, saju }: Props) {
   const overall = saju?.overall ?? '사주풀이 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.';
 
   return (
-    <Page size="A4" style={styles.page}>
-      <SectionHeader titleKo="사주풀이" titleEn="Saju Reading" fixed={false} paddingTop={0} />
-      <CustomerStrip customer={customer} />
+    <>
+      {/* ── 페이지 ① — 사주 정보 + 종합운세 + 4구역 ── */}
+      <Page size="A4" style={styles.page}>
+        <SectionHeader titleKo="사주풀이" titleEn="Saju Reading" fixed={false} paddingTop={0} />
+        <CustomerStrip customer={customer} />
 
-      <View style={styles.body}>
-        {/* ── 사주 정보 스트립 (성함/생년월일은 위 CustomerStrip 과 중복이라 생략) ── */}
-        <View style={styles.infoStrip}>
-          <Text style={styles.infoLabel}>사주</Text>
-          <Text style={styles.infoValueHanja}>{buildPillarsLabel(saju)}</Text>
-          <Text style={styles.infoLabel}>·</Text>
-          <Text style={styles.infoValueHanja}>{buildSeunLabel(saju)}</Text>
-        </View>
+        <View style={styles.body}>
+          {/* 사주 정보 스트립 (성함/생년월일은 위 CustomerStrip 과 중복이라 생략) */}
+          <View style={styles.infoStrip}>
+            <Text style={styles.infoLabel}>사주</Text>
+            <Text style={styles.infoValueHanja}>{buildPillarsLabel(saju)}</Text>
+            <Text style={styles.infoLabel}>·</Text>
+            <Text style={styles.infoValueHanja}>{buildSeunLabel(saju)}</Text>
+          </View>
 
-        {/* ── 종합 운세 ── */}
-        <View style={styles.sectionLabel}>
-          <View style={styles.sectionLabelBar} />
-          <Text style={styles.sectionLabelText}>종합 운세</Text>
-        </View>
-        <Text style={styles.overallBody}>{overall}</Text>
+          {/* 종합 운세 */}
+          <View style={styles.sectionLabel}>
+            <View style={styles.sectionLabelBar} />
+            <Text style={styles.sectionLabelText}>종합 운세</Text>
+          </View>
+          <Text style={styles.overallBody}>{overall}</Text>
 
-        {/* ── 4구역 카드 ── */}
-        <View style={styles.quadGrid}>
-          {QUADRANTS.map((q) => (
-            <View key={q.key} style={styles.quadCard} wrap={false}>
-              <View style={styles.quadHeader}>
-                <View style={styles.quadIcon} />
-                <Text style={styles.quadTitle}>{q.label}</Text>
-              </View>
-              <Text style={styles.quadBody}>{fortunes[q.key] ?? '-'}</Text>
-            </View>
-          ))}
-        </View>
-
-        {/* ── 월별 주의 시기 ── */}
-        {monthlyAlerts.length > 0 && (
-          <>
-            <View style={styles.sectionLabel}>
-              <View style={styles.sectionLabelBar} />
-              <Text style={styles.sectionLabelText}>월별 주의 시기</Text>
-            </View>
-            <View style={styles.table} wrap={false}>
-              <View style={styles.tableHeader}>
-                <Text style={[styles.th, styles.thMonth]}>월</Text>
-                <Text style={[styles.th, styles.thElement]}>기운</Text>
-                <Text style={[styles.th, styles.thPoint]}>주의 포인트</Text>
-              </View>
-              {monthlyAlerts.map((a, i) => (
-                <View key={i} style={styles.tableRow}>
-                  <Text style={[styles.td, styles.tdMonth]}>{a.month}</Text>
-                  <Text style={[styles.td, styles.tdElement]}>{a.element}</Text>
-                  <Text style={[styles.td, styles.tdPoint]}>{a.point}</Text>
+          {/* 4구역 카드 */}
+          <View style={styles.quadGrid}>
+            {QUADRANTS.map((q) => (
+              <View key={q.key} style={styles.quadCard} wrap={false}>
+                <View style={styles.quadHeader}>
+                  <View style={styles.quadIcon} />
+                  <Text style={styles.quadTitle}>{q.label}</Text>
                 </View>
-              ))}
-            </View>
-          </>
-        )}
-
-        {/* ── 안내 박스 ── */}
-        <View style={styles.infoBox}>
-          <Text style={styles.infoBoxHead}>◆ 안내</Text>
-          <Text style={styles.infoBoxBullet}>· 본 사주풀이는 생년월일을 기반으로 한 참고용 운세 분석입니다.</Text>
-          <Text style={styles.infoBoxBullet}>· 의학적 진단이나 재무·보험 결정의 근거가 될 수 없습니다.</Text>
-          <Text style={styles.infoBoxBullet}>· 구체적인 보장·재무 계획은 본 보고서의 다른 챕터를 참고해 주세요.</Text>
+                <Text style={styles.quadBody}>{fortunes[q.key] ?? '-'}</Text>
+              </View>
+            ))}
+          </View>
         </View>
-      </View>
-    </Page>
+      </Page>
+
+      {/* ── 페이지 ② — 월별 주의 시기 (12개월) + 안내 박스 ── */}
+      <Page size="A4" style={styles.page}>
+        <SectionHeader titleKo="사주풀이" titleEn="Saju Reading" fixed={false} paddingTop={0} />
+        <CustomerStrip customer={customer} />
+
+        <View style={styles.body}>
+          {monthlyAlerts.length > 0 && (
+            <>
+              <View style={styles.sectionLabel}>
+                <View style={styles.sectionLabelBar} />
+                <Text style={styles.sectionLabelText}>월별 주의 시기</Text>
+              </View>
+              <View style={styles.table} wrap={false}>
+                <View style={styles.tableHeader}>
+                  <Text style={[styles.th, styles.thMonth]}>월</Text>
+                  <Text style={[styles.th, styles.thElement]}>기운</Text>
+                  <Text style={[styles.th, styles.thPoint]}>주의 포인트</Text>
+                </View>
+                {monthlyAlerts.map((a, i) => (
+                  <View key={i} style={styles.tableRow}>
+                    <Text style={[styles.td, styles.tdMonth]}>{a.month}</Text>
+                    <Text style={[styles.td, styles.tdElement]}>{a.element}</Text>
+                    <Text style={[styles.td, styles.tdPoint]}>{a.point}</Text>
+                  </View>
+                ))}
+              </View>
+            </>
+          )}
+
+          {/* 안내 박스 */}
+          <View style={styles.infoBox}>
+            <Text style={styles.infoBoxHead}>◆ 안내</Text>
+            <Text style={styles.infoBoxBullet}>· 본 사주풀이는 생년월일을 기반으로 한 참고용 운세 분석입니다.</Text>
+            <Text style={styles.infoBoxBullet}>· 의학적 진단이나 재무·보험 결정의 근거가 될 수 없습니다.</Text>
+            <Text style={styles.infoBoxBullet}>· 구체적인 보장·재무 계획은 본 보고서의 다른 챕터를 참고해 주세요.</Text>
+          </View>
+        </View>
+      </Page>
+    </>
   );
 }

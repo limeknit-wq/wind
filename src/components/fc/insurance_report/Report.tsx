@@ -21,6 +21,7 @@ import DiseasePage from './DiseasePage';
 import CancerPage from './CancerPage';
 import RecommendedProductsPage from './RecommendedProductsPage';
 import SajuPage from './SajuPage';
+import SajuFiveElementsPage from './SajuFiveElementsPage';
 import { AppendixStatsAndAnticancer, AppendixAdvancedAndActualLoss } from './IndexAppendix';
 import { DISEASE_DETAILS } from './disease-data';
 import { CANCER_DETAILS } from './cancer-data';
@@ -264,7 +265,7 @@ export default function Report({ report, enabledSections }: ReportProps) {
         </>
       )}
 
-      {/* 사주풀이 */}
+      {/* 사주풀이 — ① 종합운세 (2페이지) + ④ 오행 100분위 (1페이지) */}
       {on('saju') && (
         <>
           <IndexCover
@@ -275,6 +276,7 @@ export default function Report({ report, enabledSections }: ReportProps) {
             footnoteBody="생년월일을 기반으로 한 한 해 운세 분석입니다. 종합·건강·재물·인간관계 운을 참고용으로 제공하며, 의학·재무적 결정의 근거가 될 수 없습니다."
           />
           <SajuPage customer={customer} saju={estimates.saju} />
+          <SajuFiveElementsPage customer={customer} saju={estimates.saju} />
         </>
       )}
 
