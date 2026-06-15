@@ -56,6 +56,8 @@ public class ConfigSecurity {
                 "http://localhost:5177",
                 "http://localhost:5178",
                 "http://localhost:4173",
+                "http://sbt-root.com",
+                "http://www.sbt-root.com",
                 "https://sbt-root.com",
                 "https://www.sbt-root.com"
         ));
