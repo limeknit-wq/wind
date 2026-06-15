@@ -37,27 +37,33 @@ const styles = StyleSheet.create({
   },
   body: { marginTop: 22, marginHorizontal: 50 },
 
-  // 본괘 카드
+  // 본괘 카드 — CustomerStrip 스타일 (bgSecondary + Divider 컴포넌트)
   mainGwaGrid: {
     flexDirection: 'row',
-    border: '0.5pt solid #CDD0D5',
-    borderRadius: 8,
+    alignItems: 'center',
+    backgroundColor: COLORS.bgSecondary,
+    borderRadius: 6,
+    paddingVertical: 14,
+    paddingHorizontal: 18,
     marginBottom: 18,
-    overflow: 'hidden',
   },
   mainGwaCell: {
     flex: 1,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    borderRight: '0.5pt solid #CDD0D5',
+    flexDirection: 'column',
+    paddingHorizontal: 14,
+    gap: 4,
   },
-  mainGwaCellLast: {
-    borderRight: 'none',
+  mainGwaDivider: {
+    width: 0.5,
+    alignSelf: 'stretch',
+    marginVertical: 2,
+    backgroundColor: COLORS.borderDark,
   },
   mainGwaLabel: {
-    fontSize: 9.5,
+    fontSize: 9,
     color: COLORS.textMuted,
-    marginBottom: 4,
+    fontWeight: FONT.weight.regular,
+    letterSpacing: 0.6,
   },
   mainGwaValue: {
     fontSize: 13,
@@ -66,10 +72,9 @@ const styles = StyleSheet.create({
     lineHeight: 1.4,
   },
   mainGwaValueSub: {
-    fontSize: 10,
+    fontSize: 11,
+    color: COLORS.text,
     fontWeight: FONT.weight.semibold,
-    color: COLORS.textSecondary,
-    marginTop: 2,
   },
 
   // 섹션 제목
@@ -199,7 +204,7 @@ export default function SajuTojeongPage({ saju }: Props) {
           </View>
         )}
 
-        {/* 본괘 카드 */}
+        {/* 본괘 카드 — CustomerStrip 스타일 */}
         {mainGwa && (
           <View style={styles.mainGwaGrid} wrap={false}>
             <View style={styles.mainGwaCell}>
@@ -209,11 +214,13 @@ export default function SajuTojeongPage({ saju }: Props) {
                 {mainGwa.hangul ?? ''} · {mainGwa.number}괘
               </Text>
             </View>
+            <View style={styles.mainGwaDivider} />
             <View style={styles.mainGwaCell}>
               <Text style={styles.mainGwaLabel}>한 줄 요약</Text>
               <Text style={styles.mainGwaValueSub}>{mainGwa.oneLineSummary ?? '—'}</Text>
             </View>
-            <View style={[styles.mainGwaCell, styles.mainGwaCellLast]}>
+            <View style={styles.mainGwaDivider} />
+            <View style={styles.mainGwaCell}>
               <Text style={styles.mainGwaLabel}>길흉 종합</Text>
               <Text style={styles.mainGwaValueSub}>{mainGwa.fortuneSummary ?? '—'}</Text>
             </View>

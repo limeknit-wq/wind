@@ -342,155 +342,172 @@ export default function SajuIdiomsPage({ customer, saju }: Props) {
     })) : [];
 
   return (
-    <Page size="A4" style={styles.page}>
-      <SectionHeader titleKo="사주풀이 — 사자성어 & 음양오행" titleEn="Four-Character Idioms & Five Elements" fixed={false} paddingTop={0} />
+    <>
+      {/* ── 페이지 ③ — 사자성어 5 + 음양오행 100분위 분석 (개요) ── */}
+      <Page size="A4" style={styles.page}>
+        <SectionHeader titleKo="사주풀이 — 사자성어 & 음양오행" titleEn="Four-Character Idioms & Five Elements" fixed={false} paddingTop={0} />
 
-      <View style={styles.body}>
-        {/* 사자성어 5 표 */}
-        <View style={styles.sectionLabel}>
-          <View style={styles.sectionLabelBar} />
-          <Text style={styles.sectionLabelText}>{customerName ? `${customerName} 님께 어울리는 사자성어 5` : '어울리는 사자성어 5'}</Text>
-        </View>
-        <Text style={styles.sectionDesc}>
-          사주의 일간{dayStem ? ` ${dayStem}` : ''} 특성을 바탕으로 자동 매칭된 사자성어입니다.
-        </Text>
-
-        {idioms.length > 0 && (
-          <View style={styles.idiomTable} wrap={false}>
-            <View style={styles.idiomHeader}>
-              <Text style={[styles.ith, styles.ithNo]}>번호</Text>
-              <Text style={[styles.ith, styles.ithIdiom]}>사자성어</Text>
-              <Text style={[styles.ith, styles.ithMeaning]}>뜻</Text>
-              <Text style={[styles.ith, styles.ithApply]}>{customerName ? `${customerName} 님께 적용` : '적용'}</Text>
-            </View>
-            {idioms.map((it, i) => {
-              const idiomText = it.hanja
-                ? (it.hangul ? `${it.hanja} (${it.hangul})` : it.hanja)
-                : '—';
-              return (
-                <View key={i} style={styles.idiomRow}>
-                  <Text style={[styles.itd, styles.itdNo]}>{it.number ?? i + 1}</Text>
-                  <Text style={[styles.itd, styles.itdIdiom]}>{idiomText}</Text>
-                  <Text style={[styles.itd, styles.itdMeaning]}>{it.meaning ?? '—'}</Text>
-                  <Text style={[styles.itd, styles.itdApply]}>{it.application ?? '—'}</Text>
-                </View>
-              );
-            })}
+        <View style={styles.body}>
+          {/* 사자성어 5 표 */}
+          <View style={styles.sectionLabel}>
+            <View style={styles.sectionLabelBar} />
+            <Text style={styles.sectionLabelText}>{customerName ? `${customerName} 님께 어울리는 사자성어 5` : '어울리는 사자성어 5'}</Text>
           </View>
-        )}
+          <Text style={styles.sectionDesc}>
+            사주의 일간{dayStem ? ` ${dayStem}` : ''} 특성을 바탕으로 자동 매칭된 사자성어입니다.
+          </Text>
 
-        {/* ── 음양오행 100분위 분석 (메인 섹션) ── */}
-        <View style={styles.sectionLabel}>
-          <View style={styles.sectionLabelBar} />
-          <Text style={styles.sectionLabelText}>음양오행 100분위 분석</Text>
-        </View>
-        <Text style={styles.sectionDesc}>{pillarDesc}</Text>
-
-        {/* 3-column 요약 카드: 일간 / 사주 균형 / 희신 */}
-        {(ilgan || balance || heesin) && (
-          <View style={styles.summaryGrid} wrap={false}>
-            <View style={styles.summaryCell}>
-              <Text style={styles.summaryLabel}>일간(日干)</Text>
-              <Text style={styles.summaryHeadline}>{ilgan?.headline ?? '—'}</Text>
-              {ilgan?.subtitle ? <Text style={styles.summarySubtitle}>{ilgan.subtitle}</Text> : null}
-              <Text style={styles.summaryDesc}>{ilgan?.description ?? '—'}</Text>
-            </View>
-            <View style={styles.summaryCell}>
-              <Text style={styles.summaryLabel}>사주 균형</Text>
-              <Text style={styles.summaryHeadline}>{balance?.headline ?? '—'}</Text>
-              {balance?.subtitle ? <Text style={styles.summarySubtitle}>{balance.subtitle}</Text> : null}
-              <Text style={styles.summaryDesc}>{balance?.description ?? '—'}</Text>
-            </View>
-            <View style={[styles.summaryCell, styles.summaryCellLast]}>
-              <Text style={styles.summaryLabel}>희신(喜神)</Text>
-              <Text style={styles.summaryHeadline}>{heesin?.headline ?? '—'}</Text>
-              {heesin?.subtitle ? <Text style={styles.summarySubtitle}>{heesin.subtitle}</Text> : null}
-              <Text style={styles.summaryDesc}>{heesin?.description ?? '—'}</Text>
-            </View>
-          </View>
-        )}
-
-        {/* 서브 섹션: 오행 분위 분포 시각화 */}
-        {elements.length > 0 && (
-          <Text style={styles.subSectionLabel}>오행 분위 분포 시각화</Text>
-        )}
-
-        {elements.length > 0 && (
-          <View style={styles.fiveTable} wrap={false}>
-            <View style={styles.fiveTableHeader}>
-              <Text style={[styles.fth, styles.fthElement]}>오행</Text>
-              <Text style={[styles.fth, styles.fthPct]}>분위</Text>
-              <Text style={[styles.fth, styles.fthBar]}>시각화</Text>
-              <Text style={[styles.fth, styles.fthInterp]}>해석</Text>
-            </View>
-            {elements.map((el) => (
-              <View key={el.key} style={styles.fiveRow}>
-                <View style={styles.ftdElement}>
-                  <Text style={styles.ftdElementHanja}>{el.hanja}</Text>
-                  <Text style={styles.ftdElementHangul}>({el.hangul})</Text>
-                </View>
-                <Text style={styles.ftdPct}>{el.row.percentile}분위</Text>
-                <View style={styles.ftdBar}>
-                  <View style={styles.barTrack}>
-                    <View style={[styles.barFill, { width: `${pctFill(el.row.percentile)}%`, backgroundColor: el.color }]} />
+          {idioms.length > 0 && (
+            <View style={styles.idiomTable} wrap={false}>
+              <View style={styles.idiomHeader}>
+                <Text style={[styles.ith, styles.ithNo]}>번호</Text>
+                <Text style={[styles.ith, styles.ithIdiom]}>사자성어</Text>
+                <Text style={[styles.ith, styles.ithMeaning]}>뜻</Text>
+                <Text style={[styles.ith, styles.ithApply]}>{customerName ? `${customerName} 님께 적용` : '적용'}</Text>
+              </View>
+              {idioms.map((it, i) => {
+                const idiomText = it.hanja
+                  ? (it.hangul ? `${it.hanja} (${it.hangul})` : it.hanja)
+                  : '—';
+                return (
+                  <View key={i} style={styles.idiomRow}>
+                    <Text style={[styles.itd, styles.itdNo]}>{it.number ?? i + 1}</Text>
+                    <Text style={[styles.itd, styles.itdIdiom]}>{idiomText}</Text>
+                    <Text style={[styles.itd, styles.itdMeaning]}>{it.meaning ?? '—'}</Text>
+                    <Text style={[styles.itd, styles.itdApply]}>{it.application ?? '—'}</Text>
                   </View>
+                );
+              })}
+            </View>
+          )}
+
+          {/* 음양오행 100분위 분석 (개요 — 3-column 카드만) */}
+          <View style={styles.sectionLabel}>
+            <View style={styles.sectionLabelBar} />
+            <Text style={styles.sectionLabelText}>음양오행 100분위 분석</Text>
+          </View>
+          <Text style={styles.sectionDesc}>{pillarDesc}</Text>
+
+          {(ilgan || balance || heesin) && (
+            <View style={styles.summaryGrid} wrap={false}>
+              <View style={styles.summaryCell}>
+                <Text style={styles.summaryLabel}>일간(日干)</Text>
+                <Text style={styles.summaryHeadline}>{ilgan?.headline ?? '—'}</Text>
+                {ilgan?.subtitle ? <Text style={styles.summarySubtitle}>{ilgan.subtitle}</Text> : null}
+                <Text style={styles.summaryDesc}>{ilgan?.description ?? '—'}</Text>
+              </View>
+              <View style={styles.summaryCell}>
+                <Text style={styles.summaryLabel}>사주 균형</Text>
+                <Text style={styles.summaryHeadline}>{balance?.headline ?? '—'}</Text>
+                {balance?.subtitle ? <Text style={styles.summarySubtitle}>{balance.subtitle}</Text> : null}
+                <Text style={styles.summaryDesc}>{balance?.description ?? '—'}</Text>
+              </View>
+              <View style={[styles.summaryCell, styles.summaryCellLast]}>
+                <Text style={styles.summaryLabel}>희신(喜神)</Text>
+                <Text style={styles.summaryHeadline}>{heesin?.headline ?? '—'}</Text>
+                {heesin?.subtitle ? <Text style={styles.summarySubtitle}>{heesin.subtitle}</Text> : null}
+                <Text style={styles.summaryDesc}>{heesin?.description ?? '—'}</Text>
+              </View>
+            </View>
+          )}
+        </View>
+      </Page>
+
+      {/* ── 페이지 ④ — 오행 분위 분포 시각화 + 음양 비율 + 오행 코칭 ── */}
+      <Page size="A4" style={styles.page}>
+        <SectionHeader titleKo="사주풀이 — 오행 100분위" titleEn="Five Elements (100-percentile)" fixed={false} paddingTop={0} />
+
+        <View style={styles.body}>
+          {/* 오행 분위 분포 시각화 */}
+          {elements.length > 0 && (
+            <>
+              <View style={styles.sectionLabel}>
+                <View style={styles.sectionLabelBar} />
+                <Text style={styles.sectionLabelText}>오행 분위 분포 시각화</Text>
+              </View>
+              <View style={styles.fiveTable} wrap={false}>
+                <View style={styles.fiveTableHeader}>
+                  <Text style={[styles.fth, styles.fthElement]}>오행</Text>
+                  <Text style={[styles.fth, styles.fthPct]}>분위</Text>
+                  <Text style={[styles.fth, styles.fthBar]}>시각화</Text>
+                  <Text style={[styles.fth, styles.fthInterp]}>해석</Text>
                 </View>
-                <Text style={styles.ftdInterp}>{el.row.interpretation ?? '—'}</Text>
-              </View>
-            ))}
-          </View>
-        )}
-
-        {/* ── 음양 비율 ── */}
-        {yy && (
-          <Text style={styles.subSectionLabel}>음양 비율</Text>
-        )}
-        {yy && (
-          <View style={styles.yinYangGrid}>
-            <View style={[styles.yinYangCard, styles.yinYangCardYang]} wrap={false}>
-              <View style={styles.yinYangHead}>
-                <Text style={styles.yinYangHanja}>陽 (양)</Text>
-                <Text style={styles.yinYangPct}>{yy.yangPercentile}분위</Text>
-              </View>
-              <View style={styles.yinYangBarTrack}>
-                <View style={[styles.yinYangBarFill, { width: `${pctFill(yy.yangPercentile)}%`, backgroundColor: '#E36B3E' }]} />
-              </View>
-              <Text style={styles.yinYangBody}>{yy.yang ?? '—'}</Text>
-            </View>
-            <View style={[styles.yinYangCard, styles.yinYangCardYin]} wrap={false}>
-              <View style={styles.yinYangHead}>
-                <Text style={styles.yinYangHanja}>陰 (음)</Text>
-                <Text style={styles.yinYangPct}>{yy.yinPercentile}분위</Text>
-              </View>
-              <View style={styles.yinYangBarTrack}>
-                <View style={[styles.yinYangBarFill, { width: `${pctFill(yy.yinPercentile)}%`, backgroundColor: '#1E9BA0' }]} />
-              </View>
-              <Text style={styles.yinYangBody}>{yy.yin ?? '—'}</Text>
-            </View>
-          </View>
-        )}
-
-        {/* ── 오행 코칭 ── */}
-        {coaching?.headline && (
-          <>
-            <Text style={styles.subSectionLabel}>오행 코칭</Text>
-            <Text style={styles.coachingHeadline}>「{coaching.headline}」</Text>
-            {coaching.body && <Text style={styles.coachingBody}>{coaching.body}</Text>}
-
-            {coaching.recommendations && coaching.recommendations.length > 0 && (
-              <View style={styles.recBox} wrap={false}>
-                <Text style={styles.recHead}>오행 보강 권고</Text>
-                {coaching.recommendations.map((r, i) => (
-                  <View key={i} style={styles.recItem}>
-                    <Text style={styles.recNumber}>{`${i + 1}.`}</Text>
-                    <Text style={styles.recBody}>{r}</Text>
+                {elements.map((el) => (
+                  <View key={el.key} style={styles.fiveRow}>
+                    <View style={styles.ftdElement}>
+                      <Text style={styles.ftdElementHanja}>{el.hanja}</Text>
+                      <Text style={styles.ftdElementHangul}>({el.hangul})</Text>
+                    </View>
+                    <Text style={styles.ftdPct}>{el.row.percentile}분위</Text>
+                    <View style={styles.ftdBar}>
+                      <View style={styles.barTrack}>
+                        <View style={[styles.barFill, { width: `${pctFill(el.row.percentile)}%`, backgroundColor: el.color }]} />
+                      </View>
+                    </View>
+                    <Text style={styles.ftdInterp}>{el.row.interpretation ?? '—'}</Text>
                   </View>
                 ))}
               </View>
-            )}
-          </>
-        )}
-      </View>
-    </Page>
+            </>
+          )}
+
+          {/* 음양 비율 */}
+          {yy && (
+            <>
+              <View style={styles.sectionLabel}>
+                <View style={styles.sectionLabelBar} />
+                <Text style={styles.sectionLabelText}>음양 비율</Text>
+              </View>
+              <View style={styles.yinYangGrid}>
+                <View style={[styles.yinYangCard, styles.yinYangCardYang]} wrap={false}>
+                  <View style={styles.yinYangHead}>
+                    <Text style={styles.yinYangHanja}>陽 (양)</Text>
+                    <Text style={styles.yinYangPct}>{yy.yangPercentile}분위</Text>
+                  </View>
+                  <View style={styles.yinYangBarTrack}>
+                    <View style={[styles.yinYangBarFill, { width: `${pctFill(yy.yangPercentile)}%`, backgroundColor: '#E36B3E' }]} />
+                  </View>
+                  <Text style={styles.yinYangBody}>{yy.yang ?? '—'}</Text>
+                </View>
+                <View style={[styles.yinYangCard, styles.yinYangCardYin]} wrap={false}>
+                  <View style={styles.yinYangHead}>
+                    <Text style={styles.yinYangHanja}>陰 (음)</Text>
+                    <Text style={styles.yinYangPct}>{yy.yinPercentile}분위</Text>
+                  </View>
+                  <View style={styles.yinYangBarTrack}>
+                    <View style={[styles.yinYangBarFill, { width: `${pctFill(yy.yinPercentile)}%`, backgroundColor: '#1E9BA0' }]} />
+                  </View>
+                  <Text style={styles.yinYangBody}>{yy.yin ?? '—'}</Text>
+                </View>
+              </View>
+            </>
+          )}
+
+          {/* 오행 코칭 */}
+          {coaching?.headline && (
+            <>
+              <View style={styles.sectionLabel}>
+                <View style={styles.sectionLabelBar} />
+                <Text style={styles.sectionLabelText}>오행 코칭</Text>
+              </View>
+              <Text style={styles.coachingHeadline}>「{coaching.headline}」</Text>
+              {coaching.body && <Text style={styles.coachingBody}>{coaching.body}</Text>}
+
+              {coaching.recommendations && coaching.recommendations.length > 0 && (
+                <View style={styles.recBox} wrap={false}>
+                  <Text style={styles.recHead}>오행 보강 권고</Text>
+                  {coaching.recommendations.map((r, i) => (
+                    <View key={i} style={styles.recItem}>
+                      <Text style={styles.recNumber}>{`${i + 1}.`}</Text>
+                      <Text style={styles.recBody}>{r}</Text>
+                    </View>
+                  ))}
+                </View>
+              )}
+            </>
+          )}
+        </View>
+      </Page>
+    </>
   );
 }
