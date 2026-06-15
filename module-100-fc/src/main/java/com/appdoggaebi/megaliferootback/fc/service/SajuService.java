@@ -93,28 +93,33 @@ public class SajuService {
             log.warn("[saju] 토정비결 본괘 산출 실패: {} — 토정비결 페이지는 누락", e.getMessage());
         }
 
-        // 4) Gemini 두 호출 병렬 실행 — main(페이지 ①+④) + tojeong(페이지 ②) 분리
+        // 4) Gemini 3-way 병렬 — main(페이지 ①+④) + tojeong(페이지 ②) + idiomsAndYinyang(페이지 ③)
         String mainPrompt = promptBuilder.build(context, pillars, distribution);
+        String idiomsPrompt = promptBuilder.buildIdiomsAndYinyang(context, pillars, distribution);
         final TojeongCalculator.GwaNumber capturedGwa = tojeongGwa;
+
         CompletableFuture<GeminiClient.Result> mainFuture =
                 CompletableFuture.supplyAsync(() -> geminiClient.generatePro(mainPrompt));
         CompletableFuture<GeminiClient.Result> tojeongFuture = capturedGwa == null
                 ? CompletableFuture.completedFuture(null)
                 : CompletableFuture.supplyAsync(() ->
                     geminiClient.generatePro(promptBuilder.buildTojeong(context, pillars, capturedGwa)));
+        CompletableFuture<GeminiClient.Result> idiomsFuture =
+                CompletableFuture.supplyAsync(() -> geminiClient.generatePro(idiomsPrompt));
 
         GeminiClient.Result raw;
         GeminiClient.Result tojeongRaw;
+        GeminiClient.Result idiomsRaw;
         try {
             raw = mainFuture.join();
             tojeongRaw = tojeongFuture.join();
+            idiomsRaw = idiomsFuture.join();
         } catch (Exception e) {
             log.warn("[saju] 병렬 호출 실패: {}", e.getMessage());
             return null;
         }
         if (raw == null) {
-            log.warn("[saju] 메인 응답 없음 — 토정비결은 별개 처리");
-            // tojeong 만 성공해도 main 없으면 페이지 ①/④ 불가. 전체 실패 처리.
+            log.warn("[saju] 메인 응답 없음 — 토정비결/사자성어는 별개 처리");
             return null;
         }
 
@@ -203,6 +208,36 @@ public class SajuService {
                     mg.setNumber(tojeongGwa.number());
                     tj.setMainGwa(mg);
                     result.setTojeong(tj);
+                }
+            }
+
+            // Phase D — idiomsAndYinyang (별도 호출, 페이지 ③)
+            if (idiomsRaw != null) {
+                try {
+                    JsonNode iyRoot = mapper.readTree(idiomsRaw.text);
+                    SajuResult.IdiomsAndYinyang iy = new SajuResult.IdiomsAndYinyang();
+
+                    JsonNode idiomsNode = iyRoot.get("idioms");
+                    List<SajuResult.Idiom> idioms = new ArrayList<>();
+                    if (idiomsNode != null && idiomsNode.isArray()) {
+                        for (JsonNode in : idiomsNode) {
+                            SajuResult.Idiom item = new SajuResult.Idiom();
+                            JsonNode numVal = in.get("number");
+                            item.setNumber(numVal != null && numVal.isInt() ? numVal.asInt() : 0);
+                            item.setHanja(textOf(in, "hanja"));
+                            item.setHangul(textOf(in, "hangul"));
+                            item.setMeaning(textOf(in, "meaning"));
+                            item.setApplication(textOf(in, "application"));
+                            idioms.add(item);
+                        }
+                    }
+                    iy.setIdioms(idioms);
+                    iy.setIlgan(parseCard(iyRoot.get("ilgan")));
+                    iy.setBalance(parseCard(iyRoot.get("balance")));
+                    iy.setHeesin(parseCard(iyRoot.get("heesin")));
+                    result.setIdiomsAndYinyang(iy);
+                } catch (Exception e) {
+                    log.warn("[saju] idiomsAndYinyang 파싱 실패: {} — 페이지 ③ 미노출", e.getMessage());
                 }
             }
 
@@ -304,6 +339,15 @@ public class SajuService {
         if (node == null) return null;
         JsonNode v = node.get(field);
         return v == null || v.isNull() ? null : v.asText();
+    }
+
+    private static SajuResult.SummaryCard parseCard(JsonNode node) {
+        if (node == null || !node.isObject()) return null;
+        SajuResult.SummaryCard c = new SajuResult.SummaryCard();
+        c.setHeadline(textOf(node, "headline"));
+        c.setSubtitle(textOf(node, "subtitle"));
+        c.setDescription(textOf(node, "description"));
+        return c;
     }
 
     private static String textOf(JsonNode node, String field) {

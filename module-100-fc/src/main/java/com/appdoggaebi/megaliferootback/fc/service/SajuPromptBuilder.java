@@ -233,6 +233,81 @@ public class SajuPromptBuilder {
         return sb.toString();
     }
 
+    /**
+     * Phase D — 사자성어 7 + 음양오행 3-card 요약 별도 호출 프롬프트.
+     * 일간 기반 자동 매칭 (성향 설문 데이터 없음 — 무시).
+     */
+    public String buildIdiomsAndYinyang(SajuPromptContext ctx,
+                                        SajuPillarCalculator.Pillars pillars,
+                                        SajuFiveElementCalculator.Distribution distribution) {
+        SajuPromptContext.Customer customer = ctx.getCustomer() != null
+                ? ctx.getCustomer()
+                : new SajuPromptContext.Customer();
+        String name = orDash(customer.getName());
+
+        String pillarStr = pillars.yearGanji() + " / " + pillars.monthGanji()
+                + " / " + pillars.dayGanji()
+                + " / " + (pillars.hourGanji() != null ? pillars.hourGanji() : "—");
+        String dayStem = pillars.dayStem();
+        String dayElement = elementOfStem(dayStem);
+
+        Map<String, Integer> percentiles = distribution.elementPercentiles();
+
+        StringBuilder sb = new StringBuilder();
+        sb.append("당신은 한국 사주명리학 전문가입니다. ").append(name).append(" 님의 일간(日干) 특성을 바탕으로 ");
+        sb.append("어울리는 사자성어 7개를 자동 매칭하고, 음양오행 3-card 요약을 작성합니다.\n");
+        sb.append("\n");
+
+        sb.append("[고객]\n");
+        sb.append("- 이름: ").append(name).append("\n");
+        sb.append("- 사주 4기둥: ").append(pillarStr).append("\n");
+        sb.append("- 일간: ").append(dayStem).append(" (").append(dayElement).append(")\n");
+        sb.append("\n");
+
+        sb.append("[오행 분포 — 이미 산출된 deterministic 값]\n");
+        for (var entry : percentiles.entrySet()) {
+            sb.append("- ").append(entry.getKey()).append(": ").append(entry.getValue()).append("분위\n");
+        }
+        sb.append("- 가장 강한 오행: ").append(distribution.strongest()).append("\n");
+        sb.append("- 가장 약한 오행: ").append(distribution.weakest()).append("\n");
+        sb.append("- 음양 비율: 양 ").append(distribution.yangPercentile()).append("% / 음 ").append(distribution.yinPercentile()).append("%\n");
+        sb.append("\n");
+
+        sb.append("응답 형식 (반드시 유효한 JSON, 다른 텍스트·코드블록 금지):\n");
+        sb.append("{\n");
+        sb.append("  \"idioms\": [\n");
+        sb.append("    { \"number\": 1, \"hanja\": \"四字 한자 4자 (예: 一以貫之)\", \"hangul\": \"한글 (예: 일이관지)\", \"meaning\": \"뜻 한 줄 (예: '한 가지 이치로 만물을 꿰뚫는다')\", \"application\": \"고객 적용 설명 2~3문장. 일간 특성 + 보장/생활 연결.\" }\n");
+        sb.append("  ],\n");
+        sb.append("  \"ilgan\": {\n");
+        sb.append("    \"headline\": \"일간 한자 (예: 甲木).\",\n");
+        sb.append("    \"subtitle\": \"일간 핵심 키워드 (예: '큰 나무'). 5~10자.\",\n");
+        sb.append("    \"description\": \"한 줄 성격 평 (예: '리더형 신중한 성향'). 5~15자.\"\n");
+        sb.append("  },\n");
+        sb.append("  \"balance\": {\n");
+        sb.append("    \"headline\": \"강한 오행 / 약한 오행 표기 (예: '水 旺 / 土 弱').\",\n");
+        sb.append("    \"subtitle\": \"\",\n");
+        sb.append("    \"description\": \"한 줄 균형 평 (예: '지혜는 풍부, 안정 보강 필요'). 12~20자.\"\n");
+        sb.append("  },\n");
+        sb.append("  \"heesin\": {\n");
+        sb.append("    \"headline\": \"희신 오행 한자 (예: '土 · 火'). 보강해야 할 오행 1~2개.\",\n");
+        sb.append("    \"subtitle\": \"\",\n");
+        sb.append("    \"description\": \"한 줄 보강 권고 (예: '안정과 활력의 보강'). 8~15자.\"\n");
+        sb.append("  }\n");
+        sb.append("}\n");
+        sb.append("\n");
+
+        sb.append("[작성 규칙]\n");
+        sb.append("1. idioms 는 정확히 7개. 일간 ").append(dayStem).append(" (").append(dayElement).append(")의 정통 사자성어 매핑 자료에 기반. 一以貫之/百折不屈/鎭重如山/家和萬事成/有備無患/積小成大/安分知足 같은 정통 사자성어 우선 (일간별 적합도가 다름).\n");
+        sb.append("2. application — 고객의 일간 특성 + 보장/생활 연결. 의료·재무 직접 권고는 부드럽게 (\"꾸준한 적립이 자산이 됩니다\" 같은 톤).\n");
+        sb.append("3. 한자 사용 권장: idioms hanja / ilgan headline / balance headline / heesin headline 은 한자 표기. application 본문은 한글 위주.\n");
+        sb.append("4. 톤: 따뜻하고 긍정적. 과도한 경고 자제.\n");
+        sb.append("5. 음양오행 3-card 는 위 오행 분포(가장 강한/약한 오행 + 음양 비율) 그대로 반영.\n");
+        sb.append("6. balance/heesin 의 subtitle 은 빈 문자열로 둬도 OK (PDF 카드는 헤드라인 + description 중심).\n");
+        sb.append("\n");
+        sb.append("응답은 JSON만. 다른 설명·머리말·코드블록 마크 금지.\n");
+        return sb.toString();
+    }
+
     /** 오행 분위 → 카테고리 한글 라벨. */
     private static String elementCategoryLabel(int percentile) {
         if (percentile >= 80) return "매우 강함";

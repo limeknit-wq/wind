@@ -42,6 +42,9 @@ public class SajuResult {
     /** 토정비결 (Phase C 신규). 본괘 번호/이름은 deterministic+AI. 본괘 풀이/12개월/종합 코멘트는 AI. */
     private Tojeong tojeong;
 
+    /** 사자성어 7 + 음양오행 3-column 요약 (Phase D 신규). */
+    private IdiomsAndYinyang idiomsAndYinyang;
+
     /** 기존 5항목 — Phase A 에서는 미사용. Phase B/C/D 진행하며 채우거나 deprecate */
     private Saju saju;
     private List<SajuCoverageInsight> coverageInsights;
@@ -71,6 +74,9 @@ public class SajuResult {
 
     public Tojeong getTojeong() { return tojeong; }
     public void setTojeong(Tojeong tojeong) { this.tojeong = tojeong; }
+
+    public IdiomsAndYinyang getIdiomsAndYinyang() { return idiomsAndYinyang; }
+    public void setIdiomsAndYinyang(IdiomsAndYinyang idiomsAndYinyang) { this.idiomsAndYinyang = idiomsAndYinyang; }
 
     public Saju getSaju() { return saju; }
     public void setSaju(Saju saju) { this.saju = saju; }
@@ -277,6 +283,69 @@ public class SajuResult {
         public void setInterpretation(String interpretation) { this.interpretation = interpretation; }
         public String getFortune() { return fortune; }
         public void setFortune(String fortune) { this.fortune = fortune; }
+    }
+
+    /** 사자성어 7 + 음양오행 3-column 요약 (Phase D). */
+    public static class IdiomsAndYinyang {
+        /** 사자성어 7개 — 일간 기반 자동 매칭. */
+        private List<Idiom> idioms;
+        /** 일간(日干) 카드: 큰 나무·리더형 같은 일간 핵심 키워드 + 한 줄 성격. */
+        private SummaryCard ilgan;
+        /** 사주 균형 카드: 강한 오행 + 약한 오행 키워드 + 한 줄 균형 평. */
+        private SummaryCard balance;
+        /** 희신(喜神) 카드: 보강해야 할 오행 + 한 줄 보강 권고. */
+        private SummaryCard heesin;
+
+        public List<Idiom> getIdioms() { return idioms; }
+        public void setIdioms(List<Idiom> idioms) { this.idioms = idioms; }
+        public SummaryCard getIlgan() { return ilgan; }
+        public void setIlgan(SummaryCard ilgan) { this.ilgan = ilgan; }
+        public SummaryCard getBalance() { return balance; }
+        public void setBalance(SummaryCard balance) { this.balance = balance; }
+        public SummaryCard getHeesin() { return heesin; }
+        public void setHeesin(SummaryCard heesin) { this.heesin = heesin; }
+    }
+
+    /** 사자성어 1행. */
+    public static class Idiom {
+        /** 1~7 번호. */
+        private int number;
+        /** 한자 4자 (예: 一以貫之). */
+        private String hanja;
+        /** 한글 (예: 일이관지). */
+        private String hangul;
+        /** 뜻 (예: "한 가지 이치로 만물을 꿰뚫는다"). */
+        private String meaning;
+        /** 고객 적용 설명 — 일간 특성 + 보장/생활 연결 2~3문장. */
+        private String application;
+
+        public int getNumber() { return number; }
+        public void setNumber(int number) { this.number = number; }
+        public String getHanja() { return hanja; }
+        public void setHanja(String hanja) { this.hanja = hanja; }
+        public String getHangul() { return hangul; }
+        public void setHangul(String hangul) { this.hangul = hangul; }
+        public String getMeaning() { return meaning; }
+        public void setMeaning(String meaning) { this.meaning = meaning; }
+        public String getApplication() { return application; }
+        public void setApplication(String application) { this.application = application; }
+    }
+
+    /** 음양오행 3-card 요약 — 일간/사주균형/희신 공통 구조. */
+    public static class SummaryCard {
+        /** 헤드라인 (예: "甲木", "水 旺 / 土 弱", "土 · 火"). */
+        private String headline;
+        /** 부제 (예: "큰 나무 · 리더형 신중한 성향"). */
+        private String subtitle;
+        /** 한 줄 설명 (예: "지혜는 풍부, 안정 보강 필요"). */
+        private String description;
+
+        public String getHeadline() { return headline; }
+        public void setHeadline(String headline) { this.headline = headline; }
+        public String getSubtitle() { return subtitle; }
+        public void setSubtitle(String subtitle) { this.subtitle = subtitle; }
+        public String getDescription() { return description; }
+        public void setDescription(String description) { this.description = description; }
     }
 
     /** 기존 5항목 — Phase A 미사용 (backward compat). */
