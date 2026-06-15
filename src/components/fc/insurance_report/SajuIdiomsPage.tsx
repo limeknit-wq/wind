@@ -65,6 +65,54 @@ const styles = StyleSheet.create({
     lineHeight: 1.55,
     marginBottom: 10,
   },
+  // 서브 섹션 라벨 — 메인 sectionLabel 보다 한 단계 작게
+  subSectionLabel: {
+    fontSize: 11,
+    fontWeight: FONT.weight.bold,
+    color: COLORS.text,
+    marginTop: 8,
+    marginBottom: 8,
+  },
+
+  // 음양오행 3-column 요약 카드 (일간/사주균형/희신)
+  summaryGrid: {
+    flexDirection: 'row',
+    backgroundColor: COLORS.primarySubtle,
+    borderRadius: 8,
+    overflow: 'hidden',
+    marginBottom: 14,
+  },
+  summaryCell: {
+    flex: 1,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderRight: '0.5pt solid #CDD0D5',
+  },
+  summaryCellLast: {
+    borderRight: 'none',
+  },
+  summaryLabel: {
+    fontSize: 9.5,
+    color: COLORS.textMuted,
+    marginBottom: 4,
+  },
+  summaryHeadline: {
+    fontSize: 13,
+    fontWeight: FONT.weight.bold,
+    color: COLORS.text,
+    marginBottom: 3,
+  },
+  summarySubtitle: {
+    fontSize: 9.5,
+    fontWeight: FONT.weight.semibold,
+    color: COLORS.textSecondary,
+    marginBottom: 2,
+  },
+  summaryDesc: {
+    fontSize: 9,
+    color: COLORS.textSecondary,
+    lineHeight: 1.55,
+  },
 
   // 사자성어 5 표
   idiomTable: {
@@ -263,6 +311,9 @@ function pctFill(pct: number): number {
 export default function SajuIdiomsPage({ customer, saju }: Props) {
   const iy = saju?.idiomsAndYinyang;
   const idioms = iy?.idioms ?? [];
+  const ilgan = iy?.ilgan;
+  const balance = iy?.balance;
+  const heesin = iy?.heesin;
 
   const fe = saju?.fiveElements;
   const yy = saju?.yinYang;
@@ -270,6 +321,16 @@ export default function SajuIdiomsPage({ customer, saju }: Props) {
 
   const customerName = customer.name ?? '';
   const dayStem = saju?.pillars?.dayGanji?.[0] ?? '';
+
+  // 음양오행 분석 설명 — 사주 4기둥 동적 포함 (PDF 원본 디자인 "辛未年 · 癸巳月 · 甲子日" 형식)
+  const pillars = saju?.pillars;
+  const pillarDescParts: string[] = [];
+  if (pillars?.yearGanji) pillarDescParts.push(`${pillars.yearGanji}年`);
+  if (pillars?.monthGanji) pillarDescParts.push(`${pillars.monthGanji}月`);
+  if (pillars?.dayGanji) pillarDescParts.push(`${pillars.dayGanji}日`);
+  const pillarDesc = pillarDescParts.length > 0
+    ? `생년월일에서 도출된 사주(${pillarDescParts.join(' · ')})의 오행 분포와 음양 비율을 100분위로 시각화했습니다.`
+    : '생년월일에서 도출된 사주의 오행 분포와 음양 비율을 100분위로 시각화했습니다.';
 
   const elements: Array<{ key: string; hanja: string; hangul: string; color: string; row: SajuFiveElement }> =
     fe ? ELEMENT_ROWS.map((r) => ({
@@ -318,14 +379,41 @@ export default function SajuIdiomsPage({ customer, saju }: Props) {
           </View>
         )}
 
-        {/* ── 오행 100분위 분포 시각화 ── */}
+        {/* ── 음양오행 100분위 분석 (메인 섹션) ── */}
         <View style={styles.sectionLabel}>
           <View style={styles.sectionLabelBar} />
           <Text style={styles.sectionLabelText}>음양오행 100분위 분석</Text>
         </View>
-        <Text style={styles.sectionDesc}>
-          생년월일에서 도출된 사주의 오행(목·화·토·금·수) 분포와 음양 비율을 100분위로 시각화했습니다.
-        </Text>
+        <Text style={styles.sectionDesc}>{pillarDesc}</Text>
+
+        {/* 3-column 요약 카드: 일간 / 사주 균형 / 희신 */}
+        {(ilgan || balance || heesin) && (
+          <View style={styles.summaryGrid} wrap={false}>
+            <View style={styles.summaryCell}>
+              <Text style={styles.summaryLabel}>일간(日干)</Text>
+              <Text style={styles.summaryHeadline}>{ilgan?.headline ?? '—'}</Text>
+              {ilgan?.subtitle ? <Text style={styles.summarySubtitle}>{ilgan.subtitle}</Text> : null}
+              <Text style={styles.summaryDesc}>{ilgan?.description ?? '—'}</Text>
+            </View>
+            <View style={styles.summaryCell}>
+              <Text style={styles.summaryLabel}>사주 균형</Text>
+              <Text style={styles.summaryHeadline}>{balance?.headline ?? '—'}</Text>
+              {balance?.subtitle ? <Text style={styles.summarySubtitle}>{balance.subtitle}</Text> : null}
+              <Text style={styles.summaryDesc}>{balance?.description ?? '—'}</Text>
+            </View>
+            <View style={[styles.summaryCell, styles.summaryCellLast]}>
+              <Text style={styles.summaryLabel}>희신(喜神)</Text>
+              <Text style={styles.summaryHeadline}>{heesin?.headline ?? '—'}</Text>
+              {heesin?.subtitle ? <Text style={styles.summarySubtitle}>{heesin.subtitle}</Text> : null}
+              <Text style={styles.summaryDesc}>{heesin?.description ?? '—'}</Text>
+            </View>
+          </View>
+        )}
+
+        {/* 서브 섹션: 오행 분위 분포 시각화 */}
+        {elements.length > 0 && (
+          <Text style={styles.subSectionLabel}>오행 분위 분포 시각화</Text>
+        )}
 
         {elements.length > 0 && (
           <View style={styles.fiveTable} wrap={false}>
@@ -353,7 +441,10 @@ export default function SajuIdiomsPage({ customer, saju }: Props) {
           </View>
         )}
 
-        {/* ── 음양 2-card ── */}
+        {/* ── 음양 비율 ── */}
+        {yy && (
+          <Text style={styles.subSectionLabel}>음양 비율</Text>
+        )}
         {yy && (
           <View style={styles.yinYangGrid}>
             <View style={[styles.yinYangCard, styles.yinYangCardYang]} wrap={false}>
@@ -382,6 +473,7 @@ export default function SajuIdiomsPage({ customer, saju }: Props) {
         {/* ── 오행 코칭 ── */}
         {coaching?.headline && (
           <>
+            <Text style={styles.subSectionLabel}>오행 코칭</Text>
             <Text style={styles.coachingHeadline}>「{coaching.headline}」</Text>
             {coaching.body && <Text style={styles.coachingBody}>{coaching.body}</Text>}
 
