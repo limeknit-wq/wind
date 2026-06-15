@@ -164,7 +164,7 @@ const styles = StyleSheet.create({
   },
 });
 
-export default function Cover({ meta }: { meta: ReportMeta }) {
+export default function Cover({ meta, isAdvanced = false }: { meta: ReportMeta; isAdvanced?: boolean }) {
   return (
     <Page size="A4" style={styles.page}>
       {/* 좌측 액센트 띠 */}
@@ -203,8 +203,12 @@ export default function Cover({ meta }: { meta: ReportMeta }) {
       {/* 메인 타이틀 */}
       <View style={styles.titleBlock}>
         <Text style={styles.titleSub}>AI · 빅데이터 기반</Text>
-        <Text style={styles.titleMain}>
-          복합융질 <Text style={styles.titleMainAccent}>보장분석</Text>
+        <Text style={[styles.titleMain, isAdvanced ? { fontSize: 32 } : null]}>
+          {isAdvanced ? (
+            <>복합융질 <Text style={styles.titleMainAccent}>퍼스널 멘토링 보고서</Text></>
+          ) : (
+            <>복합융질 <Text style={styles.titleMainAccent}>보장분석</Text></>
+          )}
         </Text>
         <Text style={styles.catchphrase}>
           데이터로 예측하는 당신의 내일을 위한 오늘의 선택
@@ -224,7 +228,9 @@ export default function Cover({ meta }: { meta: ReportMeta }) {
         본 검사의 결과는 보험의 가입심사에 적용되지 않으며 의학적 진단을 대신할 수 없습니다.
       </Text>
 
-      <Text style={styles.footer}>AI · 빅데이터 기반 복합융질 보장분석</Text>
+      <Text style={styles.footer}>
+        AI · 빅데이터 기반 복합융질 {isAdvanced ? '퍼스널 멘토링 보고서' : '보장분석'}
+      </Text>
     </Page>
   );
 }

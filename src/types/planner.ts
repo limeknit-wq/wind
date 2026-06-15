@@ -881,6 +881,8 @@ export interface PlannerSurveySendResponse {
 /** 발송 이력 / 불러오기 매칭 결과 항목 — 응답 본문 미포함. */
 export interface PlannerSurveyListItem {
   id: number;
+  /** UUID v4 hex 32자. 보고서 출력 시 AdvancedReport 캐시 키. */
+  token: string;
   customerName: string;
   phone: string;
   birthDate: string | null;

@@ -18118,10 +18118,12 @@ input.has-value {
 }
 
 /* TipTap + Detail 본문 공통 — TipTap이 출력하는 표준 HTML 태그 스타일링 */
+.fcnw-editor-content,
+.fcnd-body--rich { font-size: 18px; }
 .fcnw-editor-content p,
 .fcnd-body--rich p {
   margin: 0 0 10px;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 400;
   color: #ffffff;
   line-height: 1.8;
@@ -19772,7 +19774,7 @@ input.has-value {
 }
 .fcid-line {
   margin: 0;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 400;
   color: #ffffff;
   line-height: 1.6;
@@ -27186,10 +27188,17 @@ input.has-value {
   font-family: 'Pretendard', sans-serif;
   font-size: 12px;
   font-weight: 500;
-  color: #1C1C1C;
-  margin: 8px 0 0;
+  background: #E8F5EC;
+  color: #1B7A3F;
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin: 12px 0 0;
+  align-self: flex-start;
 }
-[data-theme="dark"] .fcid-survey-applied { color: #E5E7EA; }
+[data-theme="dark"] .fcid-survey-applied {
+  background: rgba(34, 197, 94, 0.18);
+  color: #6AC988;
+}
 
 .fcid-card--health .fcid-card-title { margin-bottom: 16px; }
 .fcid-health-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -32004,6 +32013,32 @@ input.has-value {
   font-weight: 400;
   color: #989898;
 }
+.fcs-modal-customer-detail-btn {
+  flex: none;
+  height: 36px;
+  padding: 0 12px;
+  margin-left: 8px;
+  border-radius: 4px;
+  border: 1px solid #6c72ff;
+  background: rgba(108, 114, 255, 0.1);
+  color: #6c72ff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  font-family: inherit;
+  transition: background 0.15s;
+}
+.fcs-modal-customer-detail-btn:hover {
+  background: rgba(108, 114, 255, 0.2);
+}
+[data-theme="light"] .fcs-modal-customer-detail-btn {
+  background: rgba(108, 114, 255, 0.08);
+  color: #6c72ff;
+}
+[data-theme="light"] .fcs-modal-customer-detail-btn:hover {
+  background: rgba(108, 114, 255, 0.16);
+}
 [data-theme="dark"] .fcs-modal-customer-list {
   background: #25272e;
   border-color: #464651;
@@ -32686,11 +32721,17 @@ input.has-value {
 .fcir-output-list {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 4px 4px 4px 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  max-height: 540px;
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
+.fcir-output-list::-webkit-scrollbar { width: 6px; }
+.fcir-output-list::-webkit-scrollbar-thumb { background: var(--border-secondary); border-radius: 3px; }
+.fcir-output-list::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
 
 .fcir-output-item {
   display: grid;
@@ -33276,18 +33317,18 @@ input.has-value {
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s;
 }
-.fcsurvey-list-item:hover { border-color: #4DAF6C; }
-.fcsurvey-list-item input[type="radio"] { accent-color: #4DAF6C; width: 16px; height: 16px; cursor: pointer; }
+.fcsurvey-list-item:hover { border-color: #FF7033; }
+.fcsurvey-list-item input[type="radio"] { accent-color: #FF7033; width: 16px; height: 16px; cursor: pointer; }
 .fcsurvey-list-item.is-selected {
-  border-color: #4DAF6C;
-  background: rgba(77, 175, 108, 0.10);
+  border-color: #FF7033;
+  background: rgba(255, 112, 51, 0.10);
 }
 .fcsurvey-list-meta { flex: 1; display: flex; flex-direction: column; gap: 4px; }
 .fcsurvey-list-row { display: flex; align-items: center; gap: 8px; }
 .fcsurvey-list-date { font-size: 14px; font-weight: 500; color: #FFFFFF; }
 .fcsurvey-list-applied {
   font-size: 11px; padding: 2px 8px; border-radius: 10px;
-  background: #4DAF6C; color: #FFFFFF;
+  background: #FF7033; color: #FFFFFF;
 }
 .fcsurvey-list-sub { font-size: 12px; color: #989898; }
 .fcsurvey-banner {
@@ -33295,7 +33336,7 @@ input.has-value {
   display: flex; flex-direction: column; gap: 4px;
   font-size: 13px; line-height: 1.5;
 }
-.fcsurvey-banner--success { background: rgba(77, 175, 108, 0.14); color: #6AC988; }
+.fcsurvey-banner--success { background: rgba(255, 112, 51, 0.14); color: #FFB088; }
 .fcsurvey-banner--error { background: rgba(225, 95, 95, 0.14); color: #FF8A8A; }
 .fcsurvey-banner-sub { opacity: 0.75; font-size: 12px; word-break: break-all; }
 
@@ -33320,15 +33361,22 @@ input.has-value {
 [data-theme="light"] .fcsurvey-banner--success { background: #E8F5EC; color: #1B7A3F; }
 [data-theme="light"] .fcsurvey-banner--error { background: #FDECEC; color: #C2381F; }
 
-/* ── PlannerCustomerSurvey (공개 AI 사전 설문지 — /survey/:token) ── */
+/* ── PlannerCustomerSurvey (공개 AI 사전 설문지 — /survey/:token) ──
+ * html/body/#root 이 전역 overflow:hidden 이라 페이지가 자체 스크롤 컨테이너여야 한다. */
 .fcs-page {
-  min-height: 100vh;
+  height: 100vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   background: #F4F6F4;
   padding: 24px 16px 80px;
+  box-sizing: border-box;
 }
 .fcs-page--center {
   display: flex; align-items: center; justify-content: center;
   padding: 24px 16px;
+  height: 100vh;
+  overflow-y: auto;
+  box-sizing: border-box;
 }
 .fcs-page > * {
   max-width: 720px; margin-left: auto; margin-right: auto;
@@ -33369,18 +33417,18 @@ input.has-value {
   font-family: inherit;
 }
 .fcs-input:read-only { background: #F8F9F8; color: #555; }
-.fcs-input:focus { outline: none; border-color: #1F7A3F; }
+.fcs-input:focus { outline: none; border-color: #FF7033; }
 .fcs-q-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 .fcs-q-no {
   display: inline-flex; align-items: center; justify-content: center;
-  background: #1F7A3F; color: #fff; font-size: 12px; font-weight: 700;
+  background: #FF7033; color: #fff; font-size: 12px; font-weight: 700;
   padding: 4px 10px; border-radius: 6px; min-width: 32px;
 }
 .fcs-q-tag { font-size: 12px; color: #999; }
 .fcs-q-title { font-size: 15px; font-weight: 600; color: #222; margin: 0 0 8px; line-height: 1.4; }
 .fcs-q-note {
-  font-size: 12px; color: #4F7A4F; background: #EBF6EF;
-  border-left: 3px solid #1F7A3F; border-radius: 4px;
+  font-size: 12px; color: #A85820; background: #FFF4ED;
+  border-left: 3px solid #FF7033; border-radius: 4px;
   padding: 8px 10px; margin: 6px 0 14px; line-height: 1.5;
 }
 .fcs-options { display: grid; gap: 8px; margin: 12px 0; }
@@ -33393,15 +33441,35 @@ input.has-value {
   cursor: pointer; user-select: none; background: #fff;
   transition: border-color 0.15s, background 0.15s;
 }
-.fcs-opt:hover { border-color: #1F7A3F; }
-.fcs-opt input[type="checkbox"] {
-  width: 16px; height: 16px; accent-color: #1F7A3F; cursor: pointer; margin: 0;
+.fcs-opt:hover { border-color: #FF7033; }
+/* accent-color 가 브라우저별로 안 먹는 케이스 — appearance:none + 인라인 SVG 로 강제 */
+.fcs-opt input[type="checkbox"],
+.fcs-opt input[type="radio"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px; height: 18px;
+  border: 1.5px solid #C8C8C8;
+  background: #FFFFFF;
+  cursor: pointer; margin: 0;
+  flex-shrink: 0;
+  transition: background 0.12s, border-color 0.12s;
+}
+.fcs-opt input[type="checkbox"] { border-radius: 4px; }
+.fcs-opt input[type="radio"] { border-radius: 50%; }
+
+.fcs-opt input[type="checkbox"]:checked {
+  border-color: #FF7033;
+  background: #FF7033 url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px 14px no-repeat;
+}
+.fcs-opt input[type="radio"]:checked {
+  border-color: #FF7033;
+  background: #FF7033 url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='3.6' fill='%23FFFFFF'/%3E%3C/svg%3E") center / 18px 18px no-repeat;
 }
 .fcs-opt-text { font-size: 14px; color: #333; flex: 1; }
-.fcs-opt.is-checked { border-color: #1F7A3F; background: #EBF6EF; }
+.fcs-opt.is-checked { border-color: #FF7033; background: #FFF4ED; }
 .fcs-opt-pri {
   display: inline-block; margin-right: 6px; padding: 2px 6px;
-  background: #1F7A3F; color: #fff; font-size: 11px; font-weight: 700; border-radius: 4px;
+  background: #FF7033; color: #fff; font-size: 11px; font-weight: 700; border-radius: 4px;
 }
 .fcs-custom-label { display: block; font-size: 12px; color: #888; margin: 12px 0 6px; }
 .fcs-textarea {
@@ -33409,18 +33477,35 @@ input.has-value {
   padding: 10px 12px; font-size: 14px; resize: vertical; box-sizing: border-box;
   font-family: inherit; color: #222; background: #fff;
 }
-.fcs-textarea:focus { outline: none; border-color: #1F7A3F; }
+.fcs-textarea:focus { outline: none; border-color: #FF7033; }
 .fcs-textarea-count { text-align: right; font-size: 11px; color: #999; margin-top: 4px; }
 .fcs-consent {
   display: flex; align-items: flex-start; gap: 10px;
-  padding: 10px 4px; cursor: pointer; font-size: 13px; color: #444; line-height: 1.5;
+  padding: 12px 4px; cursor: pointer; font-size: 13px; color: #333; line-height: 1.5;
+  border-top: 1px solid #F0F0F0;
 }
+.fcs-consent:first-of-type { border-top: none; }
 .fcs-consent input[type="checkbox"] {
-  width: 18px; height: 18px; accent-color: #1F7A3F; margin-top: 1px; cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px; height: 18px;
+  border: 1.5px solid #C8C8C8;
+  background: #FFFFFF;
+  border-radius: 4px;
+  margin-top: 2px; cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.12s, border-color 0.12s;
 }
-.fcs-consent em { color: #999; font-style: normal; }
+.fcs-consent input[type="checkbox"]:checked {
+  border-color: #FF7033;
+  background: #FF7033 url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px 14px no-repeat;
+}
+.fcs-consent > span { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.fcs-consent strong { font-weight: 600; color: #333; font-size: 13px; }
+.fcs-consent em {
+  color: #777; font-style: normal; font-size: 12px; line-height: 1.7;
+}
 .fcs-consent--required strong { color: #C2381F; }
-.fcs-consent-note { font-size: 11px; color: #999; margin: 6px 0 0; line-height: 1.5; }
 .fcs-error-banner {
   max-width: 720px; margin: 12px auto 0;
   background: #FDECEC; color: #C2381F; border-radius: 8px;
@@ -33434,12 +33519,206 @@ input.has-value {
   border: 1px solid #D9DCD9; background: #fff; cursor: pointer;
   font-family: inherit;
 }
-.fcs-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.fcs-btn--primary { background: #1F7A3F; color: #fff; border-color: #1F7A3F; flex: 3; }
-.fcs-btn--primary:hover:not(:disabled) { background: #176530; }
+.fcs-btn--primary { background: #FF7033; color: #fff; border-color: #FF7033; flex: 3; }
+.fcs-btn--primary:hover:not(:disabled) { background: #E55F25; }
+.fcs-btn--primary:disabled {
+  background: #FF7033; border-color: #FF7033; color: #fff;
+  opacity: 0.5; cursor: not-allowed;
+}
 .fcs-btn--secondary { color: #555; }
 .fcs-btn--secondary:hover:not(:disabled) { background: #F8F9F8; }
+.fcs-btn--secondary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* 입력 확인 팝업 (공개 설문 페이지) */
+.fcs-alert-overlay {
+  position: fixed; inset: 0; z-index: 9999;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px;
+}
+.fcs-alert {
+  background: #FFFFFF; border-radius: 14px;
+  max-width: 360px; width: 100%;
+  padding: 24px 20px 20px;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.18);
+  display: flex; flex-direction: column; gap: 12px;
+}
+.fcs-alert-title {
+  font-size: 16px; font-weight: 700; color: #1C1C1C; margin: 0;
+  text-align: center;
+}
+.fcs-alert-msg {
+  font-size: 14px; color: #444; line-height: 1.7; margin: 0;
+  text-align: left;
+  white-space: pre-line;
+  word-break: keep-all;
+}
+.fcs-alert-btn {
+  margin-top: 16px;
+  padding: 12px 16px; border-radius: 10px;
+  border: none; background: #FF7033; color: #fff;
+  font-size: 15px; font-weight: 600; cursor: pointer;
+  font-family: inherit;
+}
+.fcs-alert-btn:hover { background: #E55F25; }
 .fcs-center-card {
   background: #fff; border-radius: 14px; padding: 40px 24px; text-align: center;
   box-shadow: 0 2px 10px rgba(0,0,0,0.06); max-width: 480px;
 }
+
+/* ── PlannerChatbotFab — 모든 planner 페이지 우측 하단 부유 (기존 fcd-chatbot-fab 톤) ── */
+.planner-chatbot-fab {
+  position: fixed;
+  right: 36px;
+  bottom: 27px;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: none;
+  background: linear-gradient(135deg, #2d63b4 0%, #adb0ff 100%);
+  box-shadow: 0 4px 16px rgba(45, 99, 180, 0.4);
+  cursor: pointer;
+  z-index: 9998;
+  padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+.planner-chatbot-fab:hover {
+  transform: scale(1.08);
+  box-shadow: 0 6px 24px rgba(45, 99, 180, 0.6);
+  filter: brightness(1.05);
+}
+.planner-chatbot-fab img { width: 48px; height: 48px; object-fit: contain; display: block; }
+
+.planner-chatbot-popup {
+  position: fixed;
+  right: 28px;
+  bottom: 100px;
+  width: 380px;
+  height: 600px;
+  background: #FFFFFF;
+  border-radius: 16px;
+  box-shadow: 0 16px 48px rgba(31, 41, 55, 0.22);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: pcb-pop-in 0.16s ease-out;
+}
+@keyframes pcb-pop-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+[data-theme="dark"] .planner-chatbot-popup {
+  background: #1E1F22;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55);
+}
+
+.pcb-header {
+  display: flex;
+  align-items: center;
+  padding: 16px 18px;
+  border-bottom: 1px solid #E5E7EB;
+  flex-shrink: 0;
+}
+[data-theme="dark"] .pcb-header { border-bottom-color: #2c2d33; }
+.pcb-back, .pcb-close {
+  background: transparent; border: none; cursor: pointer; padding: 4px;
+  color: #1F2937; display: flex; align-items: center; justify-content: center;
+  border-radius: 6px;
+}
+.pcb-back:hover, .pcb-close:hover { background: #F1F2F4; }
+[data-theme="dark"] .pcb-back, [data-theme="dark"] .pcb-close { color: #FFFFFF; }
+[data-theme="dark"] .pcb-back:hover, [data-theme="dark"] .pcb-close:hover { background: rgba(255,255,255,0.06); }
+.pcb-title { flex: 1; margin: 0 0 0 10px; font-size: 16px; font-weight: 700; color: #1F2937; }
+[data-theme="dark"] .pcb-title { color: #FFFFFF; }
+
+.pcb-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 18px;
+  display: flex; flex-direction: column; gap: 12px;
+  background: #FFFFFF;
+}
+[data-theme="dark"] .pcb-body { background: #1E1F22; }
+
+.pcb-row { display: flex; gap: 8px; }
+.pcb-row--bot { justify-content: flex-start; align-items: flex-start; }
+.pcb-row--user { justify-content: flex-end; }
+.pcb-avatar {
+  width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0; object-fit: cover;
+}
+.pcb-col { display: flex; flex-direction: column; gap: 4px; max-width: 72%; }
+.pcb-col--right { align-items: flex-end; }
+
+.pcb-msg {
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  white-space: pre-line;
+  word-break: keep-all;
+}
+.pcb-msg--bot {
+  background: #F1F2F4;
+  color: #1F2937;
+  border-top-left-radius: 4px;
+}
+.pcb-msg--user {
+  background: #6E6CF5;
+  color: #FFFFFF;
+  border-top-right-radius: 4px;
+  font-weight: 500;
+}
+[data-theme="dark"] .pcb-msg--bot { background: #2c2d33; color: #E5E7EB; }
+
+.pcb-time { font-size: 11px; color: #9CA3AF; }
+.pcb-time--left { text-align: left; padding-left: 4px; }
+.pcb-time--right { text-align: right; padding-right: 4px; }
+
+.pcb-typing { display: inline-flex; align-items: center; gap: 4px; padding: 12px 14px; }
+.pcb-typing span {
+  width: 6px; height: 6px; border-radius: 50%; background: #6E6CF5;
+  animation: pcb-typing-bounce 1.2s infinite;
+}
+.pcb-typing span:nth-child(2) { animation-delay: 0.15s; background: #8784F7; }
+.pcb-typing span:nth-child(3) { animation-delay: 0.30s; background: #A09EFB; }
+@keyframes pcb-typing-bounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.6; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+
+.pcb-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-top: 1px solid #E5E7EB;
+  background: #FFFFFF;
+  flex-shrink: 0;
+}
+[data-theme="dark"] .pcb-input-row { border-top-color: #2c2d33; background: #1E1F22; }
+.pcb-input {
+  flex: 1;
+  border: none;
+  background: #F1F2F4;
+  border-radius: 22px;
+  padding: 11px 16px;
+  font-size: 13.5px;
+  color: #1F2937;
+  outline: none;
+  font-family: inherit;
+}
+.pcb-input::placeholder { color: #9CA3AF; }
+.pcb-input:disabled { opacity: 0.6; }
+[data-theme="dark"] .pcb-input { background: #2c2d33; color: #E5E7EB; }
+.pcb-send {
+  width: 38px; height: 38px;
+  border: none; border-radius: 50%;
+  background: #6E6CF5; color: #FFFFFF;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+.pcb-send:hover:not(:disabled) { background: #5C5AE0; }
+.pcb-send:disabled { background: #C5C5E8; cursor: not-allowed; }

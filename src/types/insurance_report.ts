@@ -14,6 +14,38 @@ export interface InsuranceReport {
   treatments?: TreatmentVisit[];
   /** 산출 엔진 결과 (생체나이 / 위험도 / 의료비 / 노후 등) */
   estimates: InsuranceEstimates;
+  /** 고급 분석: AI 사전 설문지 응답 봉투. 없으면 기본 분석 모드로 간주 (6개 신규 INDEX 자동 제외). */
+  survey?: SurveyEnvelope;
+  /** 'advanced' 일 때 신규 6개 INDEX 활성. 기본 'basic'. */
+  analysisLevel?: 'basic' | 'advanced';
+}
+
+// ───────────── 고급 분석 — 사전 설문 응답 봉투 ─────────────
+
+export interface SurveyAnswerOptions {
+  options?: string[];
+  custom?: string;
+}
+export interface SurveyAnswerPriorities {
+  priorities?: string[];
+  custom?: string;
+}
+export interface SurveyEnvelope {
+  customer?: { name?: string; birthDate?: string; phone?: string };
+  answers?: {
+    q1_job?: SurveyAnswerOptions;
+    q2_personality?: SurveyAnswerOptions;
+    q3_income?: SurveyAnswerOptions;
+    q4_savings?: SurveyAnswerOptions;
+    q5_assets?: SurveyAnswerOptions;
+    q6_family?: SurveyAnswerOptions;
+    q7_concern?: SurveyAnswerPriorities;
+    q8_interests?: { options?: string[] };
+    q9_lifeStage?: SurveyAnswerOptions;
+    q10_recentMind?: SurveyAnswerOptions;
+  };
+  consents?: { mydataAuth?: boolean; credit4uAuth?: boolean; privacy?: boolean };
+  submittedAt?: string;
 }
 
 // ───────────── 산출 엔진 결과 ─────────────
@@ -29,6 +61,82 @@ export interface InsuranceEstimates {
   nhisHealthAge?: NhisHealthAge;
   /** Gemini로 산출한 사주풀이 + 보장 인사이트 (있을 때만) */
   saju?: SajuResult;
+  /** 고급 분석 — Gemini Pro 3-way 결과 (advanced + survey 일 때만) */
+  advanced?: AdvancedReportData;
+}
+
+// ───────────── 고급 분석 결과 (Gemini 3-way 합성) ─────────────
+
+/** 백엔드 응답 — POST /api/v1/fc/ai/advanced-report */
+export interface AdvancedReportData {
+  surveySummary?: AdvancedSurveySummary;
+  personality?: AdvancedPersonality;
+  finance?: AdvancedFinance;
+  career?: AdvancedCareer;
+  family?: AdvancedFamily;
+  coreConcern?: AdvancedCoreConcern;
+}
+
+export interface AdvancedSurveySummary {
+  intro?: string;
+  rows?: Array<{ no: string; category: string; selectedPills: string[]; customNote?: string }>;
+}
+
+export interface AdvancedPersonality {
+  keywords?: string[];
+  axes?: Record<string, { value: number; label: string; interpretation: string }>;
+  effectiveApproach?: string[];
+  avoidApproach?: string[];
+  toneGuide?: string;
+}
+
+export interface AdvancedFinance {
+  estimated?: boolean;
+  asOfMonth?: string;
+  householdIncomeWon?: number | null;
+  savingRate?: number | null;
+  debtRatio?: number | null;
+  cashflow?: Array<{ category: string; amountWon: number | null; ratio: number | null; diagnosis: string }>;
+  cashflowVerdict?: { headline: string; body: string };
+  balanceSheet?: Array<{ category: string; amountWon: number | null; ratio: number | null; note: string }>;
+  keyRatios?: Array<{ title: string; body: string }>;
+  rebalance3y?: Array<{ category: string; current: string; target: string; action: string }>;
+  retirement?: {
+    neededWon?: number | null;
+    expectedWon?: number | null;
+    shortageWon?: number | null;
+    assumptions?: Array<{ category: string; current: string; at65: string; basis: string }>;
+  };
+  shortageScenarios?: Array<{ title: string; body: string; outcome: string }>;
+  recommendation?: string;
+  coreMessage?: string;
+}
+
+export interface AdvancedCareer {
+  estimated?: boolean;
+  position?: { company?: string; role?: string; workType?: string };
+  riskProfile?: Array<{ area: string; intensity: string; interpretation: string }>;
+  incomeCurve?: Array<{ age: string; annualWon: number | null; monthlyNetWon: number | null; basis: string }>;
+  scenarios?: Array<{ name: string; probability: number; flow: string; insuranceImplication: string }>;
+  coachingCore?: string;
+}
+
+export interface AdvancedFamily {
+  members?: Array<{ role: string; status: string; insuranceImplication: string; detail: string }>;
+  sandwichTimeline?: Array<{ period: string; childStage: string; parentStage: string; situation: string }>;
+  coverageConclusions?: Array<{ priority: number; title: string; body: string }>;
+}
+
+export interface AdvancedCoreConcern {
+  q10Quote?: string;
+  q10QuoteEstimated?: boolean;
+  fourTasks?: Array<{ colorTone: string; title: string; deadline: string; gap: string }>;
+  decisionFatigue?: string;
+  resolutionPrinciple?: string;
+  threeStageRoadmap?: Array<{ stage: number; period: string; action: string; monthlyBurden: string }>;
+  lifeCoachingMessage?: string;
+  lifeTimeline?: Array<{ period: string; label: string; detail: string }>;
+  finalMessage?: string;
 }
 
 /**

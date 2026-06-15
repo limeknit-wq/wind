@@ -242,9 +242,11 @@ export default function RecommendedProductsPage({ customer, report }: Props) {
           fixed={false}
           paddingTop={0}
         />
-        <CustomerStrip customer={customer} />
 
         <View style={styles.body}>
+          {/* 현재 부족한 보장 — 추천 안내 위 */}
+          <ShortageTable report={report} />
+
           <View style={styles.notice}>
             <Text style={styles.noticeTitle}>※ 추천 안내</Text>
             <Text style={styles.noticeText}>
@@ -253,6 +255,7 @@ export default function RecommendedProductsPage({ customer, report }: Props) {
             </Text>
           </View>
 
+          <View break />
           <View style={styles.sectionLabel}>
             <View style={styles.sectionLabelBar} />
             <Text style={styles.sectionLabelText}>맞춤 추천 — 보장 갭 매칭</Text>
@@ -268,39 +271,105 @@ export default function RecommendedProductsPage({ customer, report }: Props) {
           )}
         </View>
       </Page>
-
-      {/* 2페이지 — 이달의 신상품 라인업 */}
-      <Page size="A4" style={styles.page}>
-        <SectionHeader
-          titleKo="이번달 추천 상품"
-          titleEn="Monthly Recommended Products"
-          fixed={false}
-          paddingTop={0}
-        />
-
-        <View style={styles.body}>
-          <View style={styles.sectionLabel}>
-            <View style={styles.sectionLabelBar} />
-            <Text style={styles.sectionLabelText}>이달의 신상품 라인업</Text>
-            <Text style={styles.sectionLabelHint}>2026년 5월 출시</Text>
-          </View>
-
-          <View style={styles.newGrid}>
-            {newProducts.map((p) => (
-              <View key={p.id} style={styles.newCardWrap} wrap={false}>
-                <NewProductCard product={p} />
-              </View>
-            ))}
-          </View>
-
-          <Text style={styles.footnote}>
-            · 본 추천은 분석 시점의 가용 상품 중 보장 갭이 큰 영역을 우선 매칭한 결과입니다.{'\n'}
-            · 보험료 예시는 분석 시점 표준 보험료 기준이며, 가입 연령·성별·인수 조건에 따라 변동될 수 있습니다.{'\n'}
-            · 자세한 내용은 가입설계서, 상품설명서 및 약관을 확인해 주세요. (출처: 메가라이프 5월 상품전략)
-          </Text>
-        </View>
-      </Page>
     </>
+  );
+}
+
+// ──────────── 부족 보장 표 ────────────
+
+const shortageStyles = StyleSheet.create({
+  wrap: { marginBottom: 20 },
+  blockLabel: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
+  blockLabelBar: { width: 3, height: 14, backgroundColor: COLORS.primary, marginRight: 8 },
+  blockLabelText: { fontSize: 13, fontWeight: FONT.weight.bold, color: COLORS.text },
+  blockLabelHint: { marginLeft: 'auto', fontSize: 8.5, color: COLORS.textMuted },
+  th: {
+    backgroundColor: '#5B6B8C', color: '#FFFFFF',
+    paddingVertical: 8, paddingHorizontal: 10,
+    fontSize: 10, fontWeight: FONT.weight.semibold,
+  },
+  tr: {
+    flexDirection: 'row', alignItems: 'center',
+    paddingVertical: 9, paddingHorizontal: 10,
+    borderBottomWidth: 0.5, borderBottomColor: COLORS.border,
+  },
+  cell: { fontSize: 10, color: COLORS.text },
+  cellMuted: { fontSize: 10, color: COLORS.textSecondary },
+  cellRed: { fontSize: 10.5, color: '#D8345F', fontWeight: FONT.weight.bold },
+  pill: {
+    backgroundColor: '#FDEAF0', color: '#D8345F',
+    fontSize: 9, fontWeight: FONT.weight.bold,
+    paddingHorizontal: 8, paddingVertical: 2,
+    borderRadius: 10,
+  },
+  empty: {
+    paddingVertical: 16, paddingHorizontal: 10,
+    fontSize: 11, color: COLORS.textMuted, textAlign: 'center',
+  },
+});
+
+interface ShortageRow {
+  name: string;
+  recommendedMan: number;  // 만원
+  joinedMan: number;       // 만원
+  shortageMan: number;     // 만원
+}
+
+function ShortageTable({ report }: { report: InsuranceReport }) {
+  const recommendations = computeRecommendations(report);
+  const joined = computeJoinedAmounts(report.insurance.contracts, report.customer.name);
+
+  const rows: ShortageRow[] = [];
+  for (const row of COVERAGE_MATRIX) {
+    const key = matrixKey(row);
+    const rec = recommendations.get(key);
+    if (!rec) continue;
+    const recommendedMan = Math.round(rec.recommended);
+    const joinedMan = Math.floor((joined.get(key) ?? 0) / 10000);
+    const shortageMan = Math.max(0, recommendedMan - joinedMan);
+    if (shortageMan <= 0) continue;
+    rows.push({ name: row.name, recommendedMan, joinedMan, shortageMan });
+  }
+  rows.sort((a, b) => b.shortageMan - a.shortageMan);
+
+  return (
+    <View style={shortageStyles.wrap}>
+      <View style={shortageStyles.blockLabel}>
+        <View style={shortageStyles.blockLabelBar} />
+        <Text style={shortageStyles.blockLabelText}>현재 부족한 보장</Text>
+        <Text style={shortageStyles.blockLabelHint}>단위: 만원</Text>
+      </View>
+
+      <View style={{ flexDirection: 'row' }}>
+        <Text style={[shortageStyles.th, { flex: 3 }]}>핵심 부족 보장</Text>
+        <Text style={[shortageStyles.th, { flex: 1.4, textAlign: 'right' }]}>권장금액</Text>
+        <Text style={[shortageStyles.th, { flex: 1.4, textAlign: 'right' }]}>가입금액</Text>
+        <Text style={[shortageStyles.th, { flex: 1.4, textAlign: 'right' }]}>부족금액</Text>
+        <Text style={[shortageStyles.th, { flex: 1.1, textAlign: 'center' }]}>상태</Text>
+      </View>
+
+      {rows.length === 0 ? (
+        <Text style={shortageStyles.empty}>부족한 보장이 없습니다 — 현재 보장이 충분합니다.</Text>
+      ) : (
+        rows.map((r) => (
+          <View key={r.name} style={shortageStyles.tr}>
+            <Text style={[shortageStyles.cell, { flex: 3 }]}>{r.name}</Text>
+            <Text style={[shortageStyles.cellMuted, { flex: 1.4, textAlign: 'right' }]}>
+              {r.recommendedMan.toLocaleString('ko-KR')}
+            </Text>
+            <Text style={[shortageStyles.cellMuted, { flex: 1.4, textAlign: 'right' }]}>
+              {r.joinedMan.toLocaleString('ko-KR')}
+            </Text>
+            <Text style={[shortageStyles.cellRed, { flex: 1.4, textAlign: 'right' }]}>
+              {r.shortageMan.toLocaleString('ko-KR')}
+            </Text>
+            <View style={{ flex: 1.1, alignItems: 'center' }}>
+              <Text style={shortageStyles.pill}>부족</Text>
+            </View>
+          </View>
+        ))
+      )}
+    </View>
   );
 }
 

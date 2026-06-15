@@ -472,6 +472,10 @@ export interface BuildReportInput {
   contract?: ContractInfoData;
   /** NHIS 진료/투약 응답 (top-level 배열). 안전한 unknown 으로 받아 mapTreatment 에서 정규화 */
   treatment?: unknown;
+  /** 고급 분석 — 사전 설문 응답 봉투. 미지정 시 자동 'basic' 모드. */
+  survey?: import('../../../types/insurance_report').SurveyEnvelope;
+  /** 'advanced' 면 신규 6개 INDEX 활성. */
+  analysisLevel?: 'basic' | 'advanced';
   customer: {
     name?: string;
     gender?: '남' | '여';
@@ -546,7 +550,7 @@ export function mapTreatment(src: unknown): TreatmentVisit[] {
   return visits.sort((a, b) => (b.treatStartDate ?? '').localeCompare(a.treatStartDate ?? ''));
 }
 
-export function buildReport({ health, contract, treatment, customer }: BuildReportInput): InsuranceReport {
+export function buildReport({ health, contract, treatment, customer, survey, analysisLevel }: BuildReportInput): InsuranceReport {
   const asOf = new Date();
   const healthDomain = mapHealth(health);
   const insurance = contract
@@ -615,5 +619,13 @@ export function buildReport({ health, contract, treatment, customer }: BuildRepo
 
   const treatments = treatment != null ? mapTreatment(treatment) : undefined;
 
-  return { customer: customerInfo, health: healthDomain, insurance, treatments, estimates };
+  return {
+    customer: customerInfo,
+    health: healthDomain,
+    insurance,
+    treatments,
+    estimates,
+    survey,
+    analysisLevel: analysisLevel ?? 'basic',
+  };
 }

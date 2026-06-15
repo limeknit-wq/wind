@@ -712,6 +712,34 @@ export const plannerApi = {
       apiClient.get<{ url: string }>('/v1/fc/popbill/sender-management-url'),
   },
 
+  // ── AI 고급 보고서 (Gemini Pro 3-way, advanced 모드 전용) ──
+  advancedReport: {
+    /**
+     * lazy 캐시 + 비동기 트리거. 응답 status:
+     *   - 'READY' → surveySummary/personality/finance/career/family/coreConcern 채워짐
+     *   - 'PENDING' → 3초 폴링
+     *   - 'FAILED' → failureReason 표시 후 placeholder
+     */
+    trigger: (body: {
+      surveyToken: string;
+      customer?: Record<string, unknown>;
+      survey?: Record<string, unknown>;
+      bioAge?: Record<string, unknown>;
+      contractSummary?: Record<string, unknown>;
+    }) => apiClient.post<{
+      status: 'READY' | 'PENDING' | 'FAILED';
+      model?: string;
+      generatedAt?: string;
+      failureReason?: string;
+      surveySummary?: unknown;
+      personality?: unknown;
+      finance?: unknown;
+      career?: unknown;
+      family?: unknown;
+      coreConcern?: unknown;
+    }>('/v1/fc/ai/advanced-report', body),
+  },
+
   // ── AI 사전 설문지 (PlannerInsuranceDesign 고급분석) ──
   survey: {
     /** 알림톡 발송 + 토큰 INSERT. 응답: { id, token, surveyUrl, alimtalkStatus }. */

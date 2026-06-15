@@ -351,12 +351,13 @@ export default function PlannerSchedule() {
       setCustomerResults([]);
       return;
     }
+    // 고객 선택 직후엔 input 에 "이름(전화)" 가 들어 있으므로 검색 트리거 skip
+    if (selectedCustomerId != null) return;
     const kw = customerKeyword.trim();
     if (kw.length === 0) {
       setCustomerResults([]);
       return;
     }
-    // 선택 직후 키워드가 선택된 이름과 같으면 다시 검색 X (선택→재검색→pop 방지)
     const handle = setTimeout(async () => {
       try {
         const res = await plannerApi.customer.getList({
@@ -371,7 +372,7 @@ export default function PlannerSchedule() {
       }
     }, 250);
     return () => clearTimeout(handle);
-  }, [customerKeyword, eventType]);
+  }, [customerKeyword, eventType, selectedCustomerId]);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [calendarFilterOpen, setCalendarFilterOpen] = useState(true);
   const [todayScheduleOpen, setTodayScheduleOpen] = useState(true);
@@ -979,6 +980,19 @@ export default function PlannerSchedule() {
                   onFocus={() => setCustomerDropdownOpen(true)}
                   onBlur={() => setTimeout(() => setCustomerDropdownOpen(false), 150)}
                 />
+                {selectedCustomerId != null && (
+                  <button
+                    type="button"
+                    className="fcs-modal-customer-detail-btn"
+                    onClick={() => {
+                      const id = selectedCustomerId;
+                      setShowModal(false);
+                      navigate(`/planner/customers/${id}`);
+                    }}
+                  >
+                    고객정보 보기
+                  </button>
+                )}
                 {customerDropdownOpen && customerResults.length > 0 && (
                   <ul className="fcs-modal-customer-list">
                     {customerResults.map((c) => (
@@ -989,7 +1003,7 @@ export default function PlannerSchedule() {
                           // onBlur보다 먼저 동작하도록 mouseDown 사용
                           e.preventDefault();
                           setSelectedCustomerId(c.id);
-                          setCustomerKeyword(c.name);
+                          setCustomerKeyword(c.phone ? `${c.name}(${c.phone})` : c.name);
                           setCustomerDropdownOpen(false);
                         }}
                       >
