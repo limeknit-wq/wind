@@ -22,3 +22,6 @@ export { default as PaymentDetailModal } from './PaymentDetailModal';
 
 export { default as PlannerCustomerPickerModal } from './PlannerCustomerPickerModal';
 export type { PlannerCustomerPickerModalProps } from './PlannerCustomerPickerModal';
+
+export { default as PlannerSurveyModal, extractEnvelope as extractSurveyEnvelope } from './PlannerSurveyModal';
+export type { PlannerSurveyModalProps } from './PlannerSurveyModal';

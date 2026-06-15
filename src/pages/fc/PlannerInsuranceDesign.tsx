@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { PlannerTopBar, PlannerPageHeader, FcSelect, FcModal, PlannerCustomerPickerModal } from '../../components/fc';
+import { PlannerTopBar, PlannerPageHeader, FcSelect, FcModal, PlannerCustomerPickerModal, PlannerSurveyModal } from '../../components/fc';
 import { plannerApi } from '../../api/100_planner';
 import { TrashIcon, PaperclipIcon } from '../../components/shared/icons';
+import type { PlannerSurveyDetail } from '../../types';
 import {
   processNhisBundle,
   requestContractInfo,
@@ -55,6 +56,11 @@ export default function PlannerInsuranceDesign() {
   /** 고객 검색 모달에서 선택한 FC_고객.id — 보고서 저장 시 customerId 매칭에 사용 */
   const [selectedCustomerId, setSelectedCustomerId] = useState<number | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
+
+  // ── 고급 분석 — AI 사전 설문지 (적용된 응답 보관) ──
+  // mode=null 이면 모달 닫힘. 카드의 [알림톡 보내기] / [응답 불러오기] 버튼이 mode 직접 set.
+  const [surveyMode, setSurveyMode] = useState<'send' | 'load' | null>(null);
+  const [appliedSurvey, setAppliedSurvey] = useState<PlannerSurveyDetail | null>(null);
 
   const [birthOpen, setBirthOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
@@ -437,11 +443,28 @@ export default function PlannerInsuranceDesign() {
             {isAdvanced && (
               <div className="fcid-survey-box">
                 <h3 className="fcid-survey-title">AI 멘토링 고객 사전 설문지</h3>
-                <p className="fcid-survey-desc">설문지를 제출하시면 응답이 자동으로 보고서에 반영됩니다.</p>
-                <button type="button" className="fcid-survey-btn">
-                  설문지 작성하기
-                  <img src="/insurance-analysis/open.svg" alt="" className="fcid-survey-btn-icon" />
-                </button>
+                <p className="fcid-survey-desc">
+                  알림톡으로 고객에게 설문지를 보내거나, 이전 응답을 불러올 수 있어요.
+                </p>
+                <div className="fcid-survey-actions">
+                  <button
+                    type="button"
+                    className="fcid-survey-btn fcid-survey-btn--send"
+                    onClick={() => setSurveyMode('send')}
+                  >
+                    알림톡 보내기
+                  </button>
+                  <button
+                    type="button"
+                    className="fcid-survey-btn fcid-survey-btn--load"
+                    onClick={() => setSurveyMode('load')}
+                  >
+                    {appliedSurvey ? '응답 다시 선택' : '응답 불러오기'}
+                  </button>
+                </div>
+                {appliedSurvey && (
+                  <p className="fcid-survey-applied">✓ 응답이 적용되어 있어요</p>
+                )}
               </div>
             )}
           </div>
@@ -693,6 +716,9 @@ export default function PlannerInsuranceDesign() {
                     phone: phone || undefined,
                     customerId: selectedCustomerId ?? undefined,
                   },
+                  // 고급 분석 — 사전 설문지 응답 (적용된 경우만 전달, Phase D 에서 활용 예정)
+                  survey: isAdvanced && appliedSurvey ? appliedSurvey.response : undefined,
+                  analysisLevel: isAdvanced ? 'advanced' : 'basic',
                 },
               });
             }}
@@ -830,6 +856,18 @@ export default function PlannerInsuranceDesign() {
       >
         <p className="fcid-alert-message">{alertMessage}</p>
       </FcModal>
+
+      {/* AI 멘토링 사전 설문지 — 고급 분석 전용. mode 로 진입한 모드 분기 */}
+      <PlannerSurveyModal
+        open={surveyMode !== null}
+        mode={surveyMode}
+        onClose={() => setSurveyMode(null)}
+        prefillName={name}
+        prefillPhone={phone}
+        prefillBirth={birth}
+        appliedId={appliedSurvey?.id ?? null}
+        onApply={(detail) => setAppliedSurvey(detail)}
+      />
 
       {/* 고객 검색 모달 — 영업궁합 변경 모달과 동일 컴포넌트 재사용 */}
       <PlannerCustomerPickerModal

@@ -56,6 +56,10 @@ import type {
   PlannerFaxClaimItem,
   PlannerSenderNumberItem,
   PlannerReportArchiveItem,
+  PlannerSurveySendRequest,
+  PlannerSurveySendResponse,
+  PlannerSurveyListItem,
+  PlannerSurveyDetail,
 } from '../types';
 
 /** metadata(JSON) + files(File[])를 multipart FormData로 묶음. */
@@ -706,6 +710,37 @@ export const plannerApi = {
     /** 팝빌 발신번호 관리 페이지 URL — 새 창으로 열어 본인 인증 + 등록 */
     getSenderManagementUrl: () =>
       apiClient.get<{ url: string }>('/v1/fc/popbill/sender-management-url'),
+  },
+
+  // ── AI 사전 설문지 (PlannerInsuranceDesign 고급분석) ──
+  survey: {
+    /** 알림톡 발송 + 토큰 INSERT. 응답: { id, token, surveyUrl, alimtalkStatus }. */
+    send: (body: PlannerSurveySendRequest) =>
+      apiClient.post<PlannerSurveySendResponse>('/v1/fc/surveys/send', body),
+
+    /**
+     * 불러오기 탭 — 본인 발송 + 고객명·전화 정확 일치 + 완료('C'). 최신순.
+     * 좌측 고객정보(이름/전화) 둘 다 있을 때만 호출.
+     */
+    match: (params: { customerName: string; phone: string }) =>
+      apiClient.get<PlannerSurveyListItem[]>('/v1/fc/surveys/match', { params }),
+
+    /** 발송 이력 페이지 (관리 화면용, 현재 모달에서는 미사용). */
+    getList: (params?: {
+      customerName?: string;
+      phone?: string;
+      completedOnly?: boolean;
+      page?: number;
+      size?: number;
+    }) => apiClient.get<PageResponse<PlannerSurveyListItem>>('/v1/fc/surveys', { params }),
+
+    /** 상세 — 응답 본문 parsed 포함. */
+    getDetail: (id: number) =>
+      apiClient.get<PlannerSurveyDetail>(`/v1/fc/surveys/${id}`),
+
+    /** 소프트 삭제. */
+    remove: (id: number) =>
+      apiClient.delete<null>(`/v1/fc/surveys/${id}`),
   },
 
   // ── 보험사 번호 (보험 청구 > 보험사 번호) ──

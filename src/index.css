@@ -27158,14 +27158,19 @@ input.has-value {
   color: #696969;
   margin: 0;
 }
-.fcid-survey-btn {
-  align-self: flex-start;
+.fcid-survey-actions {
+  display: flex;
+  gap: 8px;
   margin-top: 12px;
+}
+.fcid-survey-btn {
+  flex: 1;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  gap: 6px;
   height: 36px;
-  padding: 0 16px;
+  padding: 0 14px;
   border-radius: 8px;
   border: 1px solid #CACACA;
   background: #FFFFFF;
@@ -27177,6 +27182,14 @@ input.has-value {
 }
 .fcid-survey-btn:hover { background: #F5F5F5; }
 .fcid-survey-btn-icon { width: 16px; height: 16px; display: block; }
+.fcid-survey-applied {
+  font-family: 'Pretendard', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  color: #1C1C1C;
+  margin: 8px 0 0;
+}
+[data-theme="dark"] .fcid-survey-applied { color: #E5E7EA; }
 
 .fcid-card--health .fcid-card-title { margin-bottom: 16px; }
 .fcid-health-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -33234,4 +33247,199 @@ input.has-value {
 .fccl-sender-current-del:hover {
   background: var(--bg-secondary);
   color: #e57373;
+}
+
+/* ── PlannerSurveyModal (AI 사전 설문지) ──
+ * 카드의 [알림톡 보내기] / [응답 불러오기] 버튼이 모드 분기. 모달 내부는 단일 모드.
+ * FC 모달 표준 — 다크 기본 + [data-theme="light"] 분기. */
+.fcsurvey-tab-body { min-height: 200px; display: flex; flex-direction: column; gap: 12px; }
+.fcsurvey-prefill-card {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid #2c2d33;
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.fcsurvey-prefill-row { display: flex; gap: 12px; font-size: 14px; }
+.fcsurvey-prefill-label { width: 64px; color: #989898; }
+.fcsurvey-prefill-value { color: #FFFFFF; font-weight: 500; }
+.fcsurvey-help { color: #989898; font-size: 13px; line-height: 1.5; margin: 0; }
+.fcsurvey-empty {
+  color: #989898; font-size: 14px; padding: 32px 12px; text-align: center; margin: 0;
+}
+.fcsurvey-list { display: flex; flex-direction: column; gap: 8px; }
+.fcsurvey-list-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid #2c2d33; border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.fcsurvey-list-item:hover { border-color: #4DAF6C; }
+.fcsurvey-list-item input[type="radio"] { accent-color: #4DAF6C; width: 16px; height: 16px; cursor: pointer; }
+.fcsurvey-list-item.is-selected {
+  border-color: #4DAF6C;
+  background: rgba(77, 175, 108, 0.10);
+}
+.fcsurvey-list-meta { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.fcsurvey-list-row { display: flex; align-items: center; gap: 8px; }
+.fcsurvey-list-date { font-size: 14px; font-weight: 500; color: #FFFFFF; }
+.fcsurvey-list-applied {
+  font-size: 11px; padding: 2px 8px; border-radius: 10px;
+  background: #4DAF6C; color: #FFFFFF;
+}
+.fcsurvey-list-sub { font-size: 12px; color: #989898; }
+.fcsurvey-banner {
+  border-radius: 10px; padding: 10px 12px;
+  display: flex; flex-direction: column; gap: 4px;
+  font-size: 13px; line-height: 1.5;
+}
+.fcsurvey-banner--success { background: rgba(77, 175, 108, 0.14); color: #6AC988; }
+.fcsurvey-banner--error { background: rgba(225, 95, 95, 0.14); color: #FF8A8A; }
+.fcsurvey-banner-sub { opacity: 0.75; font-size: 12px; word-break: break-all; }
+
+/* 라이트모드 override — 활성 톤은 검정 (#1C1C1C) */
+[data-theme="light"] .fcsurvey-prefill-card {
+  background: #F8F9F8; border-color: #E3E3E3;
+}
+[data-theme="light"] .fcsurvey-prefill-label { color: #989898; }
+[data-theme="light"] .fcsurvey-prefill-value { color: #1C1C1C; }
+[data-theme="light"] .fcsurvey-help { color: #696969; }
+[data-theme="light"] .fcsurvey-empty { color: #696969; }
+[data-theme="light"] .fcsurvey-list-item { border-color: #E3E3E3; background: #FFFFFF; }
+[data-theme="light"] .fcsurvey-list-item:hover { border-color: #1C1C1C; }
+[data-theme="light"] .fcsurvey-list-item input[type="radio"] { accent-color: #1C1C1C; }
+[data-theme="light"] .fcsurvey-list-item.is-selected {
+  border-color: #1C1C1C;
+  background: #F3F4F3;
+}
+[data-theme="light"] .fcsurvey-list-date { color: #1C1C1C; }
+[data-theme="light"] .fcsurvey-list-applied { background: #1C1C1C; }
+[data-theme="light"] .fcsurvey-list-sub { color: #696969; }
+[data-theme="light"] .fcsurvey-banner--success { background: #E8F5EC; color: #1B7A3F; }
+[data-theme="light"] .fcsurvey-banner--error { background: #FDECEC; color: #C2381F; }
+
+/* ── PlannerCustomerSurvey (공개 AI 사전 설문지 — /survey/:token) ── */
+.fcs-page {
+  min-height: 100vh;
+  background: #F4F6F4;
+  padding: 24px 16px 80px;
+}
+.fcs-page--center {
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px 16px;
+}
+.fcs-page > * {
+  max-width: 720px; margin-left: auto; margin-right: auto;
+}
+.fcs-header {
+  text-align: center;
+  margin: 12px auto 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.fcs-title {
+  font-size: 20px; font-weight: 700; color: #222;
+  margin: 0 0 10px;
+  text-align: center;
+}
+.fcs-sub {
+  font-size: 13px; color: #666; line-height: 1.6;
+  margin: 0;
+  text-align: center;
+  max-width: 560px;
+}
+.fcs-section {
+  background: #fff; border-radius: 14px; padding: 20px 18px; margin: 0 auto 14px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+.fcs-section-title { font-size: 14px; font-weight: 600; color: #444; margin: 0 0 14px; }
+.fcs-form-grid {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px;
+}
+@media (max-width: 600px) { .fcs-form-grid { grid-template-columns: 1fr; } }
+.fcs-field { display: flex; flex-direction: column; gap: 6px; }
+.fcs-label { font-size: 12px; color: #888; }
+.fcs-label--required::before { content: '*'; color: #E5302C; margin-right: 4px; }
+.fcs-input {
+  border: 1px solid #D9DCD9; border-radius: 8px; padding: 10px 12px;
+  font-size: 14px; background: #fff; color: #222;
+  font-family: inherit;
+}
+.fcs-input:read-only { background: #F8F9F8; color: #555; }
+.fcs-input:focus { outline: none; border-color: #1F7A3F; }
+.fcs-q-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.fcs-q-no {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #1F7A3F; color: #fff; font-size: 12px; font-weight: 700;
+  padding: 4px 10px; border-radius: 6px; min-width: 32px;
+}
+.fcs-q-tag { font-size: 12px; color: #999; }
+.fcs-q-title { font-size: 15px; font-weight: 600; color: #222; margin: 0 0 8px; line-height: 1.4; }
+.fcs-q-note {
+  font-size: 12px; color: #4F7A4F; background: #EBF6EF;
+  border-left: 3px solid #1F7A3F; border-radius: 4px;
+  padding: 8px 10px; margin: 6px 0 14px; line-height: 1.5;
+}
+.fcs-options { display: grid; gap: 8px; margin: 12px 0; }
+.fcs-options--1col { grid-template-columns: 1fr; }
+.fcs-options--2col { grid-template-columns: 1fr 1fr; }
+@media (max-width: 600px) { .fcs-options--2col { grid-template-columns: 1fr; } }
+.fcs-opt {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 12px; border: 1px solid #D9DCD9; border-radius: 8px;
+  cursor: pointer; user-select: none; background: #fff;
+  transition: border-color 0.15s, background 0.15s;
+}
+.fcs-opt:hover { border-color: #1F7A3F; }
+.fcs-opt input[type="checkbox"] {
+  width: 16px; height: 16px; accent-color: #1F7A3F; cursor: pointer; margin: 0;
+}
+.fcs-opt-text { font-size: 14px; color: #333; flex: 1; }
+.fcs-opt.is-checked { border-color: #1F7A3F; background: #EBF6EF; }
+.fcs-opt-pri {
+  display: inline-block; margin-right: 6px; padding: 2px 6px;
+  background: #1F7A3F; color: #fff; font-size: 11px; font-weight: 700; border-radius: 4px;
+}
+.fcs-custom-label { display: block; font-size: 12px; color: #888; margin: 12px 0 6px; }
+.fcs-textarea {
+  width: 100%; min-height: 80px; border: 1px solid #D9DCD9; border-radius: 8px;
+  padding: 10px 12px; font-size: 14px; resize: vertical; box-sizing: border-box;
+  font-family: inherit; color: #222; background: #fff;
+}
+.fcs-textarea:focus { outline: none; border-color: #1F7A3F; }
+.fcs-textarea-count { text-align: right; font-size: 11px; color: #999; margin-top: 4px; }
+.fcs-consent {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 4px; cursor: pointer; font-size: 13px; color: #444; line-height: 1.5;
+}
+.fcs-consent input[type="checkbox"] {
+  width: 18px; height: 18px; accent-color: #1F7A3F; margin-top: 1px; cursor: pointer;
+}
+.fcs-consent em { color: #999; font-style: normal; }
+.fcs-consent--required strong { color: #C2381F; }
+.fcs-consent-note { font-size: 11px; color: #999; margin: 6px 0 0; line-height: 1.5; }
+.fcs-error-banner {
+  max-width: 720px; margin: 12px auto 0;
+  background: #FDECEC; color: #C2381F; border-radius: 8px;
+  padding: 12px 14px; font-size: 13px; line-height: 1.5;
+}
+.fcs-actions {
+  display: flex; gap: 10px; margin-top: 20px;
+}
+.fcs-btn {
+  flex: 1; padding: 14px 20px; border-radius: 10px; font-size: 15px; font-weight: 600;
+  border: 1px solid #D9DCD9; background: #fff; cursor: pointer;
+  font-family: inherit;
+}
+.fcs-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.fcs-btn--primary { background: #1F7A3F; color: #fff; border-color: #1F7A3F; flex: 3; }
+.fcs-btn--primary:hover:not(:disabled) { background: #176530; }
+.fcs-btn--secondary { color: #555; }
+.fcs-btn--secondary:hover:not(:disabled) { background: #F8F9F8; }
+.fcs-center-card {
+  background: #fff; border-radius: 14px; padding: 40px 24px; text-align: center;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.06); max-width: 480px;
 }

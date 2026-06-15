@@ -1,6 +1,6 @@
 // 테스트 주석 - push 확인용
 import { useState, useRef, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useParams, useLocation } from 'react-router-dom';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import MainLayout from './components/layout/MainLayout';
@@ -49,6 +49,7 @@ import PlannerInsuranceReport from './pages/fc/PlannerInsuranceReport';
 import PlannerDevTest from './pages/fc/PlannerDevTest';
 import PlannerDevTestJongwan from './pages/fc/PlannerDevTestJongwan';
 import PlannerDevTestConsultation from './pages/fc/PlannerDevTestConsultation';
+import PlannerCustomerSurvey from './pages/fc/PlannerCustomerSurvey';
 
 function PlannerDbProductDetailRoute() {
   const { slug } = useParams();
@@ -145,11 +146,21 @@ function SplashVideo({ onEnd }: { onEnd: () => void }) {
 }
 
 function AppRouter() {
+  const location = useLocation();
   const { isLoggedIn, user } = useAuth();
   const [splashType, setSplashType] = useState<'video' | null>(null);
   const [roleSelected, setRoleSelected] = useState<boolean>(
     () => localStorage.getItem('selectedRole') !== null
   );
+
+  // 공개 AI 사전 설문지 — 인증·역할 선택 무관. 알림톡 진입 전용 라우트.
+  if (location.pathname.startsWith('/survey/')) {
+    return (
+      <Routes>
+        <Route path="/survey/:token" element={<PlannerCustomerSurvey />} />
+      </Routes>
+    );
+  }
 
   // FC 권한(FC_USER / FC_ADMIN)은 RoleSelect 건너뛰고 자동으로 planner 진입.
   // PlannerTopBar 의 "화면 선택으로" 버튼은 sessionStorage.skipFcAutoEntry='1' set + reload.
