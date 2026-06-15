@@ -213,11 +213,11 @@ public class SajuPromptBuilder {
         sb.append("    \"oneLineSummary\": \"한 줄 요약 (예: '싹이 트되, 뿌리를 깊이 내리는 해'). 본괘의 상징 + ").append(seunYear).append("년 흐름.\",\n");
         sb.append("    \"fortuneSummary\": \"길흉 종합 한 줄 (예: '선난후이 — 먼저 어렵고 나중 쉬움'). 본괘 정통 평가.\"\n");
         sb.append("  },\n");
-        sb.append("  \"mainGwaInterpretation\": \"본괘 풀이 3~5문장 (약 200~300자). 본괘의 상징(예: 만물이 처음 싹을 틔우는 형상) + ").append(name).append(" 님의 사주 4기둥 특성 + ").append(seunYear).append("년 세운 흐름을 자연스럽게 엮어 풀이.\",\n");
+        sb.append("  \"mainGwaInterpretation\": \"본괘 풀이 **정확히 3문장** (약 150~220자). 본괘의 상징(예: 만물이 처음 싹을 틔우는 형상) + ").append(name).append(" 님의 사주 4기둥 특성 + ").append(seunYear).append("년 세운 흐름을 자연스럽게 엮어 풀이. 더 길어지면 안 됨.\",\n");
         sb.append("  \"monthlyTojeong\": [\n");
         sb.append("    { \"month\": 1, \"idiomHanja\": \"四字 한자 4자\", \"idiomHangul\": \"한글 사자성어\", \"interpretation\": \"한 문장 풀이 (30~60자)\", \"fortune\": \"평길|길|주의|긴급\" }\n");
         sb.append("  ],\n");
-        sb.append("  \"overallComment\": \"토정비결 종합 코멘트 2~3문장 (약 150~220자). 한 해의 큰 흐름 + 12개월 중 특히 주의해야 할 시기 1~2개월 강조.\"\n");
+        sb.append("  \"overallComment\": \"토정비결 종합 코멘트 **정확히 3문장** (약 150~220자). 한 해의 큰 흐름 + 12개월 중 특히 주의해야 할 시기 1~2개월 강조. 더 길어지면 안 됨.\"\n");
         sb.append("}\n");
         sb.append("\n");
 
