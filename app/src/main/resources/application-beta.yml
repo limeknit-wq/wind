@@ -39,8 +39,20 @@ ncp:
     service-id: ${NCP_SENS_SERVICE_ID:${secrets.ncp.sens.service-id:}}
     sender-phone: ${NCP_SENS_SENDER:${secrets.ncp.sens.sender-phone:}}
   bizmsg:
-    # 비즈메세지(알림톡) — 향후 구현
+    # 비즈메세지(알림톡) — AccessKey/SecretKey 는 SMS 와 공유 (동일 IAM)
+    api-base-url: https://sens.apigw.ntruss.com
+    access-key: ${NCP_ACCESS_KEY:${secrets.ncp.sens.access-key:}}
+    secret-key: ${NCP_SECRET_KEY:${secrets.ncp.sens.secret-key:}}
     service-id: ${NCP_BIZMSG_SERVICE_ID:${secrets.ncp.bizmsg.service-id:}}
+    plus-friend-id: ${NCP_BIZMSG_PLUS_FRIEND_ID:${secrets.ncp.bizmsg.plus-friend-id:@주식회사sbt}}
+    template-code-survey: ${NCP_BIZMSG_TEMPLATE_CODE_SURVEY:${secrets.ncp.bizmsg.template-code-survey:survey01}}
+    sms-fallback: ${NCP_BIZMSG_SMS_FALLBACK:false}
+
+# FC AI 사전 설문지 — 공개 URL + 토큰 만료 정책
+fc:
+  survey:
+    public-base-url: ${FC_SURVEY_PUBLIC_BASE_URL:${secrets.fc.survey.public-base-url:https://sbt-root.com/survey}}
+    token-expire-days: ${FC_SURVEY_TOKEN_EXPIRE_DAYS:7}
 
 logging:
   level:
