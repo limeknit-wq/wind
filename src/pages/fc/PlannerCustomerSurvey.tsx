@@ -187,12 +187,11 @@ export default function PlannerCustomerSurvey() {
           <div className="fcs-field">
             <label className="fcs-label">생년월일</label>
             <input
-              type="text"
+              type="date"
               className="fcs-input"
-              placeholder="19950506 (YYYYMMDD 8자리)"
               value={birthDate}
               onChange={(e) => setBirthDate(e.target.value)}
-              inputMode="numeric"
+              max={new Date().toISOString().slice(0, 10)}
             />
           </div>
           <div className="fcs-field">
