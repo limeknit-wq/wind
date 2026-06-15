@@ -5,24 +5,42 @@
 > 2. `module-100-fc/CLAUDE.md` — FC 모듈 전체 구조/규약
 > 3. 관련 메모리 파일 — 각 작업 항목에 `📖` 로 표시
 >
-> **현재 진행 중 사이클**: 직전 사이클(보험 청구 + 보고서 출력) 마무리 단계.
-> 골격은 다 완성됐고 검증 + 부족한 페이지 1~2개만 추가하면 끝.
+> **현재 진행 중 사이클**: 사주풀이 Phase A~D 완료 (2026-06-15). 다음은
+> 사용자 PDF 검증·디자인 폴리시 → 보류 정리 → 운영 보강 순서.
 
 ---
 
-## 🔥 PRIORITY 1 — 직전 사이클 마무리 (반나절~1일)
+## 🔥 PRIORITY 1 — 사주풀이 검증·디자인 폴리시 (진행 중)
 
-### C. 보고서 출력 — 실데이터 동작 검증 (Task #6, #7)
+사용자가 베타 PDF 미리보기 직접 보면서 손볼 부분 식별하는 단계.
+
+- [ ] 사용자 디자인 피드백 즉시 반영 (사자성어 표 폭/색/페이지 분할 등)
+- [ ] 검증된 케이스 외 다른 고객(생일 다른 케이스) 으로 사주풀이 동작 확인
+- [ ] 자동 보관 PDF 가 새 사주풀이 3페이지 모두 포함하는지 확인
+
+### 보고서 출력 — 기존 골격 검증
 **위치**: `megalife-front/src/pages/fc/PlannerInsuranceReport.tsx` + `components/fc/insurance_report/`
 **📖 메모리**: `reference_fc_insurance_report_flow.md`, `reference_fc_report_archive_flow.md`, `feedback_pdf_no_italic.md`
 
-골격은 다 완성. 검증만 남음:
+골격 검증 항목:
 - [ ] **출력 항목 토글 동작** — 체크 해제 → 미리보기/다운로드 PDF/목차에서 해당 INDEX 사라지고 인덱스 재배정 (`Report.tsx` 의 `ALL_SECTION_KEYS` + `SECTION_LABELS` 가 단일 진실 소스)
 - [ ] **진료/투약 INDEX** — 데이터 없을 때 자동 생략 (`report.treatments.length > 0`)
 - [ ] **자동 보관(S3) 풀 버전 정책** — 패널 토글과 무관하게 항상 풀 INDEX 로 저장
 - [ ] **useDeferredValue** — 체크박스 즉시 반응 + PDF 백그라운드 재생성 체감
 
-### D. 운영 전환 (팝빌 test → live)
+### 사주풀이 Phase A~D ✅ (2026-06-15 완료)
+**위치**: `module-100-fc/src/main/java/.../service/Saju*` + `megalife-front/src/components/fc/insurance_report/Saju*`
+
+- [x] Phase A: 페이지 ① 종합운세 (4기둥 deterministic + 4구역 + 월별 12개월)
+- [x] Phase B: 페이지 ④ 오행 100분위 (deterministic 분위 + 음양 + 코칭) — 이후 페이지 ③에 통합
+- [x] Phase C: 페이지 ② 토정비결 (351괘 deterministic + AI 본괘 정보/12개월 표/종합 코멘트)
+- [x] Phase D: 페이지 ③ 사자성어 5 + 페이지 ④ 통합 (사자성어 + 오행 100분위 + 음양 + 코칭)
+- [x] NanumGothic 폰트 vendor (한자 글리프)
+- [x] Gemini 3-way 병렬 호출 (응답 시간 35~40s)
+- [x] 토정비결 종합 코멘트 상단 배치, intro banner 제거
+- [-] 144괘 정통 lookup table — 사용자 결정 "옵션 B 폴백 (AI 매칭)으로 유지"
+
+### 운영 전환 (팝빌 test → live) — 별도 진행
 **위치**: `secrets-fc.yml` + SSM `/megalife/beta/popbill/test`
 **📖 메모리**: `reference_fc_popbill_fax_flow.md`
 
@@ -30,7 +48,19 @@
 
 ---
 
-## 🚀 PRIORITY 2 — 다음 사이클 (반나절~2일)
+## 📝 PRIORITY 2 — 보류 항목 정리 (1번 끝난 후 진행 예정)
+
+- [ ] 다중 첨부 — 현재 접촉이력 1개 파일만
+- [ ] 고객 활동 통계 카드 (월별 신규/계약/취소 등)
+- [ ] 메가케어/차금차금 같은 DB유형별 영업 가이드 자동 표시
+- [ ] 카카오톡/알림톡 직접 전송 (NCP SENS / 알림톡 기반, FC가 클릭만)
+- [ ] 일정 멀티데이 / 반복 일정 지원
+- [ ] 일정 알림 발송 (앱 push / SMS / 이메일)
+- [ ] 보고서 종류 다양화 (현재 'AI보험분석' 고정) — 다른 종류 보고서 추가 시 확장
+
+---
+
+## 🛠️ PRIORITY 3 — 운영·품질 보강 (PRIORITY 2 후)
 
 ### E. DB스토어 proxy 연동 ✅ (2026-06-12 마무리)
 **위치**: `module-200-rc-proxy/dbstore/`, `megalife-front/src/pages/fc/PlannerDbStore.tsx`
@@ -55,30 +85,23 @@
 - [ ] **AI 호출량 / 토큰 모니터링** — CloudWatch 또는 단순 카운터
 - [ ] **Gemini Tier 1 한도 알림** — 임계치 설정
 
-### G. AI 음성 분석 고도화 ✅ (2026-06-12 완료)
-**위치**: `FcCustomerVoice*` + `PlannerCustomerDetail.tsx` 음성 탭
-**📖 메모리**: `reference_fc_customer_domain.md`
-
-- [x] 분석 진행률 표시 — lazy async + 3s 폴링 + 단계 chip + 경과 시간 카운터
-- [-] 동일 voice 재분석 시 이전 결과 audit-log — 사용자 결정 "그냥 덮어쓰기가 낫다" 로 보류
-- [-] 음성 분석 prompt 튜닝 — 사용자 피드백 수집 후 진행 (보류)
-
-### H. 메모리·문서 보완
+### 메모리·문서 보완
 - [ ] 격리 회귀 스크립트 위치 메모리 기록
 - [ ] B(AI 캐시) / C(필터) 동작 메모 보강
 - [ ] 베타 환경 함정 통합 정리 (timezone, JDBC unicode, @Nationalized, ALB target health)
 
 ---
 
-## 📝 PRIORITY 3 — 보류 (낮음, 사용자 요청 시 진행)
+## ✅ PRIORITY 4 — 완료된 사이클 (참조용)
 
-- [ ] 다중 첨부 — 현재 접촉이력 1개 파일만
-- [ ] 고객 활동 통계 카드 (월별 신규/계약/취소 등)
-- [ ] 메가케어/차금차금 같은 DB유형별 영업 가이드 자동 표시
-- [ ] 카카오톡/알림톡 직접 전송 (NCP SENS / 알림톡 기반, FC가 클릭만)
-- [ ] 일정 멀티데이 / 반복 일정 지원
-- [ ] 일정 알림 발송 (앱 push / SMS / 이메일)
-- [ ] 보고서 종류 다양화 (현재 'AI보험분석' 고정) — 다른 종류 보고서 추가 시 확장
+### E. DB스토어 proxy 연동 ✅ (2026-06-12)
+- E-1: 신규 7종 DB 유형 시드
+- E-2: PlannerDbStore mock → 실 stockCount API + 잔여/품절 prefix
+- E-3: EDU_PURCHASE 흐름 검증
+
+### G. AI 음성 분석 고도화 ✅ (2026-06-12)
+- 분석 진행률 표시 — lazy async + 3s 폴링 + 단계 chip + 경과 시간 카운터
+- audit-log / 프롬프트 튜닝은 보류 (사용자 결정)
 
 ---
 

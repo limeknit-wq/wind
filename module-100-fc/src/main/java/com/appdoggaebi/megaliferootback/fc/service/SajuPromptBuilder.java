@@ -276,7 +276,7 @@ public class SajuPromptBuilder {
         sb.append("응답 형식 (반드시 유효한 JSON, 다른 텍스트·코드블록 금지):\n");
         sb.append("{\n");
         sb.append("  \"idioms\": [\n");
-        sb.append("    { \"number\": 1, \"hanja\": \"四字 한자 4자 (예: 一以貫之)\", \"hangul\": \"한글 (예: 일이관지)\", \"meaning\": \"뜻 한 줄 (예: '한 가지 이치로 만물을 꿰뚫는다')\", \"application\": \"고객 적용 설명 2~3문장. 일간 특성 + 보장/생활 연결.\" }\n");
+        sb.append("    { \"number\": 1, \"hanja\": \"四字 한자 4자 (예: 一以貫之)\", \"hangul\": \"한글 (예: 일이관지)\", \"meaning\": \"뜻 한 줄 (예: '한 가지 이치로 만물을 꿰뚫는다')\", \"application\": \"고객 적용 설명 — **정확히 2문장**(60~100자). 일간 특성 + 보장/생활 연결. 길어지면 안 됨.\" }\n");
         sb.append("  ],\n");
         sb.append("  \"ilgan\": {\n");
         sb.append("    \"headline\": \"일간 한자 (예: 甲木).\",\n");
@@ -298,7 +298,7 @@ public class SajuPromptBuilder {
 
         sb.append("[작성 규칙]\n");
         sb.append("1. idioms 는 정확히 5개. 일간 ").append(dayStem).append(" (").append(dayElement).append(")의 정통 사자성어 매핑 자료에 기반. 一以貫之/百折不屈/鎭重如山/家和萬事成/有備無患/積小成大/安分知足 같은 정통 사자성어에서 5개 선별 (일간별 적합도 우선순위).\n");
-        sb.append("2. application — 고객의 일간 특성 + 보장/생활 연결. 의료·재무 직접 권고는 부드럽게 (\"꾸준한 적립이 자산이 됩니다\" 같은 톤).\n");
+        sb.append("2. application — **정확히 2문장(60~100자)**, 더 길어지면 안 됨. 고객의 일간 특성 + 보장/생활 연결. 의료·재무 직접 권고는 부드럽게 (\"꾸준한 적립이 자산이 됩니다\" 같은 톤).\n");
         sb.append("3. 한자 사용 권장: idioms hanja / ilgan headline / balance headline / heesin headline 은 한자 표기. application 본문은 한글 위주.\n");
         sb.append("4. 톤: 따뜻하고 긍정적. 과도한 경고 자제.\n");
         sb.append("5. 음양오행 3-card 는 위 오행 분포(가장 강한/약한 오행 + 음양 비율) 그대로 반영.\n");
