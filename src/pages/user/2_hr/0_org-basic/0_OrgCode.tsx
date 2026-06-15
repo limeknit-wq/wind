@@ -7,7 +7,7 @@ import OrgTree from '../../../../components/shared/OrgTree';
 import { OrgFilter, TextFilter, CheckboxFilter } from '../../../../components/shared/FilterField';
 import { FormInput, FormSelect, FormDate } from '../../../../components/shared/FormField';
 import { hrApi } from '../../../../api/2_hr';
-import { useOrgTreeWithRoot } from '../../../../store/orgStore';
+import { useOrgTreeWithRoot, pickMegalifeSubtree } from '../../../../store/orgStore';
 import type { OrgTreeNode } from '../../../../store/orgStore';
 
 const SUB_TABS = ['지점코드', '정보변경이력', '조직변경이력', '조직대표이력'] as const;
@@ -359,8 +359,9 @@ export default function OrgCode() {
 
       <div className="split-layout">
         <div className="split-left">
+          {/* 조직트리: 메가라이프만 노출 */}
           <OrgTree
-            nodes={orgTree}
+            nodes={pickMegalifeSubtree(orgTree)}
             selectedCode={selectedOrg?.storeCode}
             onSelect={handleOrgSelect}
           />

@@ -7,7 +7,7 @@ import OrgTree from '../../../../components/shared/OrgTree';
 import { OrgFilter, SelectFilter, TextFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
 import { FormInput } from '../../../../components/shared/FormField';
 import { hrApi } from '../../../../api/2_hr';
-import { useOrgTree } from '../../../../store/orgStore';
+import { useOrgTree, pickMegalifeSubtree } from '../../../../store/orgStore';
 import type { OrgTreeNode } from '../../../../store/orgStore';
 import type { Employee } from '../../../../types';
 
@@ -307,8 +307,9 @@ export default function EmployeeInfo() {
 
       <div className="split-layout">
         <div className="split-left">
+          {/* 조직트리: 메가라이프만 노출 */}
           <OrgTree
-            nodes={orgTree ?? []}
+            nodes={pickMegalifeSubtree(orgTree ?? [])}
             selectedCode={selectedOrg?.storeCode}
             onSelect={handleOrgSelect}
             employees={employees.map((e) => ({

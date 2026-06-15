@@ -9,7 +9,7 @@ import { OrgFilter, SelectFilter, TextFilter, SearchInput, getStoreCode } from '
 import { FormInput, FormSelect, FormCheckbox, FormRadio, FormDate } from '../../../../components/shared/FormField';
 import { hrApi } from '../../../../api/2_hr';
 import apiClient from '../../../../api/client';
-import { useOrgTree } from '../../../../store/orgStore';
+import { useOrgTree, pickMegalifeSubtree } from '../../../../store/orgStore';
 import type { OrgTreeNode } from '../../../../store/orgStore';
 import type { Employee } from '../../../../types';
 
@@ -483,8 +483,9 @@ export default function EmployeeInfoAdmin() {
 
       <div className="split-layout">
         <div className="split-left">
+          {/* 조직트리: 메가라이프만 노출 */}
           <OrgTree
-            nodes={orgTree ?? []}
+            nodes={pickMegalifeSubtree(orgTree ?? [])}
             selectedCode={selectedOrg?.storeCode}
             onSelect={handleOrgSelect}
             employeeMap={filteredEmpMap}

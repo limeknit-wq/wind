@@ -187,3 +187,20 @@ export function useOrgList() {
 export function useOrgTreeWithRoot() {
   return useSyncExternalStore(orgStore.subscribe, orgStore.getOrgTreeWithRoot);
 }
+
+/** 최상위 회사 고정 코드 — 메가라이프 */
+export const MEGALIFE_ORG_CODE = '0000000010';
+
+/**
+ * 트리에서 메가라이프(서브트리)만 추출해 반환한다.
+ * 인사조직 탭 조직트리에서 메가라이프만 노출할 때 사용.
+ * roots 형태(회사 최상위)·withRoot 형태(메가(주) 최상위) 모두 대응(재귀 탐색).
+ */
+export function pickMegalifeSubtree(nodes: OrgTreeNode[]): OrgTreeNode[] {
+  for (const n of nodes) {
+    if (n.storeCode === MEGALIFE_ORG_CODE) return [n];
+    const found = pickMegalifeSubtree(n.children);
+    if (found.length) return found;
+  }
+  return [];
+}
