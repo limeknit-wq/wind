@@ -33236,74 +33236,92 @@ input.has-value {
   color: #e57373;
 }
 
-/* ── PlannerSurveyModal (AI 사전 설문지) ── */
+/* ── PlannerSurveyModal (AI 사전 설문지) ──
+ * FC 모달 표준 — 다크 기본 + [data-theme="light"] 분기. brand 톤은 #1F7A3F (메가라이프 그린). */
 .fcsurvey-modal .fc-modal-body { padding-top: 0; }
 .fcsurvey-tabs {
-  display: flex;
-  gap: 0;
-  border-bottom: 1px solid var(--border-secondary);
+  display: flex; gap: 0;
+  border-bottom: 1px solid #2c2d33;
   margin: -4px 0 16px;
 }
 .fcsurvey-tab {
-  flex: 1;
-  padding: 10px 12px;
-  background: transparent;
-  border: none;
+  flex: 1; padding: 10px 12px;
+  background: transparent; border: none;
   border-bottom: 2px solid transparent;
-  color: var(--text-muted);
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
+  color: #989898; font-size: 14px; font-weight: 500; cursor: pointer;
+  font-family: inherit;
 }
-.fcsurvey-tab.is-active {
-  color: var(--brand-primary);
-  border-bottom-color: var(--brand-primary);
-  font-weight: 600;
-}
+.fcsurvey-tab.is-active { color: #4DAF6C; border-bottom-color: #4DAF6C; font-weight: 600; }
 .fcsurvey-tab-body { min-height: 200px; display: flex; flex-direction: column; gap: 12px; }
 .fcsurvey-prefill-card {
-  background: var(--bg-secondary);
+  background: rgba(255,255,255,0.04);
+  border: 1px solid #2c2d33;
   border-radius: 10px;
   padding: 14px 16px;
   display: flex; flex-direction: column; gap: 8px;
 }
 .fcsurvey-prefill-row { display: flex; gap: 12px; font-size: 14px; }
-.fcsurvey-prefill-label { width: 64px; color: var(--text-muted); }
-.fcsurvey-prefill-value { color: var(--text-primary); font-weight: 500; }
-.fcsurvey-help { color: var(--text-muted); font-size: 13px; line-height: 1.5; margin: 0; }
+.fcsurvey-prefill-label { width: 64px; color: #989898; }
+.fcsurvey-prefill-value { color: #FFFFFF; font-weight: 500; }
+.fcsurvey-help { color: #989898; font-size: 13px; line-height: 1.5; margin: 0; }
 .fcsurvey-empty {
-  color: var(--text-muted); font-size: 14px; padding: 32px 12px; text-align: center; margin: 0;
+  color: #989898; font-size: 14px; padding: 32px 12px; text-align: center; margin: 0;
 }
 .fcsurvey-list { display: flex; flex-direction: column; gap: 8px; }
 .fcsurvey-list-item {
   display: flex; align-items: center; gap: 12px;
   padding: 12px 14px;
-  border: 1px solid var(--border-secondary);
-  border-radius: 10px;
+  border: 1px solid #2c2d33; border-radius: 10px;
+  background: transparent;
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s;
 }
-.fcsurvey-list-item:hover { border-color: var(--brand-primary); }
+.fcsurvey-list-item:hover { border-color: #4DAF6C; }
+.fcsurvey-list-item input[type="radio"] { accent-color: #4DAF6C; width: 16px; height: 16px; cursor: pointer; }
 .fcsurvey-list-item.is-selected {
-  border-color: var(--brand-primary);
-  background: var(--brand-primary-soft, rgba(0, 99, 49, 0.05));
+  border-color: #4DAF6C;
+  background: rgba(77, 175, 108, 0.10);
 }
 .fcsurvey-list-meta { flex: 1; display: flex; flex-direction: column; gap: 4px; }
 .fcsurvey-list-row { display: flex; align-items: center; gap: 8px; }
-.fcsurvey-list-date { font-size: 14px; font-weight: 500; color: var(--text-primary); }
+.fcsurvey-list-date { font-size: 14px; font-weight: 500; color: #FFFFFF; }
 .fcsurvey-list-applied {
   font-size: 11px; padding: 2px 8px; border-radius: 10px;
-  background: var(--brand-primary); color: #fff;
+  background: #4DAF6C; color: #FFFFFF;
 }
-.fcsurvey-list-sub { font-size: 12px; color: var(--text-muted); }
+.fcsurvey-list-sub { font-size: 12px; color: #989898; }
 .fcsurvey-banner {
   border-radius: 10px; padding: 10px 12px;
   display: flex; flex-direction: column; gap: 4px;
   font-size: 13px; line-height: 1.5;
 }
-.fcsurvey-banner--success { background: #E8F5EC; color: #1B7A3F; }
-.fcsurvey-banner--error { background: #FDECEC; color: #C2381F; }
-.fcsurvey-banner-sub { color: var(--text-muted); font-size: 12px; word-break: break-all; }
+.fcsurvey-banner--success { background: rgba(77, 175, 108, 0.14); color: #6AC988; }
+.fcsurvey-banner--error { background: rgba(225, 95, 95, 0.14); color: #FF8A8A; }
+.fcsurvey-banner-sub { opacity: 0.75; font-size: 12px; word-break: break-all; }
+
+/* 라이트모드 override */
+[data-theme="light"] .fcsurvey-tabs { border-bottom-color: #E3E3E3; }
+[data-theme="light"] .fcsurvey-tab { color: #696969; }
+[data-theme="light"] .fcsurvey-tab.is-active { color: #1F7A3F; border-bottom-color: #1F7A3F; }
+[data-theme="light"] .fcsurvey-prefill-card {
+  background: #F8F9F8; border-color: #E3E3E3;
+}
+[data-theme="light"] .fcsurvey-prefill-label { color: #989898; }
+[data-theme="light"] .fcsurvey-prefill-value { color: #1C1C1C; }
+[data-theme="light"] .fcsurvey-help { color: #696969; }
+[data-theme="light"] .fcsurvey-empty { color: #696969; }
+[data-theme="light"] .fcsurvey-list-item { border-color: #E3E3E3; background: #FFFFFF; }
+[data-theme="light"] .fcsurvey-list-item:hover { border-color: #1F7A3F; }
+[data-theme="light"] .fcsurvey-list-item input[type="radio"] { accent-color: #1F7A3F; }
+[data-theme="light"] .fcsurvey-list-item.is-selected {
+  border-color: #1F7A3F;
+  background: #EBF6EF;
+}
+[data-theme="light"] .fcsurvey-list-date { color: #1C1C1C; }
+[data-theme="light"] .fcsurvey-list-applied { background: #1F7A3F; }
+[data-theme="light"] .fcsurvey-list-sub { color: #696969; }
+[data-theme="light"] .fcsurvey-banner--success { background: #E8F5EC; color: #1B7A3F; }
+[data-theme="light"] .fcsurvey-banner--error { background: #FDECEC; color: #C2381F; }
 
 /* ── PlannerCustomerSurvey (공개 AI 사전 설문지 — /survey/:token) ── */
 .fcs-page {
