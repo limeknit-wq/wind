@@ -33317,7 +33317,7 @@ input.has-value {
 [data-theme="light"] .fcsurvey-list-date { color: #1C1C1C; }
 [data-theme="light"] .fcsurvey-list-applied { background: #1C1C1C; }
 [data-theme="light"] .fcsurvey-list-sub { color: #696969; }
-[data-theme="light"] .fcsurvey-banner--success { background: #F1F3F1; color: #1C1C1C; }
+[data-theme="light"] .fcsurvey-banner--success { background: #E8F5EC; color: #1B7A3F; }
 [data-theme="light"] .fcsurvey-banner--error { background: #FDECEC; color: #C2381F; }
 
 /* ── PlannerCustomerSurvey (공개 AI 사전 설문지 — /survey/:token) ── */
