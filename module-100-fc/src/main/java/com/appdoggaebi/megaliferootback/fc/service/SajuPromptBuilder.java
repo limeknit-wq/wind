@@ -255,7 +255,7 @@ public class SajuPromptBuilder {
 
         StringBuilder sb = new StringBuilder();
         sb.append("당신은 한국 사주명리학 전문가입니다. ").append(name).append(" 님의 일간(日干) 특성을 바탕으로 ");
-        sb.append("어울리는 사자성어 7개를 자동 매칭하고, 음양오행 3-card 요약을 작성합니다.\n");
+        sb.append("어울리는 사자성어 5개를 자동 매칭하고, 음양오행 3-card 요약을 작성합니다.\n");
         sb.append("\n");
 
         sb.append("[고객]\n");
@@ -297,7 +297,7 @@ public class SajuPromptBuilder {
         sb.append("\n");
 
         sb.append("[작성 규칙]\n");
-        sb.append("1. idioms 는 정확히 7개. 일간 ").append(dayStem).append(" (").append(dayElement).append(")의 정통 사자성어 매핑 자료에 기반. 一以貫之/百折不屈/鎭重如山/家和萬事成/有備無患/積小成大/安分知足 같은 정통 사자성어 우선 (일간별 적합도가 다름).\n");
+        sb.append("1. idioms 는 정확히 5개. 일간 ").append(dayStem).append(" (").append(dayElement).append(")의 정통 사자성어 매핑 자료에 기반. 一以貫之/百折不屈/鎭重如山/家和萬事成/有備無患/積小成大/安分知足 같은 정통 사자성어에서 5개 선별 (일간별 적합도 우선순위).\n");
         sb.append("2. application — 고객의 일간 특성 + 보장/생활 연결. 의료·재무 직접 권고는 부드럽게 (\"꾸준한 적립이 자산이 됩니다\" 같은 톤).\n");
         sb.append("3. 한자 사용 권장: idioms hanja / ilgan headline / balance headline / heesin headline 은 한자 표기. application 본문은 한글 위주.\n");
         sb.append("4. 톤: 따뜻하고 긍정적. 과도한 경고 자제.\n");
