@@ -5,8 +5,8 @@
 > 2. `module-100-fc/CLAUDE.md` — FC 모듈 전체 구조/규약
 > 3. 관련 메모리 파일 — 각 작업 항목에 `📖` 로 표시
 >
-> **현재 진행 중 사이클**: 사주풀이 Phase A~D 완료 (2026-06-15). 다음은
-> 사용자 PDF 검증·디자인 폴리시 → 보류 정리 → 운영 보강 순서.
+> **현재 진행 중 사이클**: 사주풀이 Phase A~D 완료 + 1차 폴리시 라운드 (2026-06-15). 다음은
+> 사용자 PDF 시각 확인 → 다른 케이스 동작 확인 → 보류 정리 → 운영 보강 순서.
 
 ---
 
@@ -14,9 +14,19 @@
 
 사용자가 베타 PDF 미리보기 직접 보면서 손볼 부분 식별하는 단계.
 
-- [ ] 사용자 디자인 피드백 즉시 반영 (사자성어 표 폭/색/페이지 분할 등)
-- [ ] 검증된 케이스 외 다른 고객(생일 다른 케이스) 으로 사주풀이 동작 확인
-- [ ] 자동 보관 PDF 가 새 사주풀이 3페이지 모두 포함하는지 확인
+### 1차 폴리시 라운드 ✅ (2026-06-15)
+- [x] 페이지 ③ / ④ 분리 (`SajuIdiomsPage` 안에 두 Page) — ③ 사자성어 5 + 음양오행 100분위 분석(일간/사주균형/희신 3-card), ④ 시각화 + 음양 비율 + 코칭
+- [x] 본괘 풀이 / 토정비결 종합 코멘트 **정확히 3문장 제한** 프롬프트 (`SajuPromptBuilder.buildTojeong`)
+- [x] 본괘 카드 디바이더 → CustomerStrip 스타일 (`bgSecondary` + 얇은 세로선)
+- [x] 토정비결 12개월 표 헤더 "사자성어" → "사자(四字) 운세", 길흉 왼쪽 정렬, 평길 노란/머스타드 (#D9A82E)
+- [x] 사자성어 application 정확히 2문장
+- [x] 종합 코멘트 상단 배치, intro banner 제거
+- [x] 베타 배포 + 실 호출 검증 (mainGwaInterpretation/overallComment 3문장 OK, 4기둥/한자 OK)
+
+### 잔여
+- [ ] 사용자 시각 확인 (브라우저에서 본괘 디바이더 톤 / 페이지 ③·④ 분리 / 3문장 끝나는지)
+- [ ] 다른 고객(생일·시주 다른 케이스) 으로 사주풀이 동작 확인 (예: 시주 미상, 음력 입력, 양력 경계 입춘 2/4 전후)
+- [ ] 자동 보관 PDF 가 새 사주풀이 **4 Page** 모두 포함하는지 확인
 
 ### 보고서 출력 — 기존 골격 검증
 **위치**: `megalife-front/src/pages/fc/PlannerInsuranceReport.tsx` + `components/fc/insurance_report/`
@@ -29,15 +39,21 @@
 - [ ] **useDeferredValue** — 체크박스 즉시 반응 + PDF 백그라운드 재생성 체감
 
 ### 사주풀이 Phase A~D ✅ (2026-06-15 완료)
-**위치**: `module-100-fc/src/main/java/.../service/Saju*` + `megalife-front/src/components/fc/insurance_report/Saju*`
+**위치**: `module-100-fc/src/main/java/.../service/Saju*` (Calculator/PromptBuilder/Service) + `megalife-front/src/components/fc/insurance_report/Saju*Page.tsx`
+**핵심 파일**:
+- 백엔드 산출: `SajuPillarCalculator` (60갑자), `SajuFiveElementCalculator` (오행 100분위), `TojeongCalculator` + `KoreanLunarConverter` (토정비결 본괘 + 양→음력)
+- 백엔드 AI: `SajuPromptBuilder.{build, buildTojeong, buildIdiomsAndYinyang}`, `SajuService` (3-way CompletableFuture 병렬)
+- 프론트 페이지 4종: `SajuPage` (①), `SajuTojeongPage` (②), `SajuIdiomsPage` (③+④, 한 컴포넌트에 두 Page)
 
 - [x] Phase A: 페이지 ① 종합운세 (4기둥 deterministic + 4구역 + 월별 12개월)
 - [x] Phase B: 페이지 ④ 오행 100분위 (deterministic 분위 + 음양 + 코칭) — 이후 페이지 ③에 통합
-- [x] Phase C: 페이지 ② 토정비결 (351괘 deterministic + AI 본괘 정보/12개월 표/종합 코멘트)
-- [x] Phase D: 페이지 ③ 사자성어 5 + 페이지 ④ 통합 (사자성어 + 오행 100분위 + 음양 + 코칭)
-- [x] NanumGothic 폰트 vendor (한자 글리프)
-- [x] Gemini 3-way 병렬 호출 (응답 시간 35~40s)
+- [x] Phase C: 페이지 ② 토정비결 (deterministic 본괘 + AI 본괘명/12개월 표/종합 코멘트, 옵션 B 폴백)
+- [x] Phase D: 페이지 ③ 사자성어 5 + 음양오행 3-card / ④ 시각화 + 음양 비율 + 코칭 (한 컴포넌트 두 Page)
+- [x] NanumGothic 폰트 vendor (한자 글리프 — KS X 1001 한자 커버)
+- [x] Gemini pro 전용 + 3-way 병렬 호출 (응답 시간 35~40s, frontend timeout 120s)
 - [x] 토정비결 종합 코멘트 상단 배치, intro banner 제거
+- [x] 본괘 풀이 / 종합 코멘트 정확히 3문장 제한 프롬프트
+- [x] 본괘 카드 디바이더 CustomerStrip 스타일
 - [-] 144괘 정통 lookup table — 사용자 결정 "옵션 B 폴백 (AI 매칭)으로 유지"
 
 ### 운영 전환 (팝빌 test → live) — 별도 진행
