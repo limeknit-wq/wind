@@ -39,6 +39,7 @@ import java.util.stream.Collectors;
 public class CommissionPaymentService {
 
     private final PayPaymentCommissionONameByItemQdslRepository payByNameRepository;
+    private final com.appdoggaebi.megaliferootback.commission.repository.PaymentByAgentQdslRepository paymentByAgentRepository;
     private final PayPaymentCommissionPolicyNumber2ByItemQdslRepository payByPolicyRepository;
     private final CommissionDetailEmployeeQdslRepository commissionDetailEmployeeRepository;
     private final CommissionShareHolderQdslRepository commissionShareHolderRepository;
@@ -152,6 +153,66 @@ public class CommissionPaymentService {
             response.setMessage(e.getMessage());
         }
         return response;
+    }
+
+    /**
+     * 지급수수료설계사별현황 - SP P_지급_수수료현황_사원 기준 Response 래핑.
+     * <p>
+     * 메인 = 지급_사업단계약업로드 INNER JOIN 사원마스터V, 수수료 피벗 = 수수료상세_사원.
+     * 보험사명은 insurerNameMap(SY_HRCODE IS01) 으로 enrichment. 정렬: 센터명(레포지토리).
+     */
+    public com.appdoggaebi.megaliferootback.commission.domain.response.ResponsePaymentByAgentPage searchPaymentByAgentStatusResponse(
+            String performanceMonth, String businessUnitCode,
+            String headquartersCode, String subBranchCode,
+            String centerCode, String teamCode,
+            String employeeCode, String inquiryGrade,
+            int page, int size) {
+
+        var response = new com.appdoggaebi.megaliferootback.commission.domain.response.ResponsePaymentByAgentPage();
+        try {
+            if (!StringUtils.hasText(performanceMonth) || !StringUtils.hasText(businessUnitCode)) {
+                response.setResult(true);
+                response.setMessage("업적년월과 사업단을 선택하세요");
+                response.setContent(Collections.emptyList());
+                response.setTotalElements(0);
+                return response;
+            }
+
+            List<com.appdoggaebi.megaliferootback.commission.domain.dto.Dto1_PaymentByAgent> dtos =
+                    paymentByAgentRepository.search(
+                            performanceMonth, businessUnitCode,
+                            emptyToNull(headquartersCode), emptyToNull(subBranchCode),
+                            emptyToNull(centerCode), emptyToNull(teamCode),
+                            emptyToNull(employeeCode), emptyToNull(inquiryGrade));
+
+            // 보험사명 enrichment (SY_HRCODE IS01)
+            Map<String, String> insurerNameMap = closingDataCacheService.getInsurerNameMap();
+            for (var dto : dtos) {
+                String code = dto.getInsuranceCompanyName(); // 레포지토리에서 코드 보관
+                dto.setInsuranceCompanyName(code != null ? insurerNameMap.getOrDefault(code, code) : "");
+            }
+
+            int totalElements = dtos.size();
+            int totalPages = (int) Math.ceil((double) totalElements / size);
+            int fromIndex = Math.min(page * size, totalElements);
+            int toIndex = Math.min(fromIndex + size, totalElements);
+            response.setResult(true);
+            response.setMessage("조회 성공");
+            response.setContent(dtos.subList(fromIndex, toIndex));
+            response.setTotalElements(totalElements);
+            response.setTotalPages(totalPages);
+            response.setSize(size);
+            response.setCurrentPage(page);
+        } catch (Exception ex) {
+            log.error("지급수수료설계사별현황 조회 실패", ex);
+            response.setResult(false);
+            response.setMessage(ex.getMessage());
+        }
+        return response;
+    }
+
+    private static String emptyToNull(String s) {
+        return StringUtils.hasText(s) ? s : null;
     }
 
     /**

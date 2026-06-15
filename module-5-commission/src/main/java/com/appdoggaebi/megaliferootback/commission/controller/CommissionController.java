@@ -183,14 +183,24 @@ public class CommissionController {
     }
 
     // 지급수수료(설계사별) → 1_payment/1_ByAgent
+    // SP P_지급_수수료현황_사원: @업적년월 + @사업단/본부/지점/센터/팀 + @사원코드 + @조회등급(직책)
+    // businessUnitCode(=사업단코드)는 지급_사업단계약업로드.본부코드 AND 사원마스터V.사업단 양쪽 매칭
     @GetMapping("/payment/by-agent")
-    public ResponsePayPaymentByItemPage getPaymentByAgent(
+    public ResponsePaymentByAgentPage getPaymentByAgent(
             @RequestParam(required = false) String paymentMonth,
+            @RequestParam(required = false) String businessUnitCode,
+            @RequestParam(required = false) String headquartersCode,
+            @RequestParam(required = false) String subBranchCode,
+            @RequestParam(required = false) String centerCode,
+            @RequestParam(required = false) String teamCode,
             @RequestParam(required = false) String employeeCode,
-            @RequestParam(required = false) String commissionCode,
+            @RequestParam(required = false) String inquiryGrade,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return commissionPaymentService.searchPaymentByAgentResponse(paymentMonth, employeeCode, commissionCode, page, size);
+        return commissionPaymentService.searchPaymentByAgentStatusResponse(
+                paymentMonth, businessUnitCode,
+                headquartersCode, subBranchCode, centerCode, teamCode,
+                employeeCode, inquiryGrade, page, size);
     }
 
     // 지급상세내역(표준) → 1_payment/2_DetailStd
