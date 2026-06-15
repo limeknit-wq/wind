@@ -32,7 +32,7 @@ const Q4_OPTIONS = ['지출 > 소득 (마이너스)', '거의 다 지출, 저축
 const Q5_OPTIONS = ['예금 / 적금', '주식·펀드·ETF', '부동산 (자가)', '부동산 (투자용)', '가상자산', '연금 / 보험(저축성)', '사업체 자산', '별다른 자산 없음'];
 const Q6_OPTIONS = ['미혼 / 1인 가구', '기혼 / 자녀 없음', '기혼 / 미취학 자녀', '기혼 / 초중고 자녀', '기혼 / 성인 자녀', '한부모 가정', '부모님 부양 중', '기타'];
 const Q7_OPTIONS = ['[재무] 노후 자금 / 주택 / 부채', '[재무] 자녀 교육비 / 자산 운용', '[직업] 이직·창업·번아웃', '[직업] 은퇴 / 인생 2막', '[가족] 자녀 교육·진로', '[가족] 부모님 건강·부양', '[가족] 배우자·결혼 관계', '[건강] 본인 건강 관리', '[관계] 인간관계 / 사회생활', '특별한 고민 없음'];
-const Q8_OPTIONS = ['🏃 운동·건강', '✈️ 여행·여가', '🎬 문화·콘텐츠', '💰 재테크·자기계발', '🐾 가족·반려', '🌱 기타 / 특별 관심'];
+const Q8_OPTIONS = ['운동·건강', '여행·여가', '문화·콘텐츠', '재테크·자기계발', '가족·반려', '기타 / 특별 관심'];
 const Q9_OPTIONS = ['사회 초년생', '연애 중 / 결혼 준비', '신혼 / 자녀 계획', '육아·가정 형성기', '자녀 독립 / 중년기', '은퇴 준비 / 노후 진입', '재취업 / 인생 2막'];
 const Q10_OPTIONS = ['재무 / 돈', '건강 / 컨디션', '가족 / 관계', '일 / 커리어', '자기계발 / 배움', '노후 / 미래', '취미 / 라이프', '마음 / 정서', '사회 이슈', '특별히 없음'];
 
@@ -63,6 +63,11 @@ export default function PlannerCustomerSurvey() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+
+  // 간단 알림 팝업 (Q 미응답 / 필수 동의 미체크 안내)
+  const [alertOpen, setAlertOpen] = useState(false);
+  const [alertMessage, setAlertMessage] = useState('');
+  const showAlert = (msg: string) => { setAlertMessage(msg); setAlertOpen(true); };
 
   useEffect(() => {
     if (!token) {
@@ -116,8 +121,29 @@ export default function PlannerCustomerSurvey() {
   };
 
   const handleSubmit = () => {
+    // 미응답 문항을 라벨로 모음
+    const missing: string[] = [];
+    if (q1.options.length === 0) missing.push('Q1. 직업');
+    if (q2.options.length === 0) missing.push('Q2. 성향·가치관');
+    if (q3.options.length === 0) missing.push('Q3. 월 평균 세후 소득');
+    if (q4.options.length === 0) missing.push('Q4. 월 평균 지출·저축 패턴');
+    if (q5.options.length === 0) missing.push('Q5. 보유 자산·부채');
+    if (q6.options.length === 0) missing.push('Q6. 가족 구성');
+    if ((q7.priorities?.length ?? 0) === 0) missing.push('Q7. 가장 큰 고민');
+    if (q8.options.length === 0) missing.push('Q8. 관심 영역');
+    if (q9.options.length === 0) missing.push('Q9. 인생 단계');
+    if (q10.options.length === 0) missing.push('Q10. 최근 관심·고민');
+
+    if (missing.length > 0) {
+      const list = missing.map((m) => `· ${m}`).join('\n');
+      const head = missing.length === 1
+        ? '아직 선택하지 않은 항목이 있어요.'
+        : `아직 선택하지 않은 항목이 ${missing.length}개 있어요.`;
+      showAlert(`${head}\n\n${list}`);
+      return;
+    }
     if (!privacy) {
-      setSubmitError('개인정보 수집·이용 및 AI 분석 활용에 동의해 주세요.');
+      showAlert('③ 개인정보 수집·이용 및 AI 분석 활용 동의 (필수)에 체크해 주세요.');
       return;
     }
     if (!meta) return;
@@ -172,7 +198,8 @@ export default function PlannerCustomerSurvey() {
       <header className="fcs-header">
         <h1 className="fcs-title">AI 멘토링 고객 사전 설문지</h1>
         <p className="fcs-sub">
-          AI 퍼스널 멘토링 보고서 작성을 위해 사전 정보를 입력해 주세요. 작성한 내용은 보고서 생성 외 목적으로 사용되지 않습니다.
+          AI 퍼스널 멘토링 보고서 작성을 위해 사전 정보를 입력해 주세요.<br />
+          작성한 내용은 보고서 생성 외 목적으로 사용되지 않습니다.
         </p>
       </header>
 
@@ -201,11 +228,12 @@ export default function PlannerCustomerSurvey() {
         </div>
       </section>
 
-      {/* Q1 */}
+      {/* Q1 — 단일 선택 */}
       <QuestionSection
         no="Q1" tag="직업" title="현재 어떤 일을 하고 계신가요?"
         note="AI 멘토링 톤 결정에 사용되는 핵심 문항입니다."
         options={Q1_OPTIONS} state={q1} setState={setQ1}
+        single
         customPlaceholder="회사명·직급·연차 등을 자유롭게 적어주세요"
       />
 
@@ -216,17 +244,19 @@ export default function PlannerCustomerSurvey() {
         customPlaceholder="본인의 성향을 자유롭게 적어주세요"
       />
 
-      {/* Q3 */}
+      {/* Q3 — 단일 선택 */}
       <QuestionSection
         no="Q3" tag="소득수준" title="월 평균 세후 소득은 어느 구간인가요?"
         options={Q3_OPTIONS} state={q3} setState={setQ3}
+        single
         customPlaceholder="추가로 알려주실 내용이 있다면"
       />
 
-      {/* Q4 */}
+      {/* Q4 — 단일 선택 */}
       <QuestionSection
         no="Q4" tag="소득수준" title="월 평균 지출·저축 패턴은 어떻습니까?"
         options={Q4_OPTIONS} state={q4} setState={setQ4}
+        single
         customPlaceholder="큰 지출이나 저축 방식이 있다면"
       />
 
@@ -237,10 +267,11 @@ export default function PlannerCustomerSurvey() {
         customPlaceholder="대략적인 자산·부채 규모를 적어주세요"
       />
 
-      {/* Q6 */}
+      {/* Q6 — 단일 선택 */}
       <QuestionSection
-        no="Q6" tag="가족" title="현재 가족 구성은? (복수 선택)"
+        no="Q6" tag="가족" title="현재 가족 구성은?"
         options={Q6_OPTIONS} state={q6} setState={setQ6}
+        single
         customPlaceholder="가족 구성에 대해 자유롭게"
       />
 
@@ -284,8 +315,8 @@ export default function PlannerCustomerSurvey() {
         <div className="fcs-q-head">
           <span className="fcs-q-no">Q8</span><span className="fcs-q-tag">관심사</span>
         </div>
-        <h3 className="fcs-q-title">관심 있는 영역만 체크해주세요</h3>
-        <p className="fcs-q-note">「선택지 = 대화 진입점」 원칙. 미선택 영역은 「관심 없음」으로 자동 분류됩니다.</p>
+        <h3 className="fcs-q-title">관심 있는 영역을 선택해 주세요</h3>
+        <p className="fcs-q-note">관심 영역이 AI 대화의 진입점이 됩니다. 1개 이상 선택해 주세요.</p>
         <div className="fcs-options fcs-options--1col">
           {Q8_OPTIONS.map((opt) => {
             const checked = q8.options.includes(opt);
@@ -308,10 +339,11 @@ export default function PlannerCustomerSurvey() {
         </div>
       </section>
 
-      {/* Q9 */}
+      {/* Q9 — 단일 선택 */}
       <QuestionSection
         no="Q9" tag="라이프 단계" title="현재 본인의 인생 단계는?"
         options={Q9_OPTIONS} state={q9} setState={setQ9}
+        single
         customPlaceholder="현재 상황을 구체적으로 적어주세요"
       />
 
@@ -353,24 +385,42 @@ export default function PlannerCustomerSurvey() {
         <div className="fcs-textarea-count">{(q10.custom ?? '').length} / 1000자</div>
       </section>
 
-      {/* 인증 및 동의 */}
+      {/* 정보 수집·이용 동의 */}
       <section className="fcs-section">
-        <h2 className="fcs-section-title">인증 및 동의</h2>
+        <h2 className="fcs-section-title">정보 수집·이용 동의</h2>
+
         <label className="fcs-consent">
           <input type="checkbox" checked={mydataAuth} onChange={(e) => setMydataAuth(e.target.checked)} />
-          <span>① 마이데이터 인증 완료 <em>(건강 정보 수집 — 건강보험공단 등)</em></span>
+          <span>
+            <strong>① 건강 정보 수집·이용 동의 (선택)</strong>
+            <em>
+              국민건강보험공단(NHIS)에서 본인의 건강검진 결과 · 진료 내역 · 투약 내역을 수집하여 AI 보고서 작성에 활용하는 것에 동의합니다.
+            </em>
+          </span>
         </label>
+
         <label className="fcs-consent">
           <input type="checkbox" checked={credit4uAuth} onChange={(e) => setCredit4uAuth(e.target.checked)} />
-          <span>② 크레딧포유(토스) 인증 완료 <em>(금융 정보 및 보험 가입 내역 수집)</em></span>
+          <span>
+            <strong>② 보험계약 정보 수집·이용 동의 (선택)</strong>
+            <em>
+              크레딧포유(한국신용정보원)에서 본인의 가입 보험계약 내역을 수집하여 AI 보고서 작성에 활용하는 것에 동의합니다.
+            </em>
+          </span>
         </label>
+
         <label className="fcs-consent fcs-consent--required">
           <input type="checkbox" checked={privacy} onChange={(e) => setPrivacy(e.target.checked)} />
-          <span><strong>* ③ 개인정보 수집·이용 및 AI 분석 활용 동의</strong></span>
+          <span>
+            <strong>* ③ 개인정보 수집·이용 및 AI 분석 활용 동의 (필수)</strong>
+            <em>
+              · 수집 항목: 이름, 생년월일, 휴대전화, 설문 응답(직업/소득/가족 등)<br />
+              · 이용 목적: AI 보험 분석 보고서 작성<br />
+              · 보유 기간: 보고서 발급일로부터 3년 (또는 동의 철회 시까지)<br />
+              · 동의 거부 권리: 동의하지 않을 권리가 있으며, 거부 시 보고서가 작성되지 않습니다.
+            </em>
+          </span>
         </label>
-        <p className="fcs-consent-note">
-          본 설문은「AI 기반 복합융질 퍼스널 멘토링 보고서」작성을 위한 자료로 활용되며, 수집된 정보는 보고서 생성 외 목적으로 사용되지 않습니다.
-        </p>
       </section>
 
       {submitError && (
@@ -395,21 +445,43 @@ export default function PlannerCustomerSurvey() {
           초기화
         </button>
       </div>
+
+      {/* 입력 확인 팝업 */}
+      {alertOpen && (
+        <div className="fcs-alert-overlay" onClick={() => setAlertOpen(false)}>
+          <div className="fcs-alert" onClick={(e) => e.stopPropagation()}>
+            <h3 className="fcs-alert-title">입력 확인</h3>
+            <p className="fcs-alert-msg">{alertMessage}</p>
+            <button
+              type="button"
+              className="fcs-alert-btn"
+              onClick={() => setAlertOpen(false)}
+            >
+              확인
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
 function QuestionSection({
-  no, tag, title, note, options, state, setState, customPlaceholder,
+  no, tag, title, note, options, state, setState, customPlaceholder, single,
 }: {
   no: string; tag: string; title: string; note?: string;
   options: string[]; state: AnswerState;
   setState: React.Dispatch<React.SetStateAction<AnswerState>>;
   customPlaceholder?: string;
+  /** true 면 라디오처럼 동작 (1개만 선택). 기본 false (체크박스). */
+  single?: boolean;
 }) {
   const toggle = (opt: string) => {
     setState((s) => {
       const has = s.options.includes(opt);
+      if (single) {
+        return has ? { ...s, options: [] } : { ...s, options: [opt] };
+      }
       return has
         ? { ...s, options: s.options.filter((o) => o !== opt) }
         : { ...s, options: [...s.options, opt] };
@@ -427,7 +499,12 @@ function QuestionSection({
           const checked = state.options.includes(opt);
           return (
             <label key={opt} className={`fcs-opt${checked ? ' is-checked' : ''}`}>
-              <input type="checkbox" checked={checked} onChange={() => toggle(opt)} />
+              <input
+                type={single ? 'radio' : 'checkbox'}
+                name={single ? `fcs-${no}` : undefined}
+                checked={checked}
+                onChange={() => toggle(opt)}
+              />
               <span className="fcs-opt-text">{opt}</span>
             </label>
           );

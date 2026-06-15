@@ -45,6 +45,15 @@ const LogoutIcon = () => (
   </svg>
 );
 
+const LayoutGridIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="3" y="3" width="7" height="7" />
+    <rect x="14" y="3" width="7" height="7" />
+    <rect x="14" y="14" width="7" height="7" />
+    <rect x="3" y="14" width="7" height="7" />
+  </svg>
+);
+
 export default function Header({ activeTopMenu, onTopMenuClick, onLogoClick }: HeaderProps) {
   const { theme, toggleTheme } = useThemeContext();
   const { logout, user } = useAuth();
@@ -73,6 +82,22 @@ export default function Header({ activeTopMenu, onTopMenuClick, onLogoClick }: H
       <div className="header-right">
         <span>{user?.admin ? '관리자(본사)' : (user?.authority || '')}</span>
         <div className="header-icon-group">
+          {user?.authority === 'SUPER_ADMIN' && (
+            <button
+              type="button"
+              className="header-icon-btn"
+              title="화면 선택으로"
+              onClick={() => {
+                if (window.confirm('화면 선택으로 돌아가시겠습니까?')) {
+                  localStorage.removeItem('selectedRole');
+                  sessionStorage.setItem('skipFcAutoEntry', '1');
+                  window.location.reload();
+                }
+              }}
+            >
+              <LayoutGridIcon />
+            </button>
+          )}
           <button
             type="button"
             className="header-icon-btn"

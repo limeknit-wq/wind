@@ -20,17 +20,32 @@ interface SectionOption {
 }
 
 const SECTIONS: SectionOption[] = [
-  { key: 'holdings',    label: '보유계약 리스트',           desc: '보유계약 요약 + 상세',           pages: 8 },
-  { key: 'treatment',   label: '진료 및 투약 내역',         desc: '병원 방문 + 처방약 동선',        pages: 2 },
-  { key: 'bioAge',      label: '생체나이 분석',             desc: '건강검진 기반 생체나이',         pages: 2 },
-  { key: 'overall',     label: '종합 분석',                 desc: '질병·암·의료비·노후',           pages: 5 },
-  { key: 'health',      label: '건강분석 (정밀 검진 추천)', desc: '검진 우선순위 추천',             pages: 2 },
-  { key: 'diseaseRisk', label: '질병 위험도 & 보장 분석',  desc: '9종 질병별 분석',                pages: 10 },
-  { key: 'cancerRisk',  label: '암 위험도 & 보장 분석',    desc: '10종 암별 분석',                 pages: 11 },
-  { key: 'recommended', label: '이번달 추천 상품',          desc: '부족 담보 기반 추천',            pages: 2 },
-  { key: 'saju',        label: '사주풀이',                  desc: '연간 운세 분석',                 pages: 2 },
-  { key: 'appendix',    label: '부록',                      desc: '통계 · 약관 참고자료',           pages: 3 },
+  { key: 'holdings',             label: '보유계약 리스트',           desc: '보유계약 요약 + 상세',           pages: 8 },
+  { key: 'treatment',            label: '진료 및 투약 내역',         desc: '병원 방문 + 처방약 동선',        pages: 2 },
+  { key: 'bioAge',               label: '생체나이 분석',             desc: '건강검진 기반 생체나이',         pages: 2 },
+  // ── advanced 전용 (survey 없으면 자동 제외) ──
+  { key: 'surveySummary',        label: '설문 응답 요약',            desc: '사전 설문 10문항 정리',          pages: 1 },
+  { key: 'financeCoaching',      label: '재무·자산 코칭',            desc: '현금흐름·대차·은퇴 시뮬',        pages: 3 },
+  { key: 'careerAnalysis',       label: '직업·커리어 분석',          desc: '직군 리스크 + 시나리오',         pages: 2 },
+  { key: 'personalityAnalysis',  label: '성향·가치관 분석',          desc: '6대 축 + 의사결정 스타일',       pages: 1 },
+  { key: 'familyAnalysis',       label: '가족·관계 분석',            desc: '구성원 + 샌드위치 + 결론',        pages: 1 },
+  // ────────────────────────────────────────
+  { key: 'overall',              label: '종합 분석',                 desc: '질병·암·의료비·노후',           pages: 5 },
+  { key: 'health',               label: '건강분석 (정밀 검진 추천)', desc: '검진 우선순위 추천',             pages: 2 },
+  { key: 'diseaseRisk',          label: '질병 위험도 & 보장 분석',  desc: '9종 질병별 분석',                pages: 10 },
+  { key: 'cancerRisk',           label: '암 위험도 & 보장 분석',    desc: '10종 암별 분석',                 pages: 11 },
+  { key: 'recommended',          label: '이번달 추천 상품',          desc: '부족 담보 기반 추천',            pages: 2 },
+  { key: 'recommendedFc',        label: '이번달 추천 상품 (FC 전용)', desc: '시책·수수료 포함 — 고객 비공개', pages: 1 },
+  { key: 'keyConcernCoaching',   label: '핵심 고민 & AI 코칭',       desc: 'Q10 + 4과제 + 생애 타임라인',    pages: 2 },
+  { key: 'saju',                 label: '사주풀이',                  desc: '연간 운세 분석',                 pages: 2 },
+  { key: 'appendix',             label: '부록',                      desc: '통계 · 약관 참고자료',           pages: 3 },
 ];
+
+/** advanced 전용 키 — 기본 분석에서는 패널에서도 숨김. */
+const ADVANCED_SECTION_KEYS: ReadonlySet<ReportSectionKey> = new Set([
+  'surveySummary', 'financeCoaching', 'careerAnalysis',
+  'personalityAnalysis', 'familyAnalysis', 'keyConcernCoaching',
+]);
 
 const FIXED_PAGES = 4; // 표지 + 소개 + 위험도 가이드 + 목차
 
@@ -54,6 +69,12 @@ interface ReportState {
     /** 보조 (분, 0~59). */
     birthMinute?: number | null;
   };
+  /** 고급 분석 — 사전 설문 응답 봉투. 없으면 자동 'basic' 모드. */
+  survey?: import('../../types/insurance_report').SurveyEnvelope;
+  /** AdvancedReport 백엔드 캐시 키 (UUID v4 hex 32자). */
+  surveyToken?: string;
+  /** 'advanced' 면 신규 6개 INDEX 활성. */
+  analysisLevel?: 'basic' | 'advanced';
 }
 
 const SAJU_TIMEOUT_MS = 120_000;
@@ -70,7 +91,7 @@ const LOADING_STAGE_BOUNDARIES_SEC = [25, 70]; // 0~24s 보험, 25~69s 건강, 7
  *
  * 단계 시간은 추정치 — 실제 작업은 사주 외 거의 즉시 완료되지만 사용자 인지 부담 완화용 단계 표시.
  */
-function ReportLoadingState() {
+function ReportLoadingState({ isAdvanced }: { isAdvanced?: boolean }) {
   const [elapsedSec, setElapsedSec] = useState(0);
   useEffect(() => {
     const handle = window.setInterval(() => setElapsedSec((s) => s + 1), 1000);
@@ -78,11 +99,23 @@ function ReportLoadingState() {
   }, []);
   const totalSec = SAJU_TIMEOUT_MS / 1000;
   const pct = Math.min(100, Math.round((elapsedSec / totalSec) * 100));
+  // 고급 분석은 4-stage (사주 + AI 멘토링 코칭 병렬), 기본은 3-stage.
+  const boundaries = isAdvanced ? [20, 50, 85] : LOADING_STAGE_BOUNDARIES_SEC;
   const currentStage =
-    elapsedSec < LOADING_STAGE_BOUNDARIES_SEC[0] ? 0
-      : elapsedSec < LOADING_STAGE_BOUNDARIES_SEC[1] ? 1
-        : 2;
-  const stages = [
+    isAdvanced
+      ? (elapsedSec < boundaries[0] ? 0
+          : elapsedSec < boundaries[1] ? 1
+            : elapsedSec < boundaries[2] ? 2
+              : 3)
+      : (elapsedSec < boundaries[0] ? 0
+          : elapsedSec < boundaries[1] ? 1
+            : 2);
+  const stages = isAdvanced ? [
+    { label: '보험 계약 데이터 정리' },
+    { label: '건강검진·진료 분석' },
+    { label: 'AI 사주풀이 생성' },
+    { label: 'AI 멘토링 코칭 생성 (재무·직업·가족·핵심고민)' },
+  ] : [
     { label: '보험 계약 데이터 정리' },
     { label: '건강검진·진료 분석' },
     { label: 'AI 사주풀이 생성' },
@@ -133,6 +166,8 @@ export default function PlannerInsuranceReport() {
       health: state.health,
       contract: state.contract ?? undefined,
       treatment: state.treatment,
+      survey: state.survey,
+      analysisLevel: state.analysisLevel,
       customer: {
         ...(state.customer ?? {}),
         // 사주풀이용 — Design 단계에서 customer 풀세트가 들어왔으면 그대로 전달.
@@ -163,15 +198,93 @@ export default function PlannerInsuranceReport() {
     return () => { cancelled = true; clearTimeout(timeout); };
   }, [baseReport]);
 
+  // 고급 분석 enrichment — 3-way Gemini Pro. analysisLevel==='advanced' + survey 둘 다 있어야 호출.
+  // 사주풀이와 동일 패턴 (lazy + 3s 폴링, 120s timeout). PENDING 상태에선 3초 간격 재호출.
+  const [advanced, setAdvanced] = useState<import('../../types/insurance_report').AdvancedReportData | null>(null);
+  const [advancedReady, setAdvancedReady] = useState(false);
+  useEffect(() => {
+    if (!baseReport) return;
+    if (baseReport.analysisLevel !== 'advanced' || !baseReport.survey) {
+      setAdvanced(null);
+      setAdvancedReady(true);
+      return;
+    }
+    const surveyToken = state?.surveyToken ?? null;
+    if (!surveyToken) {
+      setAdvanced(null);
+      setAdvancedReady(true);
+      return;
+    }
+
+    let cancelled = false;
+    setAdvanced(null);
+    setAdvancedReady(false);
+    const timeout = setTimeout(() => { if (!cancelled) setAdvancedReady(true); }, SAJU_TIMEOUT_MS);
+
+    const body = {
+      surveyToken,
+      customer: baseReport.customer as unknown as Record<string, unknown>,
+      survey: baseReport.survey as unknown as Record<string, unknown>,
+      bioAge: baseReport.estimates as unknown as Record<string, unknown>,
+      contractSummary: baseReport.insurance?.totals as unknown as Record<string, unknown>,
+    };
+    const poll = () => {
+      if (cancelled) return;
+      plannerApi.advancedReport.trigger(body)
+        .then((res) => {
+          if (cancelled) return;
+          const data = res.data;
+          if (data.status === 'READY') {
+            setAdvanced({
+              surveySummary: data.surveySummary as any,
+              personality: data.personality as any,
+              finance: data.finance as any,
+              career: data.career as any,
+              family: data.family as any,
+              coreConcern: data.coreConcern as any,
+            });
+            setAdvancedReady(true);
+            clearTimeout(timeout);
+          } else if (data.status === 'FAILED') {
+            setAdvanced(null);
+            setAdvancedReady(true);
+            clearTimeout(timeout);
+          } else {
+            // PENDING — 3초 후 폴링
+            setTimeout(poll, 3000);
+          }
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setAdvanced(null);
+            setAdvancedReady(true);
+            clearTimeout(timeout);
+          }
+        });
+    };
+    poll();
+    return () => { cancelled = true; clearTimeout(timeout); };
+  }, [baseReport, state]);
+
+  // ★ sajuReady && advancedReady 둘 다 true 일 때만 객체 생성.
+  // 한 쪽만 먼저 도착하면 reportWithSaju 가 새 객체로 두 번 변경 → PDFViewer 가 두 번 렌더 (사용자 인지: "리프레시").
+  // 둘 다 ready 후 한 번만 합치면 PDFViewer 도 한 번만 마운트.
   const reportWithSaju: InsuranceReport | null = useMemo(() => {
     if (!baseReport) return null;
-    if (!saju) return baseReport;
-    return { ...baseReport, estimates: { ...baseReport.estimates, saju } };
-  }, [baseReport, saju]);
+    if (!sajuReady || !advancedReady) return null;
+    const estimates = { ...baseReport.estimates };
+    if (saju) estimates.saju = saju;
+    if (advanced) estimates.advanced = advanced;
+    return { ...baseReport, estimates };
+  }, [baseReport, saju, advanced, sajuReady, advancedReady]);
 
-  // 출력 항목 — 초기 전체 선택, 사용자가 토글하면 해당 INDEX만 PDF 에 포함
+  // 출력 항목 — 초기 전체 선택. 단 recommendedFc 는 시책·수수료 포함이라 고객 노출 위험 → 기본 OFF.
   const [enabledSections, setEnabledSections] = useState<Set<ReportSectionKey>>(
-    () => new Set(ALL_SECTION_KEYS),
+    () => {
+      const s = new Set(ALL_SECTION_KEYS);
+      s.delete('recommendedFc');
+      return s;
+    },
   );
   const toggleSection = (key: ReportSectionKey) => {
     setEnabledSections((prev) => {
@@ -236,17 +349,19 @@ export default function PlannerInsuranceReport() {
     () => (reportWithSaju ? <Report report={reportWithSaju} enabledSections={deferredEnabledSections} /> : null),
     [reportWithSaju, deferredEnabledSections],
   );
-  const canGenerate = sajuReady && !!reportWithSaju && enabledSections.size > 0;
+  const canGenerate = sajuReady && advancedReady && !!reportWithSaju && enabledSections.size > 0;
 
   // 사주 완료 후 1회 자동 저장 (PDF blob → POST /reports). 중복 방지 ref.
-  // PreviewPanel 의 PDFViewer 가 먼저 자리 잡도록 3초 지연 — 동시 PDF 생성 시 메인 스레드
-  // 경쟁으로 미리보기/다운로드가 지연되는 문제 회피.
+  // PreviewPanel 의 PDFViewer 가 완전히 paint 끝낼 시간을 확보하기 위해 10초 지연
+  // (16-INDEX advanced 보고서는 ~50p 이라 PDFViewer paint 자체가 수 초 소요).
+  // 동시 PDF 생성 시 메인 스레드 경쟁으로 미리보기가 "다시 paint 되는 것처럼" 보임 → 회피.
   // 자동 저장은 "전체 항목" 기준으로 한 번만 — 사용자가 패널을 만져도 보관용 원본은 풀 버전
   const savedRef = useRef(false);
   useEffect(() => {
-    if (!sajuReady || !reportWithSaju || savedRef.current) return;
+    if (!sajuReady || !advancedReady || !reportWithSaju || savedRef.current) return;
     if (!state?.customer?.name || !state?.customer?.phone) return;
     savedRef.current = true;
+    const archiveDelayMs = state?.analysisLevel === 'advanced' ? 12000 : 6000;
     const handle = setTimeout(async () => {
       try {
         const blob = await pdf(<Report report={reportWithSaju} />).toBlob();
@@ -264,9 +379,9 @@ export default function PlannerInsuranceReport() {
         // eslint-disable-next-line no-console
         console.warn('[report-archive] 자동 저장 실패', e);
       }
-    }, 3000);
+    }, archiveDelayMs);
     return () => clearTimeout(handle);
-  }, [sajuReady, reportWithSaju, state]);
+  }, [sajuReady, advancedReady, reportWithSaju, state]);
 
   return (
     <div className="fcid-page">
@@ -325,7 +440,8 @@ export default function PlannerInsuranceReport() {
           </div>
         )}
 
-        {hasData && reportWithSaju && (
+        {/* baseReport 만 있으면 패널 + 로딩 표시. PDFViewer 는 reportWithSaju(ready 둘 다 OK) 일 때만 마운트. */}
+        {hasData && baseReport && (
           <div className="fcir-layout">
             <aside className="fcid-card fcir-output-panel">
               <div className="fcir-output-header">
@@ -345,7 +461,9 @@ export default function PlannerInsuranceReport() {
               </div>
 
               <ul className="fcir-output-list">
-                {SECTIONS.map((s) => {
+                {SECTIONS
+                  .filter((s) => state?.analysisLevel === 'advanced' || !ADVANCED_SECTION_KEYS.has(s.key))
+                  .map((s) => {
                   const checked = enabledSections.has(s.key);
                   return (
                     <li key={s.key}>
@@ -369,14 +487,13 @@ export default function PlannerInsuranceReport() {
 
               <div className="fcir-output-footer">
                 <span>{enabledSections.size}개 항목 선택</span>
-                <strong>예상 페이지: {estimatedPages}p</strong>
               </div>
             </aside>
 
             <div className="fcid-card fcir-preview-card">
               <h2 className="fcid-card-title">미리보기</h2>
-              {!sajuReady ? (
-                <ReportLoadingState />
+              {!sajuReady || !advancedReady || !reportWithSaju ? (
+                <ReportLoadingState isAdvanced={state?.analysisLevel === 'advanced'} />
               ) : enabledSections.size === 0 ? (
                 <div style={{ padding: 48, textAlign: 'center', color: 'var(--text-muted)' }}>
                   포함할 항목을 1개 이상 선택해 주세요.

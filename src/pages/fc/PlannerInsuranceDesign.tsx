@@ -374,7 +374,7 @@ export default function PlannerInsuranceDesign() {
 
       <div className="fcid-content">
         <PlannerPageHeader
-          title="AI 보험분석 보고서 출력"
+          title={isAdvanced ? 'AI · 빅데이터 기반 복합융질 퍼스널 멘토링 보고서' : 'AI 보험분석 보고서 출력'}
           subtitle="고객 정보와 건강 데이터를 연결하세요."
         />
 
@@ -394,7 +394,7 @@ export default function PlannerInsuranceDesign() {
                     className="fcid-form-input"
                     placeholder="이름"
                     value={name}
-                    onChange={(e) => setName(e.target.value)}
+                    onChange={(e) => { setName(e.target.value); setAppliedSurvey(null); }}
                   />
                 </div>
                 <div className="fcid-form-field">
@@ -435,7 +435,7 @@ export default function PlannerInsuranceDesign() {
                   className="fcid-form-input"
                   placeholder="010-0000-0000"
                   value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
+                  onChange={(e) => { setPhone(e.target.value); setAppliedSurvey(null); }}
                 />
               </div>
             </div>
@@ -716,8 +716,10 @@ export default function PlannerInsuranceDesign() {
                     phone: phone || undefined,
                     customerId: selectedCustomerId ?? undefined,
                   },
-                  // 고급 분석 — 사전 설문지 응답 (적용된 경우만 전달, Phase D 에서 활용 예정)
+                  // 고급 분석 — 사전 설문지 응답 (적용된 경우만 전달).
+                  // surveyToken 은 AdvancedReport 캐시 키 (백엔드 호출 시 사용).
                   survey: isAdvanced && appliedSurvey ? appliedSurvey.response : undefined,
+                  surveyToken: isAdvanced && appliedSurvey ? appliedSurvey.token : undefined,
                   analysisLevel: isAdvanced ? 'advanced' : 'basic',
                 },
               });
@@ -758,6 +760,7 @@ export default function PlannerInsuranceDesign() {
             className="fcst-btn-save"
             onClick={() => {
               setBirth(`${bdYear}-${bdMonth}-${bdDay}`);
+              setAppliedSurvey(null);
               setBirthOpen(false);
             }}
           >
@@ -875,6 +878,8 @@ export default function PlannerInsuranceDesign() {
         onClose={() => setPickerOpen(false)}
         onPick={(customerId) => {
           setSelectedCustomerId(customerId);
+          // 고객을 바꾸면 적용된 사전 설문지 응답은 무효 (이전 고객의 응답이므로)
+          setAppliedSurvey(null);
           plannerApi.customer.getDetail(customerId)
             .then((res) => {
               const c = res.data as any;

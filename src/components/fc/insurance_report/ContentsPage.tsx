@@ -28,32 +28,32 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.bgPrimary,
     fontFamily: FONT.family,
     color: COLORS.text,
-    paddingTop: 130,
+    paddingTop: 60,
     paddingLeft: 90,
     paddingRight: 50,
-    paddingBottom: 50,
+    paddingBottom: 40,
   },
 
   // 타이틀 영역
   titleEn: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: FONT.weight.semibold,
     color: COLORS.textSecondary,
     letterSpacing: 1.2,
-    marginBottom: 14,
+    marginBottom: 8,
   },
   titleKo: {
-    fontSize: 42,
+    fontSize: 32,
     fontWeight: FONT.weight.extrabold,
     color: COLORS.text,
-    letterSpacing: -1.5,
-    marginBottom: 26,
+    letterSpacing: -1.2,
+    marginBottom: 14,
   },
   underlineWrap: {
     flexDirection: 'row',
     alignItems: 'center',
     width: 270,
-    marginBottom: 64,
+    marginBottom: 28,
   },
   underline: {
     flex: 1,
@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
   item: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 18,
+    paddingVertical: 12,
     borderTop: `0.5pt solid ${COLORS.border}`,
   },
   itemLast: {

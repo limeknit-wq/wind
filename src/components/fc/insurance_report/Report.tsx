@@ -24,6 +24,13 @@ import SajuPage from './SajuPage';
 import SajuTojeongPage from './SajuTojeongPage';
 import SajuIdiomsPage from './SajuIdiomsPage';
 import { AppendixStatsAndAnticancer, AppendixAdvancedAndActualLoss } from './IndexAppendix';
+import SurveySummaryPage from './SurveySummaryPage';
+import PersonalityAnalysisPage from './PersonalityAnalysisPage';
+import FamilyAnalysisPage from './FamilyAnalysisPage';
+import FinanceCoachingPage from './FinanceCoachingPage';
+import CareerAnalysisPage from './CareerAnalysisPage';
+import KeyConcernCoachingPage from './KeyConcernCoachingPage';
+import RecommendedProductsFcPage from './RecommendedProductsFcPage';
 import { DISEASE_DETAILS } from './disease-data';
 import { CANCER_DETAILS } from './cancer-data';
 import { isHoldingDisplayed, isContractForCustomer } from './mapper';
@@ -39,16 +46,41 @@ export type ReportSectionKey =
   | 'holdings'      // 보유계약 리스트
   | 'treatment'     // 진료 및 투약 내역
   | 'bioAge'        // 생체나이
+  // ── advanced (사전 설문 응답 + AI 분석, survey 없으면 자동 제외) ──
+  | 'surveySummary'        // 설문 응답 요약
+  | 'financeCoaching'      // 재무·자산 코칭
+  | 'careerAnalysis'       // 직업·커리어 분석
+  | 'personalityAnalysis'  // 성향·가치관 분석
+  | 'familyAnalysis'       // 가족·관계 분석
+  // ────────────────────────────────────────────────────
   | 'overall'       // 종합 분석
   | 'health'        // 건강분석 (정밀 검진)
   | 'diseaseRisk'   // 질병 위험도
   | 'cancerRisk'    // 암 위험도
   | 'recommended'   // 추천 상품
+  | 'recommendedFc'        // 추천 상품 (FC 전용, 기본 OFF)
+  | 'keyConcernCoaching'   // 핵심 고민 & AI 코칭 (advanced)
   | 'saju'          // 사주풀이
   | 'appendix';     // 부록
 
 export const ALL_SECTION_KEYS: ReportSectionKey[] = [
-  'holdings', 'treatment', 'bioAge', 'overall', 'health', 'diseaseRisk', 'cancerRisk', 'recommended', 'saju', 'appendix',
+  'holdings',
+  'treatment',
+  'bioAge',
+  'surveySummary',
+  'financeCoaching',
+  'careerAnalysis',
+  'personalityAnalysis',
+  'familyAnalysis',
+  'overall',
+  'health',
+  'diseaseRisk',
+  'cancerRisk',
+  'recommended',
+  'recommendedFc',
+  'keyConcernCoaching',
+  'saju',
+  'appendix',
 ];
 
 export interface ReportProps {
@@ -59,17 +91,30 @@ export interface ReportProps {
 
 /** 각 INDEX 섹션의 목차 라벨 (한글/영문) — ContentsPage 및 IndexCover 공통 사용 */
 const SECTION_LABELS: Record<ReportSectionKey, { ko: string; en: string }> = {
-  holdings:    { ko: '보유계약 리스트',             en: 'List of holding contracts' },
-  treatment:   { ko: '진료 및 투약 내역',           en: 'Treatment & Medication History' },
-  bioAge:      { ko: '생체나이 분석',               en: 'Biological Age Analysis' },
-  overall:     { ko: '종합 분석',                   en: 'Overall Analysis' },
-  health:      { ko: '건강분석',                    en: 'Health Analysis' },
-  diseaseRisk: { ko: '질병 위험도 & 보험 보장 분석', en: 'Disease Risk & Insurance Coverage' },
-  cancerRisk:  { ko: '암 위험도 & 보험 보장 분석',   en: 'Cancer Risk & Insurance Coverage' },
-  recommended: { ko: '이번달 추천 상품',             en: 'Monthly Recommended Products' },
-  saju:        { ko: '사주풀이',                     en: 'Saju Reading' },
-  appendix:    { ko: '부록',                         en: 'Appendix' },
+  holdings:             { ko: '보유계약 리스트',             en: 'List of holding contracts' },
+  treatment:            { ko: '진료 및 투약 내역',           en: 'Treatment & Medication History' },
+  bioAge:               { ko: '생체나이 분석',               en: 'Biological Age Analysis' },
+  surveySummary:        { ko: '설문 응답 요약',              en: 'Mentoring Survey Summary' },
+  financeCoaching:      { ko: '재무·자산 코칭',              en: 'Financial Coaching' },
+  careerAnalysis:       { ko: '직업·커리어 분석',            en: 'Career & Occupational Risk Analysis' },
+  personalityAnalysis:  { ko: '성향·가치관 분석',            en: 'Personality & Values' },
+  familyAnalysis:       { ko: '가족·관계 분석',              en: 'Family & Dependent Analysis' },
+  overall:              { ko: '종합 분석',                   en: 'Overall Analysis' },
+  health:               { ko: '건강분석',                    en: 'Health Analysis' },
+  diseaseRisk:          { ko: '질병 위험도 & 보험 보장 분석', en: 'Disease Risk & Insurance Coverage' },
+  cancerRisk:           { ko: '암 위험도 & 보험 보장 분석',   en: 'Cancer Risk & Insurance Coverage' },
+  recommended:          { ko: '이번달 추천 상품',             en: 'Monthly Recommended Products' },
+  recommendedFc:        { ko: '이번달 추천 상품 (FC 전용)',    en: 'Recommended Products (Agent only)' },
+  keyConcernCoaching:   { ko: '핵심 고민 & AI 코칭',          en: 'Core Concern & AI Coaching' },
+  saju:                 { ko: '사주풀이',                     en: 'Saju Reading' },
+  appendix:             { ko: '부록',                         en: 'Appendix' },
 };
+
+/** 고급 분석 전용 6개 키 — survey 없거나 analysisLevel 이 advanced 가 아니면 자동 제외. */
+const ADVANCED_ONLY_KEYS: ReadonlySet<ReportSectionKey> = new Set([
+  'surveySummary', 'financeCoaching', 'careerAnalysis',
+  'personalityAnalysis', 'familyAnalysis', 'keyConcernCoaching',
+]);
 
 export default function Report({ report, enabledSections }: ReportProps) {
   const { customer, insurance, estimates } = report;
@@ -79,8 +124,10 @@ export default function Report({ report, enabledSections }: ReportProps) {
 
   // 데이터-주도 자동 생략 — 토글이 ON 이어도 데이터가 비면 섹션·목차·INDEX 슬롯에서 제외.
   // 새 섹션 추가 시 자체 데이터 가용 여부를 여기에 같이 등록할 것.
+  const isAdvanced = report.analysisLevel === 'advanced' && !!report.survey;
   const sectionAvailable = (k: ReportSectionKey): boolean => {
     if (k === 'treatment') return !!(report.treatments && report.treatments.length > 0);
+    if (ADVANCED_ONLY_KEYS.has(k)) return isAdvanced;
     return true;
   };
 
@@ -130,7 +177,7 @@ export default function Report({ report, enabledSections }: ReportProps) {
       producer="SBT ROOT"
     >
       {/* 표지 + 소개 + 위험도 가이드 */}
-      <Cover meta={meta} />
+      <Cover meta={meta} isAdvanced={isAdvanced} />
       <IntroPage />
       <RiskGuidePage />
 
@@ -180,6 +227,73 @@ export default function Report({ report, enabledSections }: ReportProps) {
             footnoteBody="생체나이는 건강검진결과와 질병진단 및 약물치료 여부, 음주, 흡연, 운동습관, 진료 및 투약 일수를 종합적으로 분석한 건강 지표입니다. 주민등록나이보다 실제 건강과 노화 상태를 더욱 정확하게 반영하며, 동일 성·연령 군과 비교한 상대적인 건강상태를 '나이'로 표현합니다."
           />
           <BioAgePage report={report} />
+        </>
+      )}
+
+      {/* ── 고급 분석 — 사전 설문 기반 5개 INDEX (Phase B 에서 본문 추가) ── */}
+
+      {on('surveySummary') && (
+        <>
+          <IndexCover
+            index={idx.surveySummary}
+            titleKo="설문 응답 요약"
+            titleEn="Mentoring Survey Summary"
+            footnoteHeading="설문 응답 요약"
+            footnoteBody="사전 설문지에서 받은 10문항 응답을 정리합니다. 이후 챕터의 코칭은 이 응답을 기반으로 작성됩니다."
+          />
+          <SurveySummaryPage data={estimates.advanced?.surveySummary} />
+        </>
+      )}
+
+      {on('financeCoaching') && (
+        <>
+          <IndexCover
+            index={idx.financeCoaching}
+            titleKo="재무·자산 코칭"
+            titleEn="Financial Coaching"
+            footnoteHeading="재무·자산 코칭"
+            footnoteBody="가구 현금흐름과 자산 구성, 노후 시뮬레이션을 종합 분석합니다."
+          />
+          <FinanceCoachingPage data={estimates.advanced?.finance} />
+        </>
+      )}
+
+      {on('careerAnalysis') && (
+        <>
+          <IndexCover
+            index={idx.careerAnalysis}
+            titleKo="직업·커리어 분석"
+            titleEn="Career & Occupational Risk Analysis"
+            footnoteHeading="직업·커리어 분석"
+            footnoteBody="현재 직업의 건강·소득 리스크와 커리어 시나리오별 보장 시사점을 분석합니다."
+          />
+          <CareerAnalysisPage data={estimates.advanced?.career} />
+        </>
+      )}
+
+      {on('personalityAnalysis') && (
+        <>
+          <IndexCover
+            index={idx.personalityAnalysis}
+            titleKo="성향·가치관 분석"
+            titleEn="Personality & Values"
+            footnoteHeading="성향·가치관 분석"
+            footnoteBody="설문 Q2 응답을 기반으로 한 의사결정 스타일 분석입니다. 본 보고서의 어조와 코칭 방식이 이 결과를 따릅니다."
+          />
+          <PersonalityAnalysisPage data={estimates.advanced?.personality} />
+        </>
+      )}
+
+      {on('familyAnalysis') && (
+        <>
+          <IndexCover
+            index={idx.familyAnalysis}
+            titleKo="가족·관계 분석"
+            titleEn="Family & Dependent Analysis"
+            footnoteHeading="가족·관계 분석"
+            footnoteBody="가족 구성원별 상태, 부양 책임, 보장 시사점을 정리합니다."
+          />
+          <FamilyAnalysisPage data={estimates.advanced?.family} />
         </>
       )}
 
@@ -266,6 +380,34 @@ export default function Report({ report, enabledSections }: ReportProps) {
         </>
       )}
 
+      {/* 이번달 추천 상품 (FC 전용) — 기본 OFF. 시책·수수료 포함으로 고객 노출 금지 */}
+      {on('recommendedFc') && (
+        <>
+          <IndexCover
+            index={idx.recommendedFc}
+            titleKo="이번달 추천 상품 (FC 전용)"
+            titleEn="Recommended Products (Agent only)"
+            footnoteHeading="설계사 전용 안내"
+            footnoteBody="본 페이지는 시책·수수료 등 설계사 지급 내역을 포함합니다. 고객 보고서에는 절대 포함하지 않습니다."
+          />
+          <RecommendedProductsFcPage />
+        </>
+      )}
+
+      {/* 핵심 고민 & AI 코칭 — 사주 직전 */}
+      {on('keyConcernCoaching') && (
+        <>
+          <IndexCover
+            index={idx.keyConcernCoaching}
+            titleKo="핵심 고민 & AI 코칭"
+            titleEn="Core Concern & AI Coaching"
+            footnoteHeading="핵심 고민 진단"
+            footnoteBody="설문 Q10 답변과 그 외 응답을 기반으로 한 의사결정 피로 진단과 단계별 로드맵, 생애 타임라인 코칭을 제공합니다."
+          />
+          <KeyConcernCoachingPage data={estimates.advanced?.coreConcern} />
+        </>
+      )}
+
       {/* 사주풀이 — ① 종합운세 (2페이지) + ④ 오행 100분위 (1페이지) */}
       {on('saju') && (
         <>
@@ -277,7 +419,7 @@ export default function Report({ report, enabledSections }: ReportProps) {
             footnoteBody="생년월일을 기반으로 한 한 해 운세 분석입니다. 종합·건강·재물·인간관계 운을 참고용으로 제공하며, 의학·재무적 결정의 근거가 될 수 없습니다."
           />
           <SajuPage customer={customer} saju={estimates.saju} />
-          <SajuTojeongPage saju={estimates.saju} />
+          <SajuTojeongPage customer={customer} saju={estimates.saju} />
           <SajuIdiomsPage customer={customer} saju={estimates.saju} />
         </>
       )}
