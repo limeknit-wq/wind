@@ -10,6 +10,7 @@ public class FcSurveyListItem {
     private static final DateTimeFormatter ISO = DateTimeFormatter.ISO_LOCAL_DATE_TIME;
 
     private final Long id;
+    private final String token;
     private final String customerName;
     private final String phone;
     private final String birthDate;
@@ -21,6 +22,7 @@ public class FcSurveyListItem {
 
     public FcSurveyListItem(FcSurvey e) {
         this.id = e.getId();
+        this.token = e.getToken();
         this.customerName = e.getCustomerName();
         this.phone = e.getPhone();
         this.birthDate = e.getBirthDate();
@@ -32,6 +34,7 @@ public class FcSurveyListItem {
     }
 
     public Long getId() { return id; }
+    public String getToken() { return token; }
     public String getCustomerName() { return customerName; }
     public String getPhone() { return phone; }
     public String getBirthDate() { return birthDate; }

@@ -72,7 +72,11 @@ public class FcSurveyService {
         repository.save(entity);
 
         String surveyUrl = surveyProps.buildSurveyUrl(token);
-        NcpAlimTalkClient.SendResult result = alimTalkClient.sendSurvey(phone, name, surveyUrl);
+        // 알림톡 템플릿 검수 통과 전까지는 SMS 로 동일 본문 발송 (bizmsg.primary-sms=true).
+        // 검수 통과 후 false 로 바꾸면 알림톡으로 자동 복귀.
+        NcpAlimTalkClient.SendResult result = bizmsgProps.isPrimarySms()
+                ? alimTalkClient.sendSurveyViaSms(phone, name, surveyUrl)
+                : alimTalkClient.sendSurvey(phone, name, surveyUrl);
 
         if (result.success()) {
             entity.markAlimtalkSent(result.requestId());

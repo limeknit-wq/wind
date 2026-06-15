@@ -106,6 +106,69 @@ public class NcpAlimTalkClient {
         return invoke(toPhone, body);
     }
 
+    /**
+     * 사전 설문지 SMS 발송 (임시 — 알림톡 검수 통과 전 fallback).
+     * 본문은 알림톡 템플릿과 동일. 80바이트 초과 한글이라 자동 LMS.
+     *
+     * <p>NCP SENS API: {@code POST /sms/v2/services/{sensServiceId}/messages}
+     * <p>인증 헤더·서명은 알림톡과 공통 (같은 IAM 키).
+     */
+    public SendResult sendSurveyViaSms(String toPhone, String customerName, String surveyUrl) {
+        if (props.getAccessKey() == null || props.getSecretKey() == null
+                || props.getSensServiceId() == null || props.getSenderPhone() == null) {
+            throw new IllegalStateException("NCP SENS 설정 누락 (access/secret/sens-service-id/sender-phone)");
+        }
+        String content = SURVEY_TEMPLATE_BODY
+                .replace("#{고객명}", customerName)
+                .replace("#{설문링크}", surveyUrl);
+
+        boolean isLms = content.getBytes(StandardCharsets.UTF_8).length > 80;
+
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("type", isLms ? "LMS" : "SMS");
+        body.put("contentType", "COMM");
+        body.put("countryCode", "82");
+        body.put("from", props.getSenderPhone());
+        body.put("content", content);
+        body.put("messages", List.of(Map.of("to", toPhone)));
+
+        String path = "/sms/v2/services/" + props.getSensServiceId() + "/messages";
+        String timestamp = String.valueOf(System.currentTimeMillis());
+        String signature = makeSignature("POST", path, timestamp);
+
+        try {
+            String json = mapper.writeValueAsString(body);
+            HttpRequest req = HttpRequest.newBuilder()
+                    .uri(URI.create(props.getApiBaseUrl() + path))
+                    .timeout(Duration.ofSeconds(10))
+                    .header("Content-Type", "application/json; charset=UTF-8")
+                    .header("x-ncp-apigw-timestamp", timestamp)
+                    .header("x-ncp-iam-access-key", props.getAccessKey())
+                    .header("x-ncp-apigw-signature-v2", signature)
+                    .POST(HttpRequest.BodyPublishers.ofString(json, StandardCharsets.UTF_8))
+                    .build();
+            HttpResponse<String> res = http.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+            String raw = res.body() == null ? "" : res.body();
+
+            if (res.statusCode() < 200 || res.statusCode() >= 300) {
+                log.warn("[NCP-SMS] HTTP {} body={}", res.statusCode(), raw);
+                return SendResult.failure("HTTP " + res.statusCode(), raw, null);
+            }
+            JsonNode node = mapper.readTree(raw.isBlank() ? "{}" : raw);
+            String requestId = node.path("requestId").asText("");
+            String statusCode = node.path("statusCode").asText("");
+            String statusName = node.path("statusName").asText("");
+            boolean success = "202".equals(statusCode);
+            log.info("[NCP-SMS] sent to={} requestId={} statusCode={} ({}) type={} success={}",
+                    mask(toPhone), requestId, statusCode, statusName, isLms ? "LMS" : "SMS", success);
+            if (success) return SendResult.success(requestId, raw);
+            return SendResult.failure(statusCode + "/" + statusName, raw, requestId);
+        } catch (Exception e) {
+            log.error("[NCP-SMS] 발송 실패 to={} : {}", mask(toPhone), e.toString());
+            return SendResult.failure("EXCEPTION:" + e.getClass().getSimpleName(), e.getMessage(), null);
+        }
+    }
+
     private SendResult invoke(String toPhone, Map<String, Object> body) {
         String path = "/alimtalk/v2/services/" + props.getServiceId() + "/messages";
         String timestamp = String.valueOf(System.currentTimeMillis());
