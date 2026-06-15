@@ -22,6 +22,7 @@ import CancerPage from './CancerPage';
 import RecommendedProductsPage from './RecommendedProductsPage';
 import SajuPage from './SajuPage';
 import SajuTojeongPage from './SajuTojeongPage';
+import SajuIdiomsPage from './SajuIdiomsPage';
 import SajuFiveElementsPage from './SajuFiveElementsPage';
 import { AppendixStatsAndAnticancer, AppendixAdvancedAndActualLoss } from './IndexAppendix';
 import { DISEASE_DETAILS } from './disease-data';
@@ -278,6 +279,7 @@ export default function Report({ report, enabledSections }: ReportProps) {
           />
           <SajuPage customer={customer} saju={estimates.saju} />
           <SajuTojeongPage customer={customer} saju={estimates.saju} />
+          <SajuIdiomsPage customer={customer} saju={estimates.saju} />
           <SajuFiveElementsPage customer={customer} saju={estimates.saju} />
         </>
       )}

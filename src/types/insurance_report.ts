@@ -52,6 +52,8 @@ export interface SajuResult {
   fiveElementCoaching?: SajuFiveElementCoaching;
   /** 토정비결 — 본괘 + 풀이 + 12개월 + 종합 코멘트 (Phase C 신규). */
   tojeong?: SajuTojeong;
+  /** 사자성어 7 + 음양오행 3-card 요약 (Phase D 신규). */
+  idiomsAndYinyang?: SajuIdiomsAndYinyang;
   /** 기존 5항목 — Phase A 에서는 채워지지 않을 수 있음. */
   saju?: {
     general: string;
@@ -142,6 +144,28 @@ export interface SajuTojeong {
   mainGwaInterpretation: string | null;
   monthlyTojeong: SajuMonthlyTojeong[];
   overallComment: string | null;
+}
+
+// Phase D — 사자성어 7 + 음양오행 3-card 요약
+export interface SajuIdiom {
+  number: number;
+  hanja: string | null;
+  hangul: string | null;
+  meaning: string | null;
+  application: string | null;
+}
+
+export interface SajuSummaryCard {
+  headline: string | null;     // 한자 표기 (예: 甲木 / 水 旺 / 土 弱 / 土 · 火)
+  subtitle: string | null;     // 부제 (5~10자, 일간 카드만)
+  description: string | null;  // 한 줄 설명
+}
+
+export interface SajuIdiomsAndYinyang {
+  idioms: SajuIdiom[];          // 정확히 7개
+  ilgan: SajuSummaryCard | null;
+  balance: SajuSummaryCard | null;
+  heesin: SajuSummaryCard | null;
 }
 
 export interface SajuCoverageInsight {
