@@ -37,20 +37,6 @@ const styles = StyleSheet.create({
   },
   body: { marginTop: 22, marginHorizontal: 50 },
 
-  // 안내 banner
-  intro: {
-    borderLeft: `3pt solid ${COLORS.primary}`,
-    backgroundColor: COLORS.primarySubtle,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    marginBottom: 18,
-  },
-  introText: {
-    fontSize: 10,
-    color: COLORS.textSecondary,
-    lineHeight: 1.65,
-  },
-
   // 본괘 카드
   mainGwaGrid: {
     flexDirection: 'row',
@@ -164,13 +150,13 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
 
-  // 종합 코멘트
+  // 종합 코멘트 (상단)
   overallBox: {
     backgroundColor: COLORS.primarySubtle,
     borderRadius: 8,
     paddingVertical: 12,
     paddingHorizontal: 16,
-    marginBottom: 8,
+    marginBottom: 16,
   },
   overallHead: {
     fontSize: 11,
@@ -192,7 +178,7 @@ const styles = StyleSheet.create({
   },
 });
 
-export default function SajuTojeongPage({ customer, saju }: Props) {
+export default function SajuTojeongPage({ saju }: Props) {
   const t = saju?.tojeong;
   const mainGwa = t?.mainGwa;
   const monthly = t?.monthlyTojeong ?? [];
@@ -200,20 +186,19 @@ export default function SajuTojeongPage({ customer, saju }: Props) {
   const overallComment = t?.overallComment ?? '';
 
   const seunYear = saju?.pillars?.seunYear ?? '';
-  const seunGanji = saju?.pillars?.seunGanji ?? '';
-  const customerName = customer.name ?? '';
-
-  const introText = `토정비결(土亭祕訣)은 토정 이지함 선생이 정리한 144괘 기반의 한 해 신수(身數) 점법입니다. ${customerName ? customerName + ' 님' : ''} ${seunYear}년${seunGanji ? ' ' + seunGanji + '年' : ''}의 본괘(本卦)와 12개월 운세를 안내드립니다.`;
 
   return (
     <Page size="A4" style={styles.page}>
       <SectionHeader titleKo={`사주풀이 — 토정비결`} titleEn={`Tojeong Reading${seunYear ? ' — ' + seunYear + '년' : ''}`} fixed={false} paddingTop={0} />
 
       <View style={styles.body}>
-        {/* 안내 banner */}
-        <View style={styles.intro}>
-          <Text style={styles.introText}>{introText}</Text>
-        </View>
+        {/* 종합 코멘트 — 상단으로 이동 (개인화 요약 우선 노출) */}
+        {overallComment && (
+          <View style={styles.overallBox} wrap={false}>
+            <Text style={styles.overallHead}>토정비결 종합 코멘트</Text>
+            <Text style={styles.overallBody}>{overallComment}</Text>
+          </View>
+        )}
 
         {/* 본괘 카드 */}
         {mainGwa && (
@@ -271,14 +256,6 @@ export default function SajuTojeongPage({ customer, saju }: Props) {
               })}
             </View>
           </>
-        )}
-
-        {/* 종합 코멘트 */}
-        {overallComment && (
-          <View style={styles.overallBox} wrap={false}>
-            <Text style={styles.overallHead}>토정비결 종합 코멘트</Text>
-            <Text style={styles.overallBody}>{overallComment}</Text>
-          </View>
         )}
 
         <Text style={styles.footnote}>

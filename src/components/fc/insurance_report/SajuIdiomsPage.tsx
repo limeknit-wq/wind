@@ -1,20 +1,35 @@
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
 import { COLORS, FONT } from './tokens';
 import { SectionHeader } from './PageChrome';
-import type { CustomerInfo, SajuResult } from '../../../types/insurance_report';
+import type { CustomerInfo, SajuFiveElement, SajuResult } from '../../../types/insurance_report';
 
 /**
- * 사주풀이 페이지 ③ — 사자성어 7 + 음양오행 100분위 요약.
+ * 사주풀이 페이지 ③ — 사자성어 5 + 음양오행 100분위 분석.
  *
- * 구성:
- * - 사자성어 7 표 (번호 / 사자성어 한자+한글 / 뜻 / 고객 적용)
- * - 음양오행 100분위 — 3-column 요약 카드 (일간 / 사주 균형 / 희신)
+ * 합쳐진 구조 (페이지 ④ FiveElements 와 통합):
+ * 1. 사자성어 5 표 (번호 / 사자성어 한자+한글 / 뜻 / 고객 적용)
+ * 2. 오행 100분위 progress bar (5행)
+ * 3. 음양 2-card
+ * 4. 오행 코칭 + 보강 권고
  */
 
 interface Props {
   customer: CustomerInfo;
   saju?: SajuResult;
 }
+
+const ELEMENT_ROWS: Array<{
+  key: keyof NonNullable<SajuResult['fiveElements']>;
+  hanja: string;
+  hangul: string;
+  color: string;
+}> = [
+  { key: 'wood',  hanja: '木', hangul: '목', color: '#48A24A' },
+  { key: 'fire',  hanja: '火', hangul: '화', color: '#E36B3E' },
+  { key: 'earth', hanja: '土', hangul: '토', color: '#A1683B' },
+  { key: 'metal', hanja: '金', hangul: '금', color: '#8B8E94' },
+  { key: 'water', hanja: '水', hangul: '수', color: '#1E9BA0' },
+];
 
 const styles = StyleSheet.create({
   page: {
@@ -48,12 +63,12 @@ const styles = StyleSheet.create({
     fontSize: 9.5,
     color: COLORS.textMuted,
     lineHeight: 1.55,
-    marginBottom: 12,
+    marginBottom: 10,
   },
 
-  // 사자성어 7 표
+  // 사자성어 5 표
   idiomTable: {
-    marginBottom: 22,
+    marginBottom: 18,
   },
   idiomHeader: {
     flexDirection: 'row',
@@ -94,71 +109,186 @@ const styles = StyleSheet.create({
   itdMeaning: { width: 160, color: COLORS.textSecondary, paddingHorizontal: 4 },
   itdApply:   { flex: 1, color: COLORS.textSecondary, paddingHorizontal: 4 },
 
-  // 음양오행 3-column 카드
-  yyDesc: {
-    fontSize: 9.5,
-    color: COLORS.textMuted,
-    lineHeight: 1.55,
-    marginBottom: 12,
+  // ── 오행 progress bar 테이블 ──
+  fiveTable: {
+    marginBottom: 14,
   },
-  yyGrid: {
+  fiveTableHeader: {
     flexDirection: 'row',
+    backgroundColor: COLORS.primary,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderTopLeftRadius: 4,
+    borderTopRightRadius: 4,
+  },
+  fth: {
+    fontSize: 9.5,
+    fontWeight: FONT.weight.bold,
+    color: COLORS.textOnPrimary,
+  },
+  fthElement: { width: 60 },
+  fthPct: { width: 50 },
+  fthBar: { width: 130 },
+  fthInterp: { flex: 1 },
+
+  fiveRow: {
+    flexDirection: 'row',
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderBottom: '0.5pt solid #CDD0D5',
+    alignItems: 'center',
+  },
+  ftdElement: { width: 60, flexDirection: 'row', alignItems: 'center', gap: 4 },
+  ftdElementHanja: { fontSize: 11, fontWeight: FONT.weight.bold, color: COLORS.text },
+  ftdElementHangul: { fontSize: 9, color: COLORS.textMuted },
+  ftdPct: { width: 50, fontSize: 9.5, fontWeight: FONT.weight.semibold, color: COLORS.text },
+  ftdBar: { width: 130 },
+  ftdInterp: { flex: 1, fontSize: 8.5, color: COLORS.textSecondary, lineHeight: 1.5, paddingLeft: 6 },
+
+  barTrack: {
+    height: 7,
+    backgroundColor: '#EDEEEF',
+    borderRadius: 4,
+    width: 110,
+  },
+  barFill: {
+    height: 7,
+    borderRadius: 4,
+  },
+
+  // ── 음양 2-card ──
+  yinYangGrid: {
+    flexDirection: 'row',
+    columnGap: 10,
+    marginBottom: 14,
+  },
+  yinYangCard: {
+    width: '48.5%',
     border: '0.5pt solid #CDD0D5',
     borderRadius: 8,
-    overflow: 'hidden',
+    paddingVertical: 10,
+    paddingHorizontal: 12,
   },
-  yyCell: {
-    flex: 1,
-    paddingVertical: 16,
-    paddingHorizontal: 16,
-    borderRight: '0.5pt solid #CDD0D5',
+  yinYangCardYang: {
+    backgroundColor: '#FFF6E8',
   },
-  yyCellLast: {
-    borderRight: 'none',
+  yinYangCardYin: {
+    backgroundColor: '#EAF1F8',
   },
-  yyLabel: {
-    fontSize: 9,
-    color: COLORS.textMuted,
-    marginBottom: 6,
+  yinYangHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 4,
+    gap: 6,
   },
-  yyHeadline: {
-    fontSize: 18,
+  yinYangHanja: {
+    fontSize: 13,
     fontWeight: FONT.weight.bold,
     color: COLORS.text,
-    marginBottom: 4,
   },
-  yySubtitle: {
+  yinYangPct: {
     fontSize: 10,
     fontWeight: FONT.weight.semibold,
-    color: COLORS.textSecondary,
-    marginBottom: 2,
+    color: COLORS.text,
+    marginLeft: 'auto',
   },
-  yyDescription: {
+  yinYangBarTrack: {
+    height: 3,
+    backgroundColor: 'rgba(0,0,0,0.07)',
+    borderRadius: 2,
+    marginBottom: 6,
+  },
+  yinYangBarFill: {
+    height: 3,
+    borderRadius: 2,
+  },
+  yinYangBody: {
+    fontSize: 8.5,
+    color: COLORS.textSecondary,
+    lineHeight: 1.5,
+  },
+
+  // ── 코칭 ──
+  coachingHeadline: {
+    fontSize: 12,
+    fontWeight: FONT.weight.bold,
+    color: COLORS.text,
+    marginBottom: 6,
+    marginTop: 4,
+  },
+  coachingBody: {
+    fontSize: 9,
+    color: COLORS.textSecondary,
+    lineHeight: 1.55,
+    marginBottom: 10,
+  },
+
+  // ── 권고 box ──
+  recBox: {
+    backgroundColor: COLORS.primarySubtle,
+    borderRadius: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+  },
+  recHead: {
+    fontSize: 9.5,
+    fontWeight: FONT.weight.bold,
+    color: COLORS.primary,
+    marginBottom: 6,
+  },
+  recItem: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    marginBottom: 3,
+  },
+  recNumber: {
+    fontSize: 9,
+    fontWeight: FONT.weight.bold,
+    color: COLORS.primary,
+    marginRight: 6,
+    minWidth: 14,
+  },
+  recBody: {
+    flex: 1,
     fontSize: 9,
     color: COLORS.textSecondary,
     lineHeight: 1.55,
   },
 });
 
+function pctFill(pct: number): number {
+  return Math.max(2, Math.min(100, pct));
+}
+
 export default function SajuIdiomsPage({ customer, saju }: Props) {
   const iy = saju?.idiomsAndYinyang;
   const idioms = iy?.idioms ?? [];
-  const ilgan = iy?.ilgan;
-  const balance = iy?.balance;
-  const heesin = iy?.heesin;
+
+  const fe = saju?.fiveElements;
+  const yy = saju?.yinYang;
+  const coaching = saju?.fiveElementCoaching;
 
   const customerName = customer.name ?? '';
   const dayStem = saju?.pillars?.dayGanji?.[0] ?? '';
+
+  const elements: Array<{ key: string; hanja: string; hangul: string; color: string; row: SajuFiveElement }> =
+    fe ? ELEMENT_ROWS.map((r) => ({
+      key: r.key,
+      hanja: r.hanja,
+      hangul: r.hangul,
+      color: r.color,
+      row: fe[r.key],
+    })) : [];
 
   return (
     <Page size="A4" style={styles.page}>
       <SectionHeader titleKo="사주풀이 — 사자성어 & 음양오행" titleEn="Four-Character Idioms & Five Elements" fixed={false} paddingTop={0} />
 
       <View style={styles.body}>
-        {/* 사자성어 7 표 */}
+        {/* 사자성어 5 표 */}
         <View style={styles.sectionLabel}>
           <View style={styles.sectionLabelBar} />
-          <Text style={styles.sectionLabelText}>{customerName ? `${customerName} 님께 어울리는 사자성어 7` : '어울리는 사자성어 7'}</Text>
+          <Text style={styles.sectionLabelText}>{customerName ? `${customerName} 님께 어울리는 사자성어 5` : '어울리는 사자성어 5'}</Text>
         </View>
         <Text style={styles.sectionDesc}>
           사주의 일간{dayStem ? ` ${dayStem}` : ''} 특성을 바탕으로 자동 매칭된 사자성어입니다.
@@ -188,36 +318,85 @@ export default function SajuIdiomsPage({ customer, saju }: Props) {
           </View>
         )}
 
-        {/* 음양오행 100분위 분석 */}
+        {/* ── 오행 100분위 분포 시각화 ── */}
         <View style={styles.sectionLabel}>
           <View style={styles.sectionLabelBar} />
           <Text style={styles.sectionLabelText}>음양오행 100분위 분석</Text>
         </View>
-        <Text style={styles.yyDesc}>
-          생년월일에서 도출된 사주의 오행 분포와 음양 비율을 100분위로 시각화했습니다.
+        <Text style={styles.sectionDesc}>
+          생년월일에서 도출된 사주의 오행(목·화·토·금·수) 분포와 음양 비율을 100분위로 시각화했습니다.
         </Text>
 
-        {(ilgan || balance || heesin) && (
-          <View style={styles.yyGrid} wrap={false}>
-            <View style={styles.yyCell}>
-              <Text style={styles.yyLabel}>일간(日干)</Text>
-              <Text style={styles.yyHeadline}>{ilgan?.headline ?? '—'}</Text>
-              {ilgan?.subtitle ? <Text style={styles.yySubtitle}>{ilgan.subtitle}</Text> : null}
-              <Text style={styles.yyDescription}>{ilgan?.description ?? '—'}</Text>
+        {elements.length > 0 && (
+          <View style={styles.fiveTable} wrap={false}>
+            <View style={styles.fiveTableHeader}>
+              <Text style={[styles.fth, styles.fthElement]}>오행</Text>
+              <Text style={[styles.fth, styles.fthPct]}>분위</Text>
+              <Text style={[styles.fth, styles.fthBar]}>시각화</Text>
+              <Text style={[styles.fth, styles.fthInterp]}>해석</Text>
             </View>
-            <View style={styles.yyCell}>
-              <Text style={styles.yyLabel}>사주 균형</Text>
-              <Text style={styles.yyHeadline}>{balance?.headline ?? '—'}</Text>
-              {balance?.subtitle ? <Text style={styles.yySubtitle}>{balance.subtitle}</Text> : null}
-              <Text style={styles.yyDescription}>{balance?.description ?? '—'}</Text>
+            {elements.map((el) => (
+              <View key={el.key} style={styles.fiveRow}>
+                <View style={styles.ftdElement}>
+                  <Text style={styles.ftdElementHanja}>{el.hanja}</Text>
+                  <Text style={styles.ftdElementHangul}>({el.hangul})</Text>
+                </View>
+                <Text style={styles.ftdPct}>{el.row.percentile}분위</Text>
+                <View style={styles.ftdBar}>
+                  <View style={styles.barTrack}>
+                    <View style={[styles.barFill, { width: `${pctFill(el.row.percentile)}%`, backgroundColor: el.color }]} />
+                  </View>
+                </View>
+                <Text style={styles.ftdInterp}>{el.row.interpretation ?? '—'}</Text>
+              </View>
+            ))}
+          </View>
+        )}
+
+        {/* ── 음양 2-card ── */}
+        {yy && (
+          <View style={styles.yinYangGrid}>
+            <View style={[styles.yinYangCard, styles.yinYangCardYang]} wrap={false}>
+              <View style={styles.yinYangHead}>
+                <Text style={styles.yinYangHanja}>陽 (양)</Text>
+                <Text style={styles.yinYangPct}>{yy.yangPercentile}분위</Text>
+              </View>
+              <View style={styles.yinYangBarTrack}>
+                <View style={[styles.yinYangBarFill, { width: `${pctFill(yy.yangPercentile)}%`, backgroundColor: '#E36B3E' }]} />
+              </View>
+              <Text style={styles.yinYangBody}>{yy.yang ?? '—'}</Text>
             </View>
-            <View style={[styles.yyCell, styles.yyCellLast]}>
-              <Text style={styles.yyLabel}>희신(喜神)</Text>
-              <Text style={styles.yyHeadline}>{heesin?.headline ?? '—'}</Text>
-              {heesin?.subtitle ? <Text style={styles.yySubtitle}>{heesin.subtitle}</Text> : null}
-              <Text style={styles.yyDescription}>{heesin?.description ?? '—'}</Text>
+            <View style={[styles.yinYangCard, styles.yinYangCardYin]} wrap={false}>
+              <View style={styles.yinYangHead}>
+                <Text style={styles.yinYangHanja}>陰 (음)</Text>
+                <Text style={styles.yinYangPct}>{yy.yinPercentile}분위</Text>
+              </View>
+              <View style={styles.yinYangBarTrack}>
+                <View style={[styles.yinYangBarFill, { width: `${pctFill(yy.yinPercentile)}%`, backgroundColor: '#1E9BA0' }]} />
+              </View>
+              <Text style={styles.yinYangBody}>{yy.yin ?? '—'}</Text>
             </View>
           </View>
+        )}
+
+        {/* ── 오행 코칭 ── */}
+        {coaching?.headline && (
+          <>
+            <Text style={styles.coachingHeadline}>「{coaching.headline}」</Text>
+            {coaching.body && <Text style={styles.coachingBody}>{coaching.body}</Text>}
+
+            {coaching.recommendations && coaching.recommendations.length > 0 && (
+              <View style={styles.recBox} wrap={false}>
+                <Text style={styles.recHead}>오행 보강 권고</Text>
+                {coaching.recommendations.map((r, i) => (
+                  <View key={i} style={styles.recItem}>
+                    <Text style={styles.recNumber}>{`${i + 1}.`}</Text>
+                    <Text style={styles.recBody}>{r}</Text>
+                  </View>
+                ))}
+              </View>
+            )}
+          </>
         )}
       </View>
     </Page>
