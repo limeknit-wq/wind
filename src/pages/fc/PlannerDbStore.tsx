@@ -16,8 +16,7 @@ import type { PlannerPointBalance } from '../../types';
 interface Product {
   id: number;
   name: string;
-  slug?: string;
-  timeAgo: string;
+  slug: string;
   desc: string;
   region: string;
   source: string;
@@ -28,13 +27,26 @@ interface Product {
 interface FeaturedProduct {
   id: number;
   name: string;
-  slug?: string;
+  slug: string;
   badge: string;
   price: number;
   desc: string;
   illustration: string;
   illustrationAlt: string;
   tone: 'auto' | 'care' | 'family';
+}
+
+type StockState = number | null | 'error';
+
+function stockLabel(state: StockState | undefined): string {
+  if (state === undefined || state === null) return '잔여 확인 중';
+  if (state === 'error') return '잔여 정보 없음';
+  if (state === 0) return '품절';
+  return `잔여 ${state.toLocaleString('ko-KR')}건`;
+}
+
+function isSoldOut(state: StockState | undefined): boolean {
+  return state === 0;
 }
 
 const CATEGORIES = [
@@ -52,8 +64,8 @@ const FEATURED: FeaturedProduct[] = [
     badge: '검증됨',
     price: 15000,
     desc: '자동차 금융 및 보험 갱신 타겟.\n3040 남성 오너 드라이버 집중 패키지.',
-    illustration: '/dbstore/car.png',
-    illustrationAlt: '자동차 일러스트',
+    illustration: '/dbstore/charge.png',
+    illustrationAlt: '차금차금 일러스트',
     tone: 'auto',
   },
   {
@@ -64,7 +76,7 @@ const FEATURED: FeaturedProduct[] = [
     price: 22000,
     desc: '종합 건강 관리 및 의료비 보장 니즈.\n유병자 및 시니어 케어 최적화 DB.',
     illustration: '/dbstore/megacare.png',
-    illustrationAlt: '메가케어 의료기기 일러스트',
+    illustrationAlt: '메가케어 일러스트',
     tone: 'care',
   },
   {
@@ -74,74 +86,138 @@ const FEATURED: FeaturedProduct[] = [
     badge: '신규상품',
     price: 18500,
     desc: '고품격 상조 서비스 및 장례 준비.\n40대 이상 가망 고객 확보에 최적.',
-    illustration: '/dbstore/ribon.png',
-    illustrationAlt: '상조 리본 일러스트',
+    illustration: '/dbstore/daiku.png',
+    illustrationAlt: '다큐상조 일러스트',
     tone: 'family',
   },
 ];
 
 const PRODUCTS: Product[] = [
-  { id: 1, name: '메가케어 DB', slug: 'megacare', timeAgo: '5분 전',
+  { id: 1, name: '메가케어 DB', slug: 'megacare',
     desc: '종합 건강 관리 및 의료비 보장. 유병자 및 시니어 케어 최적화.',
     region: '전국', source: '제휴 병원', price: 22000,
-    logo: '/dbstore/logo_megacare.png' },
-  { id: 2, name: '차금차금 DB', slug: 'charge', timeAgo: '12분 전',
+    logo: '/dbstore/megacare.png' },
+  { id: 2, name: '차금차금 DB', slug: 'charge',
     desc: '자동차 금융 및 보험 갱신 타겟. 3040 남성 오너 드라이버 집중.',
     region: '수도권', source: '금융 플랫폼', price: 15000,
-    logo: '/dbstore/logo_cha.png' },
-  { id: 3, name: '다큐상조 DB', slug: 'daiku', timeAgo: '25분 전',
+    logo: '/dbstore/charge.png' },
+  { id: 3, name: '다큐상조 DB', slug: 'daiku',
     desc: '고품격 상조 서비스 및 장례 준비. 40대 이상 가망 고객 확보.',
     region: '전국', source: '상조 문의', price: 18500,
-    logo: '/dbstore/logo_docu.png' },
-  { id: 4, name: '환급금 DB', slug: 'refund', timeAgo: '40분 전',
+    logo: '/dbstore/daiku.png' },
+  { id: 4, name: '환급금 DB', slug: 'refund',
     desc: '미수령 환급금 조회 및 신청 이력 보유. 자산 관리 고관심군.',
     region: '전국', source: '조회 서비스', price: 11000,
-    logo: '/dbstore/logo_re.png' },
-  { id: 5, name: '지문적성 DB', slug: 'fingerprint', timeAgo: '1시간 전',
+    logo: '/dbstore/refund.png' },
+  { id: 5, name: '지문적성 DB', slug: 'fingerprint',
     desc: '자녀 적성 검사 및 진로 상담 니즈. 3040 학부모 타겟팅.',
     region: '서울/경기', source: '교육 박람회', price: 13000,
-    logo: '/dbstore/logo_print.png' },
+    logo: '/dbstore/fingerprint.png' },
+  { id: 6, name: '계절별 취미 DB', slug: 'hobby',
+    desc: '시즌별 취미·여가 활동 관심군. 라이프스타일 보장 상품 매칭에 적합.',
+    region: '전국', source: '취미 플랫폼', price: 12000,
+    logo: '/dbstore/hobby.png' },
+  { id: 7, name: '군인 DB', slug: 'military',
+    desc: '현역·예비역 및 군인 가족 타겟. 단체보험·연금 상품 연결.',
+    region: '전국', source: '군 복지몰', price: 14000,
+    logo: '/dbstore/military.png' },
+  { id: 8, name: '사업자 DB', slug: 'business',
+    desc: '개인사업자·소상공인 데이터. 단체보험·세제 적격 상품 타겟.',
+    region: '전국', source: '사업자 등록', price: 17000,
+    logo: '/dbstore/business.png' },
+  { id: 9, name: '생애주기 DB', slug: 'lifecycle',
+    desc: '결혼·출산·은퇴 등 생애 이벤트 관심군. 종합 설계 제안에 최적.',
+    region: '전국', source: '라이프 이벤트', price: 16000,
+    logo: '/dbstore/lifecycle.png' },
+  { id: 10, name: '시민보장 DB', slug: 'civic',
+    desc: '시민 안전·재해 보장 관심 고객. 보장성 보험 매칭.',
+    region: '전국', source: '지자체 채널', price: 10000,
+    logo: '/dbstore/civic.png' },
+  { id: 11, name: '어린이 DB', slug: 'kids',
+    desc: '영유아·초등 자녀를 둔 학부모. 어린이보험·교육비 보장 타겟.',
+    region: '전국', source: '육아 커뮤니티', price: 15000,
+    logo: '/dbstore/kids.png' },
+  { id: 12, name: '재무설계 DB', slug: 'finance',
+    desc: '자산관리·은퇴설계 컨설팅 의향 고객. 고관여 종합 설계 가망군.',
+    region: '전국', source: '재무 컨설팅', price: 20000,
+    logo: '/dbstore/finance.png' },
+];
+
+const ALL_SLUGS: string[] = [
+  'charge', 'megacare', 'daiku', 'refund', 'fingerprint',
+  'hobby', 'military', 'business', 'lifecycle', 'civic', 'kids', 'finance',
 ];
 
 /* ── Components ── */
 
-function FeaturedCard({ item, onClick }: { item: FeaturedProduct; onClick?: () => void }) {
+function FeaturedCard({
+  item,
+  stock,
+  onClick,
+}: {
+  item: FeaturedProduct;
+  stock: StockState | undefined;
+  onClick?: () => void;
+}) {
+  const soldOut = isSoldOut(stock);
+  const clickable = !!onClick && !soldOut;
   return (
     <div
-      className={`fcd-featured fcd-featured--${item.tone}${onClick ? ' fcd-featured--clickable' : ''}`}
-      onClick={onClick}
+      className={`fcd-featured fcd-featured--${item.tone}${clickable ? ' fcd-featured--clickable' : ''}${soldOut ? ' fcd-featured--soldout' : ''}`}
+      onClick={clickable ? onClick : undefined}
     >
       <img className="fcd-featured-illust" src={item.illustration} alt={item.illustrationAlt} />
       <div className="fcd-featured-inner">
         <div className="fcd-featured-head">
           <h3 className="fcd-featured-name">{item.name}</h3>
-          <span className="fcd-featured-badge">{item.badge}</span>
+          <span className={`fcd-featured-badge${soldOut ? ' fcd-featured-badge--soldout' : ''}`}>
+            {soldOut ? '품절' : item.badge}
+          </span>
         </div>
         <div className="fcd-featured-price">
           <span className="fcd-featured-amount">₩ {item.price.toLocaleString('ko-KR')}</span>
           <span className="fcd-featured-unit">(건당)</span>
+          <span className={`fcd-featured-stock${soldOut ? ' fcd-featured-stock--soldout' : ''}`}>
+            {stockLabel(stock)}
+          </span>
         </div>
         <p className="fcd-featured-desc">{item.desc}</p>
         <button
           type="button"
           className="fcd-featured-cta"
-          onClick={(e) => { e.stopPropagation(); onClick?.(); }}
+          disabled={soldOut}
+          onClick={(e) => { e.stopPropagation(); if (!soldOut) onClick?.(); }}
         >
-          상품 상세보기
+          {soldOut ? '품절 (다음 입고를 기다려주세요)' : '상품 상세보기'}
         </button>
       </div>
     </div>
   );
 }
 
-function ProductListItem({ product, onClick }: { product: Product; onClick?: () => void }) {
+function ProductListItem({
+  product,
+  stock,
+  onClick,
+}: {
+  product: Product;
+  stock: StockState | undefined;
+  onClick?: () => void;
+}) {
+  const soldOut = isSoldOut(stock);
+  const clickable = !!onClick && !soldOut;
   return (
-    <div className={`fcd-listitem${onClick ? ' fcd-listitem--clickable' : ''}`} onClick={onClick}>
+    <div
+      className={`fcd-listitem${clickable ? ' fcd-listitem--clickable' : ''}${soldOut ? ' fcd-listitem--soldout' : ''}`}
+      onClick={clickable ? onClick : undefined}
+    >
       <img className="fcd-listitem-logo" src={product.logo} alt={product.name} />
       <div className="fcd-listitem-info">
         <div className="fcd-listitem-titlerow">
           <span className="fcd-listitem-name">{product.name}</span>
-          <span className="fcd-listitem-time">{product.timeAgo}</span>
+          <span className={`fcd-listitem-time${soldOut ? ' fcd-listitem-time--soldout' : ''}`}>
+            {stockLabel(stock)}
+          </span>
         </div>
         <p className="fcd-listitem-desc">{product.desc}</p>
       </div>
@@ -164,14 +240,29 @@ function ProductListItem({ product, onClick }: { product: Product; onClick?: () 
   );
 }
 
-function ProductCard({ product, onClick }: { product: Product; onClick?: () => void }) {
+function ProductCard({
+  product,
+  stock,
+  onClick,
+}: {
+  product: Product;
+  stock: StockState | undefined;
+  onClick?: () => void;
+}) {
+  const soldOut = isSoldOut(stock);
+  const clickable = !!onClick && !soldOut;
   return (
-    <div className={`fcd-card${onClick ? ' fcd-card--clickable' : ''}`} onClick={onClick}>
+    <div
+      className={`fcd-card${clickable ? ' fcd-card--clickable' : ''}${soldOut ? ' fcd-card--soldout' : ''}`}
+      onClick={clickable ? onClick : undefined}
+    >
       <div className="fcd-card-top">
         <img className="fcd-card-logo" src={product.logo} alt={product.name} />
         <div className="fcd-card-titlewrap">
           <span className="fcd-card-name">{product.name}</span>
-          <span className="fcd-card-time">{product.timeAgo}</span>
+          <span className={`fcd-card-time${soldOut ? ' fcd-card-time--soldout' : ''}`}>
+            {stockLabel(stock)}
+          </span>
         </div>
       </div>
 
@@ -271,6 +362,12 @@ export default function PlannerDbStore() {
   const [pointBalance, setPointBalance] = useState<PlannerPointBalance | null>(null);
   // 최근 구매한 DB 상품 (가장 최근 DB_PURCHASE 1건) — 없으면 null
   const [recentDbPurchaseName, setRecentDbPurchaseName] = useState<string | null>(null);
+  // 슬러그별 잔여 카운트 (전국 기준). undefined=로딩 전, null=로딩 중, number=확정, 'error'=API 실패
+  const [stockCounts, setStockCounts] = useState<Record<string, StockState>>(() => {
+    const init: Record<string, StockState> = {};
+    ALL_SLUGS.forEach((s) => { init[s] = null; });
+    return init;
+  });
   useEffect(() => {
     plannerApi.points.getBalance()
       .then((res) => {
@@ -290,11 +387,22 @@ export default function PlannerDbStore() {
         setRecentDbPurchaseName(trimmed || raw);
       })
       .catch(() => setRecentDbPurchaseName(null));
+    // 전국 잔여 카운트 — 12개 슬러그 병렬 호출
+    ALL_SLUGS.forEach((slug) => {
+      plannerApi.dbstore.stockCount({ productSlug: slug, regionGroup: 'ALL' })
+        .then((res) => {
+          const count = res.data?.count ?? 0;
+          setStockCounts((prev) => ({ ...prev, [slug]: count }));
+        })
+        .catch(() => {
+          setStockCounts((prev) => ({ ...prev, [slug]: 'error' }));
+        });
+    });
   }, []);
   const navigate = useNavigate();
 
-  const goToDetail = (slug?: string) => {
-    if (slug && PRODUCT_DETAILS[slug]) {
+  const goToDetail = (slug: string) => {
+    if (PRODUCT_DETAILS[slug]) {
       navigate(`/planner/db-store/product/${slug}`);
     }
   };
@@ -354,6 +462,7 @@ export default function PlannerDbStore() {
             <FeaturedCard
               key={f.id}
               item={f}
+              stock={stockCounts[f.slug]}
               onClick={() => goToDetail(f.slug)}
             />
           ))}
@@ -417,14 +526,10 @@ export default function PlannerDbStore() {
                   <ProductCard
                     key={p.id}
                     product={p}
+                    stock={stockCounts[p.slug]}
                     onClick={() => goToDetail(p.slug)}
                   />
                 ))}
-                <button type="button" className="fcd-more-card" aria-label="전체 상품 보기">
-                  <span className="fcd-more-icon"><ArrowRightIcon size={28} /></span>
-                  <span className="fcd-more-title">전체 상품 보기</span>
-                  <span className="fcd-more-sub">100여 개 이상의 DB 더보기</span>
-                </button>
               </div>
             ) : (
               <div className="fcd-product-list">
@@ -432,6 +537,7 @@ export default function PlannerDbStore() {
                   <ProductListItem
                     key={p.id}
                     product={p}
+                    stock={stockCounts[p.slug]}
                     onClick={() => goToDetail(p.slug)}
                   />
                 ))}

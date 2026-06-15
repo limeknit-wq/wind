@@ -31,11 +31,13 @@ insurance_report/
 ├── DiseasePage.tsx                   # INDEX5 — 질병 1종/페이지 (9종)
 ├── CancerPage.tsx                    # INDEX6 — 암 1종/페이지 (10종)
 ├── RecommendedProductsPage.tsx       # INDEX7 — 이번달 추천 상품
-├── SajuPage.tsx                      # INDEX8 — 사주풀이 (Gemini AI)
+├── SajuPage.tsx                      # INDEX8 — 사주풀이 ① 종합운세 (4기둥 + 4구역 + 월별 12개월)
+├── SajuTojeongPage.tsx               # INDEX8 — 사주풀이 ② 토정비결 (본괘 + 풀이 + 12개월 표 + 종합 코멘트)
+├── SajuIdiomsPage.tsx                # INDEX8 — 사주풀이 ③ 사자성어 5 + 음양오행 3-card / ④ 시각화 + 음양 비율 + 코칭 (한 컴포넌트 안에 두 Page)
 ├── IndexAppendix.tsx                 # INDEX9 — 부록
 │
-├── tokens.ts                         # 색상/폰트/간격 토큰
-├── fonts.ts                          # Pretendard 폰트 등록
+├── tokens.ts                         # 색상/폰트/간격 토큰 (FONT.family='NanumGothic')
+├── fonts.ts                          # NanumGothic OTF 4종 vendor (한자 글리프 — KS X 1001 한자 커버)
 ├── utils.ts                          # 나이/날짜 계산
 │
 ├── mapper.ts                         # CODEF 응답 → 도메인 모델 변환
@@ -54,7 +56,7 @@ insurance_report/
 │   ├── cancer-risk-engine.ts         # NCC 2022 발생률 + 갑년 기반 흡연 팩터
 │   ├── medical-cost-engine.ts        # Linear/Gamma + Survival
 │   ├── lifespan-engine.ts            # Life Table + Gompertz
-│   └── saju-engine.ts                # Gemini API (flash → flash → pro 폴백)
+│   └── saju-engine.ts                # 백엔드 사주 endpoint 호출 (`POST /api/v1/fc/ai/saju`) + 한자 후처리
 │
 ├── visual/
 │   ├── HumanBody.tsx                 # 인체 다이어그램 (질병 9 / 암 10)
@@ -104,6 +106,12 @@ insurance_report/
 
 `Report.tsx` 의 `ALL_SECTION_KEYS` 가 단일 진실 소스. `enabledSections` prop 으로 활성 섹션만 PDF 에 포함하고, ContentsPage 와 각 IndexCover 의 번호는 활성 순서대로 1..N 으로 재배정된다.
 
+### 데이터-주도 자동 생략 (2026-06-12)
+
+`Report.tsx` 의 `sectionAvailable(k)` — 토글이 ON 이어도 데이터가 비면 enabledOrdered / idx / TOC / `on()` 에서 한꺼번에 제외. 현재 `treatment` 만 등록 (`report.treatments?.length > 0`). 신규 섹션에 데이터-주도 skip 이 필요하면 이 함수에 한 줄 추가하면 끝.
+
+자동 보관(`reportArchive.upload`) 은 `enabledSections` 미지정 → 전체 풀 버전 PDF 로 저장. 토글 패널과 무관. 단, 데이터 빈 섹션은 풀 버전에도 빠짐 (sectionAvailable 통과 못 함). 의도적 — 빈 페이지는 분쟁 시점에도 의미 없음.
+
 | 기본# | key | 섹션 | 페이지 |
 |---|---|---|---|
 | 1 | holdings    | 보유계약 리스트 | HoldingsSummary + OnePageCoverage + ContractDetailPage(다수) + HoldingsAppendix + PaymentHistoryPage |
@@ -114,7 +122,7 @@ insurance_report/
 | 6 | diseaseRisk | 질병 위험도 | DiseasePage × 9 |
 | 7 | cancerRisk  | 암 위험도 | CancerPage × 10 |
 | 8 | recommended | 이번달 추천 상품 | RecommendedProductsPage (2페이지) |
-| 9 | saju        | 사주풀이 | SajuPage (Gemini AI) |
+| 9 | saju        | 사주풀이 | SajuPage(①) + SajuTojeongPage(②) + SajuIdiomsPage(③/④, 두 Page) — 총 4 Page |
 | 10 | appendix   | 부록 | AppendixStatsAndAnticancer + AppendixAdvancedAndActualLoss |
 
 — 표지/소개/위험도 가이드/목차는 항상 포함 (토글 X)
@@ -148,7 +156,7 @@ insurance_report/
 ### 3. SectionHeader fixed 동작
 
 `PageChrome.tsx`의 `SectionHeader`는 기본 `fixed=true` (overflow 페이지마다 반복).
-- `fixed={false}`: 첫 페이지만 표시 (HoldingsSummary, HealthAnalysisPage, RecommendedProductsPage, SajuPage)
+- `fixed={false}`: 첫 페이지만 표시 (HoldingsSummary, HealthAnalysisPage, RecommendedProductsPage, SajuPage, SajuTojeongPage, SajuIdiomsPage)
 - `paddingTop={0}`: SectionHeader 내부 paddingTop 제거 (Page paddingTop을 쓰는 페이지에서)
 
 ### 4. Buffer 폴리필
@@ -182,11 +190,16 @@ if (typeof g.Buffer === 'undefined') g.Buffer = Buffer
 - 응답 body 는 CODEF 원본(`{result, data}`) 그대로 — `api/codef.ts` 의 `isSuccess`/`isContinue2Way` 그대로 사용
 - 비밀번호는 평문으로 보내고 백엔드가 RSA 암호화 (jsencrypt 제거됨)
 
-### Gemini 사주풀이 (백엔드 프록시)
+### Gemini 사주풀이 (백엔드 프록시) — 4 Page 구조
 - **엔드포인트**: `POST /api/v1/fc/ai/saju`
-- **입력**: `engines/saju-engine.ts` 의 `buildPromptContext()` 결과 (검진/위험도/보장갭 요약 JSON)
-- 백엔드 책임: 프롬프트 텍스트 조립, `gemini-2.5-flash → flash 재시도 → pro` 폴백, JSON 응답 파싱, 한자 제거 후처리
-- API 키는 백엔드 `secrets-fc.yml` 에 격리 (`VITE_GEMINI_API_KEY` 제거됨)
+- **입력**: `engines/saju-engine.ts` 의 `buildPromptContext()` 결과 (검진/위험도/보장갭 요약 JSON + customer.birthDate/calendarType/birthHour/birthMinute)
+- 백엔드 책임:
+  - **Deterministic 산출**: 4기둥 60갑자(`SajuPillarCalculator`), 오행 100분위(`SajuFiveElementCalculator`), 토정비결 본괘(`TojeongCalculator` + `KoreanLunarConverter`)
+  - **AI 호출**: `gemini-2.5-pro` 전용 (flash 폴백 없음), 3-way **CompletableFuture 병렬** — main(①+④) / tojeong(②) / idiomsAndYinyang(③) 동시 호출 → 응답 35~40s
+  - JSON 응답 파싱 + 한자 후처리. 본괘 풀이/종합 코멘트는 **정확히 3문장 제한 프롬프트** 적용
+  - 전체 폴백 실패 시 `content=null` 반환 → 프론트 placeholder 처리
+- **프론트 timeout**: `SAJU_TIMEOUT_MS = 120_000` (Phase C 추가 시 60s→120s 확장)
+- API 키는 백엔드 `secrets-fc.yml` / SSM `/megalife/beta/gemini/*` 에 격리 (`VITE_GEMINI_API_KEY` 제거됨)
 
 ---
 

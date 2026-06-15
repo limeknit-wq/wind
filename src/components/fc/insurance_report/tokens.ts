@@ -49,7 +49,7 @@ export const COLORS = {
 } as const;
 
 export const FONT = {
-  family: 'Pretendard',
+  family: 'NanumGothic',
   size: {
     caption: 9,
     small: 10,

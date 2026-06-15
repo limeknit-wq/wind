@@ -10,6 +10,7 @@ import { plannerApi } from '../../api/100_planner';
 import type { ContractInfoData, HealthCheckupData } from '../../api/codef';
 import type { InsuranceReport, SajuResult } from '../../types/insurance_report';
 import { stripPhoneNumber } from '../../utils/phone';
+import aiInsightIconUrl from '../../assets/ai_insight.png';
 
 interface SectionOption {
   key: ReportSectionKey;
@@ -33,7 +34,7 @@ const SECTIONS: SectionOption[] = [
 
 const FIXED_PAGES = 4; // 표지 + 소개 + 위험도 가이드 + 목차
 
-// PlannerInsuranceDesign 에서 보고서 생성하기 버튼 누를 때 넘기는 state 형태.
+// PlannerInsuranceDesign 에서 보고서 다운로드 버튼 누를 때 넘기는 state 형태.
 interface ReportState {
   health: HealthCheckupData;
   treatment?: unknown;
@@ -46,10 +47,76 @@ interface ReportState {
     phone?: string;
     /** 고객 검색 모달에서 선택했으면 FC_고객.id */
     customerId?: number;
+    /** 사주풀이용 — "양력"/"음력"/null. */
+    calendarType?: string;
+    /** 사주풀이 시주 산출용 (0~23). null 가능. */
+    birthHour?: number | null;
+    /** 보조 (분, 0~59). */
+    birthMinute?: number | null;
   };
 }
 
-const SAJU_TIMEOUT_MS = 15_000;
+const SAJU_TIMEOUT_MS = 120_000;
+const LOADING_STAGE_BOUNDARIES_SEC = [25, 70]; // 0~24s 보험, 25~69s 건강, 70~120s 사주 (Phase C 토정비결 추가 반영)
+
+/**
+ * 보고서 생성 중 로딩 상태 — 사주 enrichment 대기 동안 표시.
+ *
+ * 시각 표현:
+ * - 펄스 글로우 AI 아이콘 (메인 시선 끌기)
+ * - 단계 chip 3개 (보험 → 건강 → 사주) — elapsed 기준 자동 진행
+ * - 진행 바 (15초 기준 % 채움)
+ * - 경과 시간 카운터
+ *
+ * 단계 시간은 추정치 — 실제 작업은 사주 외 거의 즉시 완료되지만 사용자 인지 부담 완화용 단계 표시.
+ */
+function ReportLoadingState() {
+  const [elapsedSec, setElapsedSec] = useState(0);
+  useEffect(() => {
+    const handle = window.setInterval(() => setElapsedSec((s) => s + 1), 1000);
+    return () => window.clearInterval(handle);
+  }, []);
+  const totalSec = SAJU_TIMEOUT_MS / 1000;
+  const pct = Math.min(100, Math.round((elapsedSec / totalSec) * 100));
+  const currentStage =
+    elapsedSec < LOADING_STAGE_BOUNDARIES_SEC[0] ? 0
+      : elapsedSec < LOADING_STAGE_BOUNDARIES_SEC[1] ? 1
+        : 2;
+  const stages = [
+    { label: '보험 계약 데이터 정리' },
+    { label: '건강검진·진료 분석' },
+    { label: 'AI 사주풀이 생성' },
+  ];
+  return (
+    <div className="fcir-loading">
+      <div className="fcir-loading-orb">
+        <div className="fcir-loading-orb-pulse" aria-hidden="true" />
+        <img src={aiInsightIconUrl} alt="" className="fcir-loading-orb-icon" />
+      </div>
+      <h3 className="fcir-loading-title">AI가 보고서를 만들고 있어요</h3>
+      <p className="fcir-loading-desc">사주풀이까지 분석한 뒤 미리보기가 나타납니다.</p>
+      <ul className="fcir-loading-steps">
+        {stages.map((s, i) => {
+          const state = i < currentStage ? 'done' : i === currentStage ? 'active' : 'pending';
+          return (
+            <li key={s.label} className={`fcir-loading-step fcir-loading-step--${state}`}>
+              <span className="fcir-loading-step-dot" aria-hidden="true">
+                {state === 'done' ? '✓' : ''}
+              </span>
+              <span>{s.label}</span>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="fcir-loading-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+        <div className="fcir-loading-progress-bar" style={{ width: `${pct}%` }} />
+      </div>
+      <div className="fcir-loading-elapsed">
+        최대 {totalSec}초 · <strong>{elapsedSec}s</strong>
+      </div>
+    </div>
+  );
+}
 
 export default function PlannerInsuranceReport() {
   const navigate = useNavigate();
@@ -66,7 +133,11 @@ export default function PlannerInsuranceReport() {
       health: state.health,
       contract: state.contract ?? undefined,
       treatment: state.treatment,
-      customer: state.customer ?? {},
+      customer: {
+        ...(state.customer ?? {}),
+        // 사주풀이용 — Design 단계에서 customer 풀세트가 들어왔으면 그대로 전달.
+        // 없으면 백엔드가 양력+시주미상 처리.
+      },
     });
   }, [hasData, state]);
 
@@ -122,6 +193,39 @@ export default function PlannerInsuranceReport() {
   // enabledSections 가 바뀌면 UI 는 즉시 갱신, PDFViewer / 다운로드 문서는 React 가
   // 한가할 때 (보통 한 프레임 뒤) 새 값으로 재생성된다.
   const deferredEnabledSections = useDeferredValue(enabledSections);
+
+  // 토글 → PDFViewer iframe 재생성 진행 중 indicator.
+  // 두 단계로 판정:
+  //   (1) deferred 가 아직 catch-up 안 함 → 분명히 재생성 중
+  //   (2) catch-up 직후에도 iframe 이 새 document 받아 렌더 끝낼 시간(IFRAME_SETTLE_MS) 필요
+  // → 고정 timer 가 아니라 "deferred 격차 + 표시 마감 윈도우" 의 합으로 결정 (실 rebuild 길이에 자연스럽게 맞춤)
+  const [isRebuilding, setIsRebuilding] = useState(false);
+  const rebuildClearTimerRef = useRef<number | null>(null);
+  useEffect(() => {
+    const IFRAME_SETTLE_MS = 2500;
+    const caughtUp = deferredEnabledSections === enabledSections;
+    if (!caughtUp) {
+      setIsRebuilding(true);
+      if (rebuildClearTimerRef.current != null) {
+        window.clearTimeout(rebuildClearTimerRef.current);
+        rebuildClearTimerRef.current = null;
+      }
+      return;
+    }
+    if (!isRebuilding) return; // 정상 idle 상태 — 무시
+    // deferred 가 막 catch-up → settling timer 시작
+    if (rebuildClearTimerRef.current != null) window.clearTimeout(rebuildClearTimerRef.current);
+    rebuildClearTimerRef.current = window.setTimeout(() => {
+      setIsRebuilding(false);
+      rebuildClearTimerRef.current = null;
+    }, IFRAME_SETTLE_MS);
+    return () => {
+      if (rebuildClearTimerRef.current != null) {
+        window.clearTimeout(rebuildClearTimerRef.current);
+        rebuildClearTimerRef.current = null;
+      }
+    };
+  }, [enabledSections, deferredEnabledSections, isRebuilding]);
 
   // 다운로드용 Report 엘리먼트 — 사주 + 선택 항목 변동 시에만 재생성
   const downloadFileName = useMemo(
@@ -191,14 +295,14 @@ export default function PlannerInsuranceReport() {
                 {({ loading }) => (
                   <>
                     <img src="/insurance-analysis/create.svg" alt="" className="fcc-register-btn-icon" />
-                    <span>{loading ? 'PDF 생성 중...' : '보고서 생성하기'}</span>
+                    <span>{loading ? 'PDF 생성 중...' : '보고서 다운로드'}</span>
                   </>
                 )}
               </PDFDownloadLink>
             ) : (
               <button type="button" className="fcc-register-btn" disabled>
                 <img src="/insurance-analysis/create.svg" alt="" className="fcc-register-btn-icon" />
-                <span>보고서 생성하기</span>
+                <span>보고서 다운로드</span>
               </button>
             )
           }
@@ -272,19 +376,31 @@ export default function PlannerInsuranceReport() {
             <div className="fcid-card fcir-preview-card">
               <h2 className="fcid-card-title">미리보기</h2>
               {!sajuReady ? (
-                <div style={{ padding: 48, textAlign: 'center', color: 'var(--text-muted)' }}>
-                  보고서를 생성중입니다... (최대 15초)
-                </div>
+                <ReportLoadingState />
               ) : enabledSections.size === 0 ? (
                 <div style={{ padding: 48, textAlign: 'center', color: 'var(--text-muted)' }}>
                   포함할 항목을 1개 이상 선택해 주세요.
                 </div>
               ) : (
-                <ReportPreviewPanel
-                  report={reportWithSaju}
-                  enriching={false}
-                  enabledSections={deferredEnabledSections}
-                />
+                <div className="fcir-preview-wrap">
+                  {/* 토글 → PDF 재생성 진행 중 가운데 오버레이 + indeterminate 진행바 */}
+                  {isRebuilding && (
+                    <div className="fcir-rebuild-overlay" role="status" aria-live="polite">
+                      <div className="fcir-rebuild-card">
+                        <div className="fcir-rebuild-title">보고서를 다시 만드는 중이에요</div>
+                        <div className="fcir-rebuild-desc">출력 항목 변경을 반영하고 있어요.</div>
+                        <div className="fcir-rebuild-bar">
+                          <div className="fcir-rebuild-bar-track" />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  <ReportPreviewPanel
+                    report={reportWithSaju}
+                    enriching={false}
+                    enabledSections={deferredEnabledSections}
+                  />
+                </div>
               )}
             </div>
           </div>

@@ -6139,9 +6139,57 @@ input.has-value {
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
 }
 
-.fcd-featured--auto   { background: #0A88FF; }
-.fcd-featured--care   { background: #F97C00; }
-.fcd-featured--family { background: #8476C2; }
+.fcd-featured--soldout {
+  cursor: not-allowed;
+  filter: grayscale(0.4);
+  opacity: 0.7;
+}
+.fcd-featured--soldout .fcd-featured-cta {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+.fcd-featured-badge--soldout {
+  background: rgba(229, 115, 115, 0.95) !important;
+  color: #fff !important;
+}
+.fcd-featured-stock {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.18);
+  white-space: nowrap;
+}
+.fcd-featured-stock--soldout {
+  background: rgba(229, 115, 115, 0.95);
+  color: #fff;
+}
+
+.fcd-featured--auto {
+  background:
+    linear-gradient(90deg, rgba(10, 100, 200, 0.55) 0%, rgba(10, 100, 200, 0) 60%),
+    url('/dbstore/charge_bg.png') right -80px center / auto 110% no-repeat,
+    #0A88FF;
+}
+.fcd-featured--care {
+  background:
+    linear-gradient(90deg, rgba(180, 70, 0, 0.55) 0%, rgba(180, 70, 0, 0) 60%),
+    url('/dbstore/megacare_bg.png') right -80px center / auto 110% no-repeat,
+    #F97C00;
+}
+.fcd-featured--family {
+  background:
+    linear-gradient(90deg, rgba(80, 60, 140, 0.55) 0%, rgba(80, 60, 140, 0) 60%),
+    url('/dbstore/daiku_bg.png') left -10px top -10px / auto 110% no-repeat,
+    #8476C2;
+}
+
+/* 추천 상품 카드는 배경 이미지가 일러스트를 포함하므로 우측 작은 일러스트 숨김 */
+.fcd-featured--auto .fcd-featured-illust,
+.fcd-featured--care .fcd-featured-illust,
+.fcd-featured--family .fcd-featured-illust { display: none; }
 
 .fcd-featured-illust {
   position: absolute;
@@ -6606,6 +6654,15 @@ input.has-value {
   box-shadow: 0px 0px 12px 0px #FF9E1640;
 }
 
+.fcd-listitem--soldout {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.fcd-listitem-time--soldout {
+  color: #e57373 !important;
+  font-weight: 600;
+}
+
 .fcd-listitem-logo {
   width: 62px;
   height: 62px;
@@ -6739,6 +6796,20 @@ input.has-value {
   border-color: rgba(98,96,246,0.4);
   box-shadow: 0 8px 24px rgba(0,0,0,0.35);
   transform: translateY(-1px);
+}
+
+.fcd-card--soldout {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.fcd-card--soldout:hover {
+  border-color: #2c2d33;
+  box-shadow: none;
+  transform: none;
+}
+.fcd-card-time--soldout {
+  color: #e57373 !important;
+  font-weight: 600;
 }
 
 .fcd-card-top {
@@ -10255,6 +10326,81 @@ input.has-value {
   text-align: center;
 }
 
+/* ── 음성 분석 진행 단계 (PROCESSING 동안 노출) ────────────────────── */
+.fcid-voice-progress {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 32px 16px;
+}
+.fcid-voice-progress-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: max-content;     /* 가장 긴 라벨에 맞춰 자동 — 부모 align-items:center 가 가운데로 밀어줌 */
+  max-width: 100%;        /* 좁은 화면 대응 (래핑 허용) */
+}
+.fcid-voice-progress-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-muted);
+  transition: color 0.3s;
+}
+.fcid-voice-progress-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--bg-secondary);
+  border: 2px solid var(--text-muted);
+  flex-shrink: 0;
+  transition: background 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+.fcid-voice-progress-step--done {
+  color: var(--text-primary);
+}
+.fcid-voice-progress-step--done .fcid-voice-progress-dot {
+  background: #4CAF50;
+  border-color: #4CAF50;
+}
+.fcid-voice-progress-step--active {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.fcid-voice-progress-step--active .fcid-voice-progress-dot {
+  background: #FFA448;
+  border-color: #FFA448;
+  box-shadow: 0 0 0 4px rgba(255, 164, 72, 0.18);
+  animation: fcid-voice-progress-pulse 1.4s ease-in-out infinite;
+}
+@keyframes fcid-voice-progress-pulse {
+  0%, 100% { box-shadow: 0 0 0 4px rgba(255, 164, 72, 0.18); }
+  50%      { box-shadow: 0 0 0 8px rgba(255, 164, 72, 0.32); }
+}
+.fcid-voice-progress-elapsed {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.fcid-voice-progress-elapsed strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.fcid-voice-script-error {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(229, 115, 115, 0.12);
+  color: #e57373;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
 .fcc-modal-profile {
   display: flex;
   align-items: center;
@@ -13554,15 +13700,32 @@ input.has-value {
   border-color: transparent;
 }
 
-/* ── Banner (이미지 단일 배너) ── */
-.fce-banner {
-  display: block;
+/* ── Banner (이미지 배너 — 다건 carousel 지원) ── */
+.fce-banner-carousel {
+  position: relative;
   width: 100%;
+}
+
+.fce-banner-viewport {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+.fce-banner-track {
+  display: flex;
+  width: 100%;
+  transition: transform 0.5s ease-in-out;
+}
+
+.fce-banner {
+  flex: 0 0 100%;
+  width: 100%;
+  aspect-ratio: 3 / 1;            /* 배너 비율 고정 — 어떤 이미지가 와도 박스 흔들림 없음 */
   margin: 0;
   padding: 0;
   border: 0;
   background: transparent;
-  border-radius: 16px;
   overflow: hidden;
   cursor: pointer;
   font-family: inherit;
@@ -13575,10 +13738,39 @@ input.has-value {
 
 .fce-banner-img {
   width: 100%;
-  height: auto;
+  height: 100%;
   display: block;
   object-fit: cover;
   margin: 0;
+}
+
+.fce-banner-dots {
+  position: absolute;
+  bottom: 14px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.fce-banner-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.5);
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: width 0.2s;
+}
+
+.fce-banner-dot.is-active {
+  width: 22px;
+  background: rgba(255, 255, 255, 0.95);
 }
 
 /* ── Hero Banner (레거시) ── */
@@ -17158,6 +17350,8 @@ input.has-value {
   align-items: flex-start;
   justify-content: space-between;
   gap: 24px;
+  /* 고객관리(PlannerPageHeader 기본값)와 동일한 헤더↔탭 간격 */
+  margin-bottom: 24px;
 }
 .fcclm-title {
   margin: 0 0 4px;
@@ -19689,6 +19883,22 @@ input.has-value {
   flex-direction: column;
   gap: 16px;
   align-self: start;
+}
+
+/* 상세 최상단 배너 (3:1 고정) */
+.fced-top-banner {
+  width: 100%;
+  aspect-ratio: 3 / 1;
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 16px;
+  line-height: 0;
+}
+.fced-top-banner-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 /* Hero */
@@ -27278,8 +27488,9 @@ input.has-value {
   background: #FAFAFA;
 }
 .fcid-report-icon {
-  font-size: 28px;
-  color: #E57373;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
   flex-shrink: 0;
 }
 .fcid-report-meta { flex: 1; min-width: 0; }
@@ -27339,6 +27550,306 @@ input.has-value {
 .fcid-report-action--danger:hover { background: rgba(229, 115, 115, 0.1); }
 [data-theme="light"] .fcid-report-action--danger { color: #C62828; border-color: #FFCDD2; background: #FFFFFF; }
 [data-theme="light"] .fcid-report-action--danger:hover { background: #FFEBEE; }
+
+/* 보고서 페이지네이션 — 교육/특강 페이지의 .fce-pagination/.fce-page-btn 재사용 */
+.fcid-report-list + .fce-pagination { margin-top: 14px; }
+
+/* 보험 청구 & 검토 이력 — 필터 칩 (검색 라인 왼쪽 정렬) */
+.fcclm-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.fcclm-chip {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-primary);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: 'Pretendard', sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.fcclm-chip:hover { background: rgba(255, 255, 255, 0.05); }
+.fcclm-chip.is-active {
+  background: var(--accent-primary, #0A88FF);
+  border-color: var(--accent-primary, #0A88FF);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+[data-theme="light"] .fcclm-chip {
+  border-color: #D6D6D6;
+  background: #FFFFFF;
+  color: #1C1C1C;
+}
+[data-theme="light"] .fcclm-chip:hover { background: #F5F5F5; }
+[data-theme="light"] .fcclm-chip.is-active {
+  background: #FF7033;
+  border-color: #FF7033;
+  color: #FFFFFF;
+}
+
+/* 검토 결과 모달 — FcModal 표준 셸 사용 (헤더·오버레이·닫기 디자인 자동 통일).
+   여기서는 모달 body 내부 컨텐츠 컨테이너만 정의. */
+.fccr-detail-modal .fc-modal-body {
+  /* FcModal 의 .fc-modal-body 기본 padding 유지하면서 스크롤바만 숨김 */
+  scrollbar-width: none;
+}
+.fccr-detail-modal .fc-modal-body::-webkit-scrollbar { display: none; }
+
+.fccr-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 검토일시 — 헤더 직하단 작은 텍스트 */
+.fccr-modal-time {
+  margin: 0 0 4px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+[data-theme="light"] .fccr-modal-time { color: #989898; }
+
+/* 문의/답변 섹션 라벨 + 디바이더 */
+.fccr-section-label {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-top: 4px;
+}
+/* "답변" 라벨은 문의 카드 묶음과 시각적으로 구분되도록 위 여백 추가 */
+.fccr-section-label--answer { margin-top: 18px; }
+[data-theme="light"] .fccr-section-label { color: #1C1C1C; }
+.fccr-divider {
+  height: 1px;
+  background: var(--border-primary);
+  margin: 8px 0;
+}
+[data-theme="light"] .fccr-divider { background: #E3E3E3; }
+
+/* 카드 항목 — 일반 ul/ol (평탄) */
+.fccr-card-list-ul--plain,
+.fccr-card-list-ol--plain {
+  margin: 0;
+  padding-left: 20px;
+  list-style: disc;
+  display: flex; flex-direction: column; gap: 6px;
+  font-size: 13px; line-height: 1.55;
+  color: var(--text-primary);
+}
+.fccr-card-list-ol--plain { list-style: decimal; }
+[data-theme="light"] .fccr-card-list-ul--plain,
+[data-theme="light"] .fccr-card-list-ol--plain { color: #1C1C1C; }
+
+/* "전체 복사" 라벨 버튼 */
+.fccr-copy-all-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--border-primary);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: 'Pretendard', sans-serif;
+  font-size: 12px;
+  cursor: pointer;
+}
+.fccr-copy-all-btn .material-symbols-rounded { font-size: 14px; }
+.fccr-copy-all-btn:hover { background: rgba(255, 255, 255, 0.05); color: var(--text-primary); }
+.fccr-copy-all-btn.is-copied {
+  background: rgba(34, 197, 94, 0.16);
+  border-color: rgba(34, 197, 94, 0.45);
+  color: #16a34a;
+}
+[data-theme="light"] .fccr-copy-all-btn { border-color: #D6D6D6; background: #FFFFFF; }
+[data-theme="light"] .fccr-copy-all-btn:hover { background: #F5F5F5; color: #1C1C1C; }
+[data-theme="light"] .fccr-copy-all-btn.is-copied { background: #ECFDF5; border-color: #BBF7D0; color: #15803D; }
+
+/* 검토 결과 모달 — 메타·청구상황·복사 버튼·액션 */
+.fccr-modal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.fccr-modal-meta strong { color: var(--text-primary); font-weight: 600; margin-left: 4px; }
+[data-theme="light"] .fccr-modal-meta strong { color: #1C1C1C; }
+
+.fccr-card-head-row {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 8px;
+}
+.fccr-card-head-row .fccr-card-title { margin: 0; }
+
+.fccr-situation-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  color: var(--text-primary);
+}
+[data-theme="light"] .fccr-situation-text { color: #1C1C1C; }
+
+/* 항목 리스트 — 복사 버튼이 행 끝에 정렬되도록 li flex */
+.fccr-card-list-ul,
+.fccr-card-list-ol {
+  margin: 0; padding: 0; list-style: none;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.fccr-card-list-ul li,
+.fccr-card-list-ol li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-primary);
+}
+.fccr-card-list-ul li > span:first-child,
+.fccr-card-list-ol li > span:first-child { flex: 1; min-width: 0; }
+[data-theme="light"] .fccr-card-list-ul li,
+[data-theme="light"] .fccr-card-list-ol li { color: #1C1C1C; }
+
+/* ol 은 번호가 자동으로 안 나오니까 카운터로 보강 */
+.fccr-card-list-ol { counter-reset: rec; }
+.fccr-card-list-ol li::before {
+  counter-increment: rec;
+  content: counter(rec) ".";
+  min-width: 18px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.fccr-copy-btn {
+  flex-shrink: 0;
+  width: 26px; height: 26px;
+  border: 1px solid var(--border-primary);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.fccr-copy-btn:hover { background: rgba(255, 255, 255, 0.05); color: var(--text-primary); }
+.fccr-copy-btn .material-symbols-rounded { font-size: 16px; }
+.fccr-copy-btn.is-copied {
+  background: rgba(34, 197, 94, 0.16);
+  border-color: rgba(34, 197, 94, 0.45);
+  color: #16a34a;
+}
+[data-theme="light"] .fccr-copy-btn { border-color: #D6D6D6; background: #FFFFFF; }
+[data-theme="light"] .fccr-copy-btn:hover { background: #F5F5F5; color: #1C1C1C; }
+[data-theme="light"] .fccr-copy-btn.is-copied { background: #ECFDF5; border-color: #BBF7D0; color: #15803D; }
+
+.fccr-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* 팩스 상세 모달 — 상태 row + 정보 dl */
+.fccr-fax-status-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.fccr-fax-meta-item { font-size: 13px; color: var(--text-muted); }
+[data-theme="light"] .fccr-fax-meta-item { color: #696969; }
+.fccr-fax-fail-reason {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: #dc2626;
+  line-height: 1.5;
+}
+[data-theme="light"] .fccr-fax-fail-reason { color: #B91C1C; }
+
+.fccr-fax-info {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 8px 14px;
+  margin: 0;
+  font-size: 13px;
+}
+.fccr-fax-info dt {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+[data-theme="light"] .fccr-fax-info dt { color: #696969; }
+.fccr-fax-info dd {
+  margin: 0;
+  color: var(--text-primary);
+  word-break: break-all;
+}
+[data-theme="light"] .fccr-fax-info dd { color: #1C1C1C; }
+
+/* 첨부 파일 리스트 (모달 내) */
+.fccr-attach-count { color: var(--text-muted); font-weight: 500; font-size: 13px; margin-left: 4px; }
+.fccr-attach-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.fccr-attach-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-primary);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.02);
+}
+[data-theme="light"] .fccr-attach-item { border-color: #E3E3E3; background: #FAFAFA; }
+.fccr-attach-icon { font-size: 20px; color: var(--text-muted); flex-shrink: 0; }
+.fccr-attach-meta { flex: 1; min-width: 0; }
+.fccr-attach-name {
+  font-size: 13px;
+  color: var(--text-primary);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+[data-theme="light"] .fccr-attach-name { color: #1C1C1C; }
+.fccr-attach-size { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.fccr-attach-actions { display: inline-flex; gap: 6px; flex-shrink: 0; }
+.fccr-attach-action {
+  width: 32px; height: 32px;
+  border: 1px solid var(--border-primary);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.fccr-attach-action:hover { background: rgba(10, 136, 255, 0.12); color: var(--accent-primary, #0A88FF); }
+.fccr-attach-action .material-symbols-rounded { font-size: 18px; }
+[data-theme="light"] .fccr-attach-action { border-color: #D6D6D6; background: #FFFFFF; }
+[data-theme="light"] .fccr-attach-action:hover { background: #FFF7ED; color: #FF7033; }
+
+/* 검토 이력 — 판정 태그 (테이블 내부 inline) */
+.fccr-verdict-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.fccr-verdict-tag--good { background: rgba(34, 197, 94, 0.14); color: #16a34a; }
+.fccr-verdict-tag--mid  { background: rgba(245, 158, 11, 0.14); color: #d97706; }
+.fccr-verdict-tag--bad  { background: rgba(239, 68, 68, 0.14); color: #dc2626; }
+[data-theme="light"] .fccr-verdict-tag--good { background: #ECFDF5; color: #15803D; }
+[data-theme="light"] .fccr-verdict-tag--mid  { background: #FFFBEB; color: #A16207; }
+[data-theme="light"] .fccr-verdict-tag--bad  { background: #FEF2F2; color: #B91C1C; }
 
 /* 진료·투약 raw 테이블 — PDF 본체 통합 전 임시 표시 */
 .fcid-treatment-table-wrap {
@@ -27896,7 +28407,259 @@ input.has-value {
   grid-template-columns: 1fr 1fr;
   gap: 20px;
 }
-.fccl-layout--split .fccl-side-col { position: static; }
+/* 탭(fcc-status-tabs) 바로 다음 컨텐츠 — 고객관리 .fcc-filter-row 와 동일한 20px 간격 */
+.fcc-status-tabs + .fccl-layout--split,
+.fcc-status-tabs + .fccl-tab-placeholder,
+.fcc-status-tabs + .fccr-layout {
+  margin-top: 20px;
+}
+
+/* ── 청구 검토 (Step 1 mock UI) ── */
+.fccr-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+@media (max-width: 1100px) {
+  .fccr-layout { grid-template-columns: 1fr; }
+}
+
+/* 좌측 — 입력 */
+.fccr-input {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px;
+  border: 1px solid var(--border-primary);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+}
+[data-theme="light"] .fccr-input { border-color: #E3E3E3; background: #FFFFFF; }
+.fccr-section { display: flex; flex-direction: column; gap: 8px; }
+.fccr-section-title {
+  margin: 0;
+  font-family: 'Pretendard', sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--text-primary);
+}
+[data-theme="light"] .fccr-section-title { color: #1C1C1C; }
+.fccr-section-desc {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+[data-theme="light"] .fccr-section-desc { color: #696969; }
+.fccr-upload-btn {
+  align-self: flex-start;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px dashed var(--border-primary);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: 'Pretendard', sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+}
+.fccr-upload-btn:hover { background: rgba(255, 255, 255, 0.05); }
+[data-theme="light"] .fccr-upload-btn { border-color: #D6D6D6; color: #1C1C1C; }
+[data-theme="light"] .fccr-upload-btn:hover { background: #F5F5F5; }
+
+.fccr-file-list {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fccr-file-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-primary);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.02);
+  font-size: 13px;
+}
+[data-theme="light"] .fccr-file-item { border-color: #E3E3E3; background: #FAFAFA; }
+.fccr-file-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fccr-file-size { color: var(--text-muted); font-size: 12px; flex-shrink: 0; }
+.fccr-file-remove {
+  width: 24px; height: 24px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.fccr-file-remove:hover { background: rgba(255, 99, 99, 0.12); color: #E57373; }
+
+.fccr-textarea {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-primary);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: 'Pretendard', sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  resize: vertical;
+  min-height: 140px;
+}
+[data-theme="light"] .fccr-textarea { border-color: #D6D6D6; background: #FFFFFF; color: #1C1C1C; }
+.fccr-textarea::placeholder { color: var(--text-muted); }
+
+.fccr-action-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 4px;
+}
+.fccr-reset-btn,
+.fccr-analyze-btn {
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 8px;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.fccr-reset-btn {
+  background: transparent;
+  border: 1px solid var(--border-primary);
+  color: var(--text-primary);
+}
+.fccr-reset-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.05); }
+.fccr-reset-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+[data-theme="light"] .fccr-reset-btn { border-color: #D6D6D6; color: #1C1C1C; }
+[data-theme="light"] .fccr-reset-btn:hover:not(:disabled) { background: #F5F5F5; }
+.fccr-analyze-btn {
+  background: var(--accent-primary, #0A88FF);
+  border: 1px solid var(--accent-primary, #0A88FF);
+  color: #FFFFFF;
+}
+.fccr-analyze-btn:hover:not(:disabled) { filter: brightness(1.08); }
+.fccr-analyze-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+[data-theme="light"] .fccr-analyze-btn { background: #FF7033; border-color: #FF7033; }
+
+/* 우측 — 결과 */
+.fccr-result {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.fccr-empty,
+.fccr-loading {
+  padding: 60px 24px;
+  text-align: center;
+  border: 1px dashed var(--border-primary);
+  border-radius: 12px;
+  color: var(--text-muted);
+}
+[data-theme="light"] .fccr-empty,
+[data-theme="light"] .fccr-loading { border-color: #E3E3E3; color: #696969; background: #FAFAFA; }
+.fccr-empty p { margin: 0; font-size: 14px; }
+.fccr-empty-sub { margin-top: 8px !important; font-size: 12px; opacity: 0.75; }
+.fccr-loading-spinner {
+  width: 40px; height: 40px;
+  margin: 0 auto 16px;
+  border: 3px solid rgba(255, 255, 255, 0.12);
+  border-top-color: var(--accent-primary, #0A88FF);
+  border-radius: 50%;
+  animation: fccr-spin 0.8s linear infinite;
+}
+[data-theme="light"] .fccr-loading-spinner { border-color: #E3E3E3; border-top-color: #FF7033; }
+@keyframes fccr-spin { to { transform: rotate(360deg); } }
+
+/* 판정 카드 */
+.fccr-verdict {
+  padding: 20px 24px;
+  border-radius: 12px;
+  border: 1px solid;
+}
+.fccr-verdict-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.fccr-verdict-label { font-family: 'Pretendard', sans-serif; font-weight: 700; font-size: 18px; }
+.fccr-verdict-pct { font-family: 'Pretendard', sans-serif; font-weight: 700; font-size: 32px; line-height: 1; }
+.fccr-verdict-summary { margin: 0; font-size: 14px; line-height: 1.6; opacity: 0.92; }
+.fccr-verdict--good {
+  background: rgba(34, 197, 94, 0.10);
+  border-color: rgba(34, 197, 94, 0.45);
+  color: #16a34a;
+}
+[data-theme="light"] .fccr-verdict--good { background: #ECFDF5; border-color: #BBF7D0; color: #15803D; }
+.fccr-verdict--mid {
+  background: rgba(245, 158, 11, 0.10);
+  border-color: rgba(245, 158, 11, 0.45);
+  color: #d97706;
+}
+[data-theme="light"] .fccr-verdict--mid { background: #FFFBEB; border-color: #FDE68A; color: #A16207; }
+.fccr-verdict--bad {
+  background: rgba(239, 68, 68, 0.10);
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #dc2626;
+}
+[data-theme="light"] .fccr-verdict--bad { background: #FEF2F2; border-color: #FECACA; color: #B91C1C; }
+
+/* 근거 카드 */
+.fccr-card {
+  padding: 18px 20px;
+  border-radius: 12px;
+  border: 1px solid var(--border-primary);
+  background: rgba(255, 255, 255, 0.02);
+}
+[data-theme="light"] .fccr-card { border-color: #E3E3E3; background: #FFFFFF; }
+.fccr-card--warn { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.04); }
+[data-theme="light"] .fccr-card--warn { border-color: #FDE68A; background: #FFFBEB; }
+.fccr-card-title {
+  margin: 0 0 10px;
+  font-family: 'Pretendard', sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--text-primary);
+}
+[data-theme="light"] .fccr-card-title { color: #1C1C1C; }
+.fccr-card-list,
+.fccr-recommend-list {
+  margin: 0; padding-left: 20px;
+  display: flex; flex-direction: column; gap: 6px;
+  font-size: 13px; line-height: 1.55;
+  color: var(--text-primary);
+}
+[data-theme="light"] .fccr-card-list,
+[data-theme="light"] .fccr-recommend-list { color: #1C1C1C; }
+
+.fccr-recommend { background: rgba(10, 136, 255, 0.06); border-color: rgba(10, 136, 255, 0.35); }
+[data-theme="light"] .fccr-recommend { background: #EFF6FF; border-color: #BFDBFE; }
+
+.fccr-disclaimer {
+  margin: 4px 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  text-align: center;
+}
+.fccl-tab-placeholder {
+  padding: 60px 20px;
+  text-align: center;
+  color: var(--text-muted);
+  border: 1px dashed var(--border-primary);
+  border-radius: 12px;
+}
+[data-theme="light"] .fccl-tab-placeholder { border-color: #E3E3E3; color: #696969; }
+/* 입력 폼이 좌측, 미리보기가 우측 */
+.fccl-layout--split .fccl-main { order: 1; }
+.fccl-layout--split .fccl-side-col { order: 2; position: static; }
 
 /* 미리보기 카드 — 점선 박스 + 가운데 정렬 콘텐츠 */
 .fccl-preview-card {
@@ -32011,6 +32774,227 @@ input.has-value {
 }
 .fcir-preview-card .fcid-card-title { margin-bottom: 12px; }
 
+/* ── 보고서 생성 중 로딩 상태 (사주 enrichment 대기) ─────────────────── */
+.fcir-loading {
+  flex: 1;
+  min-height: 380px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 48px 24px;
+  background:
+    radial-gradient(circle at 30% 20%, rgba(154, 186, 255, 0.10), transparent 60%),
+    radial-gradient(circle at 75% 80%, rgba(226, 170, 248, 0.10), transparent 60%);
+  border-radius: 12px;
+}
+
+.fcir-loading-orb {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.fcir-loading-orb-icon {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  position: relative;
+  z-index: 1;
+  animation: fcir-loading-orb-float 2.6s ease-in-out infinite;
+}
+.fcir-loading-orb-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(255, 164, 72, 0.55) 0%, rgba(255, 164, 72, 0) 70%);
+  animation: fcir-loading-orb-pulse 1.8s ease-out infinite;
+}
+@keyframes fcir-loading-orb-pulse {
+  0%   { transform: scale(0.7); opacity: 0.9; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+@keyframes fcir-loading-orb-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-4px); }
+}
+
+.fcir-loading-title {
+  margin: 4px 0 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+  text-align: center;
+}
+.fcir-loading-desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.fcir-loading-steps {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: max-content;
+  max-width: 100%;
+}
+.fcir-loading-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  line-height: 20px;
+  color: var(--text-muted);
+  transition: color 0.3s;
+}
+.fcir-loading-step-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--bg-secondary);
+  border: 2px solid var(--text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  color: transparent;
+  flex-shrink: 0;
+  transition: background 0.3s, border-color 0.3s, color 0.3s, box-shadow 0.3s;
+}
+.fcir-loading-step--done {
+  color: var(--text-primary);
+}
+.fcir-loading-step--done .fcir-loading-step-dot {
+  background: #4CAF50;
+  border-color: #4CAF50;
+  color: #fff;
+}
+.fcir-loading-step--active {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.fcir-loading-step--active .fcir-loading-step-dot {
+  background: #FFA448;
+  border-color: #FFA448;
+  box-shadow: 0 0 0 4px rgba(255, 164, 72, 0.20);
+  animation: fcir-loading-step-pulse 1.4s ease-in-out infinite;
+}
+@keyframes fcir-loading-step-pulse {
+  0%, 100% { box-shadow: 0 0 0 4px rgba(255, 164, 72, 0.20); }
+  50%      { box-shadow: 0 0 0 7px rgba(255, 164, 72, 0.32); }
+}
+
+.fcir-loading-progress {
+  width: 100%;
+  max-width: 320px;
+  height: 6px;
+  background: var(--bg-secondary);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 12px;
+}
+.fcir-loading-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #FFA448 0%, #FF7A3D 100%);
+  border-radius: 999px;
+  transition: width 0.6s ease;
+}
+
+.fcir-loading-elapsed {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+}
+.fcir-loading-elapsed strong {
+  color: var(--text-primary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 보고서 토글 후 PDF 재생성 중 indicator (가운데 오버레이) ────────── */
+.fcir-preview-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.fcir-rebuild-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(28, 28, 28, 0.18);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  animation: fcir-rebuild-fade-in 0.18s ease-out;
+  pointer-events: none; /* 뒤 PDF 인터랙션 막지 않음 (시각 indicator 전용) */
+}
+.fcir-rebuild-card {
+  min-width: 260px;
+  max-width: 340px;
+  padding: 20px 22px 18px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+  text-align: center;
+}
+[data-theme="dark"] .fcir-rebuild-card {
+  background: var(--bg-secondary);
+}
+.fcir-rebuild-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+.fcir-rebuild-desc {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+}
+.fcir-rebuild-bar {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--bg-secondary);
+  overflow: hidden;
+}
+[data-theme="dark"] .fcir-rebuild-bar {
+  background: rgba(255, 255, 255, 0.10);
+}
+.fcir-rebuild-bar-track {
+  position: absolute;
+  top: 0;
+  left: -40%;
+  width: 40%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent 0%, #FFA448 30%, #FF7A3D 70%, transparent 100%);
+  animation: fcir-rebuild-slide 1.4s ease-in-out infinite;
+}
+@keyframes fcir-rebuild-slide {
+  0%   { left: -40%; }
+  100% { left: 100%; }
+}
+@keyframes fcir-rebuild-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
 /* PDFViewer 주변 빈 여백 — react-pdf 가 페이지 사이즈에 맞춰 가운데 정렬하므로
    상하좌우에 남는 빈 공간을 회색(#DADADA)으로 통일.
    flex:1 + min-height:0 으로 좌측 출력 항목 카드와 높이를 맞춤. */
@@ -32054,4 +33038,200 @@ input.has-value {
 [data-theme="light"] .fcc-register-btn:disabled:hover,
 [data-theme="light"] .fcc-register-btn[aria-disabled="true"]:hover {
   background: #FF7033;
+}
+
+/* ── 팩스 전송 — 발신번호 (성함 밑 새 필드) + 등록 모달 ── */
+/* 수신처 + 성함 가로 2열 (반응형: 좁아지면 자동 wrap) */
+.fccl-field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+@media (max-width: 720px) {
+  .fccl-field-row { grid-template-columns: 1fr; }
+}
+
+.fccl-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0;
+}
+/* 발신번호 필드만 라벨 row ↔ 드롭다운 간격 축소 (부모 .fccl-field 의 gap 8px 무력화) */
+.fccl-field:has(.fccl-label-row) { gap: 2px; }
+.fccl-sender-register-btn {
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--border-primary);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: 'Pretendard', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.fccl-sender-register-btn:hover {
+  background: var(--bg-tertiary);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* 등록 모달 — STEP 가이드 구조 */
+.fccl-sender-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 420px;
+  max-width: 520px;
+}
+.fccl-sender-modal-intro {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--accent-light);
+  border-left: 3px solid var(--accent);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-primary);
+}
+.fccl-sender-modal-intro strong { color: var(--accent); font-weight: 700; }
+
+.fccl-sender-step-card {
+  border: 1px solid var(--border-primary);
+  border-radius: 12px;
+  padding: 16px;
+  background: var(--bg-tertiary);
+}
+.fccl-sender-step-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.fccl-sender-step-no {
+  flex-shrink: 0;
+  display: inline-block;
+  width: auto;
+  height: auto;
+  padding: 5px 12px 3px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #FFFFFF;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.fccl-sender-step-title {
+  margin: 0;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.4;
+}
+[data-theme="light"] .fccl-sender-step-title { color: #1C1C1C; }
+.fccl-sender-step-desc {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+[data-theme="light"] .fccl-sender-step-desc { color: #4B5563; }
+
+.fccl-sender-step-hint {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+[data-theme="light"] .fccl-sender-step-hint { color: #6B7280; }
+
+/* STEP 2 카드 내 발신팩스번호 ↔ 별칭 사이 간격 */
+.fccl-sender-step-card .fccl-sender-modal-field + .fccl-sender-modal-field {
+  margin-top: 14px;
+}
+
+.fccl-sender-portal-btn {
+  align-self: flex-start;
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  background: transparent;
+  color: var(--accent);
+  font-family: 'Pretendard', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.fccl-sender-portal-btn:hover {
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
+.fccl-sender-modal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+
+/* 등록된 내 발신번호 리스트 (모달 내부) */
+.fccl-sender-current {
+  padding: 12px 14px;
+  border: 1px solid var(--border-primary);
+  border-radius: 10px;
+  background: var(--bg-tertiary);
+}
+.fccl-sender-current-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.fccl-sender-current-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fccl-sender-current-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 4px;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+.fccl-sender-current-num {
+  font-weight: 600;
+}
+.fccl-sender-current-alias {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.fccl-sender-current-del {
+  margin-left: auto;
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.fccl-sender-current-del:hover {
+  background: var(--bg-secondary);
+  color: #e57373;
 }

@@ -157,6 +157,8 @@ export interface PlannerEducationProductListItem {
   totalLessons: number | null;
   totalMinutes: number | null;
   tags: string[];
+  bannerUrl: string | null;
+  bannerVisible: string;       // 'T' 일 때만 노출
 }
 
 export interface PlannerEducationLesson {
@@ -189,6 +191,8 @@ export interface PlannerEducationProductDetail {
   recommendedFor: string | null;
   features: string | null;
   tags: string[];
+  bannerUrl: string | null;
+  bannerVisible: string;       // 'T' 일 때만 노출
   lessons: PlannerEducationLesson[];
 }
 
@@ -702,14 +706,26 @@ export interface PlannerWeatherDetail {
 }
 
 // ── 고객 음성 (Phase F) ──
+/**
+ * 분석 상태:
+ * - `idle` — 한 번도 분석 안 함
+ * - `processing` — Gemini 호출 진행 중 (프론트는 3초 간격 폴링)
+ * - `ready` — 분석 완료, aiAnalysisResult 채워짐
+ * - `failed` — 실패. analysisError 에 사유. 재호출 가능
+ */
+export type PlannerVoiceAnalysisStatus = 'idle' | 'processing' | 'ready' | 'failed';
+
 export interface PlannerCustomerVoiceItem {
   id: number;
   fileName: string;
   fileSize: number | null;
   durationSeconds: number | null;
   aiAnalysisResult: string | null;
-  analyzedAt: string | null;         // yyyy-MM-dd HH:mm or null
-  registeredAt: string;              // yyyy-MM-dd HH:mm
+  analyzedAt: string | null;            // yyyy-MM-dd HH:mm or null
+  registeredAt: string;                 // yyyy-MM-dd HH:mm
+  analysisStatus: PlannerVoiceAnalysisStatus;
+  analysisStartedAt: string | null;     // yyyy-MM-dd HH:mm:ss, processing 시 경과 시간 계산용
+  analysisError: string | null;         // failed 시 사유, 그 외 null
 }
 
 // ── 보험사 번호 (보험 청구 > 보험사 번호) ──
@@ -735,6 +751,78 @@ export interface PlannerInsurerNumberWriteRequest {
 
 // ── 팩스 전송 (보험 청구) ──
 
+/** 검토 이력 목록 항목 — GET /v1/fc/claim-reviews 응답 row. */
+export interface PlannerClaimReviewListItem {
+  id: number;
+  registeredAt: string;                 // yyyy-MM-dd HH:mm
+  situationPreview: string;             // 청구상황 앞 60자 + ...
+  verdict: 'likely' | 'risky' | 'unlikely' | null;
+  probabilityPercent: number | null;
+  summary: string | null;
+  medicalFileCount: number;
+  policyFileCount: number;
+  modelUsed: string | null;
+  errorMessage: string | null;
+}
+
+/** 청구 검토 첨부 파일 메타 (S3 보관). */
+export interface PlannerClaimReviewAttachment {
+  id: number;
+  kind: 'medical' | 'policy';
+  fileName: string;
+  fileSize: number;
+  mime?: string;
+}
+
+/** 청구 검토 (AI 분석) 결과 — POST /v1/fc/claim-reviews 응답. */
+export interface PlannerClaimReviewResult {
+  id: number;
+  verdict: 'likely' | 'risky' | 'unlikely';
+  probabilityPercent: number;
+  summary: string;
+  groundsByCategory: {
+    contract: string[];
+    precedent: string[];
+    medical: string[];
+    risk: string[];
+  };
+  recommendations: string[];
+  modelUsed?: string;
+  // 모달 메타 (getOne 응답)
+  situation?: string;
+  registeredAt?: string;
+  medicalFileCount?: number;
+  policyFileCount?: number;
+  attachments?: PlannerClaimReviewAttachment[];
+}
+
+/** 팩스 전송 첨부 (S3 보관). */
+export interface PlannerFaxAttachment {
+  id: number;
+  fileName: string;
+  fileSize: number;
+  mime?: string;
+}
+
+/** 팩스 상세 모달 응답 — getOne. */
+export interface PlannerFaxClaimDetail {
+  id: number;
+  registeredAt: string;
+  customerName: string;
+  customerId: number | null;
+  recipient: string;
+  faxNumber: string;
+  senderNumber: string | null;
+  status: '대기' | '전송중' | '성공' | '실패';
+  pageCount: number | null;
+  externalId: string | null;
+  failureReason: string | null;
+  completedAt: string | null;
+  attachments: PlannerFaxAttachment[];
+  /** 발송본 (병합 PDF) S3 보관 여부 — 모달에서 "실제 발송본" 카드 노출 분기 */
+  mergedPdfReady: boolean;
+}
+
 /** 팩스 전송 이력 항목 — 전체 청구 내역 테이블 + 상세 공용. */
 export interface PlannerFaxClaimItem {
   id: number;
@@ -748,6 +836,14 @@ export interface PlannerFaxClaimItem {
   attachmentCount: number;
   failureReason: string | null;
   completedAt: string | null;
+}
+
+/** FC 본인 등록 팩스 발신번호 (팝빌 풀). */
+export interface PlannerSenderNumberItem {
+  id: number;
+  senderNumber: string;             // 숫자만 (예: "0212345678")
+  alias: string | null;             // "내 휴대폰" 등 별칭
+  registeredAt: string;
 }
 
 // ── 보고서 보관 (AI 보험 분석 PDF) ──

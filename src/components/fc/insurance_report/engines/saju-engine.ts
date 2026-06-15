@@ -19,7 +19,17 @@ import apiClient from '../../../../api/client';
 const SAJU_PATH = '/v1/fc/ai/saju';
 
 interface SajuPromptContext {
-  customer: { name?: string; gender?: string; birthDate?: string };
+  customer: {
+    name?: string;
+    gender?: string;
+    birthDate?: string;
+    /** 음력 입력 시 "음력" — Phase A 에서는 백엔드 양력 가정. */
+    calendarType?: string;
+    /** 0~23, 시주 산출용. null 가능. */
+    birthHour?: number | null;
+    /** 0~59, 보조. */
+    birthMinute?: number | null;
+  };
   metrics: string[];
   smokingDesc: string;
   ownDiseases: string[];
@@ -105,6 +115,10 @@ function buildPromptContext(report: InsuranceReport): SajuPromptContext {
       name: customer.name,
       gender: customer.gender,
       birthDate: customer.birthDate,
+      // Phase A: 사주 4기둥/시주 산출용. 미입력 시 백엔드가 양력+시주미상 처리
+      calendarType: customer.calendarType,
+      birthHour: customer.birthHour,
+      birthMinute: customer.birthMinute,
     },
     metrics,
     smokingDesc,

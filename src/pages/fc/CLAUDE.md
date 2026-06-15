@@ -20,6 +20,7 @@ FC 영역은 **프로토타입 → 실 API 연동 진행 중** 단계입니다. 
 - **교육/특강** — `PlannerEducation` / `PlannerEduDetail` / `PlannerEduPlayer` / `PlannerEducationMyClassroom` / `plannerApi.education`
   - 카탈로그/상세/결제 + Mux Player + 진도 monotonic 누적(maxReached) + 시간 가중 진도율 + 이어보기(lastPositionSeconds) + 90% 자동 완료
   - Player tick PATCH 10초 간격 + 강 전환/페이지 hide flush
+  - **배너**: 3:1 고정. `PlannerEduDetail` 은 hero 박스 대신 풀폭 `.fced-top-banner` (url 있으면 항상). `PlannerEducation` 상단은 `bannerVisible='T'` 인 코스만 모아 `.fce-banner-carousel` (viewport+track translateX, 3초 자동, 대시보드 추천상품 패턴 미러)
   - 자세한 정책: 메모리 `reference_fc_education_domain.md`
 - 뉴스 — `plannerApi.news` (root-common proxy)
 - 외부 API: `src/components/fc/insurance_report/` (Codef NHIS 등) — 해당 영역 별도 가이드

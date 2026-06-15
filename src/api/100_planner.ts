@@ -54,6 +54,7 @@ import type {
   PlannerInsurerNumberListItem,
   PlannerInsurerNumberWriteRequest,
   PlannerFaxClaimItem,
+  PlannerSenderNumberItem,
   PlannerReportArchiveItem,
 } from '../types';
 
@@ -479,10 +480,20 @@ export const plannerApi = {
         return apiClient.post<{ id: number }>(`/v1/fc/customers/${customerId}/voices`, fd);
       },
 
-      /** AI 분석 (Gemini multimodal). 재호출 시 결과 덮어씀. */
+      /**
+       * AI 분석 lazy trigger. 응답의 analysisStatus 가 'processing' 이면
+       * {@link getOne} 으로 3초마다 폴링하여 'ready'/'failed' 로 전환되는 걸 감지.
+       */
       analyze: (customerId: number, voiceId: number) =>
         apiClient.post<PlannerCustomerVoiceItem>(
           `/v1/fc/customers/${customerId}/voices/${voiceId}/analyze`
+        ),
+
+      /** 단일 음성 GET — 폴링 전용 (skipLoading 으로 인디케이터 안 띄움). */
+      getOne: (customerId: number, voiceId: number) =>
+        apiClient.get<PlannerCustomerVoiceItem>(
+          `/v1/fc/customers/${customerId}/voices/${voiceId}`,
+          { skipLoading: true } as any
         ),
 
       /** 음성 삭제 (S3 + DB soft delete). */
@@ -605,23 +616,41 @@ export const plannerApi = {
 
   // ── 팩스 전송 (보험 청구 > 팩스 전송 + 전체 청구 내역) ──
   faxClaim: {
-    /** 본인 소유 팩스 전송 이력 페이지. keyword 는 고객명/수신처 contains. */
-    getList: (params?: { keyword?: string; page?: number; size?: number }) =>
+    /** 본인 소유 팩스 전송 이력 페이지. keyword 는 고객명/수신처 contains, status 는 statusKor 정확 일치. */
+    getList: (params?: { keyword?: string; status?: string; page?: number; size?: number }) =>
       apiClient.get<PageResponse<PlannerFaxClaimItem>>('/v1/fc/fax-claims', { params }),
 
-    /** 상세 */
+    /** 엑셀 다운로드 — 본인 소유 이력만, keyword/status 필터 동일 적용. Blob 반환. */
+    downloadExcel: (params?: { keyword?: string; status?: string }) =>
+      apiClient.get<Blob>('/v1/fc/fax-claims/excel', { params, responseType: 'blob' }),
+
+    /** 상세 모달용 — 발신번호/외부ID/첨부 리스트 포함. */
     getOne: (id: number) =>
-      apiClient.get<PlannerFaxClaimItem>(`/v1/fc/fax-claims/${id}`),
+      apiClient.get<import('../types').PlannerFaxClaimDetail>(`/v1/fc/fax-claims/${id}`),
+    /** 첨부 다운로드 presigned URL (Content-Disposition=attachment, 10분 TTL) */
+    attachmentUrl: (attachmentId: number) =>
+      apiClient.get<{ url: string }>(`/v1/fc/fax-claims/attachments/${attachmentId}/download-url`),
+    /** 첨부 미리보기(inline) presigned URL — 새 탭에서 바로 렌더 (10분 TTL) */
+    attachmentViewUrl: (attachmentId: number) =>
+      apiClient.get<{ url: string }>(`/v1/fc/fax-claims/attachments/${attachmentId}/view-url`),
+    /** 발송본(병합 PDF) 다운로드 presigned URL */
+    mergedPdfUrl: (id: number) =>
+      apiClient.get<{ url: string }>(`/v1/fc/fax-claims/${id}/merged-pdf/download-url`),
+    /** 발송본(병합 PDF) 미리보기 presigned URL */
+    mergedPdfViewUrl: (id: number) =>
+      apiClient.get<{ url: string }>(`/v1/fc/fax-claims/${id}/merged-pdf/view-url`),
 
     /** 신규 전송 — multipart. 응답: { id }. 발송은 백그라운드. */
     create: (params: {
       recipient: string;
+      senderNumber: string;
       customerName: string;
       customerId?: number | null;
       files: File[];
     }) => {
       const fd = new FormData();
       fd.append('recipient', params.recipient);
+      fd.append('senderNumber', params.senderNumber);
       fd.append('customerName', params.customerName);
       if (params.customerId != null) fd.append('customerId', String(params.customerId));
       for (const f of params.files) fd.append('files', f);
@@ -631,6 +660,52 @@ export const plannerApi = {
     /** 소프트 삭제 */
     remove: (id: number) =>
       apiClient.delete<null>(`/v1/fc/fax-claims/${id}`),
+  },
+
+  // ── 청구 검토 (AI 보험금 청구 가능성 분석) ──
+  claimReview: {
+    /** 검토 이력 페이지. verdict null → 전체. */
+    getList: (params?: { verdict?: string; page?: number; size?: number }) =>
+      apiClient.get<PageResponse<import('../types').PlannerClaimReviewListItem>>('/v1/fc/claim-reviews', { params }),
+    /** 진료내역서 + 약관 multipart 업로드 → Gemini multimodal 분석 → 결과 JSON. */
+    analyze: (params: { situation: string; medicalFiles: File[]; policyFiles: File[] }) => {
+      const fd = new FormData();
+      fd.append('situation', params.situation);
+      for (const f of params.medicalFiles) fd.append('medicalFiles', f);
+      for (const f of params.policyFiles) fd.append('policyFiles', f);
+      return apiClient.post<import('../types').PlannerClaimReviewResult>('/v1/fc/claim-reviews', fd);
+    },
+    /** 저장된 결과 단건 다시 조회 (검토 이력 행 클릭 시). */
+    getOne: (id: number) =>
+      apiClient.get<import('../types').PlannerClaimReviewResult>(`/v1/fc/claim-reviews/${id}`),
+    /** 소프트 삭제 */
+    remove: (id: number) =>
+      apiClient.delete<null>(`/v1/fc/claim-reviews/${id}`),
+    /** 첨부 다운로드 presigned URL (Content-Disposition=attachment, 10분 TTL) */
+    attachmentUrl: (attachmentId: number) =>
+      apiClient.get<{ url: string }>(`/v1/fc/claim-reviews/attachments/${attachmentId}/download-url`),
+    /** 첨부 미리보기(inline) presigned URL — 새 탭에서 바로 렌더 (10분 TTL) */
+    attachmentViewUrl: (attachmentId: number) =>
+      apiClient.get<{ url: string }>(`/v1/fc/claim-reviews/attachments/${attachmentId}/view-url`),
+  },
+
+  // ── 팝빌 (본인 팩스 발신번호 풀 + 관리 페이지 URL) ──
+  popbill: {
+    /** 본인 등록 발신번호 목록 */
+    listSenderNumbers: () =>
+      apiClient.get<PlannerSenderNumberItem[]>('/v1/fc/popbill/sender-numbers'),
+
+    /** 발신번호 등록 — 백엔드가 팝빌에 진짜 등록됐는지 검증 후 INSERT */
+    addSenderNumber: (body: { senderNumber: string; alias?: string | null }) =>
+      apiClient.post<PlannerSenderNumberItem>('/v1/fc/popbill/sender-numbers', body),
+
+    /** 발신번호 삭제 (소프트) */
+    deleteSenderNumber: (id: number) =>
+      apiClient.delete<null>(`/v1/fc/popbill/sender-numbers/${id}`),
+
+    /** 팝빌 발신번호 관리 페이지 URL — 새 창으로 열어 본인 인증 + 등록 */
+    getSenderManagementUrl: () =>
+      apiClient.get<{ url: string }>('/v1/fc/popbill/sender-management-url'),
   },
 
   // ── 보험사 번호 (보험 청구 > 보험사 번호) ──

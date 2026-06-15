@@ -56,8 +56,8 @@ const menuItems: MenuItem[] = [
     label: '보험 청구',
     path: '/planner/claim',
     subItems: [
-      { label: '팩스 전송', key: 'request', path: '/planner/claim/request' },
-      { label: '전체 청구 내역', key: 'list', path: '/planner/claim' },
+      { label: '보험 청구 & 검토', key: 'request', path: '/planner/claim/request' },
+      { label: '전체 이력', key: 'list', path: '/planner/claim' },
       { label: '보험사 번호', key: 'insurer-numbers', path: '/planner/claim/insurer-numbers' },
     ],
   },
