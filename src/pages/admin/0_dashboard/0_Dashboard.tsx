@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useAuth } from '../../../contexts/AuthContext';
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
@@ -24,6 +24,8 @@ export default function Dashboard() {
   const userName = user?.name || '관리자';
   const initial = userName.charAt(0);
   const [noticeTab, setNoticeTab] = useState<'all' | 'work'>('all');
+  const [chatInput, setChatInput] = useState('');
+  const chatInputRef = useRef<HTMLInputElement>(null);
 
   // Calendar generation for current month
   const firstDay = new Date(today.year, today.month, 1).getDay();
@@ -280,13 +282,13 @@ export default function Dashboard() {
             <div className="portal-bot-body">
               <div className="portal-msg bot">안녕하세요, {userName}님. 약관 조회·보장분석·업무 규정 등 무엇이든 물어보세요.</div>
               <div className="portal-bot-sugg">
-                <span>보장분석 결과를 해석해 줘</span>
-                <span>위촉신청 처리 절차 알려줘</span>
-                <span>이번 달 수수료 지급일은?</span>
+                <span onClick={() => { setChatInput('보장분석 결과를 해석해 줘'); chatInputRef.current?.focus(); }}>보장분석 결과를 해석해 줘</span>
+                <span onClick={() => { setChatInput('위촉신청 처리 절차 알려줘'); chatInputRef.current?.focus(); }}>위촉신청 처리 절차 알려줘</span>
+                <span onClick={() => { setChatInput('이번 달 수수료 지급일은?'); chatInputRef.current?.focus(); }}>이번 달 수수료 지급일은?</span>
               </div>
             </div>
             <div className="portal-bot-input">
-              <input placeholder="무엇이든 물어보세요" />
+              <input ref={chatInputRef} placeholder="무엇이든 물어보세요" value={chatInput} onChange={(e) => setChatInput(e.target.value)} />
               <button><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
             </div>
           </div>

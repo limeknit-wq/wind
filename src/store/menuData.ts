@@ -656,7 +656,8 @@ export const sideMenuData: Record<string, MenuItem[]> = {
    ================================================================ */
 
 export interface PortalSection {
-  label: string;
+  label: string;         // flyout header title
+  railLabel?: string;    // rail 표시명 (생략 시 label 사용)
   icon: string;          // SVG inner markup (viewBox 0 0 24 24)
   badge?: number;
 }
@@ -668,7 +669,7 @@ export interface PortalMenuItem {
 }
 
 export const portalSections: Record<string, PortalSection> = {
-  'my-root':   { label: '업무현황', icon: '<rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/>' },
+  'my-root':   { label: '마이루트', railLabel: '업무현황', icon: '<rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/>' },
   community:   { label: '커뮤니티', icon: '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>' },
   hr:          { label: '인사조직', icon: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>', badge: 5 },
   contract:    { label: '계약관리', icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>', badge: 12 },
@@ -933,6 +934,23 @@ export const portalMenu: Record<string, PortalMenuItem[]> = {
       { label: '시재표(기타)', path: '/accounting/bu-accounting/cash-report-etc' },
       { label: '전자(세금)계산서', path: '/accounting/bu-accounting/tax-invoice' },
       { label: '사업단손익관리', path: '/accounting/bu-accounting/bu-profit-loss' },
+    ]},
+    { label: '소득관리', children: [
+      { label: 'FC수당내역', path: '/accounting/income-mgmt/fc-allowance-detail' },
+      { label: 'FC소득내역', path: '/accounting/income-mgmt/fc-income-detail' },
+    ]},
+    { label: '소득정산', children: [
+      { label: '소득정산', path: '/accounting/income-settlement/income-settlement' },
+      { label: '소득정산대장', path: '/accounting/income-settlement/income-settlement-ledger' },
+    ]},
+    { label: '수수료지급', children: [
+      { label: '수수료지급현황', path: '/accounting/commission-payment/commission-payment-status' },
+    ]},
+    { label: '사업소득', children: [
+      { label: '사업소득 지급명세서제출', path: '/accounting/business-income/business-income-declaration' },
+    ]},
+    { label: '4대보험관리', children: [
+      { label: '4대보험관리', path: '/accounting/insurance/insurance-management' },
     ]},
   ],
   compliance: [

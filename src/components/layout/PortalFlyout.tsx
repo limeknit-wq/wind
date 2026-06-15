@@ -13,9 +13,13 @@ export default function PortalFlyout({ menuKey, open, activePath, onClose, onLin
   const [search, setSearch] = useState('');
   const searchRef = useRef<HTMLInputElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
 
-  // Reset search when menu changes
-  useEffect(() => { setSearch(''); }, [menuKey]);
+  // Reset search + scroll when menu changes
+  useEffect(() => {
+    setSearch('');
+    if (bodyRef.current) bodyRef.current.scrollTop = 0;
+  }, [menuKey]);
 
   // Focus search when opening
   useEffect(() => {
@@ -70,7 +74,7 @@ export default function PortalFlyout({ menuKey, open, activePath, onClose, onLin
             />
           </div>
 
-          <div className="portal-fly-body">
+          <div ref={bodyRef} className="portal-fly-body">
             {filteredGroups.length === 0 ? (
               <div className="portal-fly-empty">검색 결과가 없습니다.</div>
             ) : (

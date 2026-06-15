@@ -168,6 +168,35 @@
   flex-shrink: 0;
   cursor: pointer;
 }
+.portal-rail-logout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin-top: 6px;
+  margin-bottom: 4px;
+  background: transparent;
+  border: none;
+  padding: 6px 0;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.portal-rail-logout svg {
+  width: 17px;
+  height: 17px;
+  stroke: #8fa0c0;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.portal-rail-logout span {
+  font-size: 8px;
+  color: #8fa0c0;
+  font-weight: 600;
+}
+.portal-rail-logout:hover svg { stroke: var(--accent); }
+.portal-rail-logout:hover span { color: var(--accent); }
 
 /* ================================================================
    FLYOUT SIDE PANEL (262px)
@@ -193,6 +222,9 @@
   transform: translateX(0);
   opacity: 1;
   visibility: visible;
+}
+[data-theme="dark"] .portal-flyout {
+  box-shadow: 10px 0 28px rgba(0,0,0,.35);
 }
 
 .portal-fly-head {
@@ -532,8 +564,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(0, 1.2fr) 300px;
   gap: 14px;
-  flex: 1;
-  min-height: 0;
+  min-height: 420px;
 }
 .portal-dash > .portal-dcol:nth-child(2) { order: 3; }
 .portal-dash > .portal-dcol:nth-child(3) { order: 2; }
