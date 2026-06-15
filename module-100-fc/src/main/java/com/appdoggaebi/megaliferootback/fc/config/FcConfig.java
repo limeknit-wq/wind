@@ -10,12 +10,14 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 
 @Configuration
 @EnableConfigurationProperties({
+        FcBizmsgProperties.class,
         FcCodefProperties.class,
         FcCryptoProperties.class,
         FcGeminiProperties.class,
         FcMapsProperties.class,
         FcOpenWeatherProperties.class,
         FcPopbillProperties.class,
+        FcSurveyProperties.class,
         FcTossProperties.class,
 })
 @EnableScheduling
