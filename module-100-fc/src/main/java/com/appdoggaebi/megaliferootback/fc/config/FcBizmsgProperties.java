@@ -34,6 +34,19 @@ public class FcBizmsgProperties {
     /** 알림톡 발송 실패 시 동일 본문을 SMS 로 폴백 발송할지 여부. */
     private boolean smsFallback = true;
 
+    /**
+     * 임시 — 알림톡 템플릿 검수 통과 전까지 모든 설문지 발송을 SMS 로 강제.
+     * 검수 통과 후 false 로 변경 (또는 환경변수 NCP_BIZMSG_PRIMARY_SMS=false).
+     * 라벨은 프론트에서 "알림톡" 그대로 유지.
+     */
+    private boolean primarySms = true;
+
+    /** NCP SENS(SMS) 서비스 ID — alimtalk 검수중 임시 SMS 발송용. {@code ncp:sms:kr:XXXXXX:root} 형식. */
+    private String sensServiceId;
+
+    /** SMS 발신번호 (NCP 사전등록, 숫자만). */
+    private String senderPhone;
+
     public String getApiBaseUrl() { return apiBaseUrl; }
     public void setApiBaseUrl(String apiBaseUrl) { this.apiBaseUrl = apiBaseUrl; }
 
@@ -54,4 +67,13 @@ public class FcBizmsgProperties {
 
     public boolean isSmsFallback() { return smsFallback; }
     public void setSmsFallback(boolean smsFallback) { this.smsFallback = smsFallback; }
+
+    public boolean isPrimarySms() { return primarySms; }
+    public void setPrimarySms(boolean primarySms) { this.primarySms = primarySms; }
+
+    public String getSensServiceId() { return sensServiceId; }
+    public void setSensServiceId(String sensServiceId) { this.sensServiceId = sensServiceId; }
+
+    public String getSenderPhone() { return senderPhone; }
+    public void setSenderPhone(String senderPhone) { this.senderPhone = senderPhone; }
 }
