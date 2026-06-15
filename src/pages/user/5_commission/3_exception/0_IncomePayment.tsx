@@ -231,7 +231,7 @@ export default function IncomePayment() {
   const offsetCount = empDetailRows.length - filteredEmpDetailRows.length;
 
   const empDetailTable = (
-    empDetailLoading ? <div style={{ padding: 8, fontSize: 12, color: '#2563eb' }}>조회 중...</div> :
+    empDetailLoading ? <div style={{ padding: 8, fontSize: 12, color: 'var(--accent)' }}>조회 중...</div> :
     empDetailRows.length === 0 ? <div style={{ padding: 8, fontSize: 12, color: '#888' }}>차이 없음</div> :
     <div style={{ margin: '4px 0 4px 20px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
@@ -584,15 +584,15 @@ export default function IncomePayment() {
   const tabStyle = (tab: string) => ({
     padding: '8px 20px',
     cursor: 'pointer',
-    borderBottom: activeTab === tab ? '2px solid #2563eb' : '2px solid transparent',
-    color: activeTab === tab ? '#2563eb' : '#666',
+    borderBottom: activeTab === tab ? '2px solid var(--accent)' : '2px solid transparent',
+    color: activeTab === tab ? 'var(--accent)' : '#666',
     fontWeight: activeTab === tab ? 600 : 400,
     fontSize: 14,
     background: 'none',
     border: 'none',
     borderBottomWidth: 2,
     borderBottomStyle: 'solid' as const,
-    borderBottomColor: activeTab === tab ? '#2563eb' : 'transparent',
+    borderBottomColor: activeTab === tab ? 'var(--accent)' : 'transparent',
   });
 
   return (
@@ -709,7 +709,7 @@ export default function IncomePayment() {
               </div>
 
               {calcLoading && (
-                <div style={{ padding: '20px 0', textAlign: 'center', color: '#2563eb', fontSize: 13 }}>
+                <div style={{ padding: '20px 0', textAlign: 'center', color: 'var(--accent)', fontSize: 13 }}>
                   SP 실행 중... (최대 수 분 소요)
                 </div>
               )}
@@ -942,7 +942,7 @@ export default function IncomePayment() {
                 </button>
                 <button type="button" className="btn" onClick={handleDetailExcelDownload}
                   disabled={calcLoading || excelDownloading !== null}
-                  style={{ padding: '6px 12px', fontSize: 12, backgroundColor: '#2563eb', color: '#fff', border: 'none', borderRadius: 3 }}>
+                  style={{ padding: '6px 12px', fontSize: 12, backgroundColor: 'var(--accent)', color: '#fff', border: 'none', borderRadius: 3 }}>
                   {excelDownloading === '상세' ? '다운로드중...' : '상세 Excel'}
                 </button>
               </div>

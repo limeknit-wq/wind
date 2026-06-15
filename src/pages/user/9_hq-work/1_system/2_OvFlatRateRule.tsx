@@ -249,7 +249,7 @@ export default function OvFlatRateRule() {
                           onKeyDown={handleKeyDown}
                           style={{
                             width: '100%', padding: '3px 6px', fontSize: 12,
-                            border: '2px solid #3b82f6', borderRadius: 3,
+                            border: '2px solid var(--accent)', borderRadius: 3,
                             outline: 'none', boxSizing: 'border-box',
                             backgroundColor: 'var(--bg-primary)',
                             color: 'var(--text-primary)',

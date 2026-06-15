@@ -541,7 +541,7 @@ export default function MCBUpload() {
             onClick={() => !processing && sichaekInputRef.current?.click()}
             style={{
               margin: '8px 0',
-              border: `2px dashed ${dragging ? 'var(--accent, #2563eb)' : 'var(--border-color, #ccc)'}`,
+              border: `2px dashed ${dragging ? 'var(--accent, #FF7033)' : 'var(--border-color, #ccc)'}`,
               borderRadius: 6,
               padding: sichaekFiles.length > 0 ? '12px 16px' : '32px 16px',
               textAlign: 'center',

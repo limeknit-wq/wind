@@ -1,5 +1,6 @@
 import { portalSections } from '../../store/menuData';
 import { useAuth } from '../../contexts/AuthContext';
+import { useThemeContext } from '../../contexts/ThemeContext';
 
 const RAIL_ORDER = [
   'my-root', 'community', 'hr', 'contract', 'stats',
@@ -14,6 +15,7 @@ interface Props {
 
 export default function PortalRail({ activeMenu, onMenuClick, onLogoClick }: Props) {
   const { user, logout } = useAuth();
+  const { theme, toggleTheme } = useThemeContext();
   const initial = user?.name?.charAt(0) || 'R';
 
   return (
@@ -39,6 +41,24 @@ export default function PortalRail({ activeMenu, onMenuClick, onLogoClick }: Pro
       })}
 
       <div className="portal-rail-spacer" />
+      <button
+        className="portal-rail-theme"
+        onClick={toggleTheme}
+        title={theme === 'light' ? '다크 모드' : '라이트 모드'}
+        aria-label={theme === 'light' ? '다크 모드로 전환' : '라이트 모드로 전환'}
+      >
+        {theme === 'light' ? (
+          <svg viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        ) : (
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+          </svg>
+        )}
+        <span>{theme === 'light' ? '다크' : '라이트'}</span>
+      </button>
       <div className="portal-rail-avatar">{initial}</div>
       <button className="portal-rail-logout" onClick={logout} title="로그아웃">
         <svg viewBox="0 0 24 24">

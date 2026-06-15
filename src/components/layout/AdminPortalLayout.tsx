@@ -7,6 +7,7 @@ import KeepAliveOutlet from './KeepAliveOutlet';
 import { orgStore } from '../../store/orgStore';
 import { storeStore } from '../../store/storeStore';
 import { portalMenu } from '../../store/menuData';
+import { useFontScale } from '../../hooks/useFontScale';
 import type { TabItem } from '../../types';
 import './adminPortal.css';
 
@@ -32,6 +33,8 @@ function findLabel(path: string): string | undefined {
 export default function AdminPortalLayout() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { scale } = useFontScale('fontScale:global', 1);
+  const { scale: sidebarScale } = useFontScale('fontScale:sidebar', 1);
 
   // ── Flyout state ──
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
@@ -137,7 +140,7 @@ export default function AdminPortalLayout() {
   }, []);
 
   return (
-    <div className="portal-layout">
+    <div className="portal-layout" style={{ ['--sidebar-font-scale' as string]: sidebarScale } as React.CSSProperties}>
       <GlobalLoadingBar />
       <PortalRail
         activeMenu={activeMenu}
@@ -151,7 +154,7 @@ export default function AdminPortalLayout() {
         onClose={handleFlyoutClose}
         onLinkClick={handleLinkClick}
       />
-      <div className="portal-wrap">
+      <div className="portal-wrap" style={{ ['--font-scale' as string]: scale } as React.CSSProperties}>
         <KeepAliveOutlet tabs={tabs} activeTabId={activeTabId} />
       </div>
     </div>

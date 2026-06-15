@@ -943,7 +943,7 @@ export function InsurerFilter({
                   onMouseEnter={() => setHighlightIdx(idx)}
                   style={{
                     padding: '4px 8px', cursor: 'pointer', fontSize: 13,
-                    background: isSelected ? 'var(--accent-color, #6c72ff)' : isHighlight ? 'var(--bg-hover, #f0f0f0)' : undefined,
+                    background: isSelected ? 'var(--accent-color, #FF7033)' : isHighlight ? 'var(--bg-hover, #f0f0f0)' : undefined,
                     color: isSelected ? '#fff' : undefined,
                   }}
                 >{opt.label}</li>
@@ -1067,7 +1067,7 @@ export function ComboFilter({ label, value, onChange, options, width = 180, plac
                   onMouseEnter={() => setHighlightIdx(idx)}
                   style={{
                     padding: '4px 8px', cursor: 'pointer', fontSize: 13,
-                    background: isSelected ? 'var(--accent-color, #6c72ff)' : isHighlight ? 'var(--bg-hover, #f0f0f0)' : undefined,
+                    background: isSelected ? 'var(--accent-color, #FF7033)' : isHighlight ? 'var(--bg-hover, #f0f0f0)' : undefined,
                     color: isSelected ? '#fff' : undefined,
                   }}
                 >{opt.label}</li>

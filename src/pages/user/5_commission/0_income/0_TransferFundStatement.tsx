@@ -523,7 +523,7 @@ export default function TransferFundStatement() {
         }
         .spec-spinner {
           width: 20px; height: 20px;
-          border: 3px solid #e5e7eb; border-top-color: #3b82f6;
+          border: 3px solid #e5e7eb; border-top-color: var(--accent);
           border-radius: 50%;
           animation: spec-spin 0.8s linear infinite;
         }

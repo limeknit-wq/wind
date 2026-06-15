@@ -48,7 +48,7 @@ function DownloadButton({
           <span style={{
             width: 16, height: 16,
             border: '2px solid #d1d5db',
-            borderTop: '2px solid #3b82f6',
+            borderTop: '2px solid var(--accent)',
             borderRadius: '50%',
             animation: 'dl-spin 0.7s linear infinite',
           }} />

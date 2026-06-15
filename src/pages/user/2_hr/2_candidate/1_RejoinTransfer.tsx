@@ -219,13 +219,13 @@ export default function RejoinTransfer() {
     cursor: 'pointer',
     fontSize: 13,
     fontWeight: activeTab === tab ? 700 : 400,
-    borderBottom: activeTab === tab ? '2px solid #4361ee' : '2px solid transparent',
-    color: activeTab === tab ? '#4361ee' : '#666',
+    borderBottom: activeTab === tab ? '2px solid #FF7033' : '2px solid transparent',
+    color: activeTab === tab ? '#FF7033' : '#666',
     background: 'none',
     border: 'none',
     borderBottomWidth: 2,
     borderBottomStyle: 'solid',
-    borderBottomColor: activeTab === tab ? '#4361ee' : 'transparent',
+    borderBottomColor: activeTab === tab ? '#FF7033' : 'transparent',
   });
 
   return (
