@@ -37,7 +37,7 @@ public class GeminiClient {
 
     public GeminiClient(FcGeminiProperties props) {
         this.props = props;
-        HttpClient http = HttpClient.create().responseTimeout(Duration.ofSeconds(60));
+        HttpClient http = HttpClient.create().responseTimeout(Duration.ofSeconds(120));
         this.webClient = WebClient.builder()
                 .baseUrl(props.getBaseUrl())
                 .clientConnector(new ReactorClientHttpConnector(http))
@@ -239,7 +239,7 @@ public class GeminiClient {
                     .bodyValue(body)
                     .retrieve()
                     .bodyToMono(String.class)
-                    .block(Duration.ofSeconds(60));
+                    .block(Duration.ofSeconds(120));
             if (raw == null) {
                 log.warn("[saju] {} empty response", model);
                 return null;

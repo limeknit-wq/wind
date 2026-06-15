@@ -15,6 +15,8 @@ import java.time.Year;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * 사주풀이 서비스 — Phase A (페이지 ① 종합운세).
@@ -36,14 +38,20 @@ public class SajuService {
 
     private final SajuPromptBuilder promptBuilder;
     private final SajuPillarCalculator pillarCalculator;
+    private final SajuFiveElementCalculator fiveElementCalculator;
+    private final TojeongCalculator tojeongCalculator;
     private final GeminiClient geminiClient;
     private final ObjectMapper mapper = new ObjectMapper();
 
     public SajuService(SajuPromptBuilder promptBuilder,
                        SajuPillarCalculator pillarCalculator,
+                       SajuFiveElementCalculator fiveElementCalculator,
+                       TojeongCalculator tojeongCalculator,
                        GeminiClient geminiClient) {
         this.promptBuilder = promptBuilder;
         this.pillarCalculator = pillarCalculator;
+        this.fiveElementCalculator = fiveElementCalculator;
+        this.tojeongCalculator = tojeongCalculator;
         this.geminiClient = geminiClient;
     }
 
@@ -67,11 +75,51 @@ public class SajuService {
         }
         if (pillars == null) return null;
 
-        // 2) 프롬프트 + Gemini Pro 호출
-        String prompt = promptBuilder.build(context, pillars);
-        GeminiClient.Result raw = geminiClient.generatePro(prompt);
+        // 2) 오행/음양 100분위 산출 (deterministic) — Phase B
+        SajuFiveElementCalculator.Distribution distribution = fiveElementCalculator.calculate(pillars);
+
+        // 3) 토정비결 본괘 산출 (deterministic) — Phase C
+        TojeongCalculator.GwaNumber tojeongGwa = null;
+        try {
+            SajuPromptContext.Customer c = context.getCustomer();
+            if (c != null && c.getBirthDate() != null) {
+                String birth = c.getBirthDate().trim().replace("-", "").replace(".", "");
+                if (birth.length() == 8 && birth.matches("\\d{8}")) {
+                    LocalDate date = LocalDate.parse(birth, BIRTH_FMT);
+                    tojeongGwa = tojeongCalculator.calculate(date, c.getCalendarType(), c.getBirthHour());
+                }
+            }
+        } catch (Exception e) {
+            log.warn("[saju] 토정비결 본괘 산출 실패: {} — 토정비결 페이지는 누락", e.getMessage());
+        }
+
+        // 4) Gemini 3-way 병렬 — main(페이지 ①+④) + tojeong(페이지 ②) + idiomsAndYinyang(페이지 ③)
+        String mainPrompt = promptBuilder.build(context, pillars, distribution);
+        String idiomsPrompt = promptBuilder.buildIdiomsAndYinyang(context, pillars, distribution);
+        final TojeongCalculator.GwaNumber capturedGwa = tojeongGwa;
+
+        CompletableFuture<GeminiClient.Result> mainFuture =
+                CompletableFuture.supplyAsync(() -> geminiClient.generatePro(mainPrompt));
+        CompletableFuture<GeminiClient.Result> tojeongFuture = capturedGwa == null
+                ? CompletableFuture.completedFuture(null)
+                : CompletableFuture.supplyAsync(() ->
+                    geminiClient.generatePro(promptBuilder.buildTojeong(context, pillars, capturedGwa)));
+        CompletableFuture<GeminiClient.Result> idiomsFuture =
+                CompletableFuture.supplyAsync(() -> geminiClient.generatePro(idiomsPrompt));
+
+        GeminiClient.Result raw;
+        GeminiClient.Result tojeongRaw;
+        GeminiClient.Result idiomsRaw;
+        try {
+            raw = mainFuture.join();
+            tojeongRaw = tojeongFuture.join();
+            idiomsRaw = idiomsFuture.join();
+        } catch (Exception e) {
+            log.warn("[saju] 병렬 호출 실패: {}", e.getMessage());
+            return null;
+        }
         if (raw == null) {
-            log.warn("[saju] Gemini Pro 응답 없음");
+            log.warn("[saju] 메인 응답 없음 — 토정비결/사자성어는 별개 처리");
             return null;
         }
 
@@ -110,6 +158,105 @@ public class SajuService {
                 }
             }
             result.setMonthlyAlerts(alerts);
+
+            // Phase B — fiveElements (분위 deterministic + AI 해석 합성)
+            result.setFiveElements(buildFiveElements(distribution, root.get("fiveElements")));
+
+            // Phase B — yinYang (분위 deterministic + AI 해석 합성)
+            result.setYinYang(buildYinYang(distribution, root.get("yinYang")));
+
+            // Phase C — 토정비결 (별도 호출 응답 + deterministic 본괘 번호 합성)
+            if (tojeongGwa != null && tojeongRaw != null) {
+                try {
+                    JsonNode tojeongRoot = mapper.readTree(tojeongRaw.text);
+                    SajuResult.Tojeong tj = new SajuResult.Tojeong();
+
+                    JsonNode mainGwaNode = tojeongRoot.get("mainGwa");
+                    SajuResult.MainGwa mg = new SajuResult.MainGwa();
+                    mg.setNumber(tojeongGwa.number());
+                    if (mainGwaNode != null && mainGwaNode.isObject()) {
+                        mg.setHanja(textOf(mainGwaNode, "hanja"));
+                        mg.setHangul(textOf(mainGwaNode, "hangul"));
+                        mg.setOneLineSummary(textOf(mainGwaNode, "oneLineSummary"));
+                        mg.setFortuneSummary(textOf(mainGwaNode, "fortuneSummary"));
+                    }
+                    tj.setMainGwa(mg);
+                    tj.setMainGwaInterpretation(textOf(tojeongRoot, "mainGwaInterpretation"));
+                    tj.setOverallComment(textOf(tojeongRoot, "overallComment"));
+
+                    JsonNode monthlyNode = tojeongRoot.get("monthlyTojeong");
+                    List<SajuResult.MonthlyTojeong> monthly = new ArrayList<>();
+                    if (monthlyNode != null && monthlyNode.isArray()) {
+                        for (JsonNode m : monthlyNode) {
+                            SajuResult.MonthlyTojeong row = new SajuResult.MonthlyTojeong();
+                            JsonNode monthVal = m.get("month");
+                            row.setMonth(monthVal != null && monthVal.isInt() ? monthVal.asInt() : 0);
+                            row.setIdiomHanja(textOf(m, "idiomHanja"));
+                            row.setIdiomHangul(textOf(m, "idiomHangul"));
+                            row.setInterpretation(textOf(m, "interpretation"));
+                            row.setFortune(textOf(m, "fortune"));
+                            monthly.add(row);
+                        }
+                    }
+                    tj.setMonthlyTojeong(monthly);
+                    result.setTojeong(tj);
+                } catch (Exception e) {
+                    log.warn("[saju] 토정비결 응답 파싱 실패: {} — 본괘만 노출", e.getMessage());
+                    // 본괘 번호라도 보여주도록 fallback
+                    SajuResult.Tojeong tj = new SajuResult.Tojeong();
+                    SajuResult.MainGwa mg = new SajuResult.MainGwa();
+                    mg.setNumber(tojeongGwa.number());
+                    tj.setMainGwa(mg);
+                    result.setTojeong(tj);
+                }
+            }
+
+            // Phase D — idiomsAndYinyang (별도 호출, 페이지 ③)
+            if (idiomsRaw != null) {
+                try {
+                    JsonNode iyRoot = mapper.readTree(idiomsRaw.text);
+                    SajuResult.IdiomsAndYinyang iy = new SajuResult.IdiomsAndYinyang();
+
+                    JsonNode idiomsNode = iyRoot.get("idioms");
+                    List<SajuResult.Idiom> idioms = new ArrayList<>();
+                    if (idiomsNode != null && idiomsNode.isArray()) {
+                        for (JsonNode in : idiomsNode) {
+                            SajuResult.Idiom item = new SajuResult.Idiom();
+                            JsonNode numVal = in.get("number");
+                            item.setNumber(numVal != null && numVal.isInt() ? numVal.asInt() : 0);
+                            item.setHanja(textOf(in, "hanja"));
+                            item.setHangul(textOf(in, "hangul"));
+                            item.setMeaning(textOf(in, "meaning"));
+                            item.setApplication(textOf(in, "application"));
+                            idioms.add(item);
+                        }
+                    }
+                    iy.setIdioms(idioms);
+                    iy.setIlgan(parseCard(iyRoot.get("ilgan")));
+                    iy.setBalance(parseCard(iyRoot.get("balance")));
+                    iy.setHeesin(parseCard(iyRoot.get("heesin")));
+                    result.setIdiomsAndYinyang(iy);
+                } catch (Exception e) {
+                    log.warn("[saju] idiomsAndYinyang 파싱 실패: {} — 페이지 ③ 미노출", e.getMessage());
+                }
+            }
+
+            // Phase B — fiveElementCoaching (전부 AI)
+            JsonNode coachingNode = root.get("fiveElementCoaching");
+            if (coachingNode != null && coachingNode.isObject()) {
+                SajuResult.FiveElementCoaching coaching = new SajuResult.FiveElementCoaching();
+                coaching.setHeadline(textOf(coachingNode, "headline"));
+                coaching.setBody(textOf(coachingNode, "body"));
+                JsonNode recsNode = coachingNode.get("recommendations");
+                List<String> recs = new ArrayList<>();
+                if (recsNode != null && recsNode.isArray()) {
+                    for (JsonNode r : recsNode) {
+                        if (!r.isNull()) recs.add(r.asText());
+                    }
+                }
+                coaching.setRecommendations(recs);
+                result.setFiveElementCoaching(coaching);
+            }
 
             result.setGeneratedAt(Instant.now().toString());
             result.setModelUsed(raw.modelUsed);
@@ -158,6 +305,49 @@ public class SajuService {
         dto.setSeunGanji(p.seunGanji());
         dto.setSeunElementDesc(p.seunElementDesc());
         return dto;
+    }
+
+    /** 분위(deterministic) + AI 해석 합성. AI 해석 누락 시 placeholder. */
+    private static SajuResult.FiveElements buildFiveElements(SajuFiveElementCalculator.Distribution dist, JsonNode aiNode) {
+        SajuResult.FiveElements fe = new SajuResult.FiveElements();
+        Map<String, Integer> percentiles = dist.elementPercentiles();
+        fe.setWood(elementOf(percentiles.get("목"), aiText(aiNode, "wood")));
+        fe.setFire(elementOf(percentiles.get("화"), aiText(aiNode, "fire")));
+        fe.setEarth(elementOf(percentiles.get("토"), aiText(aiNode, "earth")));
+        fe.setMetal(elementOf(percentiles.get("금"), aiText(aiNode, "metal")));
+        fe.setWater(elementOf(percentiles.get("수"), aiText(aiNode, "water")));
+        return fe;
+    }
+
+    private static SajuResult.FiveElement elementOf(Integer percentile, String interp) {
+        SajuResult.FiveElement el = new SajuResult.FiveElement();
+        el.setPercentile(percentile == null ? 50 : percentile);
+        el.setInterpretation(interp);
+        return el;
+    }
+
+    private static SajuResult.YinYang buildYinYang(SajuFiveElementCalculator.Distribution dist, JsonNode aiNode) {
+        SajuResult.YinYang yy = new SajuResult.YinYang();
+        yy.setYangPercentile(dist.yangPercentile());
+        yy.setYinPercentile(dist.yinPercentile());
+        yy.setYang(aiText(aiNode, "yang"));
+        yy.setYin(aiText(aiNode, "yin"));
+        return yy;
+    }
+
+    private static String aiText(JsonNode node, String field) {
+        if (node == null) return null;
+        JsonNode v = node.get(field);
+        return v == null || v.isNull() ? null : v.asText();
+    }
+
+    private static SajuResult.SummaryCard parseCard(JsonNode node) {
+        if (node == null || !node.isObject()) return null;
+        SajuResult.SummaryCard c = new SajuResult.SummaryCard();
+        c.setHeadline(textOf(node, "headline"));
+        c.setSubtitle(textOf(node, "subtitle"));
+        c.setDescription(textOf(node, "description"));
+        return c;
     }
 
     private static String textOf(JsonNode node, String field) {
