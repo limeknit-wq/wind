@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import PortalRail from './PortalRail';
 import PortalFlyout from './PortalFlyout';
@@ -6,7 +6,7 @@ import GlobalLoadingBar from './GlobalLoadingBar';
 import KeepAliveOutlet from './KeepAliveOutlet';
 import { orgStore } from '../../store/orgStore';
 import { storeStore } from '../../store/storeStore';
-import { portalMenu } from '../../store/menuData';
+import { portalMenu, portalSections } from '../../store/menuData';
 import { useFontScale } from '../../hooks/useFontScale';
 import type { TabItem } from '../../types';
 import './adminPortal.css';
@@ -28,6 +28,21 @@ function findLabel(path: string): string | undefined {
     }
   }
   return undefined;
+}
+
+/** Build breadcrumb labels for a path, e.g. ["계약관리", "본사", "미유지(연체,실효)"]. */
+function buildBreadcrumb(path: string): string[] {
+  for (const [topKey, groups] of Object.entries(portalMenu)) {
+    for (const g of groups) {
+      for (const c of g.children || []) {
+        if (c.path === path) {
+          const topLabel = portalSections[topKey]?.label ?? '';
+          return [topLabel, g.label, c.label].filter(Boolean);
+        }
+      }
+    }
+  }
+  return [];
 }
 
 export default function AdminPortalLayout() {
@@ -113,6 +128,39 @@ export default function AdminPortalLayout() {
     setActiveMenu(null);
   }, [navigate]);
 
+  // ── Tab click ──
+  const handleTabClick = useCallback((tab: TabItem) => {
+    setActiveTabId(tab.id);
+    navigate(tab.path);
+  }, [navigate]);
+
+  // ── Tab close ──
+  const handleTabClose = useCallback((tabId: string) => {
+    setTabs((prev) => {
+      const newTabs = prev.filter((t) => t.id !== tabId);
+      if (activeTabId === tabId) {
+        const closedIndex = prev.findIndex((t) => t.id === tabId);
+        const nextTab = newTabs[Math.min(closedIndex, newTabs.length - 1)] || HOME_TAB;
+        setActiveTabId(nextTab.id);
+        navigate(nextTab.path);
+      }
+      return newTabs;
+    });
+  }, [activeTabId, navigate]);
+
+  // ── Go back: 이전 탭으로 ──
+  const handleGoBack = useCallback(() => {
+    const currentIndex = tabs.findIndex((t) => t.id === activeTabId);
+    if (currentIndex > 0) {
+      const prevTab = tabs[currentIndex - 1];
+      setActiveTabId(prevTab.id);
+      navigate(prevTab.path);
+    }
+  }, [tabs, activeTabId, navigate]);
+
+  // ── Breadcrumb (현재 화면 경로) ──
+  const breadcrumbPaths = useMemo(() => buildBreadcrumb(location.pathname), [location.pathname]);
+
   // ── Outside click → close flyout ──
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
@@ -155,6 +203,38 @@ export default function AdminPortalLayout() {
         onLinkClick={handleLinkClick}
       />
       <div className="portal-wrap" style={{ ['--font-scale' as string]: scale } as React.CSSProperties}>
+        <div className="portal-tabbar">
+          <div className="portal-tabbar-list">
+            {tabs.filter((t) => t.id !== 'home').map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                className={`portal-tab${activeTabId === tab.id ? ' active' : ''}`}
+                onClick={() => handleTabClick(tab)}
+              >
+                <span>{tab.label}</span>
+                {tab.closable && (
+                  <span
+                    className="portal-tab-x"
+                    onClick={(e) => { e.stopPropagation(); handleTabClose(tab.id); }}
+                  >
+                    ×
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+          {breadcrumbPaths.length > 0 && (
+            <div className="portal-bc">
+              {breadcrumbPaths.map((p, i) => (
+                <span key={i} className={i === breadcrumbPaths.length - 1 ? 'portal-bc-cur' : undefined}>
+                  {i > 0 && <span className="portal-bc-sep">›</span>}
+                  {p}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
         <KeepAliveOutlet tabs={tabs} activeTabId={activeTabId} />
       </div>
     </div>

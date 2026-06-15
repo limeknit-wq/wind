@@ -204,16 +204,16 @@ html, body, #root {
 body {
   font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-size: 12px;
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
-  background: #0e1117;
+  background: var(--bg-primary);
   transition: var(--transition-theme);
 }
 
 input, select, textarea, button {
   font-family: inherit;
   font-size: 12px;
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
 }
 
@@ -426,7 +426,7 @@ a {
 
 .font-size-control-btn:hover {
   background: var(--bg-hover);
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
 }
 
@@ -441,7 +441,7 @@ a {
 }
 
 .font-size-control-value:hover {
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
 }
 
@@ -517,7 +517,7 @@ a {
   padding: 8px calc(10px / var(--font-scale, 1)) 4px;
   font-size: calc(12px * var(--font-scale, 1));
   font-weight: 600;
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
   display: flex;
   align-items: center;
@@ -541,7 +541,7 @@ a {
 
 .sidebar-item:hover {
   background: var(--bg-hover);
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
 }
 
@@ -562,7 +562,7 @@ a {
   padding: 5px calc(10px / var(--font-scale, 1)) 3px calc(22px / var(--font-scale, 1));
   font-size: calc(11px * var(--font-scale, 1));
   font-weight: 500;
-  color: #cbd5e1;
+  color: var(--text-secondary);
   display: flex;
   align-items: center;
   gap: 4px;
@@ -570,7 +570,7 @@ a {
 }
 
 .sidebar-subgroup-label:hover {
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 .sidebar-item.sidebar-item-depth2 {
@@ -608,7 +608,7 @@ a {
 
 .toolbar-btn:hover {
   background: var(--bg-hover);
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
 }
 
@@ -644,7 +644,7 @@ a {
   align-items: center;
   height: 24px;
   padding: 0 10px;
-  background: #0e1117;
+  background: var(--bg-tertiary);
   border: 1px solid var(--border-primary);
   border-bottom: none;
   border-radius: 6px 6px 0 0;
@@ -659,7 +659,7 @@ a {
 
 .tab-item.active {
   background: var(--bg-primary);
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
   font-weight: 600;
   height: 26px;
@@ -724,7 +724,7 @@ a {
   border-radius: 6px;
   font-size: 11.5px;
   cursor: pointer;
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
   white-space: nowrap;
   display: inline-flex;
@@ -802,7 +802,7 @@ a {
 
 .btn-outline-secondary:hover {
   background: var(--bg-hover);
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
 }
 
@@ -823,11 +823,11 @@ a {
   display: flex;
   align-items: center;
   padding: 6px 10px;
-  background: #0e1117;
+  background: var(--bg-secondary);
   border-bottom: 1px solid var(--border-primary);
   font-size: 12px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
   gap: 4px;
   border-radius: 6px 6px 0 0;
@@ -844,7 +844,7 @@ a {
 /* Bootstrap compat */
 .form-label {
   font-size: 11.5px;
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
   font-weight: 500;
 }
@@ -857,7 +857,7 @@ a {
   border-radius: 6px;
   font-size: 11.5px;
   background: var(--bg-input);
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
   width: 100%;
   transition: border-color 0.2s, box-shadow 0.2s;
@@ -904,7 +904,7 @@ a {
 
 .filter-label {
   font-size: 11.5px;
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
   font-weight: 500;
   min-width: fit-content;
@@ -920,7 +920,7 @@ a {
   border-radius: 6px;
   font-size: 11.5px;
   background: var(--bg-input);
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
   min-width: 75px;
   transition: border-color 0.2s, box-shadow 0.2s;
@@ -934,7 +934,7 @@ a {
   font-size: 11.5px;
   min-width: 80px;
   background: var(--bg-input);
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
@@ -947,7 +947,7 @@ a {
   font-size: 11.5px;
   width: 110px;
   background: var(--bg-input);
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
@@ -977,10 +977,10 @@ a {
 .filter-quick-btn {
   padding: 2px 8px;
   border: 1px solid var(--border-input);
-  background: #0e1117;
+  background: var(--bg-input);
   font-size: 10.5px;
   cursor: pointer;
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
   margin-left: -1px;
   transition: var(--transition-theme);
@@ -1006,7 +1006,7 @@ a {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
   flex-shrink: 0;
 }
@@ -1064,7 +1064,7 @@ a {
   padding: 6px 8px;
   text-align: center;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
   white-space: nowrap;
   position: sticky;
@@ -1091,7 +1091,7 @@ a {
   padding: 4px 8px;
   cursor: pointer;
   font-size: 13px;
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
   user-select: none;
 }
@@ -1109,7 +1109,7 @@ a {
   border: 1px solid var(--border-secondary);
   padding: 5px 8px;
   text-align: center;
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
   white-space: nowrap;
 }
@@ -1153,7 +1153,7 @@ a {
   padding: 5px 8px;
   text-align: center;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
 }
 
@@ -1172,7 +1172,7 @@ a {
 .section-title {
   font-size: 12px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
   flex-shrink: 0;
   margin-bottom: 6px;
@@ -1214,7 +1214,7 @@ a {
 
 .pagination-btn:hover:not(:disabled) {
   background: var(--accent-subtle);
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
 }
 
@@ -1249,10 +1249,10 @@ a {
 .form-row:last-child { border-bottom: none; }
 
 .form-cell-label {
-  background: #0e1117;
+  background: var(--bg-secondary);
   padding: 5px 10px;
   font-weight: 500;
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
   min-width: 110px;
   font-size: 11.5px;
@@ -1279,7 +1279,7 @@ a {
   border-radius: 6px;
   font-size: 11.5px;
   background: var(--bg-input);
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
 }
 
@@ -1291,7 +1291,7 @@ a {
   align-items: center;
   justify-content: space-between;
   padding: 8px 12px;
-  background: #0e1117;
+  background: var(--bg-secondary);
   border-bottom: 1px solid var(--border-primary);
   transition: var(--transition-theme);
 }
@@ -1303,7 +1303,7 @@ a {
   border-radius: 6px;
   cursor: pointer;
   font-size: 11px;
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
 }
 
@@ -1316,10 +1316,10 @@ a {
   text-align: center;
   font-weight: 600;
   font-size: 12px;
-  background: #0e1117;
+  background: var(--bg-secondary);
   border-bottom: 1px solid var(--border-primary);
   border-right: 1px solid var(--border-secondary);
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
 }
 
@@ -1333,7 +1333,7 @@ a {
   padding: 4px 6px;
   font-size: 12px;
   background: var(--bg-primary);
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
 }
 
@@ -1364,7 +1364,7 @@ a {
   align-items: center;
   gap: 12px;
   padding: 6px 10px;
-  background: #0e1117;
+  background: var(--bg-secondary);
   border-bottom: 1px solid var(--border-primary);
 }
 
@@ -1372,7 +1372,7 @@ a {
   padding: 5px 10px;
   font-size: 11.5px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
   background: var(--bg-table-head);
   border-bottom: 1px solid var(--border-primary);
@@ -1392,7 +1392,7 @@ a {
   font-size: 11.5px;
   white-space: nowrap;
   user-select: none;
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
 }
 
@@ -1400,7 +1400,7 @@ a {
 
 .org-tree-node.selected {
   background: var(--bg-selected);
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
   font-weight: 600;
 }
@@ -1458,7 +1458,7 @@ a {
   transition: var(--transition-theme);
 }
 .sub-tab:hover {
-  color: #ffffff;
+  color: var(--text-primary);
   background: var(--bg-tertiary, #1a1f2b);
 }
 
@@ -1504,7 +1504,7 @@ a {
 /* === Info / Warning Box === */
 .info-box {
   padding: 8px 12px;
-  background: #0e1117;
+  background: var(--bg-secondary);
   border: 1px solid var(--border-primary);
   border-radius: 6px;
   font-size: 12px;
@@ -1527,7 +1527,7 @@ a {
   display: flex;
   gap: 24px;
   padding: 6px 10px;
-  background: #0e1117;
+  background: var(--bg-secondary);
   border: 1px solid var(--border-primary);
   border-radius: 6px;
   margin-bottom: 8px;
@@ -1546,7 +1546,7 @@ a {
 
 .stat-bar .stat-value {
   font-weight: 600;
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
 }
 
@@ -1572,10 +1572,10 @@ a {
   align-items: center;
   justify-content: center;
   font-size: 11px;
-  background: #0e1117;
+  background: var(--bg-secondary);
   border-right: 1px solid var(--border-secondary);
   cursor: pointer;
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
 }
 
@@ -1591,11 +1591,11 @@ a {
 }
 
 .insurance-table th {
-  background: #0e1117;
+  background: var(--bg-secondary);
   border: 1px solid var(--border-primary);
   padding: 5px 8px;
   font-weight: 500;
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
 }
 
@@ -1603,7 +1603,7 @@ a {
   border: 1px solid var(--border-primary);
   padding: 4px 8px;
   text-align: center;
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
 }
 
@@ -3706,7 +3706,7 @@ input.has-value {
 .dashboard-section-title {
   font-size: 15px;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
   display: flex;
   align-items: center;
@@ -3721,7 +3721,7 @@ input.has-value {
 .dashboard-badge {
   font-size: 11px;
   color: var(--text-muted);
-  background: #0e1117;
+  background: var(--bg-tertiary);
   padding: 3px 8px;
   border-radius: 6px;
   border: 1px solid var(--border-primary);
@@ -3772,7 +3772,7 @@ input.has-value {
 }
 
 .todo-card-icon {
-  background: #0e1117;
+  background: var(--bg-tertiary);
   padding: 8px;
   border-radius: 8px;
   color: var(--accent);
@@ -3835,7 +3835,7 @@ input.has-value {
 .todo-card-value .number {
   font-size: 22px;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
 }
 
@@ -3882,7 +3882,7 @@ input.has-value {
 .revenue-chart-header h3 {
   font-size: 15px;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
 }
 
@@ -3893,9 +3893,9 @@ input.has-value {
 }
 
 .revenue-chart-header select {
-  background: #0e1117;
+  background: var(--bg-input);
   border: 1px solid var(--border-primary);
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
   font-size: 11px;
   border-radius: 8px;
@@ -3953,7 +3953,7 @@ input.has-value {
 .revenue-chart-tooltip p:last-child {
   font-size: 13px;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
 }
 
@@ -3998,7 +3998,7 @@ input.has-value {
 .revenue-side-card-bg svg {
   width: 80px;
   height: 80px;
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
 }
 
@@ -4012,7 +4012,7 @@ input.has-value {
 .revenue-side-card .amount {
   font-size: 22px;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
   letter-spacing: -0.5px;
 }
@@ -4069,7 +4069,7 @@ input.has-value {
   gap: 3px;
   padding: 12px;
   border-radius: 8px;
-  background: #0e1117;
+  background: var(--bg-secondary);
   border: 1px solid var(--border-secondary);
 }
 
@@ -4083,7 +4083,7 @@ input.has-value {
 .member-stat-item .stat-number {
   font-size: 20px;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
 }
 
@@ -4160,7 +4160,7 @@ input.has-value {
 }
 
 .dau-chart-days .today {
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
   font-weight: 700;
   opacity: 1;
@@ -4180,7 +4180,7 @@ input.has-value {
   justify-content: space-between;
   padding: 10px 12px;
   border-radius: 8px;
-  background: #0e1117;
+  background: var(--bg-secondary);
   border: 1px solid var(--border-secondary);
   position: relative;
   overflow: hidden;
@@ -4227,7 +4227,7 @@ input.has-value {
 .db-stock-item-info .name {
   font-size: 12px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
 }
 
@@ -4314,7 +4314,7 @@ input.has-value {
 }
 
 .dashboard-panel-header .view-all:hover {
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
 }
 

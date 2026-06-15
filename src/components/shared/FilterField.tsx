@@ -48,6 +48,9 @@ function findNode(nodes: OrgTreeNode[], code: string): OrgTreeNode | undefined {
 
 const EMPTY_5 = ['', '', '', '', ''];
 
+/** 최상위 회사 고정 코드 — 메가라이프 */
+const MEGALIFE_ORG_CODE = '0000000010';
+
 export function OrgFilter({ values, onChange, maxLevel = 5, label = '조직' }: OrgFilterProps) {
   const tree = useOrgTree();
   const [internal, setInternal] = useState<string[]>(EMPTY_5);
@@ -61,11 +64,18 @@ export function OrgFilter({ values, onChange, maxLevel = 5, label = '조직' }: 
   }, []);
 
   // orgStore가 사업단 레벨을 roots로 반환. 단일 노드면 자식으로 내려감 (메가라이프만 있는 경우)
-  const roots = (tree.length === 1 && tree[0].children.length > 0) ? tree[0].children : tree;
+  const baseRoots = (tree.length === 1 && tree[0].children.length > 0) ? tree[0].children : tree;
+  // 첫 칸(회사 레벨)에 메가라이프가 있으면 메가라이프만 노출하고 고정한다. (다른 회사 숨김)
+  const megaCompany = baseRoots.find((n) => n.storeCode === MEGALIFE_ORG_CODE);
+  const lockFirst = !!megaCompany;
+  const roots = megaCompany ? [megaCompany] : baseRoots;
 
   // 각 레벨의 옵션 계산 (계단식, 최대 5단계)
   const level0Nodes = roots;
-  const level1Nodes = current[0] ? (findNode(roots, current[0])?.children || []) : [];
+  // 첫 칸을 고정하는 경우 둘째 칸(사업단)은 메가라이프의 자식으로 항상 채운다 (current[0]에 의존하지 않음)
+  const level1Nodes = lockFirst
+    ? (megaCompany?.children || [])
+    : (current[0] ? (findNode(roots, current[0])?.children || []) : []);
   const level2Nodes = current[1] ? (findNode(roots, current[1])?.children || []) : [];
   const level3Nodes = current[2] ? (findNode(roots, current[2])?.children || []) : [];
   const level4Nodes = current[3] ? (findNode(roots, current[3])?.children || []) : [];
@@ -87,21 +97,31 @@ export function OrgFilter({ values, onChange, maxLevel = 5, label = '조직' }: 
   return (
     <>
       <span className="filter-label">{label}</span>
-      {levels.map((nodes, i) => (
-        <select
-          key={i}
-          className="filter-select"
-          value={current[i] || ''}
-          onChange={(e) => handleChange(i, e.target.value)}
-        >
-          <option value="">전체</option>
-          {nodes.map((node) => (
-            <option key={node.storeCode} value={node.storeCode}>
-              {node.storeName}
-            </option>
-          ))}
-        </select>
-      ))}
+      {levels.map((nodes, i) => {
+        const locked = lockFirst && i === 0;
+        return (
+          <select
+            key={i}
+            className="filter-select"
+            value={locked ? MEGALIFE_ORG_CODE : (current[i] || '')}
+            disabled={locked}
+            onChange={(e) => handleChange(i, e.target.value)}
+          >
+            {locked ? (
+              <option value={MEGALIFE_ORG_CODE}>{megaCompany?.storeName || '메가라이프'}</option>
+            ) : (
+              <>
+                <option value="">전체</option>
+                {nodes.map((node) => (
+                  <option key={node.storeCode} value={node.storeCode}>
+                    {node.storeName}
+                  </option>
+                ))}
+              </>
+            )}
+          </select>
+        );
+      })}
     </>
   );
 }
