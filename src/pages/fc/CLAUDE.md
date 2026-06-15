@@ -32,6 +32,7 @@ FC 영역은 **프로토타입 → 실 API 연동 진행 중** 단계입니다. 
 - **영업궁합** — `plannerApi.match` (selector 룰베이스로 1명 자동 선정 + Gemini Flash 2.5 응답, 변경 시 `PlannerCustomerPickerModal` 로 본인 고객 검색·선택)
 - **오늘의 운세** — `plannerApi.fortune` (Gemini lazy, PENDING 응답 시 3초 폴링 — `PlannerDashboard` 모달)
 - **날씨** — `plannerApi.weather` (OpenWeather + Kakao reverse)
+- **AI 사전 설문지** — `PlannerInsuranceDesign` 고급분석(`?analysis=advanced`) 전용 + `PlannerCustomerSurvey` 공개 페이지. `PlannerSurveyModal` (2-tab: 알림톡 발송/불러오기) + `plannerApi.survey`. 알림톡 검수 통과 후 발송, 응답은 백엔드 `FC_AI사전설문` 테이블 저장. 공개 라우트 `/survey/:token` 은 `App.tsx` 의 AppRouter 가 인증 분기 **이전에** 매칭 (인증 무관). 적용된 응답은 보고서 페이지 navigate state `survey` + `analysisLevel='advanced'` 로 전달 (Phase D 에서 Gemini 컨텍스트 주입 예정)
 
 **남은 mock 페이지** (백엔드 자체 미구현 / 우선순위 낮음):
 - 대시보드의 예상 정산금, 영업궁합, 추천 보험 상품

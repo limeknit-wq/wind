@@ -858,3 +858,61 @@ export interface PlannerReportArchiveItem {
   /** true=자동완성 선택으로 customerId 연결, false=이름+휴대전화 매칭 */
   linkedById: boolean;
 }
+
+// ── AI 사전 설문지 (PlannerInsuranceDesign 고급분석) ──
+
+/** 발송 입력 — 좌측 고객정보에서 prefill. 전화는 형식 무관 입력, 서버에서 숫자만 normalize. */
+export interface PlannerSurveySendRequest {
+  customerName: string;
+  phone: string;
+  birthDate?: string;  // YYYY-MM-DD 또는 YYYYMMDD
+}
+
+/** 발송 응답 — 알림톡 발송 결과 포함. */
+export interface PlannerSurveySendResponse {
+  id: number;
+  token: string;
+  surveyUrl: string;
+  /** 'SENT' | 'FAILED' | 'SMS_FALLBACK' | null */
+  alimtalkStatus?: string | null;
+  alimtalkError?: string;
+}
+
+/** 발송 이력 / 불러오기 매칭 결과 항목 — 응답 본문 미포함. */
+export interface PlannerSurveyListItem {
+  id: number;
+  customerName: string;
+  phone: string;
+  birthDate: string | null;
+  /** 'S' | 'C' | 'E' */
+  status: string;
+  sentAt: string;
+  expiresAt: string;
+  completedAt: string | null;
+  alimtalkStatus: string | null;
+}
+
+/** 상세 — 응답 본문(parsed JSON) 포함. */
+export interface PlannerSurveyDetail extends PlannerSurveyListItem {
+  response: PlannerSurveyResponseEnvelope | null;
+}
+
+/** 응답 봉투 — submit 시 백엔드가 envelope.answers/customer/consents 구조로 저장. */
+export interface PlannerSurveyResponseEnvelope {
+  customer?: {
+    name?: string;
+    birthDate?: string;
+    phone?: string;
+  };
+  answers?: Record<string, {
+    options?: string[];
+    priorities?: string[];   // q7 만
+    custom?: string;
+  }>;
+  consents?: {
+    mydataAuth: boolean;
+    credit4uAuth: boolean;
+    privacy: boolean;
+  };
+  submittedAt?: string;
+}
