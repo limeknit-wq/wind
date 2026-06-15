@@ -1072,10 +1072,7 @@ export default function PlannerDashboard() {
           </div>
         </section>
 
-        {/* Chatbot FAB */}
-        <button className="pd-chatbot-fab" aria-label="챗봇 열기">
-          <img src="/dashboard/chatbot.png" alt="" />
-        </button>
+        {/* 챗봇 FAB 는 PlannerLayout 의 PlannerChatbotFab 가 모든 planner 페이지에서 처리 — 여기서 중복 렌더 X */}
 
         {/* 날씨 상세 모달 — 운세 모달과 동일한 컨테이너/헤더 클래스 재사용 */}
         {weatherOpen && weather && (
