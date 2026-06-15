@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-
 import { ThemeProvider } from './contexts/ThemeContext';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import MainLayout from './components/layout/MainLayout';
+import AdminPortalLayout from './components/layout/AdminPortalLayout';
 import PlannerLayout from './components/layout/PlannerLayout';
 import LoginPage from './pages/user/LoginPage';
 import FindAccountPage from './pages/user/FindAccountPage';
@@ -112,7 +113,7 @@ function PlannerRoutes() {
 function AuthenticatedRoutes() {
   return (
     <Routes>
-      <Route element={<MainLayout />}>
+      <Route element={<AdminPortalLayout />}>
         <Route path="/" element={<Navigate to="/admin/dashboard" replace />} />
         {/* KeepAliveOutlet handles rendering — wildcard catches all paths */}
         <Route path="*" element={null} />

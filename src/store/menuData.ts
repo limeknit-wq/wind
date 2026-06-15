@@ -649,3 +649,375 @@ export const sideMenuData: Record<string, MenuItem[]> = {
   ],
 
 };
+
+/* ================================================================
+   Portal Navigation Data — AdminPortalLayout 전용
+   기존 topMenuItems / sideMenuData 는 건드리지 않음
+   ================================================================ */
+
+export interface PortalSection {
+  label: string;
+  icon: string;          // SVG inner markup (viewBox 0 0 24 24)
+  badge?: number;
+}
+
+export interface PortalMenuItem {
+  label: string;
+  path?: string;
+  children?: { label: string; path: string }[];
+}
+
+export const portalSections: Record<string, PortalSection> = {
+  'my-root':   { label: '업무현황', icon: '<rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/>' },
+  community:   { label: '커뮤니티', icon: '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>' },
+  hr:          { label: '인사조직', icon: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>', badge: 5 },
+  contract:    { label: '계약관리', icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>', badge: 12 },
+  stats:       { label: '통계관리', icon: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>' },
+  commission:  { label: '수수료',   icon: '<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>' },
+  accounting:  { label: '경리회계', icon: '<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>' },
+  compliance:  { label: '준법감시', icon: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>', badge: 3 },
+  auto:        { label: '자동차',   icon: '<path d="M5 17H3v-5l2-5h11l3 5v5h-2"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/>' },
+  'hq-work':   { label: '본사업무', icon: '<path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-3"/>' },
+  rag:         { label: '약관조회', icon: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>' },
+};
+
+export const portalMenu: Record<string, PortalMenuItem[]> = {
+  'my-root': [
+    { label: '마이페이지', children: [
+      { label: '내정보', path: '/my-root/my-page/my-info' },
+      { label: '일정관리', path: '/my-root/my-page/schedule' },
+      { label: '출근관리', path: '/my-root/my-page/attendance' },
+      { label: '수수료내역조회(본인)', path: '/my-root/my-page/commission-personal' },
+      { label: '수수료내역조회(사업단)', path: '/my-root/my-page/commission-unit' },
+      { label: '증명서신청발급', path: '/my-root/my-page/certificate' },
+      { label: 'FC소득신고출력', path: '/my-root/my-page/fc-income' },
+    ]},
+    { label: '내근사원', children: [
+      { label: '휴가신청', path: '/my-root/office-staff/leave-request' },
+      { label: '급여조회', path: '/my-root/office-staff/salary' },
+    ]},
+    { label: '대시보드', children: [
+      { label: '대시보드', path: '/admin/dashboard' },
+    ]},
+    { label: '설계사관리', children: [
+      { label: '설계사목록', path: '/admin/planner/list' },
+      { label: '설계사승인', path: '/admin/planner/approval' },
+    ]},
+    { label: 'DB상품관리', children: [
+      { label: 'DB상품관리', path: '/admin/db-product/mgmt' },
+    ]},
+    { label: '지원관리', children: [
+      { label: '설계지원요청', path: '/admin/support/design-request' },
+      { label: '컨시어지요청', path: '/admin/support/concierge-request' },
+    ]},
+    { label: '교육관리', children: [
+      { label: '강의목록', path: '/admin/education/lecture-list' },
+      { label: '강의등록', path: '/admin/education/lecture-register' },
+      { label: '수강생관리', path: '/admin/education/student-mgmt' },
+    ]},
+    { label: '정산관리', children: [
+      { label: 'DB매출이력', path: '/admin/settlement/db-sales' },
+      { label: '포인트지급', path: '/admin/settlement/point-payment' },
+      { label: '실적현황', path: '/admin/settlement/performance' },
+      { label: '정산지급', path: '/admin/settlement/payment' },
+      { label: '정산통계', path: '/admin/settlement/statistics' },
+    ]},
+    { label: '게시판관리', children: [
+      { label: '공지사항관리', path: '/admin/board/notice' },
+      { label: '팝업/배너관리', path: '/admin/board/popup-banner' },
+      { label: '약관/정책관리', path: '/admin/board/terms-policy' },
+      { label: 'FAQ관리', path: '/admin/board/faq' },
+      { label: '1:1문의관리', path: '/admin/board/inquiry' },
+    ]},
+    { label: '시스템설정', children: [
+      { label: '관리자계정', path: '/admin/system/account' },
+      { label: '보안설정', path: '/admin/system/security' },
+      { label: '시스템로그', path: '/admin/system/log' },
+      { label: '화면설정', path: '/admin/system/display' },
+    ]},
+  ],
+  community: [
+    { label: '사업단장', children: [{ label: '사업단장', path: '/community/bu-head/board' }] },
+    { label: '수수료', children: [
+      { label: '이전자금', path: '/community/comm-fee/transfer-fund' },
+      { label: '규정(수수료)', path: '/community/comm-fee/regulation' },
+      { label: '상품별성적', path: '/community/comm-fee/product-performance' },
+    ]},
+    { label: '전사공지', children: [
+      { label: '[회사]공지사항', path: '/community/company-notice/notice' },
+      { label: '계약', path: '/community/company-notice/contract' },
+      { label: '준법', path: '/community/company-notice/compliance' },
+      { label: '규정', path: '/community/company-notice/regulation' },
+      { label: '기타', path: '/community/company-notice/etc' },
+      { label: '인사자료', path: '/community/company-notice/hr-docs' },
+      { label: '보험사메뉴얼', path: '/community/company-notice/insurance-manual' },
+    ]},
+    { label: '상품(교육)', children: [
+      { label: '본사상품자료', path: '/community/product-edu/hq-product' },
+      { label: '생명보험사', path: '/community/product-edu/life-insurance' },
+      { label: '손해보험사', path: '/community/product-edu/non-life-insurance' },
+      { label: '동영상자료', path: '/community/product-edu/video' },
+      { label: '(신)영업활용자료', path: '/community/product-edu/new-sales' },
+      { label: '마케팅및교육', path: '/community/product-edu/marketing-edu' },
+      { label: '실전보험과세금', path: '/community/product-edu/insurance-tax' },
+      { label: '(구)교육동영상', path: '/community/product-edu/old-edu-video' },
+      { label: '(구)상품', path: '/community/product-edu/old-product' },
+    ]},
+    { label: '업무연락', children: [
+      { label: '위촉현황', path: '/community/work-contact/appointment-status' },
+      { label: '공지사항', path: '/community/work-contact/notice' },
+      { label: '양식', path: '/community/work-contact/forms' },
+      { label: '사무실공유', path: '/community/work-contact/office-share' },
+    ]},
+    { label: '사업단게시판', children: [
+      { label: '메타리치', path: '/community/bu-board/meta-rich' },
+      { label: '루트밸류', path: '/community/bu-board/root-value' },
+      { label: '루트금융서비스', path: '/community/bu-board/root-finance' },
+      { label: '루트인슈', path: '/community/bu-board/root-inshu' },
+      { label: '미래라이프', path: '/community/bu-board/mirae-life' },
+      { label: '루트라이프', path: '/community/bu-board/root-life' },
+      { label: '루트다이렉트', path: '/community/bu-board/root-direct' },
+      { label: '루트웰스', path: '/community/bu-board/root-wealth' },
+      { label: '우리나라', path: '/community/bu-board/woorinara' },
+      { label: '인슈에셋', path: '/community/bu-board/inshu-asset' },
+      { label: '금융프라자', path: '/community/bu-board/finance-plaza' },
+      { label: '푸른에셋', path: '/community/bu-board/green-asset' },
+      { label: '루트솔로몬', path: '/community/bu-board/root-solomon' },
+      { label: '루트광주', path: '/community/bu-board/root-gwangju' },
+      { label: '루트에프', path: '/community/bu-board/root-f' },
+      { label: '루트엔에스아이', path: '/community/bu-board/root-nsi' },
+    ]},
+    { label: '본사게시판', children: [
+      { label: '업무게시판', path: '/community/hq-board/work-board' },
+      { label: '본사규정 및 기준', path: '/community/hq-board/hq-regulation' },
+    ]},
+  ],
+  hr: [
+    { label: '조직기본', children: [
+      { label: '조직(지점코드)관리', path: '/hr/org-basic/org-code' },
+      { label: '조직현황', path: '/hr/org-basic/org-status' },
+      { label: '보험사지점코드 조회', path: '/hr/org-basic/insurance-branch-code' },
+      { label: '보험사지점코드관리(본사)', path: '/hr/org-basic/insurance-branch-code-hq' },
+      { label: '협회_개설,변경,폐점 신청', path: '/hr/org-basic/assoc-branch-request' },
+      { label: '협회_지점현황', path: '/hr/org-basic/assoc-branch-status' },
+      { label: '직무담당 연락망', path: '/hr/org-basic/duty-contact' },
+    ]},
+    { label: '지점자산(시설)관리', children: [
+      { label: '지점임차관리', path: '/hr/branch-asset/branch-lease' },
+      { label: '보험사전산신청', path: '/hr/branch-asset/insurance-it-request' },
+      { label: '사업단(전산,비품)관리', path: '/hr/branch-asset/bu-it-equipment' },
+    ]},
+    { label: '신청서(후보자)', children: [
+      { label: '후보자등록', path: '/hr/candidate/register' },
+      { label: '재입사(전출입)신청', path: '/hr/candidate/rejoin-transfer' },
+    ]},
+    { label: '사원관리', children: [
+      { label: '사원정보(관리자)', path: '/hr/employee-mgmt/info-admin' },
+      { label: '사원정보', path: '/hr/employee-mgmt/info' },
+      { label: '사원현황조회', path: '/hr/employee-mgmt/status' },
+      { label: '지점별 재적', path: '/hr/employee-mgmt/branch-headcount' },
+      { label: '사용인코드_사업단(보험사)', path: '/hr/employee-mgmt/agent-code-bu' },
+      { label: '사용인코드(보험사)', path: '/hr/employee-mgmt/agent-code-insurance' },
+      { label: '사용인코드(사원)', path: '/hr/employee-mgmt/agent-code-employee' },
+      { label: '보수교육관리', path: '/hr/employee-mgmt/continuing-edu' },
+    ]},
+    { label: '보험사신청관리', children: [
+      { label: '위촉신청(지점)', path: '/hr/insurance-request/appointment-branch' },
+      { label: '위촉신청관리(사업단 본사)', path: '/hr/insurance-request/appointment-mgmt' },
+      { label: '보험사해촉신청', path: '/hr/insurance-request/dismissal' },
+      { label: '보험사소속이동신청', path: '/hr/insurance-request/transfer' },
+      { label: '보험사지점코드신청', path: '/hr/insurance-request/branch-code-request' },
+      { label: 'FC인사양식', path: '/hr/insurance-request/fc-hr-form' },
+    ]},
+    { label: '퇴사신청관리', children: [{ label: '퇴사신청관리', path: '/hr/resignation/mgmt' }] },
+    { label: '증명서발급관리', children: [
+      { label: '증명서발급관리', path: '/hr/certificate-mgmt/issue' },
+      { label: 'FC소득신고리스트', path: '/hr/certificate-mgmt/fc-income-list' },
+    ]},
+    { label: '재정보증관리', children: [
+      { label: '서울보증보험관리', path: '/hr/financial-guarantee/seoul-guarantee' },
+      { label: '재정보증이력조회', path: '/hr/financial-guarantee/history' },
+      { label: '법원서류관리', path: '/hr/financial-guarantee/court-docs' },
+    ]},
+    { label: '직원관리(내근)', children: [
+      { label: '본사(전산,비품)관리', path: '/hr/office-staff-mgmt/hq-it-equipment' },
+    ]},
+    { label: '사업단업무지원', children: [
+      { label: '법인서류신청', path: '/hr/bu-support/corp-docs-request' },
+      { label: '사용인감대장', path: '/hr/bu-support/seal-ledger' },
+      { label: '사업단비번관리', path: '/hr/bu-support/bu-password' },
+    ]},
+  ],
+  contract: [
+    { label: '계약관리(본사)', children: [
+      { label: '신계약 마감조회(전월)', path: '/contract/hq/new-contract-closing' },
+      { label: '계약현황(본사)', path: '/contract/hq/contract-status' },
+      { label: '계약현황 본사(조직)', path: '/contract/hq/contract-status-org' },
+      { label: '미유지(연체,실효)', path: '/contract/hq/non-maintained' },
+      { label: '수금계약조회', path: '/contract/hq/collection-contract' },
+      { label: '유지율(확정)', path: '/contract/hq/retention-confirmed' },
+      { label: '유지율(고액)', path: '/contract/hq/retention-high' },
+      { label: '계약데이터업로드현황', path: '/contract/hq/data-upload' },
+    ]},
+    { label: '계약관리(사업단)', children: [
+      { label: '계약등록(사업단)', path: '/contract/business-unit/register' },
+      { label: '계약현황 사업단(조직)', path: '/contract/business-unit/status-org' },
+      { label: '계약간편등록(사업단)', path: '/contract/business-unit/simple-register' },
+      { label: '쉐어현황', path: '/contract/business-unit/share-status' },
+    ]},
+    { label: '보험상품비교', children: [{ label: '확인서출력', path: '/contract/insurance-compare/confirmation-print' }] },
+    { label: '수금이관 관리', children: [{ label: '수금이관 조회', path: '/contract/collection-transfer/inquiry' }] },
+  ],
+  stats: [
+    { label: '마감현황(본사DATA)', children: [
+      { label: '영업일보(인별,조직)', path: '/stats/closing-hq/daily-report' },
+      { label: '보험사별 실적순위', path: '/stats/closing-hq/insurance-rank' },
+      { label: '업적총괄', path: '/stats/closing-hq/performance-summary' },
+      { label: '보험사별현황', path: '/stats/closing-hq/insurance-status' },
+      { label: '월별업적현황', path: '/stats/closing-hq/monthly-performance' },
+      { label: '부문별업적순위', path: '/stats/closing-hq/dept-rank' },
+    ]},
+    { label: '마감현황(사업단DATA)', children: [
+      { label: '영업일보(인별,조직)', path: '/stats/closing-bu/daily-report' },
+      { label: '보험사별 실적순위', path: '/stats/closing-bu/insurance-rank' },
+      { label: '업적총괄', path: '/stats/closing-bu/performance-summary' },
+      { label: '보험사별현황', path: '/stats/closing-bu/insurance-status' },
+      { label: '월별업적현황', path: '/stats/closing-bu/monthly-performance' },
+      { label: '부문별업적순위', path: '/stats/closing-bu/dept-rank' },
+    ]},
+  ],
+  commission: [
+    { label: '수입수수료 등록', children: [{ label: '이전자금명세서', path: '/commission/income/transfer-fund-statement' }] },
+    { label: '지급수수료정산', children: [
+      { label: '지급수수료증번별현황', path: '/commission/payment/by-policy' },
+      { label: '지급수수료설계사별현황', path: '/commission/payment/by-agent' },
+      { label: '지급상세내역(표준)', path: '/commission/payment/detail-std' },
+      { label: '설계사별현황', path: '/commission/payment/agent-status' },
+      { label: '수수료건별리스트(표준)', path: '/commission/payment/list-std' },
+      { label: '수수료건별리스트(표준)_수금조직', path: '/commission/payment/list-collection' },
+    ]},
+    { label: '적립금 미환수', children: [
+      { label: '적립금관리', path: '/commission/reserve/mgmt' },
+      { label: '미환수관리', path: '/commission/reserve/unreturned' },
+      { label: '위험예치준비금(리치)', path: '/commission/reserve/risk-deposit' },
+      { label: '위험예치준비금대차(리치)', path: '/commission/reserve/risk-deposit-balance' },
+    ]},
+    { label: '예외처리(기타지급,공제)', children: [{ label: '예외처리[수입_지급]', path: '/commission/exception/income-payment' }] },
+    { label: '수당명세서', children: [
+      { label: '수당명세서(조직)', path: '/commission/allowance/org' },
+      { label: '수당명세서(본인)', path: '/commission/allowance/personal' },
+      { label: '수당명세서(사업단)', path: '/commission/allowance/bu' },
+      { label: '수당명세서(사업단)_시점별', path: '/commission/allowance/bu-period' },
+    ]},
+  ],
+  accounting: [
+    { label: '입출금관리', children: [
+      { label: 'FC계좌이체', path: '/accounting/deposit-withdrawal/fc-account-transfer' },
+      { label: '보류자관리', path: '/accounting/deposit-withdrawal/hold-person' },
+    ]},
+    { label: '사업단 회계', children: [
+      { label: '시재표', path: '/accounting/bu-accounting/cash-report' },
+      { label: '시재표(기타)', path: '/accounting/bu-accounting/cash-report-etc' },
+      { label: '전자(세금)계산서', path: '/accounting/bu-accounting/tax-invoice' },
+      { label: '사업단손익관리', path: '/accounting/bu-accounting/bu-profit-loss' },
+    ]},
+  ],
+  compliance: [
+    { label: '준법게시판', children: [
+      { label: '준법감시공지사항', path: '/compliance/board/mgmt-board' },
+      { label: '규정관리', path: '/compliance/board/regulation-mgmt' },
+      { label: '준법양식', path: '/compliance/board/forms' },
+    ]},
+    { label: '교육운영관리', children: [
+      { label: '교육현황(GA교육이수현황)', path: '/compliance/edu/course-completion' },
+      { label: '교육관리(GA교육이수)', path: '/compliance/edu/complete-sales-target' },
+    ]},
+    { label: '민원관리', children: [
+      { label: '고충접수', path: '/compliance/complaint/mgmt' },
+      { label: '고충접수현황', path: '/compliance/complaint/insurance-voc' },
+    ]},
+    { label: '불완전판매관리', children: [
+      { label: '불완전판매현황(설계사별)', path: '/compliance/incomplete-sales/mgmt' },
+      { label: '불완전판매통계', path: '/compliance/incomplete-sales/stats' },
+    ]},
+    { label: '상시감시보고', children: [{ label: '상시감시보고', path: '/compliance/realtime-monitoring/report' }] },
+    { label: '집중관리', children: [
+      { label: '고액계약미유지', path: '/compliance/intensive/high-amount-lapse' },
+      { label: '종신계약다건설계사', path: '/compliance/intensive/whole-life-multi' },
+      { label: '비가동자', path: '/compliance/intensive/inactive-agent' },
+      { label: '동일계약분산계약', path: '/compliance/intensive/duplicate-contract' },
+    ]},
+    { label: '모니터링', children: [
+      { label: '월말월초집중계약', path: '/compliance/monitoring/month-end-concentrated' },
+      { label: '모집자수금자상이', path: '/compliance/monitoring/recruiter-collector-diff' },
+      { label: '계약다건설계사', path: '/compliance/monitoring/multi-contract-agent' },
+      { label: '자기계약', path: '/compliance/monitoring/self-contract' },
+      { label: '유지율상세', path: '/compliance/monitoring/retention-detail' },
+      { label: '연체율', path: '/compliance/monitoring/overdue-rate' },
+    ]},
+    { label: '관심계약 및 인사유의자관리', children: [
+      { label: '관심계약유지관리', path: '/compliance/interest-hr/interest-contract' },
+      { label: '인사유의자관리', path: '/compliance/interest-hr/hr-caution-person' },
+    ]},
+    { label: '자체점검관리', children: [{ label: '서면점검통계', path: '/compliance/self-inspection/written-stats' }] },
+    { label: '현장점검이력', children: [
+      { label: '현장점검이력관리', path: '/compliance/field-inspection/history' },
+      { label: '현장점검통계', path: '/compliance/field-inspection/stats' },
+    ]},
+    { label: '제재현황', children: [
+      { label: '루트 제재등록관리', path: '/compliance/sanction/root' },
+      { label: '기관제재등록관리', path: '/compliance/sanction/institution' },
+    ]},
+    { label: 'Risk Report', children: [{ label: '상시감시지표', path: '/compliance/risk-report/realtime-indicator' }] },
+    { label: '정기보고서', children: [
+      { label: '법인보험대리점 현황', path: '/compliance/periodic-report/insurance-agency-status' },
+      { label: '지점 보험사별수수료현황', path: '/compliance/periodic-report/branch-commission-status' },
+      { label: '신계약현황(생보)', path: '/compliance/periodic-report/new-contract-life' },
+      { label: '신계약현황(손보)', path: '/compliance/periodic-report/new-contract-nonlife' },
+      { label: '(협회등록)지점별 실적', path: '/compliance/periodic-report/assoc-branch-performance' },
+      { label: '13차월 설계사 정착율', path: '/compliance/periodic-report/agent-retention-13' },
+      { label: '설계사 가동률', path: '/compliance/periodic-report/agent-activity-rate' },
+      { label: '내부통제기준준수여부점검실적', path: '/compliance/periodic-report/internal-control-check' },
+      { label: '자체조치실적', path: '/compliance/periodic-report/self-action-result' },
+      { label: '설계사대상의무교육 추가교육', path: '/compliance/periodic-report/agent-mandatory-edu' },
+    ]},
+    { label: '리스크관리(RMS)', children: [
+      { label: '데이터업로드', path: '/compliance/rms/data-upload' },
+      { label: '결과조회', path: '/compliance/rms/result' },
+      { label: '가중치설정', path: '/compliance/rms/weight' },
+      { label: '사업단별분포(월별)', path: '/compliance/rms/bu-distribution' },
+      { label: '조직별잔존리스크', path: '/compliance/rms/org-residual-risk' },
+    ]},
+  ],
+  auto: [
+    { label: '자동차', children: [
+      { label: '자동차 계약등록', path: '/auto/contract/register' },
+      { label: '자동차 계약현황', path: '/auto/contract/status' },
+      { label: '만기리스트', path: '/auto/contract/expiry-list' },
+      { label: '수납,배서현황', path: '/auto/contract/payment-endorsement' },
+    ]},
+    { label: '비교견적', children: [
+      { label: '비교견적 등록', path: '/auto/compare/register' },
+      { label: '비교견적 현황', path: '/auto/compare/status' },
+    ]},
+    { label: '자동차게시판', children: [
+      { label: '공지사항', path: '/auto/board/notice' },
+      { label: '비교검증의뢰', path: '/auto/board/compare-verification' },
+    ]},
+    { label: '기초자료', children: [{ label: '기초자료', path: '/auto/basic-data/list' }] },
+  ],
+  'hq-work': [
+    { label: '본사업무', children: [{ label: '본사업무', path: '/hq-work/main/general' }] },
+    { label: '시스템관리', children: [
+      { label: '팝업관리', path: '/hq-work/system/popup-mgmt' },
+      { label: '테스트메뉴', path: '/hq-work/system/test-menu' },
+    ]},
+  ],
+  rag: [
+    { label: '약관조회', children: [
+      { label: '비교추천', path: '/rag/insurance-qa/recommend' },
+      { label: '보장분석', path: '/rag/insurance-qa/coverage' },
+      { label: '단건조회', path: '/rag/insurance-qa/single' },
+    ]},
+  ],
+};
