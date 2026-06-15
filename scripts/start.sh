@@ -1,5 +1,19 @@
 #!/bin/bash
-set -e
+# set -e 사용하지 않음 — kill/pgrep 등이 non-zero 반환 시 스크립트 중단 방지
+
+echo "[start] Stopping existing processes..."
+OLD_PIDS=$(pgrep -f "app.*\.jar" || true)
+if [ -n "$OLD_PIDS" ]; then
+  echo "[start] Killing PIDs: $(echo $OLD_PIDS | tr '\n' ' ')"
+  echo "$OLD_PIDS" | xargs kill -15 2>/dev/null || true
+  sleep 3
+  REMAINING=$(pgrep -f "app.*\.jar" || true)
+  if [ -n "$REMAINING" ]; then
+    echo "[start] Force killing PIDs: $(echo $REMAINING | tr '\n' ' ')"
+    echo "$REMAINING" | xargs kill -9 2>/dev/null || true
+    sleep 1
+  fi
+fi
 
 echo "[start] Fetching secrets from SSM Parameter Store..."
 
@@ -44,6 +58,8 @@ while IFS=$'\t' read -r name value; do
     "$PREFIX/popbill/corp-num")           export FC_POPBILL_CORP_NUM="$value" ;;
     "$PREFIX/popbill/user-id")            export FC_POPBILL_USER_ID="$value" ;;
     "$PREFIX/popbill/webhook-key")        export FC_POPBILL_WEBHOOK_KEY="$value" ;;
+    "$PREFIX/popbill/sender-num")         export FC_POPBILL_SENDER_NUM="$value" ;;
+    "$PREFIX/popbill/sender-name")        export FC_POPBILL_SENDER_NAME="$value" ;;
     "$PREFIX/popbill/test")               export FC_POPBILL_TEST="$value" ;;
     "$PREFIX/crypto/aes-key")             export FC_CRYPTO_AES_KEY="$value" ;;
   esac
@@ -54,6 +70,6 @@ echo "[start] Secrets loaded. Starting application..."
 
 cd /home/ec2-user/app
 
-nohup java -Xms512m -Xmx1024m -jar -Dspring.profiles.active=beta app.jar > /home/ec2-user/app/app.log 2>&1 &
+nohup java -Xms512m -Xmx1024m -jar -Duser.timezone=Asia/Seoul -Dspring.profiles.active=beta app.jar > /home/ec2-user/app/app.log 2>&1 &
 
 echo "[start] Application started with PID: $!"

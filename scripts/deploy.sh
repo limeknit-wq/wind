@@ -51,14 +51,14 @@ echo "=== [3/4] EC2에서 앱 재시작 ==="
 ssh -i "${PEM_KEY}" -o StrictHostKeyChecking=no "${EC2_USER}@${EC2_IP}" bash << 'ENDSSH'
   # set -e 사용하지 않음 — kill/pgrep/read 등이 non-zero 반환 시 스크립트 중단 방지
 
-  # 기존 프로세스 종료 (여러 PID 대응)
-  OLD_PIDS=$(pgrep -f "app-0.0.1.jar" || true)
+  # 기존 프로세스 종료 — app.jar, app-0.0.1.jar 모두 대상
+  OLD_PIDS=$(pgrep -f "app.*\.jar" || true)
   if [ -n "$OLD_PIDS" ]; then
     echo "기존 프로세스 종료 (PIDs: $(echo $OLD_PIDS | tr '\n' ' '))"
     echo "$OLD_PIDS" | xargs sudo kill 2>/dev/null || true
     sleep 3
     # 아직 살아있으면 강제 종료
-    REMAINING=$(pgrep -f "app-0.0.1.jar" || true)
+    REMAINING=$(pgrep -f "app.*\.jar" || true)
     if [ -n "$REMAINING" ]; then
       echo "강제 종료 (PIDs: $(echo $REMAINING | tr '\n' ' '))"
       echo "$REMAINING" | xargs sudo kill -9 2>/dev/null || true
