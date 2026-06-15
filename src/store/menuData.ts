@@ -887,10 +887,22 @@ export const portalMenu: Record<string, PortalMenuItem[]> = {
     ]},
   ],
   commission: [
+    { label: '규정관리', children: [
+      { label: '사원지급율등록(A)', path: '/commission/rule/employee-pay-rate' },
+      { label: '수수료규정(수입기준)', path: '/commission/rule/commission-rule-income' },
+      { label: '수수료계약업로드_수입', path: '/commission/rule/contract-upload' },
+      { label: '수수료규정등록(MCB)', path: '/commission/rule/mcb' },
+      { label: '수수료규정(표준)', path: '/commission/rule/commission-rule-standard' },
+      { label: '사원지급율등록(표준)', path: '/commission/rule/employee-pay-rate-std' },
+      { label: '수수료OV조직등록(표준)', path: '/commission/rule/ov-org' },
+      { label: '환수규정등록(표준)', path: '/commission/rule/refund-std' },
+      { label: '계약관리수수료지급액업로드(MCB)', path: '/commission/rule/mcb-upload' },
+    ]},
     { label: '수입수수료 등록', children: [{ label: '이전자금명세서', path: '/commission/income/transfer-fund-statement' }] },
     { label: '지급수수료정산', children: [
       { label: '지급수수료증번별현황', path: '/commission/payment/by-policy' },
       { label: '지급수수료설계사별현황', path: '/commission/payment/by-agent' },
+      { label: '지급상세내역', path: '/commission/payment/detail' },
       { label: '지급상세내역(표준)', path: '/commission/payment/detail-std' },
       { label: '설계사별현황', path: '/commission/payment/agent-status' },
       { label: '수수료건별리스트(표준)', path: '/commission/payment/list-std' },
@@ -908,6 +920,7 @@ export const portalMenu: Record<string, PortalMenuItem[]> = {
       { label: '수당명세서(본인)', path: '/commission/allowance/personal' },
       { label: '수당명세서(사업단)', path: '/commission/allowance/bu' },
       { label: '수당명세서(사업단)_시점별', path: '/commission/allowance/bu-period' },
+      { label: '시책명세서(조직)', path: '/commission/sichaek/org' },
     ]},
   ],
   accounting: [
@@ -967,8 +980,12 @@ export const portalMenu: Record<string, PortalMenuItem[]> = {
     { label: '제재현황', children: [
       { label: '루트 제재등록관리', path: '/compliance/sanction/root' },
       { label: '기관제재등록관리', path: '/compliance/sanction/institution' },
+      { label: '제재조치통계', path: '/compliance/sanction/stats' },
     ]},
-    { label: 'Risk Report', children: [{ label: '상시감시지표', path: '/compliance/risk-report/realtime-indicator' }] },
+    { label: 'Risk Report', children: [
+      { label: '상시감시지표', path: '/compliance/risk-report/realtime-indicator' },
+      { label: '리스크감시지표', path: '/compliance/risk-report/risk-monitoring-indicator' },
+    ]},
     { label: '정기보고서', children: [
       { label: '법인보험대리점 현황', path: '/compliance/periodic-report/insurance-agency-status' },
       { label: '지점 보험사별수수료현황', path: '/compliance/periodic-report/branch-commission-status' },
@@ -980,6 +997,7 @@ export const portalMenu: Record<string, PortalMenuItem[]> = {
       { label: '내부통제기준준수여부점검실적', path: '/compliance/periodic-report/internal-control-check' },
       { label: '자체조치실적', path: '/compliance/periodic-report/self-action-result' },
       { label: '설계사대상의무교육 추가교육', path: '/compliance/periodic-report/agent-mandatory-edu' },
+      { label: '금감원검사기초자료', path: '/compliance/periodic-report/fss-inspection-data' },
     ]},
     { label: '리스크관리(RMS)', children: [
       { label: '데이터업로드', path: '/compliance/rms/data-upload' },
@@ -1010,6 +1028,7 @@ export const portalMenu: Record<string, PortalMenuItem[]> = {
     { label: '본사업무', children: [{ label: '본사업무', path: '/hq-work/main/general' }] },
     { label: '시스템관리', children: [
       { label: '팝업관리', path: '/hq-work/system/popup-mgmt' },
+      { label: 'OV정률규정', path: '/hq-work/system/ov-flat-rate' },
       { label: '테스트메뉴', path: '/hq-work/system/test-menu' },
     ]},
   ],

@@ -1104,7 +1104,7 @@
   font-weight: 600;
 }
 .portal-bot-sugg span:hover {
-  background: #fff1ea;
+  background: rgba(255,107,43,.1);
 }
 [data-theme="dark"] .portal-bot-sugg span {
   border-color: rgba(255,107,43,.3);
@@ -1167,3 +1167,24 @@
   overflow-y: auto;
   flex: 1;
 }
+
+/* ================================================================
+   SOFT-COLOR BACKGROUNDS (dark-mode aware)
+   Used by shortcut icons (.portal-qi), D-day badges (.dd),
+   todo number badges (.tn), chatbot suggestion hover
+   ================================================================ */
+.portal-bg-accent { background: #fff1ea; }
+.portal-bg-blue   { background: #eef3ff; }
+.portal-bg-green  { background: #eafaf2; }
+.portal-bg-purple { background: #f3eefc; }
+.portal-bg-red    { background: #fdecec; }
+.portal-bg-amber  { background: #fff4e6; }
+.portal-bg-teal   { background: #e6f7f7; }
+
+[data-theme="dark"] .portal-bg-accent { background: rgba(255,107,43,.15); }
+[data-theme="dark"] .portal-bg-blue   { background: rgba(59,116,240,.15); }
+[data-theme="dark"] .portal-bg-green  { background: rgba(22,160,107,.15); }
+[data-theme="dark"] .portal-bg-purple { background: rgba(123,91,214,.15); }
+[data-theme="dark"] .portal-bg-red    { background: rgba(232,71,63,.15); }
+[data-theme="dark"] .portal-bg-amber  { background: rgba(237,155,8,.15); }
+[data-theme="dark"] .portal-bg-teal   { background: rgba(15,164,164,.15); }
