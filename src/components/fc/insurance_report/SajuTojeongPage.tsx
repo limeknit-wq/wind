@@ -21,7 +21,7 @@ interface Props {
 }
 
 const FORTUNE_COLOR: Record<string, string> = {
-  '평길': '#4A90A4',
+  '평길': '#D9A82E',  // 노란/머스타드 계열 — 흰 글자 가독성 OK
   '길': '#48A24A',
   '주의': '#E5912F',
   '긴급': '#E5302C',
@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
   mthMonth: { width: 36 },
   mthIdiom: { width: 140 },
   mthInterp: { flex: 1 },
-  mthFortune: { width: 50, textAlign: 'right' },
+  mthFortune: { width: 50, textAlign: 'left' },
   monthlyRow: {
     flexDirection: 'row',
     paddingVertical: 5,
@@ -142,7 +142,6 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: 6,
     alignItems: 'center',
-    marginLeft: 'auto',
   },
   fortunePillText: {
     fontSize: 8.5,
@@ -234,7 +233,7 @@ export default function SajuTojeongPage({ saju }: Props) {
             <View style={styles.monthlyTable} wrap={false}>
               <View style={styles.monthlyHeader}>
                 <Text style={[styles.mth, styles.mthMonth]}>월</Text>
-                <Text style={[styles.mth, styles.mthIdiom]}>사자성어</Text>
+                <Text style={[styles.mth, styles.mthIdiom]}>사자(四字) 운세</Text>
                 <Text style={[styles.mth, styles.mthInterp]}>풀이</Text>
                 <Text style={[styles.mth, styles.mthFortune]}>길흉</Text>
               </View>
