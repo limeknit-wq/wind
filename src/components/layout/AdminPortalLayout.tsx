@@ -203,6 +203,7 @@ export default function AdminPortalLayout() {
         onLinkClick={handleLinkClick}
       />
       <div className="portal-wrap" style={{ ['--font-scale' as string]: scale } as React.CSSProperties}>
+        {(tabs.some((t) => t.id !== 'home') || breadcrumbPaths.length > 0) && (
         <div className="portal-tabbar">
           <div className="portal-tabbar-list">
             {tabs.filter((t) => t.id !== 'home').map((tab) => (
@@ -235,6 +236,7 @@ export default function AdminPortalLayout() {
             </div>
           )}
         </div>
+        )}
         <KeepAliveOutlet tabs={tabs} activeTabId={activeTabId} />
       </div>
     </div>

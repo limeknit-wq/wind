@@ -251,6 +251,7 @@ export const sideMenuData: Record<string, MenuItem[]> = {
         { id: 'agent-code-insurance', label: '사용인코드(보험사)', path: '/hr/employee-mgmt/agent-code-insurance' },
         { id: 'agent-code-employee', label: '사용인코드(사원)', path: '/hr/employee-mgmt/agent-code-employee' },
         { id: 'continuing-edu', label: '보수교육관리', path: '/hr/employee-mgmt/continuing-edu' },
+        { id: 'fc-self-survey', label: '설계사 자가설문', path: '/hr/employee-mgmt/fc-self-survey' },
       ],
     },
     {
@@ -821,6 +822,7 @@ export const portalMenu: Record<string, PortalMenuItem[]> = {
       { label: '사용인코드(보험사)', path: '/hr/employee-mgmt/agent-code-insurance' },
       { label: '사용인코드(사원)', path: '/hr/employee-mgmt/agent-code-employee' },
       { label: '보수교육관리', path: '/hr/employee-mgmt/continuing-edu' },
+      { label: '설계사 자가설문', path: '/hr/employee-mgmt/fc-self-survey' },
     ]},
     { label: '보험사신청관리', children: [
       { label: '위촉신청(지점)', path: '/hr/insurance-request/appointment-branch' },

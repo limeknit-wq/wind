@@ -91,6 +91,7 @@ import AgentCodeBu from '../../pages/user/2_hr/3_employee-mgmt/4_AgentCodeBu';
 import AgentCodeInsurance from '../../pages/user/2_hr/3_employee-mgmt/5_AgentCodeInsurance';
 import AgentCodeEmployee from '../../pages/user/2_hr/3_employee-mgmt/6_AgentCodeEmployee';
 import ContinuingEdu from '../../pages/user/2_hr/3_employee-mgmt/7_ContinuingEdu';
+import FCSelfSurvey from '../../pages/user/2_hr/3_employee-mgmt/8_FCSelfSurvey';
 // 보험사신청관리
 import AppointmentBranch from '../../pages/user/2_hr/4_insurance-request/0_AppointmentBranch';
 import AppointmentMgmt from '../../pages/user/2_hr/4_insurance-request/1_AppointmentMgmt';
@@ -388,6 +389,7 @@ export const routeMap: Record<string, ComponentType> = {
   '/hr/employee-mgmt/agent-code-insurance': AgentCodeInsurance,
   '/hr/employee-mgmt/agent-code-employee': AgentCodeEmployee,
   '/hr/employee-mgmt/continuing-edu': ContinuingEdu,
+  '/hr/employee-mgmt/fc-self-survey': FCSelfSurvey,
   '/hr/insurance-request/appointment-branch': AppointmentBranch,
   '/hr/insurance-request/appointment-mgmt': AppointmentMgmt,
   '/hr/insurance-request/dismissal': Dismissal,

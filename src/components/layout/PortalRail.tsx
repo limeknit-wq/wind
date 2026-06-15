@@ -25,11 +25,14 @@ export default function PortalRail({ activeMenu, onMenuClick, onLogoClick }: Pro
       {RAIL_ORDER.map((key) => {
         const sec = portalSections[key];
         if (!sec) return null;
+        const disabled = key === 'community' || key === 'compliance' || key === 'auto';
         return (
           <button
             key={key}
-            className={`portal-rail-item${activeMenu === key ? ' on' : ''}`}
-            onClick={() => onMenuClick(key)}
+            className={`portal-rail-item${activeMenu === key ? ' on' : ''}${disabled ? ' disabled' : ''}`}
+            onClick={() => { if (!disabled) onMenuClick(key); }}
+            disabled={disabled}
+            aria-disabled={disabled}
           >
             <svg viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: sec.icon }} />
             <span>{sec.railLabel || sec.label}</span>

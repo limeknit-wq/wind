@@ -120,6 +120,15 @@
   background: var(--soft2);
   color: var(--accent);
 }
+.portal-rail-item.disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+.portal-rail-item.disabled:hover {
+  background: transparent;
+  color: var(--tx2);
+}
 .portal-rail-item.on {
   background: rgba(255,107,43,.16);
   color: var(--accent2);
@@ -511,6 +520,7 @@
   overflow: hidden;
   box-shadow: var(--shadow);
   flex-shrink: 0;
+  margin-bottom: 14px;
 }
 .portal-hero::after {
   content: '';
@@ -591,6 +601,7 @@
   grid-template-columns: repeat(6, 1fr);
   gap: 11px;
   flex-shrink: 0;
+  margin-bottom: 14px;
 }
 .portal-st {
   background: var(--card);

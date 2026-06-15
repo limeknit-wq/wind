@@ -485,4 +485,40 @@ export const hrApi = {
     category?: string;
     progressStatus?: string;
   }) => apiClient.get('/v1/hr/insurance-management', { params }),
+
+  // ── 설계사 자가설문 endpoints (/api/v1/hr/employee-surveys) ──
+
+  /** 설계사 자가설문 목록 조회 (성명/작성일 범위 + 페이지네이션) */
+  getEmployeeSurveys: (params?: {
+    applicantName?: string;
+    writtenDateFrom?: string;
+    writtenDateTo?: string;
+    page?: number;
+    size?: number;
+  }) => apiClient.get('/v1/hr/employee-surveys', { params }),
+
+  /** 설계사 자가설문 상세 조회 (응답 포함) */
+  getEmployeeSurvey: (id: number) =>
+    apiClient.get(`/v1/hr/employee-surveys/${id}`),
+
+  /** 설계사 자가설문 등록 */
+  createEmployeeSurvey: (data: {
+    applicantName: string;
+    phone?: string;
+    careerYears?: number | null;
+    careerMonths?: number | null;
+    currentAffiliation?: string;
+    desiredBranch?: string;
+    writtenDate?: string;
+    employeeCode?: string;
+    part1: (number | null)[];
+    part2: (number | null)[];
+    q13?: string;
+    q14?: string;
+    agreedPrivacy: boolean;
+  }) => apiClient.post('/v1/hr/employee-surveys', data),
+
+  /** 설계사 자가설문 삭제 */
+  deleteEmployeeSurvey: (id: number) =>
+    apiClient.delete(`/v1/hr/employee-surveys/${id}`),
 };
