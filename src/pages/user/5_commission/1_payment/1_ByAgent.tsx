@@ -7,7 +7,6 @@ import {
   OrgFilter,
   MonthFilter,
   SearchInput,
-  getStoreCode,
 } from '../../../../components/shared/FilterField';
 import { commissionApi } from '../../../../api/5_commission';
 import { exportToExcel, exportToCsv } from '../../../../utils/exportUtils';
@@ -46,7 +45,8 @@ const columns = [
 export default function ByAgent() {
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
-  const [orgValues, setOrgValues] = useState<string[]>(['', '', '', '', '']);
+  // 사업단 1단계는 메가라이프(0000000010)로 고정 (다른 화면들과 UX 통일)
+  const [orgValues, setOrgValues] = useState<string[]>(['0000000010', '', '', '', '']);
   const [performanceMonth, setPerformanceMonth] = useState('');
   const [employeeCode, setEmployeeCode] = useState('');
   const [employeeName, setEmployeeName] = useState('');
@@ -61,9 +61,15 @@ export default function ByAgent() {
   };
 
   const fetchData = () => {
+    // OrgFilter 5단계: [사업단, 본부, 지점, 센터, 팀]
+    // businessUnitCode(사업단)는 SP @사업단코드 — 지급_사업단계약업로드.본부코드 AND 사원마스터V.사업단 매칭
     commissionApi.getPaymentByAgent({
-      storeCode: getStoreCode(orgValues),
       paymentMonth: performanceMonth?.replace(/-/g, '') || undefined,
+      businessUnitCode: orgValues[0] || undefined,
+      headquartersCode: orgValues[1] || undefined,
+      subBranchCode: orgValues[2] || undefined,
+      centerCode: orgValues[3] || undefined,
+      teamCode: orgValues[4] || undefined,
       employeeCode: employeeCode || undefined,
       page: 0,
       size: 10000,
@@ -99,7 +105,7 @@ export default function ByAgent() {
         data={data}
         totalCount={totalCount}
         title="지급수수료설계사별현황"
-        pageSize={10000}
+        pageSize={20}
       />
 
       <EmployeeSearchDialog

@@ -70,12 +70,17 @@ export const commissionApi = {
 
   // ── Payment endpoints (/api/v1/commission/payment) ──
 
-  /** 지급수수료(설계사별) - 인명별항목 조회 */
+  /** 지급수수료(설계사별) - SP P_지급_수수료현황_사원
+   *  businessUnitCode=사업단코드, 본부/지점/센터/팀은 조직 LIKE 필터 */
   getPaymentByAgent: (params?: {
-    storeCode?: string;
     paymentMonth?: string;
+    businessUnitCode?: string;
+    headquartersCode?: string;
+    subBranchCode?: string;
+    centerCode?: string;
+    teamCode?: string;
     employeeCode?: string;
-    commissionCode?: string;
+    inquiryGrade?: string;
     page?: number;
     size?: number;
   }) => apiClient.get<PageResponse<PayPaymentByItem>>('/v1/commission/payment/by-agent', { params }),

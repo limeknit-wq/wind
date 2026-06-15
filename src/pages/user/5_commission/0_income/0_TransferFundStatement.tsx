@@ -509,7 +509,7 @@ export default function TransferFundStatement() {
         .settlement-table-wrapper { overflow-x: auto; }
         .settlement-table { width: 100%; border-collapse: collapse; font-size: 13px; }
         .settlement-table th, .settlement-table td { border: 1px solid var(--border-table); padding: 6px 10px; }
-        .settlement-table th { background: var(--bg-table-head); color: var(--text-header); font-weight: 600; text-align: center; }
+        .settlement-table th { background: var(--bg-table-head); color: var(--text-primary); font-weight: 600; text-align: center; }
         .settlement-table td.right { text-align: right; font-variant-numeric: tabular-nums; }
         .settlement-table .stripe-row { background: var(--bg-secondary); }
         .settlement-table td.label-red { color: var(--color-danger); }
