@@ -251,10 +251,9 @@ export default function SajuPage({ customer, saju }: Props) {
         </View>
       </Page>
 
-      {/* ── 페이지 ② — 월별 주의 시기 (12개월) + 안내 박스 ── */}
+      {/* ── 페이지 ② — 월별 주의 시기 (12개월) + 안내 박스 (CustomerStrip 없음) ── */}
       <Page size="A4" style={styles.page}>
         <SectionHeader titleKo="사주풀이" titleEn="Saju Reading" fixed={false} paddingTop={0} />
-        <CustomerStrip customer={customer} />
 
         <View style={styles.body}>
           {monthlyAlerts.length > 0 && (

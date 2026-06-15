@@ -1,6 +1,6 @@
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer';
 import { COLORS, FONT } from './tokens';
-import { SectionHeader, CustomerStrip } from './PageChrome';
+import { SectionHeader } from './PageChrome';
 import type { CustomerInfo, SajuFiveElement, SajuResult } from '../../../types/insurance_report';
 
 /**
@@ -224,7 +224,7 @@ function pctFill(pct: number): number {
   return Math.max(2, Math.min(100, pct));
 }
 
-export default function SajuFiveElementsPage({ customer, saju }: Props) {
+export default function SajuFiveElementsPage({ saju }: Props) {
   const fe = saju?.fiveElements;
   const yy = saju?.yinYang;
   const coaching = saju?.fiveElementCoaching;
@@ -241,7 +241,6 @@ export default function SajuFiveElementsPage({ customer, saju }: Props) {
   return (
     <Page size="A4" style={styles.page}>
       <SectionHeader titleKo="사주풀이 — 오행 100분위" titleEn="Five Elements (100-percentile)" fixed={false} paddingTop={0} />
-      <CustomerStrip customer={customer} />
 
       <View style={styles.body}>
         <View style={styles.subtitleRow}>
