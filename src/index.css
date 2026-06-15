@@ -33237,12 +33237,12 @@ input.has-value {
 }
 
 /* ── PlannerSurveyModal (AI 사전 설문지) ──
- * FC 모달 표준 — 다크 기본 + [data-theme="light"] 분기. brand 톤은 #1F7A3F (메가라이프 그린). */
-.fcsurvey-modal .fc-modal-body { padding-top: 0; }
+ * FC 모달 표준 — 다크 기본 + [data-theme="light"] 분기.
+ * 다크 활성 톤 #4DAF6C / 라이트 활성 톤 검정 (#1C1C1C). */
 .fcsurvey-tabs {
   display: flex; gap: 0;
   border-bottom: 1px solid #2c2d33;
-  margin: -4px 0 16px;
+  margin: 0 0 16px;
 }
 .fcsurvey-tab {
   flex: 1; padding: 10px 12px;
@@ -33299,10 +33299,10 @@ input.has-value {
 .fcsurvey-banner--error { background: rgba(225, 95, 95, 0.14); color: #FF8A8A; }
 .fcsurvey-banner-sub { opacity: 0.75; font-size: 12px; word-break: break-all; }
 
-/* 라이트모드 override */
+/* 라이트모드 override — 활성 톤은 검정 (#1C1C1C) */
 [data-theme="light"] .fcsurvey-tabs { border-bottom-color: #E3E3E3; }
 [data-theme="light"] .fcsurvey-tab { color: #696969; }
-[data-theme="light"] .fcsurvey-tab.is-active { color: #1F7A3F; border-bottom-color: #1F7A3F; }
+[data-theme="light"] .fcsurvey-tab.is-active { color: #1C1C1C; border-bottom-color: #1C1C1C; }
 [data-theme="light"] .fcsurvey-prefill-card {
   background: #F8F9F8; border-color: #E3E3E3;
 }
@@ -33311,16 +33311,16 @@ input.has-value {
 [data-theme="light"] .fcsurvey-help { color: #696969; }
 [data-theme="light"] .fcsurvey-empty { color: #696969; }
 [data-theme="light"] .fcsurvey-list-item { border-color: #E3E3E3; background: #FFFFFF; }
-[data-theme="light"] .fcsurvey-list-item:hover { border-color: #1F7A3F; }
-[data-theme="light"] .fcsurvey-list-item input[type="radio"] { accent-color: #1F7A3F; }
+[data-theme="light"] .fcsurvey-list-item:hover { border-color: #1C1C1C; }
+[data-theme="light"] .fcsurvey-list-item input[type="radio"] { accent-color: #1C1C1C; }
 [data-theme="light"] .fcsurvey-list-item.is-selected {
-  border-color: #1F7A3F;
-  background: #EBF6EF;
+  border-color: #1C1C1C;
+  background: #F3F4F3;
 }
 [data-theme="light"] .fcsurvey-list-date { color: #1C1C1C; }
-[data-theme="light"] .fcsurvey-list-applied { background: #1F7A3F; }
+[data-theme="light"] .fcsurvey-list-applied { background: #1C1C1C; }
 [data-theme="light"] .fcsurvey-list-sub { color: #696969; }
-[data-theme="light"] .fcsurvey-banner--success { background: #E8F5EC; color: #1B7A3F; }
+[data-theme="light"] .fcsurvey-banner--success { background: #F1F3F1; color: #1C1C1C; }
 [data-theme="light"] .fcsurvey-banner--error { background: #FDECEC; color: #C2381F; }
 
 /* ── PlannerCustomerSurvey (공개 AI 사전 설문지 — /survey/:token) ── */
