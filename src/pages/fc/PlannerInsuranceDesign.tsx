@@ -58,7 +58,8 @@ export default function PlannerInsuranceDesign() {
   const [pickerOpen, setPickerOpen] = useState(false);
 
   // ── 고급 분석 — AI 사전 설문지 (적용된 응답 보관) ──
-  const [surveyOpen, setSurveyOpen] = useState(false);
+  // mode=null 이면 모달 닫힘. 카드의 [알림톡 보내기] / [응답 불러오기] 버튼이 mode 직접 set.
+  const [surveyMode, setSurveyMode] = useState<'send' | 'load' | null>(null);
   const [appliedSurvey, setAppliedSurvey] = useState<PlannerSurveyDetail | null>(null);
 
   const [birthOpen, setBirthOpen] = useState(false);
@@ -443,14 +444,27 @@ export default function PlannerInsuranceDesign() {
               <div className="fcid-survey-box">
                 <h3 className="fcid-survey-title">AI 멘토링 고객 사전 설문지</h3>
                 <p className="fcid-survey-desc">
-                  {appliedSurvey
-                    ? '설문 응답이 적용되어 있어요. 다시 누르면 변경할 수 있습니다.'
-                    : '알림톡으로 고객에게 설문지를 보내거나, 이전 응답을 불러올 수 있어요.'}
+                  알림톡으로 고객에게 설문지를 보내거나, 이전 응답을 불러올 수 있어요.
                 </p>
-                <button type="button" className="fcid-survey-btn" onClick={() => setSurveyOpen(true)}>
-                  {appliedSurvey ? '설문지 응답 변경' : '설문지 작성하기'}
-                  <img src="/insurance-analysis/open.svg" alt="" className="fcid-survey-btn-icon" />
-                </button>
+                <div className="fcid-survey-actions">
+                  <button
+                    type="button"
+                    className="fcid-survey-btn fcid-survey-btn--send"
+                    onClick={() => setSurveyMode('send')}
+                  >
+                    알림톡 보내기
+                  </button>
+                  <button
+                    type="button"
+                    className="fcid-survey-btn fcid-survey-btn--load"
+                    onClick={() => setSurveyMode('load')}
+                  >
+                    {appliedSurvey ? '응답 다시 선택' : '응답 불러오기'}
+                  </button>
+                </div>
+                {appliedSurvey && (
+                  <p className="fcid-survey-applied">✓ 응답이 적용되어 있어요</p>
+                )}
               </div>
             )}
           </div>
@@ -843,10 +857,11 @@ export default function PlannerInsuranceDesign() {
         <p className="fcid-alert-message">{alertMessage}</p>
       </FcModal>
 
-      {/* AI 멘토링 사전 설문지 — 고급 분석 전용 */}
+      {/* AI 멘토링 사전 설문지 — 고급 분석 전용. mode 로 진입한 모드 분기 */}
       <PlannerSurveyModal
-        open={surveyOpen}
-        onClose={() => setSurveyOpen(false)}
+        open={surveyMode !== null}
+        mode={surveyMode}
+        onClose={() => setSurveyMode(null)}
         prefillName={name}
         prefillPhone={phone}
         prefillBirth={birth}

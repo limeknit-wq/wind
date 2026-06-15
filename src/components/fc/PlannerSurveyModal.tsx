@@ -8,32 +8,33 @@ import type {
 } from '../../types';
 
 /**
- * AI 사전 설문지 — 발송 / 불러오기 2-tab 모달.
+ * AI 사전 설문지 — 단일 모드 모달 (mode prop 으로 분기).
  *
- * - 좌측 고객정보(이름·휴대전화)는 부모(PlannerInsuranceDesign)가 prefill 로 넘김
- * - 탭1 "알림톡 발송": 입력값으로 즉시 발송, 결과 배너 표시
- * - 탭2 "불러오기": 이름·전화 정확 일치 + 완료 응답만 노출, 선택 후 적용
- * - 적용 시 onApply(detail) — 부모가 응답을 보유했다가 보고서 생성 시 navigate state 로 전달 (Phase D)
+ * - 부모가 카드의 두 버튼 [알림톡 보내기] / [응답 불러오기] 중 어느 걸 눌렀는지에 따라
+ *   `mode='send' | 'load'` 로 진입. 모달 내부에서 모드 전환 없음.
+ * - 좌측 고객정보(이름·휴대전화)는 prefill 로 받음
+ * - send: 입력값으로 즉시 발송, 결과 배너 표시
+ * - load: 이름·전화 정확 일치 + 완료 응답만 노출, 선택 후 적용 (onApply)
  */
 export interface PlannerSurveyModalProps {
   open: boolean;
   onClose: () => void;
+  /** 'send' = 알림톡 보내기, 'load' = 응답 불러오기. null 일 때 모달 닫힘. */
+  mode: 'send' | 'load' | null;
   prefillName: string;
   prefillPhone: string;
   prefillBirth?: string;            // YYYY-MM-DD
-  /** 응답 적용 시 호출 (탭2). 부모는 envelope 보유 + 모달 닫음. */
+  /** 응답 적용 시 호출 (load 모드). 부모는 envelope 보유 + 모달 닫음. */
   onApply: (detail: PlannerSurveyDetail) => void;
   /** 현재 적용 중인 응답 id (있으면 표시용). */
   appliedId?: number | null;
 }
 
-type Tab = 'send' | 'load';
 type SendStatus = 'idle' | 'sending' | 'success' | 'fail';
 
 export default function PlannerSurveyModal({
-  open, onClose, prefillName, prefillPhone, prefillBirth, onApply, appliedId,
+  open, onClose, mode, prefillName, prefillPhone, prefillBirth, onApply, appliedId,
 }: PlannerSurveyModalProps) {
-  const [tab, setTab] = useState<Tab>('send');
 
   // ── 발송 탭 state ──
   const [sendStatus, setSendStatus] = useState<SendStatus>('idle');
@@ -54,7 +55,6 @@ export default function PlannerSurveyModal({
   // 모달 열릴 때마다 리셋
   useEffect(() => {
     if (!open) return;
-    setTab('send');
     setSendStatus('idle');
     setSendError(null);
     setSendUrl(null);
@@ -62,9 +62,9 @@ export default function PlannerSurveyModal({
     setApplyError(null);
   }, [open, appliedId]);
 
-  // 불러오기 탭 진입 시 또는 prefill 변경 시 매칭 자동 조회
+  // load 모드 + prefill 변경 시 매칭 자동 조회
   useEffect(() => {
-    if (!open || tab !== 'load') return;
+    if (!open || mode !== 'load') return;
     if (!customerReady) {
       setMatches([]);
       return;
@@ -77,7 +77,7 @@ export default function PlannerSurveyModal({
       .then((res) => setMatches(res.data ?? []))
       .catch(() => setMatches([]))
       .finally(() => setMatchLoading(false));
-  }, [open, tab, customerReady, prefillName, prefillPhone]);
+  }, [open, mode, customerReady, prefillName, prefillPhone]);
 
   const handleSend = () => {
     if (!customerReady) {
@@ -217,13 +217,13 @@ export default function PlannerSurveyModal({
 
   return (
     <FcModal
-      open={open}
+      open={open && mode !== null}
       onClose={onClose}
-      title="AI 멘토링 고객 사전 설문지"
+      title={mode === 'load' ? '이전 응답 불러오기' : '알림톡으로 설문지 보내기'}
       size="md"
       className="fcsurvey-modal"
       footer={
-        tab === 'send' ? (
+        mode === 'send' ? (
           <>
             <button type="button" className="fcia-modal-cancel" onClick={onClose}>닫기</button>
             <button
@@ -250,23 +250,7 @@ export default function PlannerSurveyModal({
         )
       }
     >
-      <div className="fcsurvey-tabs">
-        <button
-          type="button"
-          className={`fcsurvey-tab${tab === 'send' ? ' is-active' : ''}`}
-          onClick={() => setTab('send')}
-        >
-          알림톡 보내기
-        </button>
-        <button
-          type="button"
-          className={`fcsurvey-tab${tab === 'load' ? ' is-active' : ''}`}
-          onClick={() => setTab('load')}
-        >
-          불러오기
-        </button>
-      </div>
-      {tab === 'send' ? renderSendTab() : renderLoadTab()}
+      {mode === 'send' ? renderSendTab() : renderLoadTab()}
     </FcModal>
   );
 }

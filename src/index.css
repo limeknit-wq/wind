@@ -27158,14 +27158,19 @@ input.has-value {
   color: #696969;
   margin: 0;
 }
-.fcid-survey-btn {
-  align-self: flex-start;
+.fcid-survey-actions {
+  display: flex;
+  gap: 8px;
   margin-top: 12px;
+}
+.fcid-survey-btn {
+  flex: 1;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  gap: 6px;
   height: 36px;
-  padding: 0 16px;
+  padding: 0 14px;
   border-radius: 8px;
   border: 1px solid #CACACA;
   background: #FFFFFF;
@@ -27177,6 +27182,14 @@ input.has-value {
 }
 .fcid-survey-btn:hover { background: #F5F5F5; }
 .fcid-survey-btn-icon { width: 16px; height: 16px; display: block; }
+.fcid-survey-applied {
+  font-family: 'Pretendard', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  color: #1C1C1C;
+  margin: 8px 0 0;
+}
+[data-theme="dark"] .fcid-survey-applied { color: #E5E7EA; }
 
 .fcid-card--health .fcid-card-title { margin-bottom: 16px; }
 .fcid-health-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -33237,21 +33250,8 @@ input.has-value {
 }
 
 /* ── PlannerSurveyModal (AI 사전 설문지) ──
- * FC 모달 표준 — 다크 기본 + [data-theme="light"] 분기.
- * 다크 활성 톤 #4DAF6C / 라이트 활성 톤 검정 (#1C1C1C). */
-.fcsurvey-tabs {
-  display: flex; gap: 0;
-  border-bottom: 1px solid #2c2d33;
-  margin: 0 0 16px;
-}
-.fcsurvey-tab {
-  flex: 1; padding: 10px 12px;
-  background: transparent; border: none;
-  border-bottom: 2px solid transparent;
-  color: #989898; font-size: 14px; font-weight: 500; cursor: pointer;
-  font-family: inherit;
-}
-.fcsurvey-tab.is-active { color: #4DAF6C; border-bottom-color: #4DAF6C; font-weight: 600; }
+ * 카드의 [알림톡 보내기] / [응답 불러오기] 버튼이 모드 분기. 모달 내부는 단일 모드.
+ * FC 모달 표준 — 다크 기본 + [data-theme="light"] 분기. */
 .fcsurvey-tab-body { min-height: 200px; display: flex; flex-direction: column; gap: 12px; }
 .fcsurvey-prefill-card {
   background: rgba(255,255,255,0.04);
@@ -33300,9 +33300,6 @@ input.has-value {
 .fcsurvey-banner-sub { opacity: 0.75; font-size: 12px; word-break: break-all; }
 
 /* 라이트모드 override — 활성 톤은 검정 (#1C1C1C) */
-[data-theme="light"] .fcsurvey-tabs { border-bottom-color: #E3E3E3; }
-[data-theme="light"] .fcsurvey-tab { color: #696969; }
-[data-theme="light"] .fcsurvey-tab.is-active { color: #1C1C1C; border-bottom-color: #1C1C1C; }
 [data-theme="light"] .fcsurvey-prefill-card {
   background: #F8F9F8; border-color: #E3E3E3;
 }
