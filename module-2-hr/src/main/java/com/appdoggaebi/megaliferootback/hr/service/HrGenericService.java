@@ -2360,6 +2360,7 @@ public class HrGenericService {
      * HR 관리 화면은 퇴직자 데이터도 조회해야 하므로 includeRetired=true.
      */
     private Set<String> getOrgEmpCodes(String storeCode) {
+        storeCode = closingDataProvider.resolveStoreCode(storeCode); // 메가라이프 전용 모드 안전망
         if (!isNotBlank(storeCode) || "0000000000".equals(storeCode)) return null;
         return closingDataProvider.getOrgEmployeeCodes(storeCode, true);
     }

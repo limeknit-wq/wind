@@ -135,11 +135,14 @@ public class SystemGenericController {
      * GET /api/v1/system/generic/employees/suggest?term=김
      */
     @GetMapping("/employees/suggest")
-    public List<Map<String, String>> suggestEmployees(@RequestParam String term) {
+    public List<Map<String, String>> suggestEmployees(@RequestParam String term,
+                                                      @RequestParam(required = false) String businessUnit) {
         if (term == null || term.trim().length() < 2) return Collections.emptyList();
         String t = term.trim();
         // 사원코드는 M으로 시작하는 영숫자, 그 외(한글 등)는 이름 검색
         boolean isCode = t.charAt(0) <= 127 && Character.isLetter(t.charAt(0));
+        // 사업단(회사) 필터 — 지정 시 상위 10건 자르기 전에 적용 (예: 메가라이프 전용 모드)
+        String buFilter = (businessUnit != null && !businessUnit.isBlank()) ? businessUnit.trim() : null;
 
         Map<String, SyClosingEmployeeMaster> empMap = closingDataCacheService.getEmployeeMap();
         List<Map<String, String>> result = new ArrayList<>();
@@ -149,6 +152,11 @@ public class SystemGenericController {
                 match = e.getEmployeeCode() != null && e.getEmployeeCode().toUpperCase().startsWith(t.toUpperCase());
             } else {
                 match = e.getEmployeeName() != null && e.getEmployeeName().contains(t);
+            }
+            // 사업단 필터: 매칭된 건 중 해당 사업단 소속만 (10건 제한 이전에 적용)
+            if (match && buFilter != null) {
+                String bu = e.getBusinessUnitName();
+                match = bu != null && bu.startsWith(buFilter);
             }
             if (match) {
                 Map<String, String> m = new LinkedHashMap<>();

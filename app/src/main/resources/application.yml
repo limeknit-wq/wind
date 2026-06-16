@@ -23,3 +23,8 @@ spring:
   devtools:
     restart:
       additional-exclude: "build/**,.gradle/**,node_modules/**"
+
+# 메가라이프 전용 모드 안전망 — 조직필터 storeCode 가 비면 메가라이프로 강제하여 전 회사 노출 차단.
+# 원복: only 를 false 로 바꾸면 즉시 전 회사 노출로 복귀. (프론트는 orgStore.ts 의 MEGALIFE_ONLY)
+megalife:
+  only: true

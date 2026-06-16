@@ -82,6 +82,7 @@ public class CollectionService {
             }
 
             // 조직필터: BFS 하위 점포코드 + 최신 마감 월도 → DB 서브쿼리
+            storeCode = closingDataCacheService.resolveStoreCode(storeCode); // 메가라이프 전용 모드 안전망
             Set<String> orgStoreCodes = null;
             String latestMonth = closingDataCacheService.getLatestMonth();
             if (StringUtils.hasText(storeCode)) {

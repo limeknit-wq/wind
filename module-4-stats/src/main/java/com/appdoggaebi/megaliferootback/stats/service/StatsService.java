@@ -260,6 +260,7 @@ public class StatsService {
      * @return null=조직필터 없음(전체), non-empty=하위 점포코드 Set
      */
     public Set<String> getOrgStoreCodes(String storeCode) {
+        storeCode = closingDataCacheService.resolveStoreCode(storeCode); // 메가라이프 전용 모드 안전망
         if (!StringUtils.hasText(storeCode)) return null;
         Set<String> storeCodes = closingDataCacheService.getOrgStoreCodes(storeCode);
         return storeCodes.isEmpty() ? null : storeCodes;

@@ -36,6 +36,7 @@ public class PayExceptionProcessingPaymentQdslRepository {
                 .and(checkEmployeeCode(employeeCode))
                 .and(checkProcessingEmployee(processingEmployee));
 
+        storeCode = closingDataCacheService.resolveStoreCode(storeCode); // 메가라이프 전용 모드 안전망
         if (storeCode != null && !storeCode.isEmpty()) {
             Set<String> orgStoreCodes = closingDataCacheService.getOrgStoreCodes(storeCode);
             String latestMonth = closingDataCacheService.getLatestMonth();

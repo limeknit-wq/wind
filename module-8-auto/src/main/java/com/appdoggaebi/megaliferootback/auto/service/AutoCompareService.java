@@ -43,6 +43,7 @@ public class AutoCompareService {
             long t0 = System.currentTimeMillis();
 
             // 조직 필터: 마감점포 BFS → 소속사원 (퇴직 포함, MegaNet SP와 동일)
+            storeCode = closingDataCacheService.resolveStoreCode(storeCode); // 메가라이프 전용 모드 안전망
             Set<String> empCodes = StringUtils.hasText(storeCode)
                     ? closingDataCacheService.getOrgEmployeeCodes(storeCode, true)
                     : null;

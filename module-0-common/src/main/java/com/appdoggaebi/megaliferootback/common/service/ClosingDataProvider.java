@@ -12,6 +12,13 @@ import java.util.Set;
  */
 public interface ClosingDataProvider {
 
+    /**
+     * 메가라이프 전용 모드 안전망: storeCode 가 비어있으면 메가라이프 점포코드로 치환한다.
+     * 모드가 꺼져 있으면(기본) 입력값을 그대로 반환하므로 기존 동작에 영향이 없다.
+     * 조직필터를 거치는 모든 조회의 blank storeCode → 전 회사 노출을 차단하는 데 사용.
+     */
+    default String resolveStoreCode(String storeCode) { return storeCode; }
+
     /** 하위 점포코드 전체 (BFS, 자기 자신 포함) */
     Set<String> getOrgStoreCodes(String storeCode);
 

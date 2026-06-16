@@ -163,6 +163,7 @@ public class CommissionSummaryService {
 
         ResponseCommissionSummaryEmployeePage response = new ResponseCommissionSummaryEmployeePage();
         try {
+            storeCode = closingDataCacheService.resolveStoreCode(storeCode); // 메가라이프 전용 모드 안전망
             Set<String> orgStoreCodes = null;
             if (storeCode != null && !storeCode.isBlank()) {
                 orgStoreCodes = closingDataCacheService.getOrgStoreCodesForMonth(storeCode, performanceMonth);
@@ -200,6 +201,7 @@ public class CommissionSummaryService {
                 : branchCode != null ? branchCode
                 : headquartersCode;
 
+        targetStoreCode = closingDataCacheService.resolveStoreCode(targetStoreCode); // 메가라이프 전용 모드 안전망
         Set<String> orgStoreCodes = null;
         if (targetStoreCode != null && !targetStoreCode.isBlank()) {
             orgStoreCodes = closingDataCacheService.getOrgStoreCodesForMonth(targetStoreCode, performanceMonth);

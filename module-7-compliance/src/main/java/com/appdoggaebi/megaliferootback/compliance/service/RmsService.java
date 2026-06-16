@@ -33,6 +33,7 @@ public class RmsService {
     // --- RMS Results (RMS 결과조회 - RMS_산출결과 테이블) ---
 
     public List<RmsSChResult> findRmsResults(String applyMonth, String storeCode, String employeeCode) {
+        storeCode = closingDataCacheService.resolveStoreCode(storeCode); // 메가라이프 전용 모드 안전망
         Set<String> empCodes = (storeCode != null && !storeCode.isEmpty())
                 ? closingDataCacheService.getOrgEmployeeCodes(storeCode) : null;
         List<RmsSChResult> list = rmsSChResultQdslRepository.search(applyMonth, employeeCode, null, empCodes);

@@ -78,6 +78,7 @@ public class PayCommissionException2QdslRepository {
     }
 
     private void applyOrgFilter(BooleanBuilder conditions, String storeCode) {
+        storeCode = closingDataCacheService.resolveStoreCode(storeCode); // 메가라이프 전용 모드 안전망
         if (storeCode == null || storeCode.isEmpty()) return;
         Set<String> orgStoreCodes = closingDataCacheService.getOrgStoreCodes(storeCode);
         String latestMonth = closingDataCacheService.getLatestMonth();

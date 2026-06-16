@@ -572,6 +572,7 @@ public class AutoContractService {
      * 자동차 계약은 퇴직자 포함 전체가 필요 (퇴직자 제외 시 건수 부족)
      */
     private Set<String> getOrgEmpCodes(String storeCode) {
+        storeCode = closingDataCacheService.resolveStoreCode(storeCode); // 메가라이프 전용 모드 안전망
         if (storeCode == null || storeCode.isEmpty()) return null;
         try {
             return closingDataCacheService.getOrgEmployeeCodes(storeCode, true);

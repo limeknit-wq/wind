@@ -2207,6 +2207,7 @@ public class CommissionUploadService {
 
         try {
             // 조직필터 → 사원코드 Set
+            storeCode = closingDataCacheService.resolveStoreCode(storeCode); // 메가라이프 전용 모드 안전망
             Set<String> employeeCodes = null;
             if (storeCode != null && !storeCode.isBlank()) {
                 employeeCodes = activeOnly

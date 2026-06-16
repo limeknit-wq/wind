@@ -136,6 +136,7 @@ public class TransferFundStatementService {
                 : branchCode != null ? branchCode
                 : headquartersCode;
 
+        targetStoreCode = closingDataCacheService.resolveStoreCode(targetStoreCode); // 메가라이프 전용 모드 안전망
         if (targetStoreCode == null || targetStoreCode.isBlank()) return null;
 
         Set<String> descendants = closingDataCacheService.getOrgStoreCodesForMonth(

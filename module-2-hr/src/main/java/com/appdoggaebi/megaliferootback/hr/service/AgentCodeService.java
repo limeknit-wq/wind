@@ -386,6 +386,7 @@ public class AgentCodeService {
      * 사용인코드(사원) 전용 조직 필터: 퇴직자 포함 (SY_마감_사원마스터 캐시 기반)
      */
     private Set<String> getOrgEmpCodesAll(String storeCode) {
+        storeCode = closingDataProvider.resolveStoreCode(storeCode); // 메가라이프 전용 모드 안전망
         if (storeCode == null || storeCode.isBlank()) return null;
         return closingDataProvider.getOrgEmployeeCodes(storeCode, true);
     }
@@ -394,6 +395,7 @@ public class AgentCodeService {
      * 조직 필터: 재직자만 (SY_마감_사원마스터 캐시 기반, MegaNet F_ORG_TopDown 동일)
      */
     private Set<String> getOrgEmpCodes(String storeCode) {
+        storeCode = closingDataProvider.resolveStoreCode(storeCode); // 메가라이프 전용 모드 안전망
         if (storeCode == null || storeCode.isBlank()) return null;
         return closingDataProvider.getOrgEmployeeCodes(storeCode, false);
     }

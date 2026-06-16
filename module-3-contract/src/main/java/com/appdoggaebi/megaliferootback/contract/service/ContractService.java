@@ -469,6 +469,7 @@ public class ContractService {
      * @return null=조직필터 없음(전체), non-empty=하위 점포코드 Set
      */
     Set<String> getOrgStoreCodes(String storeCode) {
+        storeCode = closingDataCacheService.resolveStoreCode(storeCode); // 메가라이프 전용 모드 안전망
         if (!StringUtils.hasText(storeCode)) return null;
         Set<String> storeCodes = closingDataCacheService.getOrgStoreCodes(storeCode);
         return storeCodes.isEmpty() ? null : storeCodes;
@@ -996,6 +997,7 @@ public class ContractService {
             long t0 = System.currentTimeMillis();
 
             // 조직필터: BFS 하위 점포코드 + 최신 마감 월도 → DB 서브쿼리
+            storeCode = closingDataCacheService.resolveStoreCode(storeCode); // 메가라이프 전용 모드 안전망
             final Set<String> orgStoreCodes;
             final String latestMonth = closingDataCacheService.getLatestMonth();
             if (!StringUtils.hasText(employeeCode) && StringUtils.hasText(storeCode)) {
@@ -1289,6 +1291,7 @@ public class ContractService {
         ResponseInsuranceComparisonPage response = new ResponseInsuranceComparisonPage();
         try {
             // 조직필터: BFS 하위 점포코드 + 최신 마감 월도 → DB 서브쿼리
+            storeCode = closingDataCacheService.resolveStoreCode(storeCode); // 메가라이프 전용 모드 안전망
             Set<String> orgStoreCodes = null;
             String latestMonth = closingDataCacheService.getLatestMonth();
             if (StringUtils.hasText(storeCode) && !StringUtils.hasText(employeeCode)) {
@@ -1433,6 +1436,7 @@ public class ContractService {
             }
 
             // 조직 필터: ClosingDataCacheService (특정 월도 또는 인메모리 캐시)
+            storeCode = closingDataCacheService.resolveStoreCode(storeCode); // 메가라이프 전용 모드 안전망
             Set<String> orgEmployeeCodes = null;
             if (StringUtils.hasText(storeCode)) {
                 orgEmployeeCodes = new HashSet<>(closingDataCacheService.getOrgEmployeeCodes(storeCode, true));
@@ -1585,6 +1589,7 @@ public class ContractService {
             }
 
             // 조직 필터: ClosingDataCacheService (유지율(확정)과 동일 로직)
+            storeCode = closingDataCacheService.resolveStoreCode(storeCode); // 메가라이프 전용 모드 안전망
             Set<String> orgEmployeeCodes = null;
             if (StringUtils.hasText(storeCode)) {
                 orgEmployeeCodes = new HashSet<>(closingDataCacheService.getOrgEmployeeCodes(storeCode, true));

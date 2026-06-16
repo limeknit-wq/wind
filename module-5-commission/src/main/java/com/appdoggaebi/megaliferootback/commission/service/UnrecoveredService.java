@@ -40,6 +40,7 @@ public class UnrecoveredService {
             long t0 = System.currentTimeMillis();
 
             // 미환수마스터: 미환수일자 <= paymentMonth + 조직필터(DB 서브쿼리)
+            storeCode = closingDataCacheService.resolveStoreCode(storeCode); // 메가라이프 전용 모드 안전망
             Set<String> orgStoreCodes = null;
             String latestMonth = null;
             if (storeCode != null && !storeCode.isBlank()) {

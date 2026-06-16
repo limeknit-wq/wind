@@ -255,6 +255,7 @@ public class AccountTransferService {
                             .collect(Collectors.toMap(HuPERSON::getNoEmp, p -> p, (a, b) -> a));
 
             // storeCode 필터: BFS 하위 조직 포함
+            storeCode = closingDataCacheService.resolveStoreCode(storeCode); // 메가라이프 전용 모드 안전망
             Set<String> targetStoreCodes = new HashSet<>();
             if (storeCode != null && !storeCode.isEmpty()) {
                 targetStoreCodes = findDescendantStoreCodes(storeCode);
@@ -357,6 +358,7 @@ public class AccountTransferService {
             }
 
             // 3. 조직 필터 — 캐시 enrichment 후 조직명 매칭
+            storeCode = closingDataCacheService.resolveStoreCode(storeCode); // 메가라이프 전용 모드 안전망
             if (storeCode != null && !storeCode.isEmpty()) {
                 StoreMaster selectedStore = storeMasterRepository.findById(storeCode).orElse(null);
                 if (selectedStore != null) {

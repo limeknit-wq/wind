@@ -86,6 +86,7 @@ public class CommissionReserveService {
             long t0 = System.currentTimeMillis();
 
             // 조직필터 — 퇴직자 포함 (SP: 사원마스터V JOIN = 퇴직 무관, 적립금 잔액은 퇴직자도 있음)
+            storeCode = closingDataCacheService.resolveStoreCode(storeCode); // 메가라이프 전용 모드 안전망
             Set<String> orgEmployeeCodes = null;
             if (storeCode != null && !storeCode.isBlank()) {
                 orgEmployeeCodes = closingDataCacheService.getOrgEmployeeCodes(storeCode, true);
@@ -167,6 +168,7 @@ public class CommissionReserveService {
                     (employeeCode != null && !employeeCode.isBlank()) ? employeeCode : null);
 
             // 조직필터 적용 (전체사원조회 시) — 퇴직자 포함
+            storeCode = closingDataCacheService.resolveStoreCode(storeCode); // 메가라이프 전용 모드 안전망
             if ((employeeCode == null || employeeCode.isBlank()) && storeCode != null && !storeCode.isBlank()) {
                 Set<String> orgEmpCodes = closingDataCacheService.getOrgEmployeeCodes(storeCode, true);
                 allDtos = allDtos.stream()

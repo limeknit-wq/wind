@@ -31,6 +31,7 @@ public class HoldPersonService {
                                                                   String seizureStatus,
                                                                   String seizureType) {
         // 조직 필터: storeCode → 하위 사원코드 조회
+        storeCode = closingDataCacheService.resolveStoreCode(storeCode); // 메가라이프 전용 모드 안전망
         Set<String> orgEmployeeCodes = null;
         if (storeCode != null && !storeCode.isEmpty()) {
             orgEmployeeCodes = closingDataCacheService.getOrgEmployeeCodes(storeCode, true);

@@ -109,6 +109,7 @@ public class ContractClosingService {
 
         long s0 = System.currentTimeMillis();
         // 조직필터: BFS로 하위 점포코드만 수집 (사원코드 수집 불필요)
+        storeCode = closingDataCacheService.resolveStoreCode(storeCode); // 메가라이프 전용 모드 안전망
         Set<String> orgStoreCodes = null;
         String latestMonth = closingDataCacheService.getLatestMonth();
         if (StringUtils.hasText(storeCode)) {
@@ -236,6 +237,7 @@ public class ContractClosingService {
      * 재직만 (activeOnly=true).
      */
     private Set<String> getCurrentEmpCodes(String storeCode) {
+        storeCode = closingDataCacheService.resolveStoreCode(storeCode); // 메가라이프 전용 모드 안전망
         if (!StringUtils.hasText(storeCode)) return Collections.emptySet();
         return closingDataCacheService.getOrgEmployeeCodes(storeCode, false);
     }

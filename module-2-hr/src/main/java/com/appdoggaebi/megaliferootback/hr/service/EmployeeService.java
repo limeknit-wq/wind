@@ -59,6 +59,7 @@ public class EmployeeService {
                                                  String closedOrgInclude, String directOnly, Pageable pageable) {
         ResponseEmployeePage response = new ResponseEmployeePage();
         try {
+            storeCode = closingDataProvider.resolveStoreCode(storeCode); // 메가라이프 전용 모드 안전망
             Set<String> empCodeFilter = null;
             Set<String> orgCodes = null;
             if (storeCode != null && !storeCode.isEmpty()) {
@@ -188,6 +189,7 @@ public class EmployeeService {
         ResponseEmployeePage response = new ResponseEmployeePage();
         try {
             // 조직필터: SY_마감_사원마스터 스냅샷 기반 사원코드 필터 (MegaNet 동일)
+            storeCode = closingDataProvider.resolveStoreCode(storeCode); // 메가라이프 전용 모드 안전망
             Set<String> empCodeFilter = null;
             if (storeCode != null && !storeCode.isEmpty()) {
                 empCodeFilter = closingDataProvider.getOrgEmployeeCodes(storeCode, true);

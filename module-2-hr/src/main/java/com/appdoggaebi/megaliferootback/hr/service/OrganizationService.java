@@ -40,6 +40,7 @@ public class OrganizationService implements OrgFilterService {
      */
     @Override
     public Set<String> getOrgStoreCodes(String storeCode) {
+        storeCode = closingDataProvider.resolveStoreCode(storeCode); // 메가라이프 전용 모드 안전망
         if (!StringUtils.hasText(storeCode)) return Collections.emptySet();
         return closingDataProvider.getOrgStoreCodes(storeCode);
     }
@@ -51,6 +52,7 @@ public class OrganizationService implements OrgFilterService {
      */
     @Override
     public Set<String> getOrgEmployeeCodes(String storeCode) {
+        storeCode = closingDataProvider.resolveStoreCode(storeCode); // 메가라이프 전용 모드 안전망
         if (!StringUtils.hasText(storeCode)) return null;
         return closingDataProvider.getOrgEmployeeCodes(storeCode, false);
     }

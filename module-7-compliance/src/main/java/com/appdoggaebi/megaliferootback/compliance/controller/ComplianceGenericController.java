@@ -23,11 +23,13 @@ public class ComplianceGenericController {
     private final ComplianceGenericQdslRepository complianceGenericQdslRepository;
 
     private Set<String> getOrgEmpCodes(String storeCode) {
+        storeCode = closingDataCacheService.resolveStoreCode(storeCode); // 메가라이프 전용 모드 안전망
         if (storeCode == null || storeCode.isEmpty()) return null;
         return closingDataCacheService.getOrgEmployeeCodes(storeCode, true);
     }
 
     private Set<String> getOrgEmpCodesForMonth(String storeCode, String baseMonth) {
+        storeCode = closingDataCacheService.resolveStoreCode(storeCode); // 메가라이프 전용 모드 안전망
         if (storeCode == null || storeCode.isEmpty()) return null;
         return closingDataCacheService.getOrgEmployeeCodesForMonth(storeCode, baseMonth, true);
     }

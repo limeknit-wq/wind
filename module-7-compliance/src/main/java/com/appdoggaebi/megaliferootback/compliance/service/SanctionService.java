@@ -32,6 +32,7 @@ public class SanctionService {
     }
 
     private Set<String> getOrgEmpCodes(String storeCode) {
+        storeCode = closingDataCacheService.resolveStoreCode(storeCode); // 메가라이프 전용 모드 안전망
         if (storeCode == null || storeCode.isEmpty()) return null;
         return closingDataCacheService.getOrgEmployeeCodes(storeCode);
     }

@@ -9,6 +9,7 @@ import jakarta.annotation.PostConstruct;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,6 +36,22 @@ public class ClosingDataCacheService implements ClosingDataProvider {
     private final SyClosingEmployeeMasterQdslRepository closingEmployeeRepository;
     private final com.appdoggaebi.megaliferootback.system.repository.SyStoreInfoChangeHistoryNEWQdslRepository storeInfoChangeHistoryRepository;
     private final jakarta.persistence.EntityManager entityManager;
+
+    /** 메가라이프 점포코드 (사업단 최상위) */
+    private static final String MEGALIFE_STORE_CODE = "0000000010";
+    /**
+     * 메가라이프 전용 모드 — 단일 스위치. true 면 조직필터의 blank storeCode 를 메가라이프로 강제하여
+     * 전 회사 데이터 노출을 차단한다. 원복: application.yml 의 megalife.only=false.
+     */
+    @Value("${megalife.only:false}")
+    private boolean megalifeOnly;
+
+    /** blank storeCode → 메가라이프 치환 (모드 OFF면 입력 그대로). 조직필터 안전망. */
+    @Override
+    public String resolveStoreCode(String storeCode) {
+        if (megalifeOnly && (storeCode == null || storeCode.isBlank())) return MEGALIFE_STORE_CODE;
+        return storeCode;
+    }
 
     // ── 캐시 데이터 ──
     private volatile String latestMonth;
@@ -200,6 +217,7 @@ public class ClosingDataCacheService implements ClosingDataProvider {
      */
     @Override
     public Set<String> getOrgStoreCodes(String storeCode) {
+        storeCode = resolveStoreCode(storeCode);
         Set<String> result = new HashSet<>();
         if (storeCode == null) return result;
         Deque<String> queue = new ArrayDeque<>();
@@ -276,6 +294,7 @@ public class ClosingDataCacheService implements ClosingDataProvider {
      * 캐시된 월도와 같으면 인메모리 캐시를 그대로 반환 (fast path).
      */
     public Set<String> getOrgStoreCodesForMonth(String storeCode, String performanceMonth) {
+        storeCode = resolveStoreCode(storeCode);
         if (storeCode == null) return Collections.emptySet();
         if (performanceMonth == null || performanceMonth.equals(latestMonth)) {
             return getOrgStoreCodes(storeCode);
@@ -298,6 +317,7 @@ public class ClosingDataCacheService implements ClosingDataProvider {
      * @param employeeType 사원구분 필터 (예: "영업사원") — null이면 전체
      */
     public List<SyClosingEmployeeMaster> getOrgEmployeesForMonth(String storeCode, String performanceMonth, String employeeType) {
+        storeCode = resolveStoreCode(storeCode);
         if (storeCode == null || performanceMonth == null) return Collections.emptyList();
         Set<String> storeCodes = getOrgStoreCodesForMonth(storeCode, performanceMonth);
         if (storeCodes.isEmpty()) return Collections.emptyList();
@@ -315,6 +335,7 @@ public class ClosingDataCacheService implements ClosingDataProvider {
      * F_재적기준 퇴직일자 기반 필터용 — 퇴직여부='T'인 사원도 포함하여 반환.
      */
     public List<SyClosingEmployeeMaster> getOrgEmployeesForMonthIncludeRetired(String storeCode, String performanceMonth, String employeeType) {
+        storeCode = resolveStoreCode(storeCode);
         if (storeCode == null || performanceMonth == null) return Collections.emptyList();
         Set<String> storeCodes = getOrgStoreCodesForMonth(storeCode, performanceMonth);
         if (storeCodes.isEmpty()) return Collections.emptyList();
@@ -343,6 +364,7 @@ public class ClosingDataCacheService implements ClosingDataProvider {
      */
     public List<SyClosingEmployeeMaster> getOrgEmployeesForMonthRange(
             String storeCode, String monthFrom, String monthTo, String employeeType) {
+        storeCode = resolveStoreCode(storeCode);
         if (storeCode == null || monthFrom == null || monthTo == null) return Collections.emptyList();
 
         // 전체 월도의 점포 계층 합집합 (조직 변경 반영)
@@ -374,6 +396,7 @@ public class ClosingDataCacheService implements ClosingDataProvider {
      * 캐시된 월도와 같으면 인메모리 캐시를 그대로 반환 (fast path).
      */
     public Set<String> getOrgEmployeeCodesForMonth(String storeCode, String performanceMonth, boolean includeRetired) {
+        storeCode = resolveStoreCode(storeCode);
         if (storeCode == null) return Collections.emptySet();
         if (performanceMonth == null || performanceMonth.equals(latestMonth)) {
             return getOrgEmployeeCodes(storeCode, includeRetired);
@@ -398,6 +421,7 @@ public class ClosingDataCacheService implements ClosingDataProvider {
      * 캐시된 월도가 범위 내에 포함되면 캐시 결과와 DB 결과를 합산.
      */
     public Set<String> getOrgEmployeeCodesForMonthRange(String storeCode, String monthFrom, String monthTo, boolean includeRetired) {
+        storeCode = resolveStoreCode(storeCode);
         if (storeCode == null) return Collections.emptySet();
 
         // 캐시 월도가 범위 내이면 캐시 활용
