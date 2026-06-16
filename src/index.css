@@ -10297,12 +10297,44 @@ input.has-value {
   gap: 12px;
 }
 .fcid-voice-script-title {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 12px;
   font-size: 14px;
   font-weight: 600;
   color: #1C1C1C;
+}
+.fcid-voice-script-title-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.fcid-voice-coaching-pdf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: var(--surface-elev-1, rgba(255, 255, 255, 0.6));
+  border: 1px solid rgba(154, 186, 255, 0.4);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.fcid-voice-coaching-pdf-btn:hover:not(:disabled) {
+  background: rgba(154, 186, 255, 0.12);
+  border-color: rgba(154, 186, 255, 0.7);
+}
+.fcid-voice-coaching-pdf-btn:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+[data-theme="dark"] .fcid-voice-coaching-pdf-btn {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(154, 186, 255, 0.3);
 }
 .fcid-voice-script-icon {
   width: 18px;
@@ -10324,6 +10356,40 @@ input.has-value {
   align-items: center;
   justify-content: center;
   text-align: center;
+}
+.fcid-voice-coaching {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 4px;
+  white-space: normal;
+}
+.fcid-voice-coaching-section {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(154, 186, 255, 0.08);
+  border: 1px solid rgba(154, 186, 255, 0.18);
+}
+.fcid-voice-coaching-label {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  color: var(--text-secondary);
+}
+.fcid-voice-coaching-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+[data-theme="dark"] .fcid-voice-coaching-section {
+  background: rgba(154, 186, 255, 0.10);
+  border-color: rgba(154, 186, 255, 0.24);
 }
 
 /* ── 음성 분석 진행 단계 (PROCESSING 동안 노출) ────────────────────── */
@@ -21070,6 +21136,92 @@ input.has-value {
   color: #b2b5bd;
 }
 .fccart-discount-amount { color: #ed0000; }
+.fccart-summary-row--point-applied > span:last-child {
+  color: var(--accent, #1A8F2E);
+  font-weight: 600;
+}
+.fccart-point-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 0;
+  margin-top: 4px;
+  border-top: 1px dashed var(--border-soft, #2d2d44);
+}
+.fccart-point-label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.fccart-point-balance {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+.fccart-point-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fccart-point-input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 12px;
+  font-size: 14px;
+  background: var(--surface-elev-1, transparent);
+  color: var(--text-primary);
+  border: 1px solid var(--border-soft, #2d2d44);
+  border-radius: 8px;
+  outline: none;
+  text-align: right;
+}
+.fccart-point-input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.fccart-point-input:focus {
+  border-color: var(--accent, #1A8F2E);
+}
+.fccart-point-unit {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.fccart-point-max-btn {
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: var(--surface-elev-1, transparent);
+  border: 1px solid var(--border-soft, #2d2d44);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.fccart-point-max-btn:hover:not(:disabled) {
+  border-color: var(--accent, #1A8F2E);
+}
+.fccart-point-max-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.fccart-min-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--text-danger, #e57373);
+}
+.fccart-point-only-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--accent, #1A8F2E);
+}
+[data-theme="light"] .fccart-point-section { border-top-color: #E3E3E3; }
+[data-theme="light"] .fccart-point-input,
+[data-theme="light"] .fccart-point-max-btn {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+}
 .fccart-summary-total-row {
   display: flex;
   justify-content: space-between;

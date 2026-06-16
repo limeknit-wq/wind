@@ -30,11 +30,21 @@ insurance_report/
 ├── TreatmentPage.tsx                 # INDEX4 직후 — 진료/투약 (NHIS /nhis-treatment, 진료 1건=카드, 내부 처방약 미니 테이블)
 ├── DiseasePage.tsx                   # INDEX5 — 질병 1종/페이지 (9종)
 ├── CancerPage.tsx                    # INDEX6 — 암 1종/페이지 (10종)
-├── RecommendedProductsPage.tsx       # INDEX7 — 이번달 추천 상품
+├── RecommendedProductsPage.tsx       # INDEX7 — 이번달 추천 상품 (고객 strip 제거 + "현재 부족한 보장" 표 + 갭 매칭 카드 2페이지)
+├── RecommendedProductsFcPage.tsx     # INDEX7 — FC 전용(시책·수수료 표시), 기본 OFF
 ├── SajuPage.tsx                      # INDEX8 — 사주풀이 ① 종합운세 (4기둥 + 4구역 + 월별 12개월)
 ├── SajuTojeongPage.tsx               # INDEX8 — 사주풀이 ② 토정비결 (본괘 + 풀이 + 12개월 표 + 종합 코멘트)
 ├── SajuIdiomsPage.tsx                # INDEX8 — 사주풀이 ③ 사자성어 5 + 음양오행 3-card / ④ 시각화 + 음양 비율 + 코칭 (한 컴포넌트 안에 두 Page)
 ├── IndexAppendix.tsx                 # INDEX9 — 부록
+│
+│   ── advanced 전용 (analysisLevel='advanced' 시 6 INDEX 추가, 16-INDEX 합계) ──
+├── AdvancedPageChrome.tsx            # advanced 공통 부품 (PageBody / PageTitle / BlockLabel)
+├── SurveySummaryPage.tsx             # INDEX10 — 설문 요약 (Q1~Q10 표)
+├── PersonalityAnalysisPage.tsx       # INDEX11 — 성향 분석 (6대 축 + 접근법 카드)
+├── FinanceCoachingPage.tsx           # INDEX12 — 재무 코칭 (현금흐름 + 대차 + 은퇴 시뮬)
+├── CareerAnalysisPage.tsx            # INDEX13 — 직업/직군 (리스크 + 시나리오 4)
+├── FamilyAnalysisPage.tsx            # INDEX14 — 가족 (구성원 + 샌드위치 + 결론)
+├── KeyConcernCoachingPage.tsx        # INDEX15 — 핵심 고민 코칭 (Q10 + 4과제 + 로드맵 + 편지체 + 타임라인)
 │
 ├── tokens.ts                         # 색상/폰트/간격 토큰 (FONT.family='NanumGothic')
 ├── fonts.ts                          # NanumGothic OTF 4종 vendor (한자 글리프 — KS X 1001 한자 커버)
@@ -90,6 +100,9 @@ insurance_report/
         ↓
    computeSaju() (비동기 Gemini 호출, 결과는 estimates.saju에 주입)
         ↓
+   (advanced 분기) advancedReport.getOrTrigger() (사주풀이와 동일 PENDING + 3s 폴링)
+        → enrichment 를 reportWithSaju 에 합성 → 사주 + advanced 둘 다 ready 일 때만 PDFViewer 1회 마운트
+        ↓
    Report.tsx → Cover/IntroPage/.../각 INDEX 페이지 (treatments 있으면 TreatmentPage 자동 삽입)
         ↓
    @react-pdf/renderer → PDFViewer + PDFDownloadLink
@@ -127,6 +140,22 @@ insurance_report/
 
 — 표지/소개/위험도 가이드/목차는 항상 포함 (토글 X)
 — `SECTION_LABELS` (Report.tsx) 가 ContentsPage 및 IndexCover 의 한글/영문 라벨을 동시 공급
+
+### advanced 분기 (analysisLevel='advanced' + 설문 적용 시 추가, 16-INDEX)
+
+| 기본# | key | 섹션 | 페이지 |
+|---|---|---|---|
+| 10 | surveySummary       | 설문 요약 | SurveySummaryPage |
+| 11 | personalityAnalysis | 성향 분석 | PersonalityAnalysisPage |
+| 12 | financeCoaching     | 재무 코칭 | FinanceCoachingPage |
+| 13 | careerAnalysis      | 직업/직군 | CareerAnalysisPage |
+| 14 | familyAnalysis      | 가족 분석 | FamilyAnalysisPage |
+| 15 | keyConcernCoaching  | 핵심 고민 코칭 | KeyConcernCoachingPage |
+| —  | recommendedFc       | FC 전용 추천 (시책·수수료) | RecommendedProductsFcPage (기본 OFF) |
+
+— Cover 타이틀은 advanced 일 때 '복합융질 퍼스널 멘토링 보고서'
+— 로딩 stage 4단계 (advanced 시 'AI 멘토링 코칭' 추가)
+— 자동 보관(`reportArchive.upload`) 지연: advanced 12s / 기본 6s
 
 ---
 
@@ -200,6 +229,16 @@ if (typeof g.Buffer === 'undefined') g.Buffer = Buffer
   - 전체 폴백 실패 시 `content=null` 반환 → 프론트 placeholder 처리
 - **프론트 timeout**: `SAJU_TIMEOUT_MS = 120_000` (Phase C 추가 시 60s→120s 확장)
 - API 키는 백엔드 `secrets-fc.yml` / SSM `/megalife/beta/gemini/*` 에 격리 (`VITE_GEMINI_API_KEY` 제거됨)
+
+### Gemini AI 고급 보고서 (백엔드 프록시) — advanced 분기 전용
+- **엔드포인트**: `POST /api/v1/fc/ai/advanced-report` (`plannerApi.advancedReport.getOrTrigger`)
+- **입력**: `AdvancedReportContext` (surveyToken + customer + survey + bioAge + contractSummary)
+- 백엔드 책임:
+  - 사주풀이와 동일 lazy + 폴링 패턴 — `FC_고급보고서` 캐시 hit 시 즉시 READY, miss/90초 stale 시 PENDING + 비동기 트리거
+  - `gemini-2.5-pro` **3-way 병렬 호출**: 성향+요약 / 재무+직업 / 가족+핵심고민 — 응답 합성 JSON 저장
+  - `SurveyOptionDefaults`: 옵션만 응답한 케이스에서도 페이지가 비지 않도록 Q1·Q3·Q4·Q5·Q6·Q9 옵션별 통계 + 국가 통계 13종 주입
+  - 호칭 강제 `customer.name + " 님"`, 이모지/군사 은유/과대평균 인용 금지
+- **응답**: `{status: 'READY'|'PENDING'|'FAILED', payload?, errorMessage?}`. PENDING 응답 시 프론트 3초 폴링
 
 ---
 

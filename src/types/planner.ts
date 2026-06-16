@@ -243,10 +243,12 @@ export interface PlannerCartLineItem {
   quantity: number;
   regionGroup: PlannerCartRegionGroup | string;
   regionLabel: string;         // "수도권 (서울·경기·인천)" 등 사용자 표시
-  unitPrice: number | null;    // DB는 슬러그 단가, EDU는 향후
-  stockAvailable: number | null; // DB만, EDU는 null
+  unitPrice: number | null;    // DB는 슬러그 단가, EDU는 root-common 카탈로그의 discountPrice ?: originalPrice
+  stockAvailable: number | null; // DB만, EDU는 null (라이센스 무한)
   optionsJson: string | null;
   registeredAt: string;
+  thumbnailUrl?: string | null; // EDU 전용 — root-common 카탈로그 썸네일
+  accessDays?: number | null;   // EDU 전용 — 수강 일수, null=무제한
 }
 
 export interface PlannerCartAddRequest {
@@ -279,6 +281,16 @@ export interface PlannerPaymentCartPrepareRequest {
   amount: number;
   orderName: string;
   pointsToUse?: number;
+}
+
+/**
+ * 카트 100% 포인트 결제 요청 — 토스 우회. {@link PlannerPaymentCartPrepareRequest} + point-only 결합.
+ * 잔액 ≥ totalPoints 이면서 카트 선택 라인 총액과 정확히 일치할 때만 가능.
+ */
+export interface PlannerPaymentCartPointOnlyRequest {
+  cartLineIds?: number[];
+  totalPoints: number;
+  orderName: string;
 }
 
 /**

@@ -13,7 +13,7 @@ FC 영역은 **프로토타입 → 실 API 연동 진행 중** 단계입니다. 
 **실 API 연동 완료** (`plannerApi.*`, 백엔드 `module-100-fc`):
 - 공지사항 — `PlannerNotice*` / `plannerApi.notice`
 - 1:1 문의 — `PlannerInquiry*` / `plannerApi.inquiry`
-- 고객 관리 — `PlannerCustomers` / `PlannerCustomerDetail` / `plannerApi.customer` (접촉이력·즐겨찾기·엑셀·AI 추천·음성 분석 포함)
+- 고객 관리 — `PlannerCustomers` / `PlannerCustomerDetail` / `plannerApi.customer` (접촉이력·즐겨찾기·엑셀·AI 추천·음성 분석 포함). 음성 분석은 **Gemini Pro + 5 카테고리 코칭**(목소리 톤/대화 내용/분위기·라포/스토리 연결/추천 멘트) 으로 표시되며, AI 코칭 라인 우측 **PDF 다운로드** 버튼(`components/fc/AiCoachingPdf` — react-pdf + NanumGothic) 제공
 - 일정 관리 — `PlannerSchedule` / `plannerApi.schedule`
 - DB 스토어 (공용 풀 연동) — `PlannerDbStore` / `PlannerCart` / `plannerApi.dbstore` + `plannerApi.cart`
 - 결제·포인트 (토스 위젯 v2) — `PlannerPointCharge` / `PlannerPayment*` / `plannerApi.payment` + `plannerApi.points`
@@ -32,7 +32,9 @@ FC 영역은 **프로토타입 → 실 API 연동 진행 중** 단계입니다. 
 - **영업궁합** — `plannerApi.match` (selector 룰베이스로 1명 자동 선정 + Gemini Flash 2.5 응답, 변경 시 `PlannerCustomerPickerModal` 로 본인 고객 검색·선택)
 - **오늘의 운세** — `plannerApi.fortune` (Gemini lazy, PENDING 응답 시 3초 폴링 — `PlannerDashboard` 모달)
 - **날씨** — `plannerApi.weather` (OpenWeather + Kakao reverse)
-- **AI 사전 설문지** — `PlannerInsuranceDesign` 고급분석(`?analysis=advanced`) 전용 + `PlannerCustomerSurvey` 공개 페이지. `PlannerSurveyModal` (2-tab: 알림톡 발송/불러오기) + `plannerApi.survey`. 알림톡 검수 통과 후 발송, 응답은 백엔드 `FC_AI사전설문` 테이블 저장. 공개 라우트 `/survey/:token` 은 `App.tsx` 의 AppRouter 가 인증 분기 **이전에** 매칭 (인증 무관). 적용된 응답은 보고서 페이지 navigate state `survey` + `analysisLevel='advanced'` 로 전달 (Phase D 에서 Gemini 컨텍스트 주입 예정)
+- **AI 사전 설문지** — `PlannerInsuranceDesign` 고급분석(`?analysis=advanced`) 전용 + `PlannerCustomerSurvey` 공개 페이지. `PlannerSurveyModal` (2-tab: 알림톡 발송/불러오기) + `plannerApi.survey`. 알림톡 검수 대기 중에는 SMS 폴백(`primary-sms=true`) 으로 본문 발송. 응답은 백엔드 `FC_AI사전설문` 테이블 저장. 공개 라우트 `/survey/:token` 은 `App.tsx` 의 AppRouter 가 인증 분기 **이전에** 매칭 (인증 무관). 적용된 응답은 보고서 페이지 navigate state `survey` + `analysisLevel='advanced'` 로 전달
+- **AI 고급 보고서 (16-INDEX)** — `PlannerInsuranceReport` 가 `analysisLevel='advanced'` + 설문 적용 상태일 때 `plannerApi.advancedReport.getOrTrigger()` 호출 → 사주풀이와 동일 PENDING 응답 시 3초 폴링. ready 시 react-pdf 6 INDEX 신규 페이지(`SurveySummaryPage` / `PersonalityAnalysisPage` / `FinanceCoachingPage` / `CareerAnalysisPage` / `FamilyAnalysisPage` / `KeyConcernCoachingPage` + `RecommendedProductsFcPage` FC 전용 시책/수수료, 기본 OFF) 추가 — 공통 부품 `AdvancedPageChrome`. 사주 + advanced enrichment 둘 다 ready 일 때만 `reportWithSaju` 합성 → PDFViewer 1회 마운트(재렌더 차단). 자동 보관은 advanced 일 때 12s 지연. 로딩 stage 4단계(advanced 시 'AI 멘토링 코칭' 추가). Cover 타이틀은 advanced 일 때 '복합융질 퍼스널 멘토링 보고서'
+- **ROOT AI 챗봇 FAB** — `PlannerChatbotFab` 가 `PlannerLayout` 에 마운트되어 모든 planner 페이지 우측 하단에 노출. 알림 팝업과 동일 패턴(FAB → 카드 팝업: 헤더/메시지 영역/입력창). 봇 메시지 좌측(회색, 아바타 `/chatbot.png`), 사용자 메시지 우측(보라). typing 인디케이터 3 dot bounce, 시각 표시(오전/오후 H:MM). 현재는 placeholder 응답 — 실 AI 연동은 백엔드 엔드포인트 만들면 fetch 한 줄로 교체 예정
 
 **남은 mock 페이지** (백엔드 자체 미구현 / 우선순위 낮음):
 - 대시보드의 예상 정산금, 영업궁합, 추천 보험 상품

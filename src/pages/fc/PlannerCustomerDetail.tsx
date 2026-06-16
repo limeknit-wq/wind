@@ -5,10 +5,13 @@ import {
   ArrowRightIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  DownloadIcon,
   PersonIcon,
   TrashIcon,
 } from '../../components/shared/icons';
 import { PlannerTopBar, FcSelect, CustomerFormModal } from '../../components/fc';
+import { AiCoachingPdfDocument } from '../../components/fc/AiCoachingPdf';
+import { pdf } from '@react-pdf/renderer';
 import { plannerApi } from '../../api/100_planner';
 import type {
   PlannerCustomerContactItem,
@@ -51,17 +54,14 @@ const PROGRESS_OPTIONS: PlannerCustomerProgressStatus[] = ['대기', '진행', '
 /**
  * 음성 분석 진행 단계 표시.
  * 백엔드는 단일 PROCESSING 상태로만 노출하므로 단계는 elapsed 기준으로 추정 — 사용자 인지 부담 완화용.
- *
- * - 0~2초: '음성 업로드 확인'
- * - 3~25초: 'AI가 음성을 듣고 있어요'
- * - 26초~: '추천 스크립트 정리 중'
+ * Pro 모델은 응답이 30~60초까지 걸릴 수 있어 elapsed 단계 기준을 늘림.
  */
 function VoiceAnalyzeProgress({ elapsedSec }: { elapsedSec: number }) {
-  const stage = elapsedSec <= 2 ? 0 : elapsedSec <= 25 ? 1 : 2;
+  const stage = elapsedSec <= 2 ? 0 : elapsedSec <= 40 ? 1 : 2;
   const steps = [
     { label: '음성 업로드 확인' },
     { label: 'AI가 음성을 듣고 있어요' },
-    { label: '추천 스크립트 정리 중' },
+    { label: 'AI 코칭 정리 중' },
   ];
   return (
     <div className="fcid-voice-progress">
@@ -81,6 +81,37 @@ function VoiceAnalyzeProgress({ elapsedSec }: { elapsedSec: number }) {
       </div>
     </div>
   );
+}
+
+/**
+ * AI 코칭 카테고리. 백엔드는 voiceTone/contentInsight/mood/storyConnection/recommendedScript 필드의 JSON 을 저장.
+ * legacy 응답(plain text)은 recommendedScript 만 채워서 폴백.
+ */
+const AI_COACHING_CATEGORIES = [
+  { key: 'voiceTone', label: '목소리 톤' },
+  { key: 'contentInsight', label: '대화 내용' },
+  { key: 'mood', label: '분위기·라포' },
+  { key: 'storyConnection', label: '스토리 연결' },
+  { key: 'recommendedScript', label: '추천 멘트' },
+] as const;
+
+type AiCoachingKey = (typeof AI_COACHING_CATEGORIES)[number]['key'];
+
+function parseAiCoaching(raw: string): Partial<Record<AiCoachingKey, string>> {
+  if (!raw) return {};
+  const trimmed = raw.trim();
+  if (!trimmed.startsWith('{')) return { recommendedScript: trimmed };
+  try {
+    const obj = JSON.parse(trimmed) as Record<string, unknown>;
+    const out: Partial<Record<AiCoachingKey, string>> = {};
+    for (const { key } of AI_COACHING_CATEGORIES) {
+      const v = obj[key];
+      if (typeof v === 'string' && v.trim()) out[key] = v.trim();
+    }
+    return Object.keys(out).length > 0 ? out : { recommendedScript: trimmed };
+  } catch {
+    return { recommendedScript: trimmed };
+  }
 }
 
 export default function PlannerCustomerDetail() {
@@ -324,6 +355,43 @@ export default function PlannerCustomerDetail() {
   const selectedVoice =
     voiceFiles.find((v) => v.id === selectedVoiceId) ?? voiceFiles[0] ?? null;
   const aiScript = selectedVoice?.aiAnalysisResult ?? '';
+  const aiCoaching = useMemo(() => parseAiCoaching(aiScript), [aiScript]);
+  const aiCoachingHasAny = AI_COACHING_CATEGORIES.some((c) => aiCoaching[c.key]);
+  const [coachingDownloading, setCoachingDownloading] = useState(false);
+
+  const downloadAiCoachingPdf = async () => {
+    if (!aiCoachingHasAny || !selectedVoice || coachingDownloading) return;
+    setCoachingDownloading(true);
+    try {
+      const now = new Date();
+      const pad = (n: number) => String(n).padStart(2, '0');
+      const generatedAtLabel =
+        `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ` +
+        `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      const customerName = customer?.name?.trim() || '고객';
+      const blob = await pdf(
+        <AiCoachingPdfDocument
+          customerName={customerName}
+          recordedAtLabel={selectedVoice.registeredAt ?? undefined}
+          generatedAtLabel={generatedAtLabel}
+          coaching={aiCoaching}
+        />
+      ).toBlob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `AI코칭_${customerName}_${(selectedVoice.registeredAt ?? generatedAtLabel).replace(/[: ]/g, '_')}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (err) {
+      console.error('[ai-coaching-pdf]', err);
+      alert('PDF 생성에 실패했습니다.');
+    } finally {
+      setCoachingDownloading(false);
+    }
+  };
 
   /**
    * 분석 lazy 트리거. POST /analyze 는 즉시 PROCESSING 응답 반환.
@@ -1031,14 +1099,41 @@ export default function PlannerCustomerDetail() {
                     <div className="fcid-voice-right">
                       <div className={`fcid-voice-script${aiScript || voiceAnalyzing ? '' : ' is-empty'}`}>
                         <div className="fcid-voice-script-title">
-                          <img src={aiInsightIconUrl} alt="" className="fcid-voice-script-icon" />
-                          추천 스크립트
+                          <span className="fcid-voice-script-title-text">
+                            <img src={aiInsightIconUrl} alt="" className="fcid-voice-script-icon" />
+                            AI 코칭
+                          </span>
+                          {aiCoachingHasAny && !voiceAnalyzing && (
+                            <button
+                              type="button"
+                              className="fcid-voice-coaching-pdf-btn"
+                              onClick={() => void downloadAiCoachingPdf()}
+                              disabled={coachingDownloading}
+                              title="PDF로 다운로드"
+                            >
+                              <DownloadIcon size={14} />
+                              <span>{coachingDownloading ? '생성 중…' : 'PDF 다운로드'}</span>
+                            </button>
+                          )}
                         </div>
                         {voiceAnalyzing ? (
                           <VoiceAnalyzeProgress elapsedSec={analyzeElapsed} />
+                        ) : aiCoachingHasAny ? (
+                          <div className="fcid-voice-script-body fcid-voice-coaching">
+                            {AI_COACHING_CATEGORIES.map((cat) => {
+                              const text = aiCoaching[cat.key];
+                              if (!text) return null;
+                              return (
+                                <section key={cat.key} className="fcid-voice-coaching-section">
+                                  <h4 className="fcid-voice-coaching-label">{cat.label}</h4>
+                                  <p className="fcid-voice-coaching-text">{text}</p>
+                                </section>
+                              );
+                            })}
+                          </div>
                         ) : (
                           <div className="fcid-voice-script-body">
-                            {aiScript || '음성분석을 시작하면 추천 스크립트가 표시됩니다.'}
+                            음성분석을 시작하면 AI 코칭이 표시됩니다.
                           </div>
                         )}
                         {selectedVoice?.analysisStatus === 'failed' && !voiceAnalyzing && (
