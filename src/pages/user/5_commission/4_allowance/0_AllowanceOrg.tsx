@@ -161,13 +161,13 @@ export default function AllowanceOrg() {
 
   return (
     <div className="page-content">
-      <FilterArea onSearch={handleSearch} showExcel showCsv
+      <FilterArea onSearch={handleSearch} searchDisabled showExcel showCsv
         onCsvDownload={() => exportToCsv(data, columns, '수당명세서_조직')}
         onExcelDownload={() => exportToExcel(data, columns, '수당명세서_조직')}
         extraButtons={
           <button type="button" className="btn" onClick={fetchTestData}
             style={{ backgroundColor: '#ea580c', color: '#fff', border: 'none', padding: '4px 14px', borderRadius: 3, fontSize: 13, cursor: 'pointer' }}>
-            조회(테스트)
+            조회_개발
           </button>
         }>
         <FilterRow>
@@ -215,18 +215,21 @@ export default function AllowanceOrg() {
    수수료 명세서 모달 — PDF 레이아웃 100% 재현
    ================================================================ */
 
-const B = '1px solid #aaa';
-const HEADER_BG = '#c5d9f1';
-const TOTAL_BG = '#dce6f1';
+const B = '1px solid #eadfce';
+const HEADER_BG = '#fbf6ee';
+const TOTAL_BG = '#fdeedd';
+const ACCENT = '#ea580c';
+const LABEL_C = '#6b7280';
 
 const cs: Record<string, React.CSSProperties> = {
-  th: { padding: '4px 6px', border: B, backgroundColor: HEADER_BG, textAlign: 'center', fontSize: 11, fontWeight: 600, whiteSpace: 'nowrap' },
-  td: { padding: '4px 6px', border: B, textAlign: 'right', fontSize: 11 },
-  tdL: { padding: '4px 6px', border: B, textAlign: 'left', fontSize: 11 },
-  tdC: { padding: '4px 6px', border: B, textAlign: 'center', fontSize: 11 },
-  foot: { padding: '4px 6px', border: B, textAlign: 'right', fontSize: 11, fontWeight: 700, backgroundColor: TOTAL_BG },
-  footL: { padding: '4px 6px', border: B, textAlign: 'left', fontSize: 11, fontWeight: 700, backgroundColor: TOTAL_BG },
+  th: { padding: '7px 8px', border: B, backgroundColor: HEADER_BG, textAlign: 'center', fontSize: 11, fontWeight: 600, color: '#374151', whiteSpace: 'nowrap' },
+  td: { padding: '6px 8px', border: B, textAlign: 'right', fontSize: 11.5, color: '#1f2937' },
+  tdL: { padding: '6px 8px', border: B, textAlign: 'left', fontSize: 11.5, color: '#1f2937' },
+  tdC: { padding: '6px 8px', border: B, textAlign: 'center', fontSize: 11.5, color: '#1f2937' },
+  foot: { padding: '7px 8px', border: B, textAlign: 'right', fontSize: 11.5, fontWeight: 700, backgroundColor: TOTAL_BG },
+  footL: { padding: '7px 8px', border: B, textAlign: 'left', fontSize: 11.5, fontWeight: 700, backgroundColor: TOTAL_BG },
 };
+const secTitle: React.CSSProperties = { fontSize: 13, fontWeight: 700, color: '#111827', margin: '18px 0 8px' };
 
 function AllowanceDetailModal({ loading, data, onClose }: { loading: boolean; data: any; onClose: () => void }) {
   const contentRef = useRef<HTMLDivElement>(null);
@@ -237,22 +240,23 @@ function AllowanceDetailModal({ loading, data, onClose }: { loading: boolean; da
   const other: any[] = data?.otherCommission || [];
   const calc = data?.finalCalc || {};
 
-  const monthLabel = info.performanceMonth
-    ? `${info.performanceMonth.slice(0, 4)}-${info.performanceMonth.slice(4, 6)}` : '';
+  const monthLabelKo = info.performanceMonth
+    ? `${info.performanceMonth.slice(0, 4)}년 ${info.performanceMonth.slice(4, 6)}월` : '';
 
   const handlePdfDownload = async () => {
     const el = contentRef.current;
     if (!el) return;
-    const canvas = await html2canvas(el, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
-    const imgData = canvas.toDataURL('image/png');
-    const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+    // 용량 최적화: scale 1.5 + JPEG(품질 0.82) + PDF 압축 → PNG/scale2 대비 수 MB → 1MB 내외
+    const canvas = await html2canvas(el, { scale: 1.5, useCORS: true, backgroundColor: '#ffffff' });
+    const imgData = canvas.toDataURL('image/jpeg', 0.82);
+    const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4', compress: true });
     const pageW = pdf.internal.pageSize.getWidth();
     const pageH = pdf.internal.pageSize.getHeight();
     const margin = 6;
     const contentW = pageW - margin * 2;
     const contentH = (canvas.height * contentW) / canvas.width;
     if (contentH <= pageH - margin * 2) {
-      pdf.addImage(imgData, 'PNG', margin, margin, contentW, contentH);
+      pdf.addImage(imgData, 'JPEG', margin, margin, contentW, contentH);
     } else {
       // 여러 페이지 처리
       const pageContentH = pageH - margin * 2;
@@ -265,10 +269,10 @@ function AllowanceDetailModal({ loading, data, onClose }: { loading: boolean; da
         sliceCanvas.height = sliceH;
         const ctx = sliceCanvas.getContext('2d')!;
         ctx.drawImage(canvas, 0, srcY, canvas.width, sliceH, 0, 0, canvas.width, sliceH);
-        const sliceImg = sliceCanvas.toDataURL('image/png');
+        const sliceImg = sliceCanvas.toDataURL('image/jpeg', 0.82);
         const drawH = (sliceH * contentW) / canvas.width;
         if (srcY > 0) pdf.addPage();
-        pdf.addImage(sliceImg, 'PNG', margin, margin, contentW, drawH);
+        pdf.addImage(sliceImg, 'JPEG', margin, margin, contentW, drawH);
         srcY += sliceH;
       }
     }
@@ -289,10 +293,10 @@ function AllowanceDetailModal({ loading, data, onClose }: { loading: boolean; da
     total: fc.reduce((s: number, r: any) => s + (r.total || 0), 0),
   };
 
-  const ovTotalCount = ov.reduce((s: number, r: any) => s + (r.count || 0), 0);
-  const ovTotalAmount = ov.reduce((s: number, r: any) => s + (r.amount || 0), 0);
-  const otherTotalCount = other.reduce((s: number, r: any) => s + (r.count || 0), 0);
-  const otherTotalAmount = other.reduce((s: number, r: any) => s + (r.amount || 0), 0);
+  const ovOtherRows: any[] = [
+    ...(ov.length ? ov : [{ item: 'OV', count: 0, amount: 0 }]),
+    ...(other.length ? other : [{ item: '기타 수수료', count: 0, amount: 0 }]),
+  ];
 
   const commissionTotal = data?.commissionTotal ?? 0;
 
@@ -308,65 +312,75 @@ function AllowanceDetailModal({ loading, data, onClose }: { loading: boolean; da
           </div>
         )}
         {!loading && data?.result && (<>
-          {/* ─── 상단 버튼 바 ─── */}
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '8px 16px', borderBottom: '1px solid #ddd', flexShrink: 0 }}>
-            <button onClick={handlePdfDownload} style={{ padding: '4px 16px', fontSize: 12, cursor: 'pointer', borderRadius: 3 }}>PDF 다운로드</button>
-            <button onClick={onClose} style={{ padding: '4px 16px', fontSize: 12, cursor: 'pointer', borderRadius: 3 }}>닫기</button>
+          {/* ─── 상단 버튼 바 (급여명세서 디자인 버튼 스타일) ─── */}
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '12px 20px', borderBottom: '1px solid #eee', flexShrink: 0 }}>
+            <button onClick={handlePdfDownload} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 16px', fontSize: 13, fontWeight: 600, color: '#344054', background: '#fff', border: '1px solid #d0d5dd', borderRadius: 10, boxShadow: '0 1px 2px rgba(16,24,40,0.05)', cursor: 'pointer' }}>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              다운로드
+            </button>
+            <button onClick={onClose} style={{ display: 'inline-flex', alignItems: 'center', padding: '8px 18px', fontSize: 13, fontWeight: 600, color: '#fff', background: ACCENT, border: `1px solid ${ACCENT}`, borderRadius: 10, boxShadow: '0 1px 2px rgba(234,88,12,0.25)', cursor: 'pointer' }}>
+              닫기
+            </button>
           </div>
           {/* ─── 스크롤 영역 ─── */}
           <div style={{ overflow: 'auto', flex: 1 }}>
           <div ref={contentRef} style={{ padding: '16px 24px', backgroundColor: '#fff' }}>
-            {/* ─── 타이틀 ─── */}
-            <h2 style={{ textAlign: 'center', margin: '0 0 12px', fontSize: 18, fontWeight: 700, letterSpacing: 2 }}>수수료 명세서</h2>
+            {/* ─── 헤더 ─── */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid #e6e8ec', paddingBottom: 14, marginBottom: 16 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <span style={{ fontSize: 16, fontWeight: 800, fontStyle: 'italic', color: ACCENT, letterSpacing: 1 }}>MEGA</span>
+                <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800 }}>수수료 명세서</h2>
+              </div>
+              <div style={{ fontSize: 12, color: '#374151', textAlign: 'right' }}>
+                <span style={{ fontWeight: 700, marginRight: 8 }}>{info.employeeName || ''}</span>
+                <span style={{ color: LABEL_C }}>{info.departmentName || ''}</span>
+              </div>
+            </div>
 
-            {/* ─── 사원정보 헤더 ─── */}
-            <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 14, border: B }}>
-              <tbody>
-                <tr>
-                  <td style={{ padding: '5px 10px', border: B, fontWeight: 700, fontSize: 12, width: '20%' }}>
-                    {info.employeeName} ({info.rankName})
-                  </td>
-                  <td style={{ padding: '5px 10px', border: B, textAlign: 'center', fontSize: 12, width: '50%' }}>
-                    소속 : {info.departmentName}
-                  </td>
-                  <td style={{ padding: '5px 10px', border: B, textAlign: 'center', fontWeight: 600, fontSize: 12, backgroundColor: HEADER_BG, width: '10%' }}>업적월</td>
-                  <td style={{ padding: '5px 10px', border: B, textAlign: 'center', fontSize: 12, width: '20%' }}>{monthLabel}</td>
-                </tr>
-              </tbody>
-            </table>
+            {/* ─── 요약 그리드 (3 x 2) ─── */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', border: B, borderRadius: 8, overflow: 'hidden', marginBottom: 18 }}>
+              {[
+                { label: '업적월', value: monthLabelKo, color: '#111827' },
+                { label: '신계약', value: fmt(mp['장기_count']), color: '#111827' },
+                { label: '정산 완료일', value: info.settlementDate || '-', color: '#111827' },
+                { label: '수수료 총계', value: `${fmt(commissionTotal)}원`, color: '#111827' },
+                { label: '공제 금액', value: `${fmt(Math.abs(Number(calc.afterTaxDeductionAmount) || 0))}원`, color: '#dc2626' },
+                { label: '실지급액', value: `${fmt(calc.actualPayment)}원`, color: '#16a34a' },
+              ].map((c, i) => (
+                <div key={c.label} style={{ padding: '12px 16px', borderRight: i % 3 !== 2 ? B : undefined, borderTop: i >= 3 ? B : undefined }}>
+                  <div style={{ fontSize: 11, color: LABEL_C, marginBottom: 6 }}>{c.label}</div>
+                  <div style={{ fontSize: 16, fontWeight: 700, color: c.color }}>{c.value}</div>
+                </div>
+              ))}
+            </div>
 
-            {/* ─── ◎ 당월업적 ─── */}
-            <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 4 }}>◎ 당월업적</div>
-            <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 12 }}>
-              <thead>
-                <tr>
-                  <th style={{ ...cs.th, width: 60 }} rowSpan={2}>구분</th>
-                  <th style={cs.th} colSpan={3}>장기</th>
-                  <th style={cs.th} colSpan={2}>일반</th>
-                  <th style={cs.th} colSpan={2}>자동차</th>
-                </tr>
-                <tr>
-                  <th style={cs.th}>건수</th><th style={cs.th}>보험료</th><th style={cs.th}>환산보험료</th>
-                  <th style={cs.th}>건수</th><th style={cs.th}>보험료</th>
-                  <th style={cs.th}>건수</th><th style={cs.th}>보험료</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td style={cs.tdC}>신계약</td>
-                  <td style={cs.td}>{fmt(mp['장기_count'])}</td>
-                  <td style={cs.td}>{fmt(mp['장기_premium'])}</td>
-                  <td style={cs.td}>{fmt(mp['장기_converted'])}</td>
-                  <td style={cs.td}>{fmt(mp['일반_count'])}</td>
-                  <td style={cs.td}>{fmt(mp['일반_premium'])}</td>
-                  <td style={cs.td}>{fmt(mp['자동차_count'])}</td>
-                  <td style={cs.td}>{fmt(mp['자동차_premium'])}</td>
-                </tr>
-              </tbody>
-            </table>
+            {/* ─── 당월 업적 ─── */}
+            <div style={secTitle}>당월 업적</div>
+            <div style={{ display: 'flex', gap: 16, marginBottom: 6 }}>
+              <table style={{ flex: 1, borderCollapse: 'collapse' }}>
+                <thead>
+                  <tr><th style={cs.th}>종목</th><th style={cs.th}>구분</th><th style={cs.th}>건수</th><th style={cs.th}>보험료</th><th style={cs.th}>환산보험료</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td style={cs.tdC} rowSpan={2}>장기</td><td style={cs.tdC}>신계약</td><td style={cs.td}>{fmt(mp['장기_count'])}</td><td style={cs.td}>{fmt(mp['장기_premium'])}</td><td style={cs.td}>{fmt(mp['장기_converted'])}</td></tr>
+                  <tr><td style={cs.tdC}>기존</td><td style={cs.td}>{fmt(mp['장기기존_count'])}</td><td style={cs.td}>{fmt(mp['장기기존_premium'])}</td><td style={cs.td}>{fmt(mp['장기기존_converted'])}</td></tr>
+                </tbody>
+              </table>
+              <table style={{ flex: 1, borderCollapse: 'collapse' }}>
+                <thead>
+                  <tr><th style={cs.th}>종목</th><th style={cs.th}>건수</th><th style={cs.th}>보험료</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td style={cs.tdC}>자동차</td><td style={cs.td}>{fmt(mp['자동차_count'])}</td><td style={cs.td}>{fmt(mp['자동차_premium'])}</td></tr>
+                  <tr><td style={cs.tdC}>일반</td><td style={cs.td}>{fmt(mp['일반_count'])}</td><td style={cs.td}>{fmt(mp['일반_premium'])}</td></tr>
+                </tbody>
+              </table>
+            </div>
 
             {/* ─── ◎ 모집/고객관리 수수료 ─── */}
-            <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 4 }}>◎ 모집/고객관리 수수료</div>
+            <div style={secTitle}>모집 / 고객관리 수수료</div>
             <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 14 }}>
               <thead>
                 <tr>
@@ -409,142 +423,52 @@ function AllowanceDetailModal({ loading, data, onClose }: { loading: boolean; da
               </tbody>
             </table>
 
-            {/* ─── ◎ OV + ◎ 기타 수수료 (가로 배치) ─── */}
-            <div style={{ display: 'flex', gap: 16, marginBottom: 6 }}>
-              {/* OV */}
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 4 }}>◎ OV</div>
-                <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                  <thead>
-                    <tr>
-                      <th style={{ ...cs.th, width: '45%' }}>구분</th>
-                      <th style={cs.th}>건수</th>
-                      <th style={cs.th}>수수료</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {ov.map((r: any, i: number) => (
-                      <tr key={i}>
-                        <td style={cs.tdL}>{r.item}</td>
-                        <td style={cs.td}>{fmt(r.count)}</td>
-                        <td style={cs.td}>{fmt(r.amount)}</td>
-                      </tr>
-                    ))}
-                    <tr>
-                      <td style={cs.footL}>합계</td>
-                      <td style={cs.foot}>{fmt(ovTotalCount)}</td>
-                      <td style={cs.foot}>{fmt(ovTotalAmount)}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-
-              {/* 기타 수수료 */}
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 4 }}>◎ 기타 수수료</div>
-                <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                  <thead>
-                    <tr>
-                      <th style={{ ...cs.th, width: '45%' }}>구분</th>
-                      <th style={cs.th}>건수</th>
-                      <th style={cs.th}>수수료</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {other.map((r: any, i: number) => (
-                      <tr key={i}>
-                        <td style={cs.tdL}>{r.item}</td>
-                        <td style={cs.td}>{fmt(r.count)}</td>
-                        <td style={cs.td}>{fmt(r.amount)}</td>
-                      </tr>
-                    ))}
-                    <tr>
-                      <td style={cs.footL}>합계</td>
-                      <td style={cs.foot}>{fmt(otherTotalCount)}</td>
-                      <td style={cs.foot}>{fmt(otherTotalAmount)}</td>
-                    </tr>
-                  </tbody>
-                </table>
+            {/* ─── OV / 기타 수수료 + 수수료 총계 ─── */}
+            <div style={secTitle}>OV / 기타 수수료</div>
+            <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start', marginBottom: 14 }}>
+              <table style={{ flex: 1, borderCollapse: 'collapse' }}>
+                <thead><tr><th style={cs.th}>구분</th><th style={cs.th}>건수</th><th style={cs.th}>수수료</th></tr></thead>
+                <tbody>
+                  {ovOtherRows.map((r: any, i: number) => (
+                    <tr key={i}><td style={cs.tdL}>{r.item}</td><td style={cs.td}>{fmt(r.count)}</td><td style={cs.td}>{fmt(r.amount)}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+              <div style={{ flex: 1, display: 'flex', alignItems: 'flex-end', gap: 16, paddingTop: 4 }}>
+                <span style={{ fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap' }}>수수료 총계 (①)</span>
+                <span style={{ flex: 1, textAlign: 'right', fontSize: 15, fontWeight: 800, color: ACCENT, borderBottom: `2px solid ${ACCENT}`, paddingBottom: 4 }}>{fmt(commissionTotal)}</span>
               </div>
             </div>
 
-            {/* ─── 수수료 총계 (1) ─── */}
-            <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 14 }}>
-              <tbody>
-                <tr>
-                  <td style={{ ...cs.th, textAlign: 'center', width: '70%', fontSize: 12 }}>수수료 총계 (1)</td>
-                  <td style={{ ...cs.foot, width: '30%', fontSize: 13 }}>{fmt(commissionTotal)}</td>
-                </tr>
-              </tbody>
-            </table>
-
-            {/* ─── ◎ 최종지급액산출 ─── */}
-            <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 4 }}>◎ 최종지급액산출</div>
-
-            {/* Row 1: 과표 ~ 세후지급공제금액 */}
-            <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 0 }}>
-              <thead>
-                <tr>
-                  <th style={cs.th} colSpan={2}>과표</th>
-                  <th style={cs.th} colSpan={2}>세금</th>
-                  <th style={cs.th} rowSpan={2}>세후지급액<br/><span style={{ fontSize: 9, fontWeight: 400 }}>(6)=(3)-(4)+(5)</span></th>
-                  <th style={cs.th} rowSpan={2}>기지급공제<br/>(7)</th>
-                  <th style={cs.th} rowSpan={2}>최종세후지급액<br/><span style={{ fontSize: 9, fontWeight: 400 }}>(8)=(6)-(7)</span></th>
-                  <th style={cs.th} rowSpan={2}>세후지급공제<br/>금액 (9)</th>
-                </tr>
-                <tr>
-                  <th style={cs.th}>예외과표 (2)</th>
-                  <th style={cs.th}>과표합계<br/><span style={{ fontSize: 9, fontWeight: 400 }}>(3)=(1)+(2)</span></th>
-                  <th style={cs.th}>원천세 (4)</th>
-                  <th style={cs.th}>원천세기공제 (5)</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td style={cs.td}>{fmt(calc.exceptionTaxBase)}</td>
-                  <td style={cs.td}>{fmt(calc.taxBaseTotal)}</td>
-                  <td style={cs.td}>{fmt(calc.withholdingTax)}</td>
-                  <td style={cs.td}>{fmt(calc.withholdingTaxDeduction)}</td>
-                  <td style={cs.td}>{fmt(calc.afterTaxPayment)}</td>
-                  <td style={cs.td}>{fmt(calc.previousPaymentDeduction)}</td>
-                  <td style={{ ...cs.td, fontWeight: 600 }}>{fmt(calc.finalAfterTaxPayment)}</td>
-                  <td style={cs.td}>{fmt(calc.afterTaxDeductionAmount)}</td>
-                </tr>
-              </tbody>
-            </table>
-
-            {/* Row 2: 미환수 수수료 + 적립금 + 실지급액 */}
-            <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 12 }}>
-              <thead>
-                <tr>
-                  <th style={cs.th} colSpan={3}>미환수 수수료</th>
-                  <th style={cs.th} colSpan={3}>적립금</th>
-                  <th style={cs.th} rowSpan={2}>
-                    실지급액 (12)<br/>
-                    <span style={{ fontSize: 9, fontWeight: 400 }}>(12)=(8)+(9)-(10)-(11)</span>
-                  </th>
-                </tr>
-                <tr>
-                  <th style={cs.th}>전월금액</th>
-                  <th style={cs.th}>당월환수액 (10)</th>
-                  <th style={cs.th}>잔액</th>
-                  <th style={cs.th}>전월잔액</th>
-                  <th style={cs.th}>당월적립 (11)</th>
-                  <th style={cs.th}>적립누계</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td style={cs.td}>{fmt(calc.prevMonthUnrecovered)}</td>
-                  <td style={cs.td}>{fmt(calc.currentMonthRefund)}</td>
-                  <td style={cs.td}>{fmt(calc.unrecoveredBalance)}</td>
-                  <td style={cs.td}>{fmt(calc.prevAccumulation)}</td>
-                  <td style={cs.td}>{fmt(calc.currentAccumulation)}</td>
-                  <td style={cs.td}>{fmt(calc.accumulationTotal)}</td>
-                  <td style={{ ...cs.foot, fontSize: 13 }}>{fmt(calc.actualPayment)}</td>
-                </tr>
-              </tbody>
-            </table>
+            {/* ─── 최종 지급액 산출 ─── */}
+            <div style={secTitle}>최종 지급액 산출</div>
+            <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
+              <table style={{ flex: 1, borderCollapse: 'collapse' }}>
+                <thead><tr><th style={cs.th}>구분</th><th style={cs.th}>항목</th><th style={cs.th}>금액</th></tr></thead>
+                <tbody>
+                  <tr><td style={cs.tdC} rowSpan={2}>과표</td><td style={cs.tdL}>예외과표 (②)</td><td style={cs.td}>{fmt(calc.exceptionTaxBase)}</td></tr>
+                  <tr><td style={cs.tdL}>과표 합계 (③ = ① + ②)</td><td style={cs.td}>{fmt(calc.taxBaseTotal)}</td></tr>
+                  <tr><td style={cs.tdC} rowSpan={2}>세금</td><td style={cs.tdL}>원천세 (④)</td><td style={cs.td}>{fmt(calc.withholdingTax)}</td></tr>
+                  <tr><td style={cs.tdL}>원천세기공제 (⑤)</td><td style={cs.td}>{fmt(calc.withholdingTaxDeduction)}</td></tr>
+                  <tr><td style={cs.tdL} colSpan={2}>세후지급액 (⑥ = ③ - ④ + ⑤)</td><td style={cs.td}>{fmt(calc.afterTaxPayment)}</td></tr>
+                  <tr><td style={cs.tdL} colSpan={2}>기지급공제 (⑦)</td><td style={cs.td}>{fmt(calc.previousPaymentDeduction)}</td></tr>
+                  <tr><td style={cs.tdL} colSpan={2}>최종세후지급액 (⑧ = ⑥ - ⑦)</td><td style={{ ...cs.td, fontWeight: 700 }}>{fmt(calc.finalAfterTaxPayment)}</td></tr>
+                  <tr><td style={cs.tdL} colSpan={2}>세후지급공제 금액 (⑨)</td><td style={cs.td}>{fmt(calc.afterTaxDeductionAmount)}</td></tr>
+                </tbody>
+              </table>
+              <table style={{ flex: 1, borderCollapse: 'collapse' }}>
+                <thead><tr><th style={cs.th}>구분</th><th style={cs.th}>항목</th><th style={cs.th}>금액</th></tr></thead>
+                <tbody>
+                  <tr><td style={cs.tdC} rowSpan={3}>미환수 수수료</td><td style={cs.tdL}>전월 금액</td><td style={cs.td}>{fmt(calc.prevMonthUnrecovered)}</td></tr>
+                  <tr><td style={cs.tdL}>당월환수액 (⑩)</td><td style={cs.td}>{fmt(calc.currentMonthRefund)}</td></tr>
+                  <tr><td style={cs.tdL}>잔액</td><td style={cs.td}>{fmt(calc.unrecoveredBalance)}</td></tr>
+                  <tr><td style={cs.tdC} rowSpan={3}>적립금</td><td style={cs.tdL}>전월 잔액</td><td style={cs.td}>{fmt(calc.prevAccumulation)}</td></tr>
+                  <tr><td style={cs.tdL}>당월 적립 (⑪)</td><td style={cs.td}>{fmt(calc.currentAccumulation)}</td></tr>
+                  <tr><td style={cs.tdL}>적립누계</td><td style={cs.td}>{fmt(calc.accumulationTotal)}</td></tr>
+                  <tr><td colSpan={2} style={{ ...cs.tdL, fontWeight: 700 }}>실지급액 (⑫ = ⑧ + ⑨ - ⑩ - ⑪)</td><td style={{ ...cs.td, fontWeight: 800, color: ACCENT, borderBottom: `2px solid ${ACCENT}` }}>{fmt(calc.actualPayment)}</td></tr>
+                </tbody>
+              </table>
+            </div>
 
           </div>
           </div>

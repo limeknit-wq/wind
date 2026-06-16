@@ -390,6 +390,7 @@ export const sideMenuData: Record<string, MenuItem[]> = {
         { id: 'ov-org', label: '수수료OV조직등록(표준)', path: '/commission/rule/ov-org' },
         { id: 'refund-std', label: '환수규정등록(표준)', path: '/commission/rule/refund-std' },
         { id: 'mcb-upload', label: '계약관리수수료지급액업로드(MCB)', path: '/commission/rule/mcb-upload' },
+        { id: 'sichaek-register', label: '시책등록', path: '/commission/rule/sichaek-register' },
       ],
     },
     {
@@ -900,6 +901,7 @@ export const portalMenu: Record<string, PortalMenuItem[]> = {
       { label: '수수료OV조직등록(표준)', path: '/commission/rule/ov-org' },
       { label: '환수규정등록(표준)', path: '/commission/rule/refund-std' },
       { label: '계약관리수수료지급액업로드(MCB)', path: '/commission/rule/mcb-upload' },
+      { label: '시책등록', path: '/commission/rule/sichaek-register' },
     ]},
     { label: '수입수수료 등록', children: [{ label: '이전자금명세서', path: '/commission/income/transfer-fund-statement' }] },
     { label: '지급수수료정산', children: [

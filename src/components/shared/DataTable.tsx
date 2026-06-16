@@ -371,17 +371,24 @@ export default function DataTable({
                     {leafColumns.map((col) => {
                       const val = row[col.key];
                       const isNeg = typeof val === 'number' && val < 0;
+                      const cellText = formatCellValue(val);
                       return (
                         <td
                           key={col.key}
                           onDoubleClick={() => handleCellDoubleClick(val)}
+                          title={col.render ? undefined : cellText}
                           style={{
                             width: col.width || undefined,
+                            maxWidth: col.width || undefined,
                             textAlign: col.align || 'center',
+                            // 칸을 넘는 데이터는 ...으로 표기 (table-layout:fixed 기준)
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
                             ...(isNeg ? { color: '#e53935' } : {}),
                           }}
                         >
-                          {col.render ? col.render(val, row, globalIndex) : formatCellValue(val)}
+                          {col.render ? col.render(val, row, globalIndex) : cellText}
                         </td>
                       );
                     })}

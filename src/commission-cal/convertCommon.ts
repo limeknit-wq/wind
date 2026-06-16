@@ -41,7 +41,7 @@ export function formatDate(val: unknown): string {
   if (s.length === 8 && /^\d{8}$/.test(s)) return s;
   if (s.length >= 10 && s[4] === '-') return s.slice(0, 4) + s.slice(5, 7) + s.slice(8, 10);
   // Excel serial number
-  if (/^\d{5}$/.test(s)) {
+  if (/^\d{5}$/.test(s) && (XLSX as any).SSF?.parse_date_code) {
     const d = XLSX.SSF.parse_date_code(Number(s));
     if (d) {
       return `${d.y}${String(d.m).padStart(2, '0')}${String(d.d).padStart(2, '0')}`;

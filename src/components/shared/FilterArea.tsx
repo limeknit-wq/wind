@@ -7,6 +7,8 @@ interface FilterAreaProps {
   onCsvDownload?: () => void | Promise<void>;
   onExcelDownload?: () => void | Promise<void>;
   showSearch?: boolean;
+  /** 조회 버튼 비활성화 (회색 처리, 클릭 불가) */
+  searchDisabled?: boolean;
   showCsv?: boolean;
   showExcel?: boolean;
   showReset?: boolean;
@@ -65,6 +67,7 @@ export default function FilterArea({
   onCsvDownload,
   onExcelDownload,
   showSearch = true,
+  searchDisabled = false,
   showCsv = false,
   showExcel = false,
   showReset = false,
@@ -83,7 +86,13 @@ export default function FilterArea({
             )}
             {extraButtons}
             {showSearch && (
-              <button className="btn btn-primary" type="button" onClick={onSearch}>
+              <button
+                className="btn btn-primary"
+                type="button"
+                onClick={onSearch}
+                disabled={searchDisabled}
+                style={searchDisabled ? { opacity: 0.5, cursor: 'not-allowed' } : undefined}
+              >
                 조회
               </button>
             )}

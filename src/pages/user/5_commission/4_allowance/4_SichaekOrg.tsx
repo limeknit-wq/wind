@@ -148,6 +148,9 @@ export default function SichaekOrg() {
    시책 상세 모달 — 사원별 개별 계약 건 목록
    ================================================================ */
 
+const SC_ACCENT = '#ea580c';
+const SC_LABEL = '#6b7280';
+
 function SichaekDetailModal({ loading, data, onClose }: { loading: boolean; data: any; onClose: () => void }) {
   const rows: any[] = data?.content ?? [];
 
@@ -183,24 +186,42 @@ function SichaekDetailModal({ loading, data, onClose }: { loading: boolean; data
     return footer;
   }, [rows]);
 
-  const monthLabel = data?.performanceMonth
-    ? `${data.performanceMonth.slice(0, 4)}-${data.performanceMonth.slice(4, 6)}` : '';
+  const monthLabelKo = data?.performanceMonth
+    ? `${data.performanceMonth.slice(0, 4)}년 ${data.performanceMonth.slice(4, 6)}월` : '';
+
+  // 요약 합계 (건수 / 보험료 / 환산보험료 / 지급수수료)
+  const totals = useMemo(() => ({
+    count: rows.length,
+    premium: rows.reduce((s: number, r: any) => s + (Number(r.premium) || 0), 0),
+    converted: rows.reduce((s: number, r: any) => s + (Number(r.convertedPremium) || 0), 0),
+    paid: rows.reduce((s: number, r: any) => s + (Number(r.paidCommission) || 0), 0),
+  }), [rows]);
 
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div style={{
-          maxWidth: 1200, width: '95vw', maxHeight: '82vh', margin: '5vh auto',
+          maxWidth: 1200, width: '95vw', maxHeight: '85vh', margin: '4vh auto',
           display: 'flex', flexDirection: 'column', padding: 0,
-          backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)',
-          borderRadius: 6, boxShadow: '0 4px 24px rgba(0,0,0,0.25)',
+          backgroundColor: '#fff', color: '#1f2937',
+          borderRadius: 8, boxShadow: '0 8px 32px rgba(0,0,0,0.2)',
         }}
         onClick={(e) => e.stopPropagation()}>
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 16px', borderBottom: '1px solid var(--border-primary)', flexShrink: 0 }}>
-          <div style={{ fontSize: 14, fontWeight: 600 }}>
-            시책 상세 - {data?.employeeName} ({data?.employeeCode}) / {monthLabel}
-          </div>
-          <button onClick={onClose} style={{ padding: '4px 16px', fontSize: 12, cursor: 'pointer', borderRadius: 3 }}>닫기</button>
+        {/* ─── 상단 버튼 바 (수수료명세서 디자인) ─── */}
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '12px 20px', borderBottom: '1px solid #eee', flexShrink: 0 }}>
+          <button type="button"
+            onClick={() => exportToExcel(rows, detailColumns, `시책명세서_${data?.employeeName || ''}_${data?.performanceMonth || ''}`)}
+            disabled={rows.length === 0}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 16px', fontSize: 13, fontWeight: 600, color: '#344054', background: '#fff', border: '1px solid #d0d5dd', borderRadius: 10, boxShadow: '0 1px 2px rgba(16,24,40,0.05)', cursor: rows.length === 0 ? 'not-allowed' : 'pointer', opacity: rows.length === 0 ? 0.5 : 1 }}>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            다운로드
+          </button>
+          <button type="button" onClick={onClose}
+            style={{ display: 'inline-flex', alignItems: 'center', padding: '8px 18px', fontSize: 13, fontWeight: 600, color: '#fff', background: SC_ACCENT, border: `1px solid ${SC_ACCENT}`, borderRadius: 10, boxShadow: '0 1px 2px rgba(234,88,12,0.25)', cursor: 'pointer' }}>
+            닫기
+          </button>
         </div>
 
         {loading && <div style={{ textAlign: 'center', padding: 60, fontSize: 13 }}>조회 중...</div>}
@@ -208,8 +229,37 @@ function SichaekDetailModal({ loading, data, onClose }: { loading: boolean; data
           <div style={{ textAlign: 'center', padding: 60, color: '#999', fontSize: 13 }}>데이터가 없습니다.</div>
         )}
         {!loading && rows.length > 0 && (
-          <div style={{ overflow: 'auto', flex: 1, padding: '8px 16px 16px' }}>
-            <BasicTable columns={detailColumns} data={rows} title={`시책 상세 (${rows.length}건)`} totalCount={rows.length} footerData={footerData} />
+          <div style={{ overflow: 'auto', flex: 1, padding: '18px 24px 24px', backgroundColor: '#fff' }}>
+            {/* ─── 헤더: 로고 + 타이틀 + 사원정보 ─── */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid #e6e8ec', paddingBottom: 14, marginBottom: 16 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <span style={{ fontSize: 16, fontWeight: 800, fontStyle: 'italic', color: SC_ACCENT, letterSpacing: 1 }}>MEGA</span>
+                <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800 }}>시책 명세서</h2>
+              </div>
+              <div style={{ fontSize: 12, color: '#374151', textAlign: 'right' }}>
+                <span style={{ fontWeight: 700, marginRight: 8 }}>{data?.employeeName || ''} ({data?.employeeCode || ''})</span>
+                <span style={{ color: SC_LABEL }}>{monthLabelKo}</span>
+              </div>
+            </div>
+
+            {/* ─── 요약 카드 ─── */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', border: '1px solid #eadfce', borderRadius: 8, overflow: 'hidden', marginBottom: 18 }}>
+              {[
+                { label: '건수', value: `${totals.count.toLocaleString()}건`, color: '#111827' },
+                { label: '보험료', value: `${fmt(totals.premium)}원`, color: '#111827' },
+                { label: '환산보험료', value: `${fmt(totals.converted)}원`, color: '#111827' },
+                { label: '지급수수료', value: `${fmt(totals.paid)}원`, color: '#16a34a' },
+              ].map((c, i) => (
+                <div key={c.label} style={{ padding: '12px 16px', borderRight: i !== 3 ? '1px solid #eadfce' : undefined, background: '#fbf6ee' }}>
+                  <div style={{ fontSize: 11, color: SC_LABEL, marginBottom: 6 }}>{c.label}</div>
+                  <div style={{ fontSize: 16, fontWeight: 700, color: c.color }}>{c.value}</div>
+                </div>
+              ))}
+            </div>
+
+            {/* ─── 상세 내역 ─── */}
+            <div style={{ fontSize: 13, fontWeight: 700, color: '#111827', margin: '4px 0 8px' }}>상세 내역</div>
+            <BasicTable columns={detailColumns} data={rows} totalCount={rows.length} footerData={footerData} pageSize={1000} />
           </div>
         )}
       </div>

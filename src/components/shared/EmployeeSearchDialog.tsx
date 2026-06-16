@@ -2,6 +2,15 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { OrgFilter, getStoreCode, getLastSearchInputValue } from './FilterField';
 import { hrApi } from '../../api/2_hr';
 import apiClient from '../../api/client';
+import { MEGALIFE_ONLY, getMegalifeStoreCodes } from '../../store/orgStore';
+
+/** 메가라이프 전용 모드: 결과를 메가라이프 소속(점포코드 기준) 직원으로만 필터 */
+function filterMegalifeEmployees(items: any[]): any[] {
+  if (!MEGALIFE_ONLY || !Array.isArray(items)) return items;
+  const allowed = getMegalifeStoreCodes();
+  if (allowed.size === 0) return items; // 트리 미로딩 시 누수 방지 위해 그대로 (드물게)
+  return items.filter((e) => allowed.has(e.storeCode) || allowed.has(e.directStore));
+}
 
 export interface EmployeeSearchResult {
   employeeCode: string;
@@ -77,9 +86,10 @@ export default function EmployeeSearchDialog({ open, onClose, onSelect, title = 
       skipLoading: true,
     } as any).then((res) => {
       const result = res.data as any;
-      const items = (result.content ?? result) as any[];
-      setData(Array.isArray(items) ? items : []);
-      setTotalCount(result.totalElements ?? items?.length ?? 0);
+      const rawItems = (result.content ?? result) as any[];
+      const items = filterMegalifeEmployees(Array.isArray(rawItems) ? rawItems : []);
+      setData(items);
+      setTotalCount(items.length);
     }).catch(() => {
       setData([]);
       setTotalCount(0);

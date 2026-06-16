@@ -1,5 +1,5 @@
-import { useState, useCallback } from 'react';
-import type { OrgTreeNode } from '../../store/orgStore';
+import { useState, useCallback, useMemo } from 'react';
+import { MEGALIFE_ONLY, pickMegalifeSubtree, type OrgTreeNode } from '../../store/orgStore';
 
 /** 조직트리에 사원 목록을 표시하기 위한 타입 */
 export interface OrgTreeEmployee {
@@ -115,8 +115,16 @@ export default function OrgTree({
   selectedEmployeeCode,
   onEmployeeClick,
 }: OrgTreeProps) {
+  // 메가라이프 전용 모드: 전 회사 트리를 메가라이프 서브트리로 한정.
+  // (메가라이프 노드를 못 찾으면 누수 방지를 위해 원본 유지 — 이미 다른 조직으로 한정된 트리 등)
+  const displayNodes = useMemo(() => {
+    if (!MEGALIFE_ONLY) return nodes;
+    const sub = pickMegalifeSubtree(nodes);
+    return sub.length ? sub : nodes;
+  }, [nodes]);
+
   const [expandedSet, setExpandedSet] = useState<Set<string>>(() => {
-    return new Set(nodes.map((n) => n.storeCode));
+    return new Set(displayNodes.map((n) => n.storeCode));
   });
   const handleToggle = useCallback((code: string) => {
     setExpandedSet((prev) => {
@@ -137,10 +145,10 @@ export default function OrgTree({
       </div>
       <div className="org-tree-title">조직명</div>
       <div className="org-tree">
-        {nodes.length === 0 ? (
+        {displayNodes.length === 0 ? (
           <div className="no-data" style={{ padding: '40px 0' }}>데이터 없음</div>
         ) : (
-          nodes.map((node) => (
+          displayNodes.map((node) => (
             <TreeNode
               key={node.storeCode}
               node={node}

@@ -25,9 +25,9 @@ const samsung: InsuranceConfig = {
   fileKeywords: ['삼성생명'],
   sheets: [
     sheet('시상', 4, { ...BASE7, bonbu_col: 4, jijeom_col: 12, cert_col: 17, date_col: 19, product_col: 18, contractor_col: 28, premium_col: 23 }, { 지급회차: 1, 상태: '신규' }),
-    sheet('13회_시상', 4, { ...BASE7, bonbu_col: 4, jijeom_col: 12, cert_col: 17, date_col: 19, product_col: 18, contractor_col: 28, premium_col: 23 }, { 지급회차: 13, 상태: '정상' }),
-    sheet('환수', 4, { ...BASE7, cert_col: 13, date_col: 15, product_col: 14 }, { 상태: '환수' }),
-    sheet('13회_환수', 4, { ...BASE7, cert_col: 13, date_col: 15, product_col: 14 }, { 상태: '환수' }),
+    sheet('13회_시상', 4, { ...BASE7, bonbu_col: 4, jijeom_col: 12, cert_col: 17, date_col: 19, product_col: 18, contractor_col: 30, premium_col: 23, round_col: 40 }, { 지급회차: 13, 상태: '정상' }),
+    sheet('환수', 4, { ...BASE7, cert_col: 13, date_col: 15, product_col: 14, premium_col: 20, status_col: 18, round_col: 19 }, { 상태: '환수' }),
+    sheet('13회_환수', 4, { ...BASE7, cert_col: 13, date_col: 15, product_col: 14, premium_col: 20, status_col: 18, round_col: 19 }, { 상태: '환수' }),
     sheet('재정산', 4, { ...BASE7, bonbu_col: 4, jijeom_col: 12, cert_col: 17, date_col: 19, product_col: 18, contractor_col: 30 }, { 상태: '재정산' }),
     sheet('기타', 4, { ...BASE7, jijeom_col: 11 }, { 상태: '기타' }),
     sheet('FC본사선지급시상', 4, { ...BASE7, bonbu_col: 4, jijeom_col: 12, cert_col: 17, date_col: 19, product_col: 18, contractor_col: 28, premium_col: 23 }, { 상태: 'FC본사선지급' }),
@@ -40,7 +40,7 @@ const ibk: InsuranceConfig = {
   fileKeywords: ['IBK연금보험', 'IBK'],
   sheets: [
     sheet('지급 (익월)', 4, { ...BASE7, cert_col: 13, date_col: 14, product_col: 20, premium_col: 15 }, { 지급회차: 1, 상태: '신규' }),
-    sheet('환수 (익월)', 5, { ...BASE7, cert_col: 13, date_col: 14, product_col: 20, premium_col: 15 }, { 상태: '환수' }),
+    sheet('환수 (익월)', 5, { ...BASE7, cert_col: 13, date_col: 14, product_col: 20, premium_col: 15, round_col: 22 }, { 상태: '환수' }),
   ],
 };
 
@@ -50,10 +50,8 @@ const kbLife: InsuranceConfig = {
   sheets: [
     sheet('KB라이프_시상', 3, { ...BASE7, cert_col: 17, date_col: 16, product_col: 19, premium_col: 20 }, { 지급회차: 1, 상태: '신규' }),
     sheet('KB라이프_13회차', 3, { ...BASE7, cert_col: 17, date_col: 16, product_col: 19, premium_col: 20 }, { 지급회차: 13, 상태: '정상' }),
-    sheet('KB라이프_환수', 3, { ...BASE7, cert_col: 17, date_col: 16, product_col: 19, premium_col: 20 }, { 상태: '환수' }),
-    sheet('KB라이프_13회차환수', 3, { ...BASE7, cert_col: 17, date_col: 16, product_col: 19, premium_col: 20 }, { 상태: '환수' }),
-    sheet('FC본사선지급시상', 3, { ...BASE7, cert_col: 17, date_col: 16, product_col: 19, premium_col: 20 }, { 상태: 'FC본사선지급' }),
-    sheet('FC본사선지급시상_환수', 3, { ...BASE7, cert_col: 22, date_col: 23, product_col: 27, premium_col: 38, status_col: 34, round_col: 35 }, { 상태: '환수' }),
+    sheet('KB라이프_환수', 3, { ...BASE7, cert_col: 17, date_col: 16, product_col: 19, premium_col: 20, status_col: 9, round_col: 23 }, { 상태: '환수' }),
+    sheet('KB라이프_13회차환수', 3, { ...BASE7, cert_col: 17, date_col: 16, product_col: 19, premium_col: 20, status_col: 9, round_col: 23 }, { 상태: '환수' }),
   ],
 };
 
@@ -72,8 +70,8 @@ const miraeasset: InsuranceConfig = {
   sheets: [
     sheet('미래에셋_시상', 3, { ...BASE7, cert_col: 8, product_col: 15, date_col: 23, premium_col: 25 }, { 지급회차: 1, 상태: '신규' }),
     sheet('미래에셋_13회,25회', 6, { ...BASE7, cert_col: 8, product_col: 15, date_col: 23, premium_col: 25 }, { 지급회차: 13, 상태: '정상' }),
-    sheet('미래에셋_환수', 3, { ...BASE7, product_col: 15, date_col: 17, premium_col: 19 }, { 상태: '환수' }),
-    sheet('미래에셋_13회_환수', 3, { ...BASE7, product_col: 15, date_col: 17, premium_col: 19 }, { 상태: '환수' }),
+    sheet('미래에셋_환수', 3, { ...BASE7, cert_col: 8, product_col: 15, date_col: 17, premium_col: 19, status_col: 28 }, { 상태: '환수' }),
+    sheet('미래에셋_13회_환수', 3, { ...BASE7, cert_col: 8, product_col: 15, date_col: 17, premium_col: 19, status_col: 28 }, { 상태: '환수' }),
     sheet('FC본사선지급시상', 3, { ...BASE7, cert_col: 8, product_col: 15, date_col: 23, premium_col: 25 }, { 상태: 'FC본사선지급' }),
     sheet('FC본사선지급시상_환수', 3, { ...BASE7, cert_col: 21, date_col: 22, product_col: 26, premium_col: 37, status_col: 33, round_col: 34 }, { 상태: '환수' }),
   ],
@@ -105,8 +103,8 @@ const kyobo: InsuranceConfig = {
   name: '교보생명',
   fileKeywords: ['교보생명'],
   sheets: [
-    sheet('교보생명_시상', 5, { ...BASE7, cert_col: 19, date_col: 24, premium_col: 41 }, { 지급회차: 1, 상태: '신규' }),
-    sheet('교보생명_13회차', 3, { ...BASE7, cert_col: 19, date_col: 24, premium_col: 40 }, { 지급회차: 13, 상태: '정상' }),
+    sheet('교보생명_시상', 5, { ...BASE7, cert_col: 19, date_col: 23, product_col: 20, contractor_col: 30, premium_col: 41 }, { 지급회차: 1, 상태: '신규' }),
+    sheet('교보생명_13회차', 3, { ...BASE7, cert_col: 11, date_col: 16, product_col: 13, contractor_col: 20, premium_col: 26 }, { 지급회차: 13, 상태: '정상' }),
     sheet('교보생명_환수', 3, { ...BASE7, cert_col: 9, date_col: 28, product_col: 24, contractor_col: 25 }, { 상태: '환수' }),
     sheet('교보생명_13회차 환수', 3, { ...BASE7, cert_col: 9, date_col: 28, product_col: 24, contractor_col: 25 }, { 상태: '환수' }),
     sheet('기타', 3, { ...BASE7 }, {}),
@@ -132,10 +130,10 @@ const kdb: InsuranceConfig = {
   name: 'KDB생명',
   fileKeywords: ['KDB생명', 'KDB'],
   sheets: [
-    sheet('지급 (익월)', 4, { ...BASE7, cert_col: 23, date_col: 24, contractor_col: 28, premium_col: 29 }, { 지급회차: 1, 상태: '신규' }),
-    sheet('지급 (2차년)', 4, { ...BASE7, cert_col: 23, date_col: 24, contractor_col: 28, premium_col: 29 }, { 지급회차: 13, 상태: '정상' }),
+    sheet('지급 (익월)', 4, { ...BASE7, cert_col: 23, date_col: 24, product_col: 21, contractor_col: 28, premium_col: 29 }, { 지급회차: 1, 상태: '신규' }),
+    sheet('지급 (2차년)', 4, { ...BASE7, cert_col: 23, date_col: 24, product_col: 21, contractor_col: 28, premium_col: 29, round_col: 34 }, { 지급회차: 13, 상태: '정상' }),
     sheet('환수 (익월)', 5, { ...BASE7, cert_col: 16, date_col: 17, premium_col: 18, product_col: 32 }, { 상태: '환수' }),
-    sheet('환수 (2차년)', 5, { ...BASE7, cert_col: 16, date_col: 17, premium_col: 18, product_col: 32 }, { 상태: '환수' }),
+    sheet('환수 (2차년)', 5, { ...BASE7, cert_col: 16, date_col: 17, premium_col: 18, product_col: 32, status_col: 24 }, { 상태: '환수' }),
     sheet('기타시상', 3, { ...BASE7, cert_col: 14, date_col: 15, premium_col: 17 }, { 비고: '기타' }),
     sheet('사업단개별', 3, { ...BASE7, cert_col: 12, premium_col: 15 }, { 비고: '사업단개별' }),
   ],
@@ -149,7 +147,6 @@ const abl: InsuranceConfig = {
     sheet('13회차(응당)', 3, { ...BASE7, cert_col: 14, date_col: 17, product_col: 15, premium_col: 21, contractor_col: 19 }, { 지급회차: 13, 상태: '정상' }),
     sheet('13회차(유예)', 3, { ...BASE7, cert_col: 14, date_col: 17, product_col: 15, premium_col: 21, contractor_col: 19 }, { 지급회차: 13, 상태: '정상', 비고: '유예' }),
     sheet('연계시상(건별)', 4, { ...BASE7, cert_col: 14, date_col: 17, product_col: 15, premium_col: 21, contractor_col: 19 }, { 비고: '연계시상' }),
-    sheet('파트너십', 3, { ...BASE7, cert_col: 14, date_col: 17, product_col: 15, premium_col: 20, contractor_col: 19 }, { 비고: '파트너십' }),
     sheet('환수(익월)', 3, { ...BASE7, cert_col: 16, date_col: 18, product_col: 17, premium_col: 20, contractor_col: 19 }, { 상태: '환수' }),
     sheet('환수(13차월)', 4, { ...BASE7, cert_col: 16, date_col: 18, product_col: 17, premium_col: 20, contractor_col: 19 }, { 지급회차: 13, 상태: '환수' }),
     sheet('FC본사선지급시상', 4, { ...BASE7, cert_col: 16, date_col: 19, product_col: 17, premium_col: 22, contractor_col: 21 }, {}),
@@ -276,6 +273,16 @@ const dbLife: InsuranceConfig = {
     sheet('고능률', 3, { ...BASE7, name_col: 9 }, { 비고: '고능률' }),
     sheet('FC본사선지급시상', 3, { ...BASE7, name_col: 10, cert_col: 18, date_col: 19, product_col: 22, premium_col: 24 }, {}),
     sheet('FC본사선지급시상_환수', 3, { ...BASE7, cert_col: 22, date_col: 23, product_col: 27, premium_col: 38, status_col: 34, round_col: 35 }, { 상태: '환수' }),
+  ],
+};
+
+const hanaLife: InsuranceConfig = {
+  name: '하나생명',
+  fileKeywords: ['하나생명'],
+  sheets: [
+    sheet('시상', 4, { ...BASE7, cert_col: 20, date_col: 12, product_col: 22, premium_col: 29, contractor_col: 35 }, { 지급회차: 1, 상태: '신규' }),
+    sheet('2차년_시상', 4, { ...BASE7, cert_col: 20, date_col: 12, product_col: 22, premium_col: 29, contractor_col: 35 }, { 지급회차: 13, 상태: '정상' }),
+    sheet('환수', 4, { ...BASE7, cert_col: 20, date_col: 12, premium_col: 21, status_col: 24, product_col: 32, round_col: 30, contractor_col: 41 }, { 상태: '환수' }),
   ],
 };
 
@@ -408,7 +415,7 @@ const heungkukFire: InsuranceConfig = {
   sheets: [
     sheet('흥국화재_법인시상', 3, { ...BASE7, cert_col: 28, premium_col: 38 }, { 비고: '법인시상' }),
     sheet('흥국화재_FC시상', 3, { ...BASE7, cert_col: 28, premium_col: 38 }, { 비고: 'FC시상' }),
-    sheet('흥국화재_환수', 4, { ...BASE7, cert_col: 28 }, { 상태: '환수' }),
+    sheet('흥국화재_환수', 4, { ...BASE7, cert_col: 19 }, { 상태: '환수' }),
     sheet('흥국화재_기타', 3, { ...BASE7 }, { 비고: '기타' }),
     sheet('흥국화재_FC본사선지급시상', 3, { ...BASE7, cert_col: 28, premium_col: 38 }, {}),
     sheet('흥국화재_FC본사선지급시상_환수', 3, { ...BASE7, cert_col: 22, date_col: 23, product_col: 27 }, { 상태: '환수' }),
@@ -448,7 +455,7 @@ const mgSonbo: InsuranceConfig = {
     sheet('2차년_FC시상환수', 3, { ...BASE7, cert_col: 17, premium_col: 47 }, { 지급회차: 13, 상태: '환수' }),
     sheet('2차년전략상품', 3, { ...BASE7, premium_col: 47 }, { 비고: '전략상품' }),
     sheet('FC본사선지급시상', 3, { ...BASE7, cert_col: 28, premium_col: 47 }, {}),
-    sheet('FC본사선지급시상_환수', 3, { ...BASE7, cert_col: 22, date_col: 23, product_col: 27 }, { 상태: '환수' }),
+    sheet('FC본사선지급시상_환수', 3, { ...BASE7, cert_col: 22, date_col: 23, product_col: 27, premium_col: 47 }, { 상태: '환수' }),
   ],
 };
 
@@ -491,7 +498,7 @@ const samsungFire: InsuranceConfig = {
     sheet('실효예정재지급', 4, { ...BASE7, cert_col: 20, product_col: 23, contractor_col: 25 }, { 비고: '실효예정재지급' }),
     sheet('미유지환수', 4, { ...BASE7, cert_col: 17, contractor_col: 19, status_col: 22 }, { 상태: '환수' }),
     sheet('감액환수', 4, { ...BASE7, cert_col: 10, product_col: 15, status_col: 30 }, { 상태: '환수', 비고: '감액환수' }),
-    sheet('2차년환수', 4, { ...BASE7, cert_col: 10, product_col: 13, contractor_col: 14, date_col: 16, premium_col: 17 }, { 상태: '환수', premiumMultiplier: 1000 }),
+    sheet('2차년환수', 4, { ...BASE7, cert_col: 10, product_col: 13, contractor_col: 14, date_col: 16, premium_col: 17 }, { 상태: '환수', 지급회차: 13, premiumMultiplier: 1000 }),
     sheet('차익거래환수', 4, { ...BASE7, cert_col: 9, product_col: 20 }, { 상태: '환수', 비고: '차익거래환수' }),
     sheet('일반시상', 3, { ...BASE7, cert_col: 13, product_col: 16, contractor_col: 15 }, { 비고: '일반시상' }),
     sheet('FC본사선지급시상', 3, { ...BASE7, cert_col: 26, product_col: 29, contractor_col: 30, date_col: 15, premium_col: 42 }, { premiumMultiplier: 1000 }),
@@ -543,7 +550,7 @@ const meritz: InsuranceConfig = {
     sheet('메리츠화재_차익거래환수', 6, { ...BASE7, cert_col: 15, date_col: 16, premium_col: 17 }, { 상태: '환수', 비고: '차익거래환수' }),
     sheet('메리츠화재_FC본사선지급시상', 3, { ...BASE7, cert_col: 14, date_col: 15, premium_col: 16 }, {}),
     sheet('메리츠화재_사업단개별시상', 3, { ...BASE7 }, { 비고: '사업단개별시상' }),
-    sheet('메리츠화재_FC본사선지급시상_환수', 3, { ...BASE7, cert_col: 22, date_col: 23, product_col: 27, premium_col: 30 }, { 상태: '환수' }),
+    sheet('메리츠화재_FC본사선지급시상_환수', 3, { ...BASE7, cert_col: 21, date_col: 22, product_col: 26, premium_col: 30 }, { 상태: '환수' }),
   ],
 };
 
@@ -560,7 +567,7 @@ const hyundai: InsuranceConfig = {
     // 환수
     sheet('계약환수건별(초년도)', 5, { ...BASE7, cert_col: 10, date_col: 13, premium_col: 17 }, { 상태: '환수' }),
     sheet('계약환수건별정정', 3, { ...BASE7, cert_col: 11, date_col: 14, premium_col: 18 }, { 상태: '환수', 비고: '환수정정' }),
-    sheet('2차년도환수건별', 3, { ...BASE7, cert_col: 11, date_col: 14 }, { 상태: '환수' }),
+    sheet('2차년도환수건별', 3, { ...BASE7, cert_col: 11, date_col: 14 }, { 상태: '환수', 지급회차: 13 }),
     // 2차년 건별 (증권번호 있음)
     sheet('2차년도_재물(건별)', 4, { ...BASE7, cert_col: 12 }, { 지급회차: 13, 비고: '재물' }),
     sheet('2차년도_재물_정정(건별)', 4, { ...BASE7, cert_col: 12 }, { 지급회차: 13, 비고: '재물정정' }),
@@ -588,7 +595,7 @@ export const ALL_CONFIGS: InsuranceConfig[] = [
   // 생보 20
   samsung, ibk, kbLife, cardif, miraeasset, imLife, chubb, kyobo,
   shinhan, kdb, abl, dongyang, nonghyupLife, metlife, dbLife,
-  heungkukLife, linaLife, fubon, hanwhaLife,
+  hanaLife, heungkukLife, linaLife, fubon, hanwhaLife,
   // 손보 13
   hanaSonbo, kbSonbo, aig, lotte, heungkukFire, nonghyupSonbo,
   mgSonbo, dbSonbo, samsungFire, linaSonbo, hanwhaSonbo, meritz, hyundai,

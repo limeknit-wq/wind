@@ -192,6 +192,16 @@ export function useOrgTreeWithRoot() {
 export const MEGALIFE_ORG_CODE = '0000000010';
 
 /**
+ * 메가라이프 전용 모드 — 앱 전체에서 메가라이프 조직 데이터만 노출하는 단일 스위치.
+ * - getStoreCode(): 조직 미선택 시 메가라이프 코드를 기본 storeCode 로 강제
+ * - OrgTree: 사이드바 조직트리를 메가라이프 서브트리로 한정
+ * - OrgFilter 드롭다운은 이미 메가라이프만 노출/고정됨(FilterField.tsx)
+ *
+ * 원복: 이 값을 false 로 바꾸면 전 회사 노출로 즉시 되돌아간다.
+ */
+export const MEGALIFE_ONLY = true;
+
+/**
  * 트리에서 메가라이프(서브트리)만 추출해 반환한다.
  * 인사조직 탭 조직트리에서 메가라이프만 노출할 때 사용.
  * roots 형태(회사 최상위)·withRoot 형태(메가(주) 최상위) 모두 대응(재귀 탐색).
@@ -203,4 +213,21 @@ export function pickMegalifeSubtree(nodes: OrgTreeNode[]): OrgTreeNode[] {
     if (found.length) return found;
   }
   return [];
+}
+
+/**
+ * 메가라이프 서브트리에 속한 모든 점포코드 Set 반환 (자기 자신 + 모든 하위 점포).
+ * 사원검색 등에서 "메가라이프 소속 직원"만 프론트에서 걸러낼 때 사용.
+ * 트리 미로딩 시 빈 Set.
+ */
+export function getMegalifeStoreCodes(): Set<string> {
+  const set = new Set<string>();
+  const walk = (nodes: OrgTreeNode[]) => {
+    for (const n of nodes) {
+      if (n.storeCode) set.add(n.storeCode);
+      walk(n.children);
+    }
+  };
+  walk(pickMegalifeSubtree(orgStore.getOrgTreeWithRoot()));
+  return set;
 }

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useId, useMemo } from 'react';
 import { SearchIcon } from './icons';
-import { orgStore, useOrgTree, type OrgTreeNode } from '../../store/orgStore';
+import { orgStore, useOrgTree, MEGALIFE_ONLY, MEGALIFE_ORG_CODE, type OrgTreeNode } from '../../store/orgStore';
 import {
   LIFE_INSURANCE_OPTIONS,
   NON_LIFE_INSURANCE_OPTIONS,
@@ -24,7 +24,11 @@ function normalizeOptions(options: OptionInput[]): { label: string; value: strin
  * contractApi.getContracts({ storeCode: getStoreCode(orgValues), ... });
  */
 export function getStoreCode(values: string[]): string | undefined {
-  return [...values].reverse().find((v) => v) || undefined;
+  const selected = [...values].reverse().find((v) => v) || undefined;
+  // 메가라이프 전용 모드: 조직 미선택 시 메가라이프 코드를 기본값으로 강제하여
+  // 백엔드가 전 회사 데이터를 반환하지 않도록 한다.
+  if (!selected && MEGALIFE_ONLY) return MEGALIFE_ORG_CODE;
+  return selected;
 }
 
 /* ========== OrgFilter ========== */
@@ -47,9 +51,6 @@ function findNode(nodes: OrgTreeNode[], code: string): OrgTreeNode | undefined {
 }
 
 const EMPTY_5 = ['', '', '', '', ''];
-
-/** 최상위 회사 고정 코드 — 메가라이프 */
-const MEGALIFE_ORG_CODE = '0000000010';
 
 export function OrgFilter({ values, onChange, maxLevel = 5, label = '조직' }: OrgFilterProps) {
   const tree = useOrgTree();
@@ -588,9 +589,14 @@ export function SearchInput({ value = '', onChange, onSearch, onClear, placehold
   const fetchSuggestions = (term: string) => {
     if (term.length < 2) { setSuggestions([]); setShowSuggestions(false); return; }
     import('../../api/client').then(({ default: apiClient }) => {
-      apiClient.get('/v1/system/generic/employees/suggest', { params: { term }, skipLoading: true } as any)
+      // 메가라이프 전용 모드: 백엔드 쿼리 단계에서 사업단 필터 (상위 10건 자르기 전에 적용)
+      const params: any = { term };
+      if (MEGALIFE_ONLY) params.businessUnit = '메가라이프';
+      apiClient.get('/v1/system/generic/employees/suggest', { params, skipLoading: true } as any)
         .then((res) => {
-          const items = Array.isArray(res.data) ? res.data : [];
+          let items = Array.isArray(res.data) ? res.data : [];
+          // 이중 안전장치: 백엔드 필터에 더해 프론트에서도 메가라이프 소속만 노출
+          if (MEGALIFE_ONLY) items = items.filter((e: any) => (e.orgName || '').startsWith('메가라이프'));
           setSuggestions(items);
           setShowSuggestions(items.length > 0);
           setHighlightIdx(-1);
@@ -679,8 +685,9 @@ export function SearchInput({ value = '', onChange, onSearch, onClear, placehold
     if (onClear) { onClear(); } else { onChange?.(''); }
   };
 
-  // 보험사 드롭다운 패턴: 열려있으면 searchText, 닫혀있으면 selectedLabel
-  const displayValue = showSuggestions && !selectingRef.current ? searchText : selectedLabel;
+  // 입력 중(searchText 존재)이면 그대로 표시, 아니면 선택된 라벨 표시
+  // (추천목록 0건이어도 입력 텍스트가 사라지지 않도록 showSuggestions와 분리)
+  const displayValue = !selectingRef.current && searchText ? searchText : selectedLabel;
 
   return (
     <div ref={wrapperRef} style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', gap: 0 }}>
