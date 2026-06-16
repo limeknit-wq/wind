@@ -71,7 +71,6 @@ export default function PlannerDesignRequest() {
                 { label: '설계 진행' },
               ]
         }
-        cartCount={2}
         onCartClick={() => navigate('/planner/cart')}
         onNotificationClick={() => navigate('/planner/notice')}
       />

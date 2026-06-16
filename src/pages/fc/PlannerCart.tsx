@@ -4,6 +4,7 @@ import type { TossPaymentsWidgets } from '@tosspayments/tosspayments-sdk';
 import { MinusIcon, PlusIcon, XIcon } from '../../components/shared/icons';
 import { PlannerTopBar } from '../../components/fc';
 import { useAuth } from '../../contexts/AuthContext';
+import { usePlannerCart } from '../../contexts/PlannerCartContext';
 import { plannerApi } from '../../api/100_planner';
 import { mountPaymentWidgets, requestPayment, ANONYMOUS } from '../../utils/tossPaymentsWidget';
 import type { PlannerCartLineItem, PlannerCartShortage } from '../../types';
@@ -24,6 +25,7 @@ const SLUG_LOGO: Record<string, string> = {
 export default function PlannerCart() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const cartCtx = usePlannerCart();
 
   const [dbItems, setDbItems] = useState<PlannerCartLineItem[]>([]);
   const [eduItems, setEduItems] = useState<PlannerCartLineItem[]>([]);
@@ -54,6 +56,8 @@ export default function PlannerCart() {
         // 디폴트 전체 선택
         setSelectedDb(new Set(dbs.map((i) => i.id)));
         setSelectedEdu(new Set(edus.map((i) => i.id)));
+        // 글로벌 카트 카운트도 동기화 (TopBar 뱃지)
+        void cartCtx?.refresh();
       })
       .catch((e) => setLoadError(e instanceof Error ? e.message : '카트 조회 실패'))
       .finally(() => setLoading(false));
@@ -84,6 +88,7 @@ export default function PlannerCart() {
     try {
       const res = await plannerApi.cart.updateQuantity(id, { quantity: next });
       setDbItems((prev) => prev.map((i) => i.id === id ? res.data : i));
+      void cartCtx?.refresh();
     } catch (e) {
       alert(e instanceof Error ? e.message : '수량 변경 실패');
     }
@@ -94,6 +99,7 @@ export default function PlannerCart() {
       await plannerApi.cart.remove(id);
       setDbItems((prev) => prev.filter((i) => i.id !== id));
       setSelectedDb((prev) => { const n = new Set(prev); n.delete(id); return n; });
+      void cartCtx?.refresh();
     } catch (e) {
       alert(e instanceof Error ? e.message : '삭제 실패');
     }
@@ -106,6 +112,7 @@ export default function PlannerCart() {
       await plannerApi.cart.removeMultiple(Array.from(selectedDb));
       setDbItems((prev) => prev.filter((i) => !selectedDb.has(i.id)));
       setSelectedDb(new Set());
+      void cartCtx?.refresh();
     } catch (e) {
       alert(e instanceof Error ? e.message : '선택 삭제 실패');
     }
@@ -123,6 +130,7 @@ export default function PlannerCart() {
       await plannerApi.cart.remove(id);
       setEduItems((prev) => prev.filter((i) => i.id !== id));
       setSelectedEdu((prev) => { const n = new Set(prev); n.delete(id); return n; });
+      void cartCtx?.refresh();
     } catch (e) { alert(e instanceof Error ? e.message : '삭제 실패'); }
   };
   const deleteSelectedEdu = async () => {
@@ -132,6 +140,7 @@ export default function PlannerCart() {
       await plannerApi.cart.removeMultiple(Array.from(selectedEdu));
       setEduItems((prev) => prev.filter((i) => !selectedEdu.has(i.id)));
       setSelectedEdu(new Set());
+      void cartCtx?.refresh();
     } catch (e) { alert(e instanceof Error ? e.message : '선택 삭제 실패'); }
   };
 

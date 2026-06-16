@@ -364,7 +364,6 @@ export default function PlannerInquiryDetail() {
           { label: '1 : 1 문의', onClick: () => navigate('/planner/inquiry') },
           { label: '문의 상세' },
         ]}
-        cartCount={2}
         onCartClick={() => navigate('/planner/cart')}
         onNotificationClick={() => navigate('/planner/notice')}
       />

@@ -149,7 +149,6 @@ export default function PlannerNoticeDetail() {
           { label: '공지사항', onClick: () => navigate('/planner/notice') },
           { label: '공지사항 상세' },
         ]}
-        cartCount={2}
         onCartClick={() => navigate('/planner/cart')}
         onNotificationClick={() => navigate('/planner/notice')}
       />

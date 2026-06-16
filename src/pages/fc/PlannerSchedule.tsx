@@ -528,7 +528,6 @@ export default function PlannerSchedule() {
 
       <PlannerTopBar
         breadcrumb={[{ label: '일정 관리' }]}
-        cartCount={2}
         onCartClick={() => navigate('/planner/cart')}
         onNotificationClick={() => navigate('/planner/notice')}
       />

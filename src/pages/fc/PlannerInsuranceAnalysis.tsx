@@ -52,7 +52,6 @@ export default function PlannerInsuranceAnalysis() {
           { label: '설계 요청', onClick: () => navigate('/planner/claim/ai-analysis') },
           { label: 'AI 보험 분석' },
         ]}
-        cartCount={2}
         onCartClick={() => navigate('/planner/cart')}
         onNotificationClick={() => navigate('/planner/notice')}
       />

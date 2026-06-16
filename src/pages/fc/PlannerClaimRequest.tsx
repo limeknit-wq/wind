@@ -278,7 +278,6 @@ export default function PlannerClaimRequest() {
           { label: '보험 청구', onClick: () => navigate('/planner/claim') },
           { label: '보험 청구 & 검토' },
         ]}
-        cartCount={2}
         onCartClick={() => navigate('/planner/cart')}
         onNotificationClick={() => navigate('/planner/notice')}
       />

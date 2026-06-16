@@ -115,7 +115,6 @@ export default function PlannerPointHistory() {
           { label: '환경 설정', onClick: () => navigate('/planner/settings', { state: { tab: '결제 및 자산 관리' } }) },
           { label: '포인트 이력' },
         ]}
-        cartCount={2}
         onCartClick={() => navigate('/planner/cart')}
         onNotificationClick={() => navigate('/planner/notice')}
       />

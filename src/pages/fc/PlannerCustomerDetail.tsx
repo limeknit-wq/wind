@@ -618,7 +618,6 @@ export default function PlannerCustomerDetail() {
           { label: '고객 관리', onClick: () => navigate('/planner/customers') },
           { label: '고객 상세 정보' },
         ]}
-        cartCount={2}
         onCartClick={() => navigate('/planner/cart')}
         onNotificationClick={() => navigate('/planner/notice')}
       />

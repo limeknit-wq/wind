@@ -6,6 +6,7 @@ import {
   ChevronRightIcon,
 } from '../../components/shared/icons';
 import { useAuth } from '../../contexts/AuthContext';
+import { usePlannerCart } from '../../contexts/PlannerCartContext';
 import { plannerApi } from '../../api/100_planner';
 import { mountPaymentWidgets, requestPayment, ANONYMOUS } from '../../utils/tossPaymentsWidget';
 import type { PlannerEducationProductDetail } from '../../types';
@@ -84,6 +85,7 @@ export default function PlannerEduDetail() {
   const productId = id ? Number(id) : null;
   const navigate = useNavigate();
   const { user } = useAuth();
+  const cartCtx = usePlannerCart();
   const [activeTab, setActiveTab] = useState<DetailTab>('강의 소개');
   const [reviewPage, setReviewPage] = useState(1);
 
@@ -691,6 +693,7 @@ export default function PlannerEduDetail() {
                     quantity: 1,
                     regionGroup: 'ALL',
                   });
+                  void cartCtx?.refresh();
                   if (window.confirm('장바구니에 담았습니다. 장바구니로 이동할까요?')) {
                     navigate('/planner/cart');
                   }

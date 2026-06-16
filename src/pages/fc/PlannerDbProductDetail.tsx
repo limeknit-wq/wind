@@ -4,6 +4,7 @@ import type { TossPaymentsWidgets } from '@tosspayments/tosspayments-sdk';
 import { PlannerTopBar } from '../../components/fc';
 import { ChevronLeftIcon, ChevronRightIcon } from '../../components/shared/icons';
 import { useAuth } from '../../contexts/AuthContext';
+import { usePlannerCart } from '../../contexts/PlannerCartContext';
 import { plannerApi } from '../../api/100_planner';
 import { mountPaymentWidgets, requestPayment, ANONYMOUS } from '../../utils/tossPaymentsWidget';
 
@@ -553,6 +554,7 @@ function formatPrice(n: number): string {
 export default function PlannerDbProductDetail({ data }: { data: ProductDetailData }) {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const cartCtx = usePlannerCart();
   const [quantity, setQuantity] = useState(10);
   const [region, setRegion] = useState<RegionOption>(REGION_OPTIONS[0]);
   const [stockCount, setStockCount] = useState<number | null>(null);
@@ -802,7 +804,6 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
           { label: 'DB 스토어', onClick: () => navigate('/planner/db-store') },
           { label: data.breadcrumbName },
         ]}
-        cartCount={2}
         onCartClick={() => navigate('/planner/cart')}
         onNotificationClick={() => navigate('/planner/notice')}
       />
@@ -1224,6 +1225,7 @@ export default function PlannerDbProductDetail({ data }: { data: ProductDetailDa
                   quantity,
                   regionGroup: region.code,
                 });
+                void cartCtx?.refresh();
                 if (window.confirm('장바구니에 담았습니다. 장바구니로 이동할까요?')) {
                   navigate('/planner/cart');
                 }

@@ -172,7 +172,6 @@ export default function PlannerClaim() {
           { label: '보험 청구', onClick: () => navigate('/planner/claim') },
           { label: '전체 이력' },
         ]}
-        cartCount={2}
         onCartClick={() => navigate('/planner/cart')}
         onNotificationClick={() => navigate('/planner/notice')}
       />

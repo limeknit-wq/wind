@@ -31,7 +31,6 @@ export default function PlannerPaymentFail() {
           { label: '포인트 충전', onClick: () => navigate('/planner/point-charge') },
           { label: '결제 실패' },
         ]}
-        cartCount={2}
         onCartClick={() => navigate('/planner/cart')}
         onNotificationClick={() => navigate('/planner/notice')}
         showSearch={false}
