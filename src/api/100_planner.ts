@@ -20,6 +20,7 @@ import type {
   PlannerEducationProductListItem,
   PlannerEducationType,
   PlannerPaymentCartPrepareRequest,
+  PlannerPaymentCartPointOnlyRequest,
   PlannerPaymentConfirmRequest,
   PlannerPaymentPointOnlyRequest,
   PlannerPaymentCancelRequest,
@@ -200,6 +201,13 @@ export const plannerApi = {
      */
     payPointOnly: (body: PlannerPaymentPointOnlyRequest) =>
       apiClient.post<PlannerPaymentDetail>('/v1/fc/payments/point-only', body),
+
+    /**
+     * 카트 100% 포인트 결제 — 토스 우회. 카트 라인 묶음 + 잔액 ≥ totalPoints.
+     * 부족 라인 시 409 + body JSON (prepareCart 와 동일 포맷).
+     */
+    payCartPointOnly: (body: PlannerPaymentCartPointOnlyRequest) =>
+      apiClient.post<PlannerPaymentDetail>('/v1/fc/payments/cart-point-only', body),
 
     /** 결제 실패 콜백 기록 — failUrl 도달 후 호출. */
     recordFail: (orderId: string, code?: string, message?: string) =>

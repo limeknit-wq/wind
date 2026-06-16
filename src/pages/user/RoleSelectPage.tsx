@@ -27,13 +27,6 @@ const roles: RoleOption[] = [
     desc1: '고객 상담, 계약 현황 및',
     desc2: '영업 활동을 관리합니다.',
   },
-  {
-    key: 'user',
-    icon: '/login_normal.svg',
-    label: '일반',
-    desc1: '개인 정보 확인 및',
-    desc2: '기본 서비스를 이용합니다.',
-  },
 ];
 
 interface Props {
@@ -77,10 +70,6 @@ export default function RoleSelectPage({ onSelect }: Props) {
             className={`role-card${hoveredRole === role.key ? ' hovered' : ''}`}
             style={{ transitionDelay: `${i * 0.08}s` }}
             onClick={() => {
-              if (role.key === 'user') {
-                alert('준비중입니다');
-                return;
-              }
               if (role.key === 'admin' && isFcUser) {
                 alert('해당 페이지 접속 권한이 없습니다.');
                 return;

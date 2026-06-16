@@ -58,7 +58,7 @@ src/pages/user/
 - `LoginPage.tsx` — 로그인
 - `FindAccountPage.tsx` — 계정 찾기
 - `SignUpPage.tsx` — 회원가입
-- `RoleSelectPage.tsx` — 로그인 후 역할(관리자/일반/FC) 선택
+- `RoleSelectPage.tsx` — 로그인 후 역할(관리자/FC) 선택. '일반' 카드는 제거됨(준비중 상태 노출 안 함)
 
 이 페이지들은 업무 그리드가 아니므로 `FilterArea`/`DataTable`/`FormTable` 같은 컴포넌트가 적합하지 않습니다. 대신:
 

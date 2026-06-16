@@ -242,7 +242,6 @@ export default function PlannerReport() {
     <div className="fc-page">
       <PlannerTopBar
         breadcrumb={[{ label: '실적 리포트' }]}
-        cartCount={2}
         onCartClick={() => navigate('/planner/cart')}
         onNotificationClick={() => navigate('/planner/notice')}
       />

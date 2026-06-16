@@ -63,7 +63,7 @@ export default function LoginPage() {
           <div className="login-company-row"><span>대표자</span><span>황옥이</span></div>
           <div className="login-company-row"><span>사업자등록번호</span><span>487-87-03466</span></div>
           <div className="login-company-row"><span>통신판매업신고</span><span>제 2025-경기오산-0324 호</span></div>
-          <div className="login-company-row"><span>주소</span><span>경기도 오산시 독산성로 425</span></div>
+          <div className="login-company-row"><span>주소</span><span>서울특별시 금천구 벚꽃로 298</span></div>
         </div>
       </div>
 

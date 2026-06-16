@@ -415,7 +415,6 @@ export default function PlannerDbStore() {
         breadcrumb={[
           { label: 'DB 스토어' },
         ]}
-        cartCount={2}
         onCartClick={() => navigate('/planner/cart')}
         onNotificationClick={() => navigate('/planner/notice')}
       />

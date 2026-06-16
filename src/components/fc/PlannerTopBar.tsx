@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useThemeContext } from '../../contexts/ThemeContext';
+import { usePlannerCart } from '../../contexts/PlannerCartContext';
 import { XIcon, LayoutGridIcon } from '../shared/icons';
 
 /* ── 알림 팝업 ── */
@@ -276,6 +277,9 @@ export default function PlannerTopBar({
   const navigate = useNavigate();
   const [notifOpen, setNotifOpen] = useState(false);
   const notifWrapRef = useRef<HTMLDivElement>(null);
+  // prop 미전달 시 Context 의 글로벌 카트 카운트 사용 — 모든 planner 페이지 통일.
+  const cartCtx = usePlannerCart();
+  const effectiveCartCount = cartCount ?? cartCtx?.count;
 
   // 모든 페이지의 breadcrumb 앞에 '홈' 자동 prepend → 어디서든 한 번에 홈 복귀.
   // 이미 첫 항목이 '홈'(예: Dashboard) 이면 onClick 만 보장하고 중복 prepend X.
@@ -356,19 +360,19 @@ export default function PlannerTopBar({
         {showCart && (
           <button
             className={
-              cartCount !== undefined
+              effectiveCartCount !== undefined && effectiveCartCount > 0
                 ? 'fc-topbar-icon-btn fc-topbar-icon-btn--badge'
                 : 'fc-topbar-icon-btn'
             }
             aria-label="장바구니"
-            onClick={onCartClick}
+            onClick={onCartClick ?? (() => navigate('/planner/cart'))}
           >
             <span
               className="fc-topbar-icon-img"
               style={{ WebkitMaskImage: 'url(/header/header_cart.svg)', maskImage: 'url(/header/header_cart.svg)' }}
             />
-            {cartCount !== undefined && (
-              <span className="fc-topbar-badge">{cartCount > 9 ? '9+' : cartCount}</span>
+            {effectiveCartCount !== undefined && effectiveCartCount > 0 && (
+              <span className="fc-topbar-badge">{effectiveCartCount > 9 ? '9+' : effectiveCartCount}</span>
             )}
           </button>
         )}

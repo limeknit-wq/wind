@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { plannerApi } from '../../api/100_planner';
 import { useAuth } from '../../contexts/AuthContext';
+import { usePlannerCart } from '../../contexts/PlannerCartContext';
 import type { PlannerPaymentDetail, PlannerProfile } from '../../types';
 import { PlannerTopBar } from '../../components/fc';
 import { formatPhoneNumber } from '../../utils/phone';
@@ -74,6 +75,7 @@ function displayOrDash(v: string | null | undefined): string {
 export default function PlannerPaymentComplete() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const cartCtx = usePlannerCart();
   const [params] = useSearchParams();
   const orderId = params.get('orderId');
   const isTest = params.get('test') === '1';
@@ -88,6 +90,12 @@ export default function PlannerPaymentComplete() {
     plannerApi.profile.get()
       .then((res) => setProfile(res.data))
       .catch(() => setProfile(null));
+  }, []);
+
+  // 결제 완료 = 결제된 카트 라인이 서버에서 정리됨 → 글로벌 카트 카운트 즉시 동기화
+  useEffect(() => {
+    if (!isTest) void cartCtx?.refresh();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -139,7 +147,6 @@ export default function PlannerPaymentComplete() {
   const topBar = (
     <PlannerTopBar
       breadcrumb={breadcrumbItems}
-      cartCount={2}
       onCartClick={() => navigate('/planner/cart')}
       onNotificationClick={() => navigate('/planner/notice')}
     />

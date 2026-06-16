@@ -11,7 +11,6 @@ export default function PlannerPremiumCompare() {
           { label: '설계 요청', onClick: () => navigate('/planner/claim/ai-analysis') },
           { label: '보험료 비교' },
         ]}
-        cartCount={2}
         onCartClick={() => navigate('/planner/cart')}
         onNotificationClick={() => navigate('/planner/notice')}
       />

@@ -120,7 +120,6 @@ export default function PlannerPointCharge() {
           { label: '환경 설정', onClick: () => navigate('/planner/settings') },
           { label: '포인트 충전' },
         ]}
-        cartCount={2}
         onCartClick={() => navigate('/planner/cart')}
         onNotificationClick={() => navigate('/planner/notice')}
       />

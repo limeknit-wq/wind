@@ -455,7 +455,6 @@ export default function PlannerCustomers() {
         breadcrumb={[
           { label: '고객 관리' },
         ]}
-        cartCount={2}
         onCartClick={() => navigate('/planner/cart')}
         onNotificationClick={() => navigate('/planner/notice')}
       />

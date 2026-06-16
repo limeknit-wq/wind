@@ -299,7 +299,6 @@ export default function PlannerSettings() {
     <div className="fcst-page">
       <PlannerTopBar
         breadcrumb={[{ label: '환경 설정' }]}
-        cartCount={2}
         onCartClick={() => navigate('/planner/cart')}
         onNotificationClick={() => navigate('/planner/notice')}
       />

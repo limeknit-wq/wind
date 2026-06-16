@@ -54,7 +54,6 @@ export default function PlannerPaymentSuccess() {
           { label: '포인트 충전', onClick: () => navigate('/planner/point-charge') },
           { label: error ? '결제 처리 실패' : '결제 진행 중' },
         ]}
-        cartCount={2}
         onCartClick={() => navigate('/planner/cart')}
         onNotificationClick={() => navigate('/planner/notice')}
         showSearch={false}
