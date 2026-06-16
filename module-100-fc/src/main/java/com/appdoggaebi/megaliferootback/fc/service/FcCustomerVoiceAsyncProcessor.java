@@ -78,15 +78,17 @@ public class FcCustomerVoiceAsyncProcessor {
             String mime = guessMimeFromName(voice.getFileName());
             String prompt = buildPrompt(customer);
 
-            GeminiClient.Result result = geminiClient.generateWithMedia(prompt, audio, mime);
+            GeminiClient.Result result = geminiClient.generateWithMultipleMediaPro(
+                    prompt, List.of(new GeminiClient.MediaPart(audio, mime)));
             if (result == null || result.text == null || result.text.isBlank()) {
                 voice.markFailed("AI 응답이 비어있습니다");
                 log.warn("[voice-async] empty Gemini result voiceId={}", voiceId);
                 return;
             }
             Analysis parsed = extractAnalysis(result.text);
-            String script = parsed.script() == null ? result.text : parsed.script();
-            voice.markReady(script);
+            // raw JSON 그대로 저장 — 프론트가 카테고리별로 렌더. 파싱 실패 시 raw text.
+            String saved = parsed.rawJson() == null ? result.text : parsed.rawJson();
+            voice.markReady(saved);
 
             // 첫 분석에서만 transcript → 접촉이력 자동 1줄 (재분석은 추천 스크립트만 갱신)
             if (firstAnalysis && parsed.transcript() != null && !parsed.transcript().isBlank()) {
@@ -96,34 +98,41 @@ public class FcCustomerVoiceAsyncProcessor {
                         voice.getAuthorEmployeeCode());
                 contactRepository.save(auto);
             }
-            log.info("[voice-async] ready voiceId={} model={} scriptLen={}",
-                    voiceId, result.modelUsed, script.length());
+            log.info("[voice-async] ready voiceId={} model={} payloadLen={}",
+                    voiceId, result.modelUsed, saved.length());
         } catch (Exception e) {
             voice.markFailed(e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
             log.error("[voice-async] failure voiceId={} : {}", voiceId, e.toString());
         }
     }
 
-    private record Analysis(String script, String transcript) {}
+    private record Analysis(String rawJson, String transcript) {}
 
-    // ── 프롬프트 (기존 FcCustomerVoiceService.buildPrompt 이식) ────────────
+    // ── 프롬프트 (Pro 모델 / 카테고리별 AI 코칭) ────────────
 
     private String buildPrompt(FcCustomer c) {
         StringBuilder sb = new StringBuilder();
-        sb.append("당신은 보험 설계사를 돕는 어시스턴트입니다.\n");
-        sb.append("첨부된 음성(고객 통화/상담 녹음)을 듣고 다음 정보를 종합해 ");
-        sb.append("FC가 다음 통화/방문에서 사용할 \"추천 스크립트\"")
-                .append("를 한국어로 작성하세요. 3~6문장.\n\n");
-        sb.append("규칙:\n");
-        sb.append("  - 화자는 'FC 본인'입니다. 1인칭(저/제가)으로 작성하고, 본인을 '전문가'·'담당자' 등 3인칭으로 지칭하지 마세요.\n");
-        sb.append("  - 고객 호명은 '고객님' 또는 '○○ 고객님'으로. 다른 사람이 전화한다는 표현 금지.\n");
-        sb.append("  - 고객이 말한 핵심 니즈/우려/관심사를 짚어줄 것.\n");
-        sb.append("  - 다음 액션(설명할 보장, 제안할 옵션, 클로징 시점 등)을 명확히 제시.\n");
-        sb.append("  - '~드리겠습니다 / ~안내드릴게요 / 받아주세요' 어투. 친근하지만 전문적.\n\n");
-        sb.append("출력 JSON (양쪽 모두 필수):\n");
-        sb.append("  - transcript: 통화 핵심 요약 2~3줄. 고객 발화의 사실/니즈/우려/약속 위주. 다음 분석 때 컨텍스트로 사용되므로 객관적 사실 위주로.\n");
-        sb.append("  - recommendedScript: FC가 다음 통화/방문에서 그대로 읽을 멘트. 3~6문장.\n");
-        sb.append("  {\"transcript\": \"...\", \"recommendedScript\": \"...\"}\n\n");
+        sb.append("당신은 보험 설계사(FC)의 통화/상담 영업력을 끌어올리는 시니어 세일즈 코치입니다.\n");
+        sb.append("첨부된 음성(FC-고객 통화/상담 녹음)을 분석해, FC가 다음 접점에서 바로 활용할 수 있는 ");
+        sb.append("'AI 코칭'을 카테고리별로 작성하세요. 한국어, 구체적·실용적, 두루뭉술한 일반론 금지.\n\n");
+
+        sb.append("[작성 원칙]\n");
+        sb.append("  - 화자는 'FC 본인'입니다. 1인칭(저/제가) 기준. 본인을 '전문가/담당자' 같은 3인칭으로 지칭 금지.\n");
+        sb.append("  - 고객 호명은 '고객님' 또는 '○○ 고객님'. 다른 사람이 전화한다는 표현 금지.\n");
+        sb.append("  - 녹음에서 실제로 들린 사례(말투/단어/주저함/관심 포인트 등) 를 인용해 코칭에 근거를 부여.\n");
+        sb.append("  - '잘하셨어요' 같은 막연한 칭찬보다, 무엇이 왜 좋았고/아쉬웠는지 짚기.\n");
+        sb.append("  - 동일한 코칭이 어디에나 적용되는 일반론이라면 다시 작성. 이 통화에만 들어맞는 코멘트로.\n\n");
+
+        sb.append("[출력 JSON — 모든 필드 필수, 한국어]\n");
+        sb.append("{\n");
+        sb.append("  \"transcript\": \"통화 핵심 요약 2~3문장. 고객 발화의 사실/니즈/우려/약속 위주, 객관적으로.\",\n");
+        sb.append("  \"voiceTone\": \"FC 본인의 목소리 톤 진단 3~5문장 — 속도/높낮이/자신감/떨림/호흡, 좋았던 구간과 개선 구간을 모두 짚을 것.\",\n");
+        sb.append("  \"contentInsight\": \"대화 내용 진단 3~5문장 — 고객 니즈/우려가 드러난 지점, FC 가 놓친 신호, 보강할 정보·근거.\",\n");
+        sb.append("  \"mood\": \"분위기·라포 진단 3~5문장 — 긴장도, 텐션 변화, 어색했던 순간, 라포가 살아난 순간을 구체적으로.\",\n");
+        sb.append("  \"storyConnection\": \"스토리 연결 코칭 3~5문장 — 이전 접촉(접촉이력 참고) → 이번 통화 → 다음 통화로 자연스럽게 이어가는 흐름 설계. 다음 회차 오프닝 한 줄 포함.\",\n");
+        sb.append("  \"recommendedScript\": \"FC가 다음 통화/방문에서 실제로 쓸 멘트 3~6문장. '~드리겠습니다/~안내드릴게요/받아주세요' 어투. 친근하지만 전문적. 클로징 시점·다음 액션 명확히.\"\n");
+        sb.append("}\n");
+        sb.append("코드펜스(```json) 금지. 순수 JSON 만 반환.\n\n");
 
         sb.append("[고객 정보]\n");
         sb.append("  이름: ").append(c.getName()).append("\n");
@@ -155,11 +164,11 @@ public class FcCustomerVoiceAsyncProcessor {
         }
         try {
             Map<String, Object> obj = mapper.readValue(trimmed, new TypeReference<Map<String, Object>>() {});
-            Object script = obj.get("recommendedScript");
-            if (script == null) script = obj.get("script");
             Object transcript = obj.get("transcript");
+            // 카테고리 JSON 자체를 그대로 보존해 프론트가 카테고리별로 렌더하도록 함.
+            String canonical = mapper.writeValueAsString(obj);
             return new Analysis(
-                    script == null ? trimmed : script.toString(),
+                    canonical,
                     transcript == null ? null : transcript.toString()
             );
         } catch (Exception e) {

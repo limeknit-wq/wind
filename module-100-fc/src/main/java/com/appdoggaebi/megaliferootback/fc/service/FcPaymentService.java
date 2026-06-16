@@ -752,6 +752,170 @@ public class FcPaymentService {
         return toDetail(payment);
     }
 
+    // ── 카트 100% 포인트 결제 (토스 우회) ────────────────────────────────
+
+    /**
+     * 카트 라인을 묶어 100% 포인트로 즉시 결제. {@link #prepareCart}+{@link #payPointOnly} 결합.
+     *
+     * <p>잔액 ≥ totalPoints 일 때만 호출 가능. DB 풀 reserve / EDU 중복 검증은 카트 prepare 와 동일,
+     * 토스 호출 없이 한 트랜잭션 안에서 markPaid + applyPostPaid 까지 끝낸다.
+     *
+     * <p>라인 부족/중복 시 동일 409 + body {@code {shortages, alreadyOwnedEducationKeys}}.
+     */
+    @Transactional
+    public FcPaymentDetail payCartPointOnly(String employeeCode,
+                                            com.appdoggaebi.megaliferootback.fc.domain.dto.FcPaymentCartPointOnlyRequest req) {
+        if (req.totalPoints() == null || req.totalPoints() <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "totalPoints 필수(>0)");
+        }
+        if (req.orderName() == null || req.orderName().isBlank() || req.orderName().length() > 100) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "orderName 필수(≤100자)");
+        }
+
+        // 1) 카트 라인 로드
+        java.util.List<FcCart> lines = cartRepository.findAllByOwner(employeeCode);
+        if (req.cartLineIds() != null && !req.cartLineIds().isEmpty()) {
+            java.util.Set<Long> filter = new java.util.HashSet<>(req.cartLineIds());
+            lines = lines.stream().filter(l -> filter.contains(l.getId())).toList();
+        }
+        if (lines.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "결제할 카트 라인이 없습니다");
+        }
+        for (FcCart l : lines) {
+            if (!"DB_PURCHASE".equals(l.getProductType()) && !"EDU_PURCHASE".equals(l.getProductType())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "지원하지 않는 상품 유형입니다 (라인 id=" + l.getId() + ", type=" + l.getProductType() + ")");
+            }
+        }
+
+        // 2) 포인트 잔액 검증 + 총액 일치 검증 (변조 차단)
+        long balance = pointService.getBalance(employeeCode).balance();
+        if (balance < req.totalPoints()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "포인트 잔액 부족 (보유: " + balance + ", 사용 요청: " + req.totalPoints() + ")");
+        }
+
+        // 3) 자회사명 — 결제 시점 스냅샷
+        String companyName = companyResolver.resolveCompanyName(employeeCode);
+
+        // 4) 라인별 reserve. shortages/duplicates 발견 시 전부 release 후 409 (prepareCart 와 동일)
+        java.util.List<CartLineReservation> reservedLines = new java.util.ArrayList<>(lines.size());
+        java.util.List<FcCartShortageInfo> shortages = new java.util.ArrayList<>();
+        java.util.List<String> eduDuplicates = new java.util.ArrayList<>();
+        LocalDateTime expiry = LocalDateTime.now().plusMinutes(RESERVATION_PREPARE_MINUTES);
+        try {
+            for (FcCart l : lines) {
+                if ("EDU_PURCHASE".equals(l.getProductType())) {
+                    Long productId;
+                    try { productId = Long.parseLong(l.getProductKey()); }
+                    catch (NumberFormatException nfe) {
+                        throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                                "교육 라인 productKey 가 숫자가 아님 (id=" + l.getId() + ")");
+                    }
+                    if (educationPurchaseRepository.findByOwnerAndProduct(employeeCode, productId).isPresent()) {
+                        eduDuplicates.add(l.getProductKey());
+                        continue;
+                    }
+                    RcEducationProductDetail prod;
+                    try { prod = educationClient.get(productId); }
+                    catch (Exception e) {
+                        throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
+                                "교육 카탈로그 조회 실패 (id=" + productId + ")");
+                    }
+                    long unitPrice = effectivePrice(prod);
+                    reservedLines.add(new CartLineReservation(
+                            "EDU_PURCHASE", l.getId(), 1, unitPrice,
+                            null, null, null, null, null,
+                            productId, prod.title(), prod.accessDays()));
+                    continue;
+                }
+
+                // DB 라인 — 풀 reserve
+                String slug = l.getProductKey();
+                String dbTypeCode = slugToDbTypeCode(slug);
+                String campaignName = slugToCampaignName(slug);
+                long unitPrice = SLUG_UNIT_PRICE.getOrDefault(slug, 0L);
+                RcDbStoreReserveResponse res = dbStoreClient.reserve(
+                        dbTypeCode, l.getRegionGroup(), l.getQuantity(), companyName, employeeCode, expiry);
+                int reservedCount = res == null ? 0 : res.reservedCount();
+                if (reservedCount < l.getQuantity()) {
+                    if (res != null && res.items() != null && !res.items().isEmpty()) {
+                        java.util.List<Long> ids = res.items().stream().map(RcDbStoreItem::id).toList();
+                        try { dbStoreClient.releaseReservation(ids, companyName, employeeCode); } catch (Exception ignore) {}
+                    }
+                    long available = dbStoreClient.stockCount(dbTypeCode, l.getRegionGroup());
+                    shortages.add(new FcCartShortageInfo(l.getId(), slug, l.getRegionGroup(), l.getQuantity(), available));
+                    continue;
+                }
+                reservedLines.add(new CartLineReservation(
+                        "DB_PURCHASE", l.getId(), l.getQuantity(), unitPrice,
+                        slug, dbTypeCode, campaignName, l.getRegionGroup(), res.items(),
+                        null, null, null));
+            }
+
+            if (!shortages.isEmpty() || !eduDuplicates.isEmpty()) {
+                for (CartLineReservation rl : reservedLines) {
+                    if (!"DB_PURCHASE".equals(rl.type()) || rl.items() == null) continue;
+                    java.util.List<Long> ids = rl.items().stream().map(RcDbStoreItem::id).toList();
+                    try { dbStoreClient.releaseReservation(ids, companyName, employeeCode); } catch (Exception ignore) {}
+                }
+                String body;
+                try {
+                    body = mapper.writeValueAsString(java.util.Map.of(
+                            "shortages", shortages,
+                            "alreadyOwnedEducationKeys", eduDuplicates));
+                } catch (Exception ignore) { body = "{}"; }
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "결제 불가 — 재고 부족 또는 이미 구매한 교육 " + body);
+            }
+
+            // 5) 총액 검증 — reservedLines 합산이 totalPoints 와 정확히 일치해야 함 (변조 차단)
+            long computedTotal = 0L;
+            for (CartLineReservation rl : reservedLines) {
+                computedTotal += rl.unitPrice() * rl.quantity();
+            }
+            if (computedTotal != req.totalPoints()) {
+                for (CartLineReservation rl : reservedLines) {
+                    if (!"DB_PURCHASE".equals(rl.type()) || rl.items() == null) continue;
+                    java.util.List<Long> ids = rl.items().stream().map(RcDbStoreItem::id).toList();
+                    try { dbStoreClient.releaseReservation(ids, companyName, employeeCode); } catch (Exception ignore) {}
+                }
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "총액 불일치 (서버 계산: " + computedTotal + ", 요청: " + req.totalPoints() + ")");
+            }
+
+            // 6) FcPayment record 생성 — 토스 우회 (amount=0, points=total) + markPaid 즉시
+            String orderId = orderIdGenerator.generate();
+            FcPayment payment = FcPayment.prepare(
+                    orderId, employeeCode, FcPaymentPurpose.DB_PURCHASE,
+                    req.orderName().trim(), 0L, req.totalPoints(),
+                    null, null, null);
+            CartReservation cart = new CartReservation(reservedLines);
+            payment.attachReservedItems(mapper.writeValueAsString(cart));
+            payment.markPaid("POINT_ONLY:" + orderId, FcPaymentMethod.POINT_ONLY,
+                    0L, 0L, null, LocalDateTime.now(), null);
+            paymentRepository.save(payment);
+
+            // 7) 후처리 — 포인트 차감 + 풀 purchase + FC_고객/교육 INSERT
+            applyPostPaid(payment);
+
+            log.info("[Payment.payCartPointOnly] orderId={} employee={} points={} lines={} company={}",
+                    orderId, employeeCode, req.totalPoints(), reservedLines.size(), companyName);
+            return toDetail(payment);
+        } catch (ResponseStatusException rse) {
+            throw rse;
+        } catch (Exception e) {
+            // 직렬화 실패 등 — 잡힌 라인 모두 release
+            for (CartLineReservation rl : reservedLines) {
+                if (rl.items() == null) continue;
+                java.util.List<Long> ids = rl.items().stream().map(RcDbStoreItem::id).toList();
+                try { dbStoreClient.releaseReservation(ids, companyName, employeeCode); } catch (Exception ignore) {}
+            }
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                    "카트 포인트 결제 실패: " + e.getMessage(), e);
+        }
+    }
+
     // ── abandon (사용자가 결제창을 진입 전/중에 닫음 — 토스에 결제 기록 없음) ──────────
 
     /**
