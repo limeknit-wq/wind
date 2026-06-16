@@ -694,17 +694,19 @@ export default function IncomePayment() {
         <div className="modal-overlay" onClick={() => !calcLoading && setCalcDialogOpen(false)}>
           <div className="modal-dialog" style={{ maxWidth: 1400, width: '95vw', maxHeight: '85vh', padding: 0, display: 'flex', flexDirection: 'column' }}
             onClick={(e) => e.stopPropagation()}>
-            <div style={{ padding: '14px 20px', borderBottom: '1px solid #e5e7eb', fontWeight: 600, fontSize: 15, flexShrink: 0 }}>
-              수수료집계 실행 (TEST_P_지급수수료계산_통합)
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 20px', borderBottom: '1px solid #e5e7eb', flexShrink: 0 }}>
+              <h3 style={{ margin: 0, fontWeight: 700, fontSize: 15 }}>
+                수수료집계 실행 <span style={{ fontWeight: 400, fontSize: 12, color: '#888' }}>(TEST_P_지급수수료계산_통합)</span>
+              </h3>
+              <button type="button" onClick={() => !calcLoading && setCalcDialogOpen(false)} disabled={calcLoading}
+                style={{ background: 'none', border: 'none', fontSize: 20, cursor: 'pointer', color: '#888', lineHeight: 1 }}>×</button>
             </div>
             <div style={{ padding: '20px', overflowY: 'auto', flex: 1 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap', padding: '12px 14px', background: '#fbf6ee', border: '1px solid #eadfce', borderRadius: 8, marginBottom: 16 }}>
                 <MonthFilter label="마감일자" value={calcMonth} onChange={setCalcMonth} />
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
                 <span className="filter-label">본부코드</span>
                 <input type="text" value={calcHqCode} onChange={(e) => setCalcHqCode(e.target.value)}
-                  style={{ padding: '4px 8px', border: '1px solid #d1d5db', borderRadius: 3, fontSize: 13, width: 150 }} />
+                  style={{ padding: '5px 8px', border: '1px solid #d1d5db', borderRadius: 6, fontSize: 13, width: 150 }} />
                 <span style={{ fontSize: 11, color: '#888' }}>기본: 0000000010 (메가라이프)</span>
               </div>
 
@@ -934,32 +936,32 @@ export default function IncomePayment() {
               )}
             </div>
             <div style={{ padding: '12px 20px', borderTop: '1px solid #e5e7eb', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
-              <div style={{ display: 'flex', gap: 6 }}>
-                <button type="button" className="btn" onClick={handleSummaryExcelDownload}
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button type="button" onClick={handleSummaryExcelDownload}
                   disabled={calcLoading || excelDownloading !== null}
-                  style={{ padding: '6px 12px', fontSize: 12, backgroundColor: '#059669', color: '#fff', border: 'none', borderRadius: 3 }}>
+                  style={{ padding: '8px 14px', fontSize: 12, fontWeight: 600, color: '#059669', backgroundColor: '#fff', border: '1px solid #059669', borderRadius: 8, cursor: 'pointer' }}>
                   {excelDownloading === '집계' ? '다운로드중...' : '집계 Excel'}
                 </button>
-                <button type="button" className="btn" onClick={handleDetailExcelDownload}
+                <button type="button" onClick={handleDetailExcelDownload}
                   disabled={calcLoading || excelDownloading !== null}
-                  style={{ padding: '6px 12px', fontSize: 12, backgroundColor: 'var(--accent)', color: '#fff', border: 'none', borderRadius: 3 }}>
+                  style={{ padding: '8px 14px', fontSize: 12, fontWeight: 600, color: 'var(--accent)', backgroundColor: '#fff', border: '1px solid var(--accent)', borderRadius: 8, cursor: 'pointer' }}>
                   {excelDownloading === '상세' ? '다운로드중...' : '상세 Excel'}
                 </button>
               </div>
               <div style={{ display: 'flex', gap: 8 }}>
-                <button type="button" className="btn" onClick={() => setCalcDialogOpen(false)} disabled={calcLoading}
-                  style={{ padding: '6px 16px', fontSize: 13 }}>닫기</button>
-                <button type="button" className="btn" onClick={() => handleCalcExecute('기존')} disabled={calcLoading}
-                  style={{ padding: '6px 16px', fontSize: 13, backgroundColor: '#f59e0b', color: '#fff', border: 'none' }}>
+                <button type="button" onClick={() => setCalcDialogOpen(false)} disabled={calcLoading}
+                  style={{ padding: '8px 16px', fontSize: 13, fontWeight: 600, color: '#344054', backgroundColor: '#fff', border: '1px solid #d0d5dd', borderRadius: 8, cursor: 'pointer' }}>닫기</button>
+                <button type="button" onClick={handleQueryCompare} disabled={calcLoading}
+                  style={{ padding: '8px 16px', fontSize: 13, fontWeight: 600, color: '#7c3aed', backgroundColor: '#fff', border: '1px solid #7c3aed', borderRadius: 8, cursor: 'pointer' }}>
+                  비교 조회
+                </button>
+                <button type="button" onClick={() => handleCalcExecute('기존')} disabled={calcLoading}
+                  style={{ padding: '8px 16px', fontSize: 13, fontWeight: 600, color: '#b45309', backgroundColor: '#fff', border: '1px solid #f59e0b', borderRadius: 8, cursor: 'pointer' }}>
                   {calcLoading ? '실행 중...' : '수수료집계(기존)'}
                 </button>
-                <button type="button" className="btn btn-primary" onClick={() => handleCalcExecute('')} disabled={calcLoading}
-                  style={{ padding: '6px 16px', fontSize: 13 }}>
+                <button type="button" onClick={() => handleCalcExecute('')} disabled={calcLoading}
+                  style={{ padding: '8px 18px', fontSize: 13, fontWeight: 700, color: '#fff', backgroundColor: 'var(--accent)', border: '1px solid var(--accent)', borderRadius: 8, boxShadow: '0 1px 2px rgba(234,88,12,0.25)', cursor: 'pointer' }}>
                   {calcLoading ? '실행 중...' : '수수료집계(신규)'}
-                </button>
-                <button type="button" className="btn" onClick={handleQueryCompare} disabled={calcLoading}
-                  style={{ padding: '6px 16px', fontSize: 13, backgroundColor: '#7c3aed', color: '#fff', border: 'none' }}>
-                  비교 조회
                 </button>
               </div>
             </div>

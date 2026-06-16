@@ -3,7 +3,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useThemeContext } from '../../contexts/ThemeContext';
 
 const RAIL_ORDER = [
-  'my-root', 'community', 'hr', 'contract', 'stats',
+  'community', 'hr', 'contract', 'stats',
   'commission', 'accounting', 'compliance', 'auto', 'hq-work', 'rag',
 ];
 

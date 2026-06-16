@@ -15,6 +15,7 @@ const TEST_TABLES = [
   'TEST_미환수마스터',
   'TEST_수수료기유지지급액업로드',
   'TEST_수수료적립',
+  'TEST_수수료기유지지급액업로드_시책',
 ];
 
 export default function TestMenu() {

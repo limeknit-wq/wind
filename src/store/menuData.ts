@@ -671,7 +671,6 @@ export interface PortalMenuItem {
 }
 
 export const portalSections: Record<string, PortalSection> = {
-  'my-root':   { label: '마이루트', railLabel: '업무현황', icon: '<rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/>' },
   community:   { label: '커뮤니티', icon: '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>' },
   hr:          { label: '인사조직', icon: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>', badge: 5 },
   contract:    { label: '계약관리', icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>', badge: 12 },
@@ -685,60 +684,6 @@ export const portalSections: Record<string, PortalSection> = {
 };
 
 export const portalMenu: Record<string, PortalMenuItem[]> = {
-  'my-root': [
-    { label: '마이페이지', children: [
-      { label: '내정보', path: '/my-root/my-page/my-info' },
-      { label: '일정관리', path: '/my-root/my-page/schedule' },
-      { label: '출근관리', path: '/my-root/my-page/attendance' },
-      { label: '수수료내역조회(본인)', path: '/my-root/my-page/commission-personal' },
-      { label: '수수료내역조회(사업단)', path: '/my-root/my-page/commission-unit' },
-      { label: '증명서신청발급', path: '/my-root/my-page/certificate' },
-      { label: 'FC소득신고출력', path: '/my-root/my-page/fc-income' },
-    ]},
-    { label: '내근사원', children: [
-      { label: '휴가신청', path: '/my-root/office-staff/leave-request' },
-      { label: '급여조회', path: '/my-root/office-staff/salary' },
-    ]},
-    { label: '대시보드', children: [
-      { label: '대시보드', path: '/admin/dashboard' },
-    ]},
-    { label: '설계사관리', children: [
-      { label: '설계사목록', path: '/admin/planner/list' },
-      { label: '설계사승인', path: '/admin/planner/approval' },
-    ]},
-    { label: 'DB상품관리', children: [
-      { label: 'DB상품관리', path: '/admin/db-product/mgmt' },
-    ]},
-    { label: '지원관리', children: [
-      { label: '설계지원요청', path: '/admin/support/design-request' },
-      { label: '컨시어지요청', path: '/admin/support/concierge-request' },
-    ]},
-    { label: '교육관리', children: [
-      { label: '강의목록', path: '/admin/education/lecture-list' },
-      { label: '강의등록', path: '/admin/education/lecture-register' },
-      { label: '수강생관리', path: '/admin/education/student-mgmt' },
-    ]},
-    { label: '정산관리', children: [
-      { label: 'DB매출이력', path: '/admin/settlement/db-sales' },
-      { label: '포인트지급', path: '/admin/settlement/point-payment' },
-      { label: '실적현황', path: '/admin/settlement/performance' },
-      { label: '정산지급', path: '/admin/settlement/payment' },
-      { label: '정산통계', path: '/admin/settlement/statistics' },
-    ]},
-    { label: '게시판관리', children: [
-      { label: '공지사항관리', path: '/admin/board/notice' },
-      { label: '팝업/배너관리', path: '/admin/board/popup-banner' },
-      { label: '약관/정책관리', path: '/admin/board/terms-policy' },
-      { label: 'FAQ관리', path: '/admin/board/faq' },
-      { label: '1:1문의관리', path: '/admin/board/inquiry' },
-    ]},
-    { label: '시스템설정', children: [
-      { label: '관리자계정', path: '/admin/system/account' },
-      { label: '보안설정', path: '/admin/system/security' },
-      { label: '시스템로그', path: '/admin/system/log' },
-      { label: '화면설정', path: '/admin/system/display' },
-    ]},
-  ],
   community: [
     { label: '사업단장', children: [{ label: '사업단장', path: '/community/bu-head/board' }] },
     { label: '수수료', children: [

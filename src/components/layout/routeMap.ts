@@ -1,20 +1,5 @@
 import type { ComponentType } from 'react';
 
-// ── 0. My루트 > 마이페이지 ──
-import MyInfo from '../../pages/user/0_my-root/0_my-page/0_MyInfo';
-import Schedule from '../../pages/user/0_my-root/0_my-page/1_Schedule';
-import Attendance from '../../pages/user/0_my-root/0_my-page/2_Attendance';
-import CommissionPersonal from '../../pages/user/0_my-root/0_my-page/3_CommissionPersonal';
-import CommissionUnit from '../../pages/user/0_my-root/0_my-page/4_CommissionUnit';
-import Certificate from '../../pages/user/0_my-root/0_my-page/5_Certificate';
-import FcIncome from '../../pages/user/0_my-root/0_my-page/6_FcIncome';
-
-// My루트 > 테스트
-import SplashTest from '../../pages/user/0_my-root/2_test/0_Splash';
-// My루트 > 내근사원
-import LeaveRequest from '../../pages/user/0_my-root/1_office-staff/0_LeaveRequest';
-import Salary from '../../pages/user/0_my-root/1_office-staff/1_Salary';
-
 // ── 1. 커뮤니티 ──
 // 사업단장
 import BuHeadBoard from '../../pages/user/1_community/0_bu-head/0_BuHeadBoard';
@@ -313,17 +298,6 @@ import DisplaySettings from '../../pages/admin/7_system/3_DisplaySettings';
  * Used by KeepAliveOutlet to render tab components without React Router remounting.
  */
 export const routeMap: Record<string, ComponentType> = {
-  // ── 0. My루트 ──
-  '/my-root/my-page/my-info': MyInfo,
-  '/my-root/my-page/schedule': Schedule,
-  '/my-root/my-page/attendance': Attendance,
-  '/my-root/my-page/commission-personal': CommissionPersonal,
-  '/my-root/my-page/commission-unit': CommissionUnit,
-  '/my-root/my-page/certificate': Certificate,
-  '/my-root/my-page/fc-income': FcIncome,
-  '/my-root/test/splash': SplashTest,
-  '/my-root/office-staff/leave-request': LeaveRequest,
-  '/my-root/office-staff/salary': Salary,
 
   // ── 1. 커뮤니티 ──
   '/community/bu-head/board': BuHeadBoard,

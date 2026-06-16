@@ -486,6 +486,9 @@ export const commissionApi = {
 
   /** OV정률규정 조회 */
   getOvFlatRateRules: () => apiClient.get('/v1/commission/regulation/ov-flat-rate'),
+  /** OV정률규정 등록 */
+  createOvFlatRateRule: (body: Record<string, unknown>) =>
+    apiClient.post('/v1/commission/regulation/ov-flat-rate', body),
   /** OV정률규정 수정 */
   updateOvFlatRateRule: (seq: number, body: Record<string, unknown>) =>
     apiClient.put(`/v1/commission/regulation/ov-flat-rate/${seq}`, body),
