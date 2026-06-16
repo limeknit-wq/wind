@@ -214,6 +214,7 @@ src/components/fc/
 - **새 라우트 추가**: `App.tsx`의 `PlannerRoutes()` 안에 `<Route>` 추가.
 - **교육 섹션 추가 페이지**: `PlannerEducationLayout` 하위 중첩 라우트로 연결.
 - **PlannerTopBar.breadcrumb 자동 홈 prepend**: 컴포넌트 내부에서 모든 breadcrumb 앞에 `홈`(→`/planner/dashboard`)을 자동 추가. 호출처는 그 다음 단계만 넘기면 됨. 첫 항목이 이미 `홈`이면 중복 prepend X.
+- **PlannerTopBar 카트 뱃지 — `PlannerCartContext` 자동 사용**: `PlannerLayout` 이 `PlannerCartProvider` 로 Outlet 을 감싸 모든 planner 페이지에서 `usePlannerCart()` 가능. TopBar 는 `cartCount` prop 우선, 미전달 시 Context 의 `count` 자동 사용 — 페이지마다 `cartCount={...}` 를 안 넘겨도 일관된 뱃지가 표시됨. `count === 0` 이면 뱃지 자체를 숨김(빈 카트 "0" 안 보이게). 카트 mutation 직후엔 `cartCtx?.refresh()` 한 줄로 동기화 (`PlannerCart` 의 4 mutation / `PlannerDbProductDetail` `PlannerEduDetail` 의 cart.add / `PlannerPaymentComplete` mount 시점). prop 으로 cartCount 를 넘기는 경우는 `PlannerCart` 자기 페이지에서 로컬 `totalCount` 가 더 정확해 우선 표시할 때만.
 
 ---
 
