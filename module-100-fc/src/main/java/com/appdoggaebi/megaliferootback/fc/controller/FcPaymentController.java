@@ -72,6 +72,18 @@ public class FcPaymentController {
         return FcApiResponse.ok(detail);
     }
 
+    /**
+     * 카트 100% 포인트 결제 — 토스 우회. {@link #prepareCart} + {@link #payPointOnly} 결합.
+     * 라인 부족/중복 시 동일 409 + body.
+     */
+    @PostMapping("/cart-point-only")
+    public Map<String, Object> payCartPointOnly(
+            @CurrentFcUser FcUserContext user,
+            @RequestBody com.appdoggaebi.megaliferootback.fc.domain.dto.FcPaymentCartPointOnlyRequest req) {
+        FcPaymentDetail detail = paymentService.payCartPointOnly(user.getNoEmp(), req);
+        return FcApiResponse.ok(detail);
+    }
+
     /** 결제 승인 — 프론트 PaymentSuccess 페이지에서 호출. */
     @PostMapping("/confirm")
     public Map<String, Object> confirm(@CurrentFcUser FcUserContext user,

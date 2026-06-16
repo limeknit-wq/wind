@@ -6,6 +6,8 @@ import com.appdoggaebi.megaliferootback.fc.domain.entity.FcCart;
 import com.appdoggaebi.megaliferootback.fc.domain.response.FcCartLineItem;
 import com.appdoggaebi.megaliferootback.fc.repository.FcCartQdslRepository;
 import com.appdoggaebi.megaliferootback.rcproxy.dbstore.external.RootCommonDbStoreClient;
+import com.appdoggaebi.megaliferootback.rcproxy.education.external.RootCommonEducationClient;
+import com.appdoggaebi.megaliferootback.rcproxy.education.external.dto.RcEducationProductDetail;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -32,6 +34,7 @@ public class FcCartService {
 
     private final FcCartQdslRepository cartRepository;
     private final RootCommonDbStoreClient dbStoreClient;
+    private final RootCommonEducationClient educationClient;
 
     // ── 상품 슬러그 → DB유형코드 + 표시명 + 단가 (DB_PURCHASE 전용 메타) ──
     // EDU 등 다른 상품 카테고리가 들어오면 별도 매핑 필요. 현재 DB 한정.
@@ -64,6 +67,9 @@ public class FcCartService {
         Long stock = null;
         Long unitPrice = null;
         String title = c.getProductKey();
+        String thumbnailUrl = null;
+        Integer accessDays = null;
+
         if ("DB_PURCHASE".equals(c.getProductType())) {
             DbProductMeta meta = DB_PRODUCTS.get(c.getProductKey());
             if (meta != null) {
@@ -77,8 +83,25 @@ public class FcCartService {
                     stock = null;
                 }
             }
+        } else if ("EDU_PURCHASE".equals(c.getProductType())) {
+            // EDU 라인 — root-common 카탈로그에서 title/unitPrice/thumbnailUrl/accessDays enrichment.
+            // 라이센스는 무한이라 stock 은 항상 null. 카탈로그 호출 실패 시 폴백(productKey 표시).
+            try {
+                Long productId = Long.parseLong(c.getProductKey());
+                RcEducationProductDetail prod = educationClient.get(productId);
+                if (prod != null) {
+                    if (prod.title() != null && !prod.title().isBlank()) title = prod.title();
+                    unitPrice = effectiveEduPrice(prod);
+                    thumbnailUrl = prod.thumbnailUrl();
+                    accessDays = prod.accessDays();
+                }
+            } catch (NumberFormatException nfe) {
+                log.warn("[Cart.edu] productKey 가 숫자가 아님 id={} key={}", c.getId(), c.getProductKey());
+            } catch (Exception e) {
+                log.warn("[Cart.edu] 카탈로그 조회 실패 id={} productKey={} : {}",
+                        c.getId(), c.getProductKey(), e.toString());
+            }
         }
-        // EDU 는 stock/unitPrice 매핑 미구현 — 향후 강의 마스터 테이블 연결
         return new FcCartLineItem(
                 c.getId(),
                 c.getProductType(),
@@ -90,8 +113,18 @@ public class FcCartService {
                 unitPrice,
                 stock,
                 c.getOptionsJson(),
-                DATETIME_FMT.format(c.getRegisteredAt())
+                DATETIME_FMT.format(c.getRegisteredAt()),
+                thumbnailUrl,
+                accessDays
         );
+    }
+
+    /** 교육 단가 — 할인가 우선, 없으면 정가. null/0 이면 0 ({@link FcPaymentService#effectivePrice} 와 동일 규칙). */
+    private static long effectiveEduPrice(RcEducationProductDetail prod) {
+        if (prod == null) return 0L;
+        if (prod.discountPrice() != null && prod.discountPrice() > 0) return prod.discountPrice();
+        if (prod.originalPrice() != null) return prod.originalPrice();
+        return 0L;
     }
 
     // ── 추가 (upsert — 동일 조합 합산) ─────────────────────────────────
