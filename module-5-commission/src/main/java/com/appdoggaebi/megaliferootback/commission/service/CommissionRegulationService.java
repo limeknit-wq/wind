@@ -338,6 +338,60 @@ public class CommissionRegulationService {
         return wrapResponse("OV정률규정", () -> commissionRegulationRepository.searchOvFlatRateRules());
     }
 
+    // 클래스 레벨 @Transactional(readOnly=true)를 덮어쓰기 위해 read-write 트랜잭션 필수
+    // (빼면 readOnly 상속 → save가 flush 안 되고 조용히 미저장됨)
+    @Transactional
+    public Map<String, Object> createOvFlatRateRule(Map<String, Object> body) {
+        Map<String, Object> response = new LinkedHashMap<>();
+        try {
+            // 지점코드 NOT NULL — 개인 규정은 FC의 직상점포로 자동 보완, 없으면 빈 문자열
+            String jijeom = toStr(body.get("지점코드"));
+            if (jijeom == null) {
+                String fc = toStr(body.get("FC코드"));
+                if (fc != null) {
+                    var emp = closingDataCacheService.getEmployeeMap().get(fc);
+                    if (emp != null && emp.getDirectStoreCode() != null) jijeom = emp.getDirectStoreCode();
+                }
+            }
+            if (jijeom == null) jijeom = "";
+            TestOvFlatRateRule rule = TestOvFlatRateRule.builder()
+                    .ruleUnit(toStr(body.get("규정단위")))
+                    .storeCode(jijeom)
+                    .fcCode(toStr(body.get("FC코드")))
+                    .policyNumber(toStr(body.get("증권번호")))
+                    .orgName(toStr(body.get("조직명")))
+                    .fcName(toStr(body.get("FC명")))
+                    .productCategory(toStr(body.get("보종")))
+                    .insuranceCompanyCode(toStr(body.get("보험사코드")))
+                    .applyType(toStr(body.get("적용구분")))
+                    .startDate(toStr(body.get("시작일")))
+                    .endDate(toStr(body.get("종료일")))
+                    .ovRate(body.get("OV비율") != null && !body.get("OV비율").toString().isBlank()
+                            ? new java.math.BigDecimal(body.get("OV비율").toString()) : null)
+                    .ovBasis(toStr(body.get("OV기준")))
+                    .ovCalcMethod(toStr(body.get("OV산출방식")))
+                    .ovRecipientCode(toStr(body.get("OV수령자코드")))
+                    .ovRecipientPosition(toStr(body.get("OV수령자직책")))
+                    .ovRecipientName(toStr(body.get("OV수령자명")))
+                    .remarks(toStr(body.get("비고")))
+                    .useYn(toStr(body.get("사용여부")))
+                    .ruleType(toStr(body.get("규정타입")))
+                    .registrar(toStr(body.get("등록자")))
+                    .registerDate(java.time.LocalDateTime.now())
+                    .build();
+            TestOvFlatRateRule saved = ovFlatRateRuleRepository.save(rule);
+            log.info("[OV정률규정] 등록 완료: SEQ {}", saved.getSeq());
+            response.put("result", true);
+            response.put("message", "등록 완료 (SEQ " + saved.getSeq() + ")");
+            response.put("seq", saved.getSeq());
+        } catch (Exception e) {
+            log.error("[OV정률규정] 등록 실패", e);
+            response.put("result", false);
+            response.put("message", e.getMessage());
+        }
+        return response;
+    }
+
     @Transactional
     public Map<String, Object> updateOvFlatRateRule(Integer seq, Map<String, Object> body) {
         Map<String, Object> response = new LinkedHashMap<>();

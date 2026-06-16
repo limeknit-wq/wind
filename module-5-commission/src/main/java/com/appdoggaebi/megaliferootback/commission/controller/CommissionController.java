@@ -935,6 +935,12 @@ public class CommissionController {
         return commissionRegulationService.searchOvFlatRateRules();
     }
 
+    // TEST_OV_정률규정 등록
+    @PostMapping("/regulation/ov-flat-rate")
+    public Map<String, Object> createOvFlatRateRule(@RequestBody Map<String, Object> body) {
+        return commissionRegulationService.createOvFlatRateRule(body);
+    }
+
     // TEST_OV_정률규정 수정
     @PutMapping("/regulation/ov-flat-rate/{seq}")
     public Map<String, Object> updateOvFlatRateRule(

@@ -1951,6 +1951,7 @@ public class CommissionUploadService {
                 "TEST_수수료집계_사원", "TEST_수수료집계_사원_기존",
                 "TEST_Pay_증권번호별수수료", "TEST_미환수마스터",
                 "TEST_수수료기유지지급액업로드", "TEST_수수료적립",
+                "TEST_수수료기유지지급액업로드_시책",
         };
         try {
             Map<String, Integer> counts = new LinkedHashMap<>();
