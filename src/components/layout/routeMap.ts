@@ -181,6 +181,18 @@ import CashReport from '../../pages/user/6_accounting/1_bu-accounting/0_CashRepo
 import CashReportEtc from '../../pages/user/6_accounting/1_bu-accounting/1_CashReportEtc';
 import TaxInvoice from '../../pages/user/6_accounting/1_bu-accounting/2_TaxInvoice';
 import BuProfitLoss from '../../pages/user/6_accounting/1_bu-accounting/3_BuProfitLoss';
+// 소득관리
+import FcAllowanceDetail from '../../pages/user/6_accounting/2_income-mgmt/0_FcAllowanceDetail';
+import FcIncomeDetail from '../../pages/user/6_accounting/2_income-mgmt/1_FcIncomeDetail';
+// 소득정산
+import IncomeSettlement from '../../pages/user/6_accounting/3_income-settlement/0_IncomeSettlement';
+import IncomeSettlementLedger from '../../pages/user/6_accounting/3_income-settlement/1_IncomeSettlementLedger';
+// 수수료지급
+import CommissionPaymentStatus from '../../pages/user/6_accounting/4_commission-payment/0_CommissionPaymentStatus';
+// 사업소득
+import BusinessIncomeDeclaration from '../../pages/user/6_accounting/5_business-income/0_BusinessIncomeDeclaration';
+// 4대보험
+import InsuranceManagement from '../../pages/user/6_accounting/6_insurance/0_InsuranceManagement';
 
 // ── 7. 준법감시 ──
 // 0. 준법게시판
@@ -450,6 +462,13 @@ export const routeMap: Record<string, ComponentType> = {
   '/accounting/bu-accounting/cash-report-etc': CashReportEtc,
   '/accounting/bu-accounting/tax-invoice': TaxInvoice,
   '/accounting/bu-accounting/bu-profit-loss': BuProfitLoss,
+  '/accounting/income-mgmt/fc-allowance-detail': FcAllowanceDetail,
+  '/accounting/income-mgmt/fc-income-detail': FcIncomeDetail,
+  '/accounting/income-settlement/income-settlement': IncomeSettlement,
+  '/accounting/income-settlement/income-settlement-ledger': IncomeSettlementLedger,
+  '/accounting/commission-payment/commission-payment-status': CommissionPaymentStatus,
+  '/accounting/business-income/business-income-declaration': BusinessIncomeDeclaration,
+  '/accounting/insurance/insurance-management': InsuranceManagement,
 
   // ── 7. 준법감시 ──
   '/compliance/board/mgmt-board': ComplianceMgmtBoard,

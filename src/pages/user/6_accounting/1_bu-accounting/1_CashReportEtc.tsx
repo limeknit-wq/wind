@@ -3,6 +3,7 @@ import BasicTable from '../../../../components/shared/BasicTable';
 import { SelectFilter, MonthFilter, DateRangeFilter } from '../../../../components/shared/FilterField';
 import { accountingApi } from '../../../../api/6_accounting';
 import { useBuOptions } from '../../../../store/storeStore';
+import { MEGALIFE_ONLY, MEGALIFE_ORG_CODE } from '../../../../store/orgStore';
 
 const ACCOUNT_FILTER_OPTIONS = [
   { label: '-전체-', value: '' },
@@ -31,7 +32,7 @@ export default function CashReportEtc() {
   const buOptions = useBuOptions();
   const [data, setData] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
-  const [businessUnit, setBusinessUnit] = useState('');
+  const [businessUnit, setBusinessUnit] = useState(MEGALIFE_ONLY ? MEGALIFE_ORG_CODE : '');
   const [paymentMonth, setPaymentMonth] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
@@ -92,7 +93,7 @@ export default function CashReportEtc() {
           {/* 왼쪽 박스: 사업단 + 결제년월 + 결과조회/업로드삭제 */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingRight: 20, borderRight: '1px solid var(--border-color, #ddd)' }}>
             <div className="filter-row">
-              <SelectFilter label="사업단" value={businessUnit} onChange={setBusinessUnit} options={buOptions} />
+              <SelectFilter label="사업단" value={businessUnit} onChange={setBusinessUnit} options={buOptions} disabled={MEGALIFE_ONLY} />
             </div>
             <div className="filter-row">
               <MonthFilter label="결제년월" value={paymentMonth} onChange={setPaymentMonth} />
