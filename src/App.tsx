@@ -49,6 +49,7 @@ import PlannerInsuranceReport from './pages/fc/PlannerInsuranceReport';
 import PlannerDevTest from './pages/fc/PlannerDevTest';
 import PlannerDevTestJongwan from './pages/fc/PlannerDevTestJongwan';
 import PlannerDevTestConsultation from './pages/fc/PlannerDevTestConsultation';
+import PlannerDevTestEmployee from './pages/fc/PlannerDevTestEmployee';
 import PlannerCustomerSurvey from './pages/fc/PlannerCustomerSurvey';
 
 function PlannerDbProductDetailRoute() {
@@ -95,6 +96,7 @@ function PlannerRoutes() {
         <Route path="/planner/dev-test" element={<PlannerDevTest />} />
         <Route path="/planner/dev-test/jongwan" element={<PlannerDevTestJongwan />} />
         <Route path="/planner/dev-test/consultation" element={<PlannerDevTestConsultation />} />
+        <Route path="/planner/dev-test/employee" element={<PlannerDevTestEmployee />} />
         <Route path="/planner/cart" element={<PlannerCart />} />
         <Route path="/planner/point-charge" element={<PlannerPointCharge />} />
         <Route path="/planner/point-history" element={<PlannerPointHistory />} />

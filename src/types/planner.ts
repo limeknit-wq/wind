@@ -930,3 +930,47 @@ export interface PlannerSurveyResponseEnvelope {
   };
   submittedAt?: string;
 }
+
+// ── 실험실 — e-클린 보험설계사 정보 조회 ───────────────────────────────
+export interface KniaCleanCareer { period: string | null; corpName: string | null; }
+export interface KniaCleanSanction { period: string | null; content: string | null; emptyMessage: string | null; }
+export interface KniaCleanFraudSanction {
+  reportedDate: string | null; company: string | null; type: string | null;
+  amount: string | null; startDate: string | null; endDate: string | null;
+  emptyMessage: string | null;
+}
+export interface KniaCleanExcellence {
+  year: string | null; corpName: string | null; type: string | null; certNo: string | null; emptyMessage: string | null;
+}
+export interface KniaCleanRatioRow {
+  pefoYm: string;
+  life13: string | null;
+  nonLife13: string | null;
+  life25: string | null;
+  nonLife25: string | null;
+  total: string | null;
+  isYearTotal: boolean;
+}
+export interface KniaCleanIndustryAverage {
+  year: string;
+  lifeBadSales: string | null;
+  nonLifeBadSales: string | null;
+  life13Retention: string | null;
+  nonLife13Retention: string | null;
+  life25Retention: string | null;
+  nonLife25Retention: string | null;
+}
+export interface KniaCleanAgentInfo {
+  name: string;
+  uno: string;
+  corpName: string;
+  asOfDate: string;
+  careers: KniaCleanCareer[];
+  sanctions: KniaCleanSanction[];
+  fraudSanctions: KniaCleanFraudSanction[];
+  excellences: KniaCleanExcellence[];
+  infOpenYn: boolean;
+  badSalesRates: KniaCleanRatioRow[];
+  retentionRates: KniaCleanRatioRow[];
+  industryAverages: KniaCleanIndustryAverage[];
+}

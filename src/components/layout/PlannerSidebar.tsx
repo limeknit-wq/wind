@@ -69,6 +69,7 @@ const menuItems: MenuItem[] = [
     subItems: [
       { label: '보고서 산출', key: 'jongwan', path: '/planner/dev-test/jongwan' },
       { label: '상담 경로 최적화', key: 'consultation', path: '/planner/dev-test/consultation' },
+      { label: '설계사 정보 조회', key: 'employee', path: '/planner/dev-test/employee' },
     ],
   },
   { icon: '/sidebar/subscription.svg', label: '구독 관리', path: '/planner/subscription' },

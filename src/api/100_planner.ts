@@ -54,6 +54,7 @@ import type {
   PlannerWeatherDetail,
   PlannerInsurerNumberListItem,
   PlannerInsurerNumberWriteRequest,
+  KniaCleanAgentInfo,
   PlannerFaxClaimItem,
   PlannerSenderNumberItem,
   PlannerReportArchiveItem,
@@ -799,5 +800,14 @@ export const plannerApi = {
     /** 보험사 번호 소프트 삭제. */
     remove: (id: number) =>
       apiClient.delete<null>(`/v1/fc/insurer-numbers/${id}`),
+  },
+
+  // ── 실험실 — e-클린 보험설계사 정보 조회 (스크래핑) ──
+  lab: {
+    eclean: {
+      /** 이름 + 고유번호로 e-클린 정보 조회. 캐시 없음. */
+      lookup: (body: { name: string; uno: string }) =>
+        apiClient.post<KniaCleanAgentInfo>('/v1/fc/lab/eclean/lookup', body),
+    },
   },
 };
