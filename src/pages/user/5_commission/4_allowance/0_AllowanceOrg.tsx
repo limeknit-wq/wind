@@ -12,6 +12,8 @@ import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDi
 import type { EmployeeSearchResult } from '../../../../components/shared/EmployeeSearchDialog';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
+import megaLogo from '../../../../assets/mega_logo.png';
+import megaWatermark from '../../../../assets/mega_logo_water_mark.png';
 
 function fmt(v: number | undefined | null): string {
   if (v == null || isNaN(Number(v))) return '0';
@@ -246,36 +248,21 @@ function AllowanceDetailModal({ loading, data, onClose }: { loading: boolean; da
   const handlePdfDownload = async () => {
     const el = contentRef.current;
     if (!el) return;
-    // 용량 최적화: scale 1.5 + JPEG(품질 0.82) + PDF 압축 → PNG/scale2 대비 수 MB → 1MB 내외
-    const canvas = await html2canvas(el, { scale: 1.5, useCORS: true, backgroundColor: '#ffffff' });
-    const imgData = canvas.toDataURL('image/jpeg', 0.82);
+    // A4 가로 1장에 비율 유지하며 꽉 차게 축소
+    const canvas = await html2canvas(el, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
+    const imgData = canvas.toDataURL('image/jpeg', 0.85);
     const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4', compress: true });
     const pageW = pdf.internal.pageSize.getWidth();
     const pageH = pdf.internal.pageSize.getHeight();
     const margin = 6;
-    const contentW = pageW - margin * 2;
-    const contentH = (canvas.height * contentW) / canvas.width;
-    if (contentH <= pageH - margin * 2) {
-      pdf.addImage(imgData, 'JPEG', margin, margin, contentW, contentH);
-    } else {
-      // 여러 페이지 처리
-      const pageContentH = pageH - margin * 2;
-      let srcY = 0;
-      const srcPageH = (pageContentH / contentW) * canvas.width;
-      while (srcY < canvas.height) {
-        const sliceH = Math.min(srcPageH, canvas.height - srcY);
-        const sliceCanvas = document.createElement('canvas');
-        sliceCanvas.width = canvas.width;
-        sliceCanvas.height = sliceH;
-        const ctx = sliceCanvas.getContext('2d')!;
-        ctx.drawImage(canvas, 0, srcY, canvas.width, sliceH, 0, 0, canvas.width, sliceH);
-        const sliceImg = sliceCanvas.toDataURL('image/jpeg', 0.82);
-        const drawH = (sliceH * contentW) / canvas.width;
-        if (srcY > 0) pdf.addPage();
-        pdf.addImage(sliceImg, 'JPEG', margin, margin, contentW, drawH);
-        srcY += sliceH;
-      }
-    }
+    const availW = pageW - margin * 2;
+    const availH = pageH - margin * 2;
+    const ratio = Math.min(availW / canvas.width, availH / canvas.height);
+    const imgW = canvas.width * ratio;
+    const imgH = canvas.height * ratio;
+    const x = (pageW - imgW) / 2;
+    const y = (pageH - imgH) / 2;
+    pdf.addImage(imgData, 'JPEG', x, y, imgW, imgH);
     const fileName = `수수료명세서_${info.employeeName || ''}_${info.performanceMonth || ''}.pdf`;
     pdf.save(fileName);
   };
@@ -326,11 +313,15 @@ function AllowanceDetailModal({ loading, data, onClose }: { loading: boolean; da
           </div>
           {/* ─── 스크롤 영역 ─── */}
           <div style={{ overflow: 'auto', flex: 1 }}>
-          <div ref={contentRef} style={{ padding: '16px 24px', backgroundColor: '#fff' }}>
+          <div ref={contentRef} style={{
+            padding: '16px 24px', backgroundColor: '#fff', position: 'relative',
+            backgroundImage: `url(${megaWatermark})`, backgroundRepeat: 'no-repeat',
+            backgroundPosition: 'center', backgroundSize: '460px auto',
+          }}>
             {/* ─── 헤더 ─── */}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid #e6e8ec', paddingBottom: 14, marginBottom: 16 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <span style={{ fontSize: 16, fontWeight: 800, fontStyle: 'italic', color: ACCENT, letterSpacing: 1 }}>MEGA</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <img src={megaLogo} alt="MEGA" style={{ height: 30, width: 'auto', display: 'block' }} />
                 <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800 }}>수수료 명세서</h2>
               </div>
               <div style={{ fontSize: 12, color: '#374151', textAlign: 'right' }}>

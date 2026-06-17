@@ -2,7 +2,7 @@ import { useState } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import BasicTable from '../../../../components/shared/BasicTable';
-import { OrgFilter, InsurerFilter, TextFilter, MonthFilter, getStoreCode } from '../../../../components/shared/FilterField';
+import { OrgFilter, InsurerFilter, TextFilter, MonthFilter, SearchInput, getStoreCode } from '../../../../components/shared/FilterField';
 import { hrApi } from '../../../../api/2_hr';
 
 import EmployeeSearchDialog from '../../../../components/shared/EmployeeSearchDialog';

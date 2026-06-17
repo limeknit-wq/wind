@@ -1,5 +1,5 @@
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import FilterArea from '../../../../components/shared/FilterArea';
 import FilterRow from '../../../../components/shared/FilterRow';
 import BasicTable from '../../../../components/shared/BasicTable';
@@ -8,6 +8,30 @@ import { OrgFilter, MonthFilter, getStoreCode } from '../../../../components/sha
 import { commissionApi } from '../../../../api/5_commission';
 import { exportToExcel, exportToCsv } from '../../../../utils/exportUtils';
 import { useOrgTreeWithRoot, orgStore, type OrgTreeNode } from '../../../../store/orgStore';
+import megaLogo from '../../../../assets/mega_logo.png';
+import megaWatermark from '../../../../assets/mega_logo_water_mark.png';
+import html2canvas from 'html2canvas';
+import jsPDF from 'jspdf';
+
+/** contentRef 영역을 A4 가로 1장에 비율 유지하며 꽉 차게 축소하여 PDF 저장 */
+async function downloadSinglePagePdf(el: HTMLElement, fileName: string) {
+  const canvas = await html2canvas(el, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
+  const imgData = canvas.toDataURL('image/jpeg', 0.85);
+  const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4', compress: true });
+  const pageW = pdf.internal.pageSize.getWidth();
+  const pageH = pdf.internal.pageSize.getHeight();
+  const margin = 6;
+  const availW = pageW - margin * 2;
+  const availH = pageH - margin * 2;
+  // 가로/세로 중 더 빡빡한 비율로 축소 → 1장 안에 전체가 들어오게
+  const ratio = Math.min(availW / canvas.width, availH / canvas.height);
+  const imgW = canvas.width * ratio;
+  const imgH = canvas.height * ratio;
+  const x = (pageW - imgW) / 2;
+  const y = (pageH - imgH) / 2;
+  pdf.addImage(imgData, 'JPEG', x, y, imgW, imgH);
+  pdf.save(fileName);
+}
 
 function fmt(v: number | undefined | null): string {
   if (v == null || isNaN(Number(v))) return '0';
@@ -153,6 +177,13 @@ const SC_LABEL = '#6b7280';
 
 function SichaekDetailModal({ loading, data, onClose }: { loading: boolean; data: any; onClose: () => void }) {
   const rows: any[] = data?.content ?? [];
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  const handlePdfDownload = async () => {
+    if (!contentRef.current) return;
+    const fileName = `시책명세서_${data?.employeeName || ''}_${data?.performanceMonth || ''}.pdf`;
+    await downloadSinglePagePdf(contentRef.current, fileName);
+  };
 
   const detailColumns = useMemo(() => [
     { key: 'insuranceCompanyCode', label: '보험사코드', width: 80 },
@@ -210,13 +241,22 @@ function SichaekDetailModal({ loading, data, onClose }: { loading: boolean; data
         {/* ─── 상단 버튼 바 (수수료명세서 디자인) ─── */}
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '12px 20px', borderBottom: '1px solid #eee', flexShrink: 0 }}>
           <button type="button"
+            onClick={handlePdfDownload}
+            disabled={rows.length === 0}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 16px', fontSize: 13, fontWeight: 600, color: '#344054', background: '#fff', border: '1px solid #d0d5dd', borderRadius: 10, boxShadow: '0 1px 2px rgba(16,24,40,0.05)', cursor: rows.length === 0 ? 'not-allowed' : 'pointer', opacity: rows.length === 0 ? 0.5 : 1 }}>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            PDF 다운로드
+          </button>
+          <button type="button"
             onClick={() => exportToExcel(rows, detailColumns, `시책명세서_${data?.employeeName || ''}_${data?.performanceMonth || ''}`)}
             disabled={rows.length === 0}
             style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 16px', fontSize: 13, fontWeight: 600, color: '#344054', background: '#fff', border: '1px solid #d0d5dd', borderRadius: 10, boxShadow: '0 1px 2px rgba(16,24,40,0.05)', cursor: rows.length === 0 ? 'not-allowed' : 'pointer', opacity: rows.length === 0 ? 0.5 : 1 }}>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
             </svg>
-            다운로드
+            엑셀
           </button>
           <button type="button" onClick={onClose}
             style={{ display: 'inline-flex', alignItems: 'center', padding: '8px 18px', fontSize: 13, fontWeight: 600, color: '#fff', background: SC_ACCENT, border: `1px solid ${SC_ACCENT}`, borderRadius: 10, boxShadow: '0 1px 2px rgba(234,88,12,0.25)', cursor: 'pointer' }}>
@@ -229,11 +269,16 @@ function SichaekDetailModal({ loading, data, onClose }: { loading: boolean; data
           <div style={{ textAlign: 'center', padding: 60, color: '#999', fontSize: 13 }}>데이터가 없습니다.</div>
         )}
         {!loading && rows.length > 0 && (
-          <div style={{ overflow: 'auto', flex: 1, padding: '18px 24px 24px', backgroundColor: '#fff' }}>
+          <div style={{ overflow: 'auto', flex: 1 }}>
+          <div ref={contentRef} style={{
+            padding: '18px 24px 24px', backgroundColor: '#fff',
+            backgroundImage: `url(${megaWatermark})`, backgroundRepeat: 'no-repeat',
+            backgroundPosition: 'center', backgroundSize: '460px auto',
+          }}>
             {/* ─── 헤더: 로고 + 타이틀 + 사원정보 ─── */}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid #e6e8ec', paddingBottom: 14, marginBottom: 16 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <span style={{ fontSize: 16, fontWeight: 800, fontStyle: 'italic', color: SC_ACCENT, letterSpacing: 1 }}>MEGA</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <img src={megaLogo} alt="MEGA" style={{ height: 30, width: 'auto', display: 'block' }} />
                 <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800 }}>시책 명세서</h2>
               </div>
               <div style={{ fontSize: 12, color: '#374151', textAlign: 'right' }}>
@@ -260,6 +305,7 @@ function SichaekDetailModal({ loading, data, onClose }: { loading: boolean; data
             {/* ─── 상세 내역 ─── */}
             <div style={{ fontSize: 13, fontWeight: 700, color: '#111827', margin: '4px 0 8px' }}>상세 내역</div>
             <BasicTable columns={detailColumns} data={rows} totalCount={rows.length} footerData={footerData} pageSize={1000} />
+          </div>
           </div>
         )}
       </div>
