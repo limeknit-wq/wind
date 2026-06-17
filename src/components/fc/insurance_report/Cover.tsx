@@ -207,7 +207,7 @@ export default function Cover({ meta, isAdvanced = false }: { meta: ReportMeta; 
           {isAdvanced ? (
             <>복합융질 <Text style={styles.titleMainAccent}>퍼스널 멘토링 보고서</Text></>
           ) : (
-            <>복합융질 <Text style={styles.titleMainAccent}>보장분석</Text></>
+            <>복합융질 <Text style={styles.titleMainAccent}>보장분석 보고서</Text></>
           )}
         </Text>
         <Text style={styles.catchphrase}>
