@@ -40,6 +40,9 @@ dependencies {
     // Popbill (팩스 발송 — kr.co.linkhub:popbill-sdk)
     implementation 'kr.co.linkhub:popbill-sdk:1.67.0'
 
+    // Jsoup — HTML 파싱 (eclean 보험설계사 정보 스크래핑)
+    implementation 'org.jsoup:jsoup:1.18.1'
+
     // QueryDSL
     implementation 'com.querydsl:querydsl-jpa:5.0.0:jakarta'
     annotationProcessor 'com.querydsl:querydsl-apt:5.0.0:jakarta'

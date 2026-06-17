@@ -47,8 +47,8 @@ ncp:
     plus-friend-id: ${NCP_BIZMSG_PLUS_FRIEND_ID:${secrets.ncp.bizmsg.plus-friend-id:@주식회사sbt}}
     template-code-survey: ${NCP_BIZMSG_TEMPLATE_CODE_SURVEY:${secrets.ncp.bizmsg.template-code-survey:survey01}}
     sms-fallback: ${NCP_BIZMSG_SMS_FALLBACK:false}
-    # 알림톡 검수 통과 전까지 SMS 로 강제 발송. 검수 통과 후 false 변경.
-    primary-sms: ${NCP_BIZMSG_PRIMARY_SMS:true}
+    # 알림톡 기본 발송 (검수 통과 2026-06-17). 비상 시 env NCP_BIZMSG_PRIMARY_SMS=true 로 SMS 폴백 강제 가능.
+    primary-sms: ${NCP_BIZMSG_PRIMARY_SMS:false}
     # SMS 폴백/임시 발송용 — SENS 서비스 ID + 발신번호 (sens 섹션과 동일 값 재사용)
     sens-service-id: ${NCP_SENS_SERVICE_ID:${secrets.ncp.sens.service-id:}}
     sender-phone: ${NCP_SENS_SENDER:${secrets.ncp.sens.sender-phone:}}

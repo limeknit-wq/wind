@@ -52,7 +52,7 @@ public class NcpAlimTalkClient {
      */
     private static final String SURVEY_TEMPLATE_BODY =
             "안녕하세요, #{고객명}님.\n"
-            + "AI 퍼스널 멘토링 보고서를 위해 사전 설문지를 전달드립니다.\n"
+            + "신청하신 AI 퍼스널 멘토링 보고서를 위해 사전 설문지를 전달드립니다.\n"
             + "\n"
             + "아래 링크를 통해 상담 전 필요한 정보를 입력해 주세요.\n"
             + "작성해주신 내용은 맞춤 상담을 위해 활용됩니다.\n"
