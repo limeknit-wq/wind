@@ -623,9 +623,19 @@ export default function PlannerCustomerDetail() {
       />
 
       <div className="fcc-content">
-        <div className="fcid-back" onClick={() => navigate('/planner/customers')}>
-          <span className="fcid-back-icon"><ArrowLeftIcon /></span>
-          <span className="fcid-back-text">뒤로 가기</span>
+        <div className="fcid-back-row">
+          <div className="fcid-back" onClick={() => navigate('/planner/customers')}>
+            <span className="fcid-back-icon"><ArrowLeftIcon /></span>
+            <span className="fcid-back-text">뒤로 가기</span>
+          </div>
+          <a
+            className="fcid-plan-doc-btn"
+            href="/dbstore/db-planning-document.pdf"
+            download="재무설계DB_META광고_기획서.pdf"
+          >
+            <DownloadIcon size={14} />
+            <span>DB 기획서 다운로드</span>
+          </a>
         </div>
 
         <div className="fcc-modal-body">
