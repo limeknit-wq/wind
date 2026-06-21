@@ -91,6 +91,25 @@ public class FcSubscription {
         return STATUS_ACTIVE.equals(status) && expiresAt != null && expiresAt.isAfter(now);
     }
 
+    /** 업그레이드 — 만료일/주기 유지하고 플랜만 상향 (같은 주기 차액 일할 정산). */
+    public void upgradeTo(String plan, String orderId) {
+        this.plan = plan;
+        if (orderId != null) this.orderId = orderId;
+        this.modifiedAt = LocalDateTime.now();
+    }
+
+    /** 기간 갱신 — 주기 변경(월→연 등) 시 플랜·주기·기간을 새로 설정 (잔여 크레딧 차감 후). */
+    public void renewTerm(String plan, String billingCycle, LocalDateTime startedAt,
+                          LocalDateTime expiresAt, String orderId) {
+        this.plan = plan;
+        this.billingCycle = billingCycle;
+        this.startedAt = startedAt;
+        this.expiresAt = expiresAt;
+        this.status = STATUS_ACTIVE;
+        if (orderId != null) this.orderId = orderId;
+        this.modifiedAt = LocalDateTime.now();
+    }
+
     public void markExpired() {
         this.status = STATUS_EXPIRED;
         this.modifiedAt = LocalDateTime.now();
