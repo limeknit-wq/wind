@@ -814,4 +814,17 @@ export const plannerApi = {
         apiClient.post<KniaCleanAgentInfo>('/v1/fc/lab/eclean/lookup', body),
     },
   },
+
+  subscription: {
+    /** 현재 구독 상태. subscribed=true 면 설계요청/보험청구/실적리포트 사용 가능. */
+    me: () =>
+      apiClient.get<{
+        subscribed: boolean;
+        plan: string | null;
+        billingCycle: string | null;
+        status: string | null;
+        startedAt: string | null;
+        expiresAt: string | null;
+      }>('/v1/fc/subscription/me'),
+  },
 };

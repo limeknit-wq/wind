@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useThemeContext } from '../../contexts/ThemeContext';
+import { useSubscription, isSubscriptionGatedPath } from '../../contexts/SubscriptionContext';
 import { plannerApi } from '../../api/100_planner';
 
 interface SubItem {
@@ -81,6 +82,10 @@ export default function PlannerSidebar() {
   const location = useLocation();
   const { user, logout } = useAuth();
   const { theme } = useThemeContext();
+  const { subscribed } = useSubscription();
+
+  // 미구독 시 잠금 대상(설계요청/보험청구/실적리포트). 클릭하면 업그레이드로 유도.
+  const isLocked = (path: string) => !subscribed && isSubscriptionGatedPath(path);
 
   const [openMenus, setOpenMenus] = useState<Record<string, boolean>>({});
 
@@ -127,6 +132,11 @@ export default function PlannerSidebar() {
   }
 
   function handleItemClick(item: MenuItem) {
+    // 잠긴 메뉴(미구독)는 펼치지 않고 업그레이드 페이지로 유도
+    if (isLocked(item.path)) {
+      navigate('/planner/subscription/upgrade', { state: { requireSubscription: true } });
+      return;
+    }
     if (item.subItems) {
       toggleMenu(item.path);
       return;
@@ -135,6 +145,10 @@ export default function PlannerSidebar() {
   }
 
   function handleSubItemClick(item: MenuItem, sub: SubItem) {
+    if (sub.path && isLocked(sub.path)) {
+      navigate('/planner/subscription/upgrade', { state: { requireSubscription: true } });
+      return;
+    }
     if (sub.path) {
       navigate(sub.path);
     } else {
@@ -235,6 +249,11 @@ export default function PlannerSidebar() {
                   style={{ WebkitMaskImage: `url(${item.icon})`, maskImage: `url(${item.icon})` }}
                 />
                 <span className="ps-item-label">{item.label}</span>
+                {isLocked(item.path) && (
+                  <span className="material-symbols-rounded ps-item-lock" title="구독 후 이용 가능">
+                    lock
+                  </span>
+                )}
                 {(() => {
                   // 일정 관리는 오늘 일정 개수 동적, 0이면 미표시. 그 외는 정적 badge.
                   const dynamicCount = item.path === '/planner/schedule' ? todayScheduleCount : null;
@@ -243,7 +262,7 @@ export default function PlannerSidebar() {
                     <span className="ps-badge">{value}</span>
                   ) : null;
                 })()}
-                {hasSub && (
+                {hasSub && !isLocked(item.path) && (
                   <span className={`material-symbols-rounded ps-item-caret${isOpen ? ' open' : ''}`}>
                     keyboard_arrow_down
                   </span>

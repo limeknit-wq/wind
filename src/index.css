@@ -4613,6 +4613,14 @@ input.has-value {
 
 .ps-item.has-sub.active .ps-item-caret { color: #ffffff; }
 
+.ps-item-lock {
+  font-size: 16px;
+  color: #b2b5bd;
+  margin-left: auto;
+  opacity: 0.85;
+}
+.ps-item.active .ps-item-lock { color: #ffffff; }
+
 .ps-submenu {
   display: flex;
   flex-direction: column;
@@ -18663,6 +18671,43 @@ input.has-value {
   .fcsub-grid { grid-template-columns: 1fr; }
 }
 
+/* 구독 정보 — 로딩/빈 상태 */
+.fcsub-empty {
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+.fcsub-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 14px;
+  padding: 64px 24px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+}
+[data-theme="light"] .fcsub-empty-state {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+}
+.fcsub-empty-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.fcsub-empty-desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+.fcsub-empty-state .fcsub-btn { margin-top: 6px; }
+
 .fcsub-card {
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -18920,6 +18965,12 @@ input.has-value {
 }
 [data-theme="light"] .fcsub-pay-table td { color: #1C1C1C; border-bottom-color: #F1F1F1; }
 .fcsub-pay-table tbody tr:last-child td { border-bottom: none; }
+.fcsub-pay-table td.fcsub-pay-empty {
+  padding: 48px 14px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 14px;
+}
 
 .fcsub-pay-item-name { font-size: 13px; font-weight: 500; color: var(--text-primary); }
 [data-theme="light"] .fcsub-pay-item-name { color: #1C1C1C; }
@@ -19086,8 +19137,6 @@ input.has-value {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 520px;
   gap: 36px;
-  max-width: 1480px;
-  margin: 0 auto;
   align-items: start;
 }
 @media (max-width: 1280px) {
@@ -19096,11 +19145,12 @@ input.has-value {
 
 .fcsubu-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 420px));
+  justify-content: start;
   gap: 20px;
 }
 @media (max-width: 1180px) {
-  .fcsubu-grid { grid-template-columns: 1fr; }
+  .fcsubu-grid { grid-template-columns: minmax(0, 420px); }
 }
 
 /* Right side payment panel */

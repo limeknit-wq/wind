@@ -128,7 +128,7 @@ export interface PlannerNoticeDetail {
 
 // ── 결제 (토스페이먼츠 위젯 v2 + Core API v1) ──
 
-export type PlannerPaymentPurpose = 'POINT_CHARGE' | 'DB_PURCHASE' | 'EDU_PURCHASE';
+export type PlannerPaymentPurpose = 'POINT_CHARGE' | 'DB_PURCHASE' | 'EDU_PURCHASE' | 'SUBSCRIPTION';
 export type PlannerPaymentMethod =
   | 'CARD' | 'VIRTUAL_ACCOUNT' | 'TRANSFER' | 'EASY_PAY' | 'MOBILE_PHONE' | 'GIFT_CERTIFICATE' | 'FOREIGN_EASY_PAY' | 'UNKNOWN';
 export type PlannerPaymentStatus =

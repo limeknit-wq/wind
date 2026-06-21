@@ -3,19 +3,20 @@ import { useNavigate } from 'react-router-dom';
 import type { TossPaymentsWidgets } from '@tosspayments/tosspayments-sdk';
 import { PlannerTopBar } from '../../components/fc';
 import { useAuth } from '../../contexts/AuthContext';
+import { plannerApi } from '../../api/100_planner';
 import { mountPaymentWidgets, requestPayment, ANONYMOUS } from '../../utils/tossPaymentsWidget';
 
 type BillingCycle = 'monthly' | 'yearly';
-type PlanKey = 'basic' | 'plus' | 'pro';
+type PlanKey = 'basic' | 'premium';
 
 interface PlanFeature { icon: string; label: string; }
 interface Plan {
   key: PlanKey;
   name: string;
   description: string;
-  /** 월결제 시 인당 월 단가(원) */
+  /** 월결제 시 월 단가(원) */
   monthlyPrice: number;
-  /** 연결제 시 인당 월 단가(원) — 약 2개월 무료 톤 */
+  /** 연결제 시 월 단가(원) — 약 2개월 무료 톤 */
   yearlyPricePerMonth: number;
   featuresPrefix?: string;
   features: PlanFeature[];
@@ -38,9 +39,9 @@ const PLANS: Plan[] = [
     ],
   },
   {
-    key: 'plus',
-    name: 'Plus',
-    description: '성장하는 영업팀을 위한 확장 패키지',
+    key: 'premium',
+    name: 'Premium',
+    description: '활발하게 활동하는 FC를 위한 확장 패키지',
     monthlyPrice: 89000,
     yearlyPricePerMonth: 89000,
     featuresPrefix: 'Basic의 모든 기능 +',
@@ -52,20 +53,6 @@ const PLANS: Plan[] = [
     ],
     badge: '가장 인기',
     highlight: true,
-  },
-  {
-    key: 'pro',
-    name: 'Pro',
-    description: '대규모 조직과 전담 지원이 필요한 팀',
-    monthlyPrice: 149000,
-    yearlyPricePerMonth: 149000,
-    featuresPrefix: 'Plus의 모든 기능 +',
-    features: [
-      { icon: 'support_agent', label: '전담 매니저 배정' },
-      { icon: 'settings_input_component', label: 'API 연동' },
-      { icon: 'lock', label: 'SSO / SAML 지원' },
-      { icon: 'shield', label: '커스텀 보안 정책' },
-    ],
   },
 ];
 
@@ -148,16 +135,35 @@ export default function PlannerSubscriptionUpgrade() {
     if (!selectedPlanInfo) { setPayError('플랜을 선택해주세요.'); return; }
     if (!widgetsRef.current) { setPayError('결제 위젯이 아직 준비되지 않았습니다.'); return; }
     if (paymentAmount < 100) { setPayError('결제 금액이 100원 미만입니다.'); return; }
-    // TODO: 백엔드 prepare 연동 — 토스페이먼츠 심사 후 자동결제(빌링키)로 전환 예정.
-    // 현재는 일회성 결제 흐름이라 별도 prepare endpoint 만들어 orderId 발급 후 requestPayment 호출.
-    alert(
-      `[준비 중] ${selectedPlanInfo.name} ${cycle === 'yearly' ? '연결제' : '월결제'} `
-      + `${fmtKRW(paymentAmount)}원 — 결제 백엔드 endpoint 연결은 다음 단계 작업입니다.`
-    );
-    setSubmitting(false);
+    const cycleKo = cycle === 'yearly' ? '연결제' : '월결제';
+    setSubmitting(true);
+    try {
+      // prepare — plan 은 productSlug, 결제주기는 regionGroup 에 실어 보냄 (백엔드 SUBSCRIPTION 규약)
+      const prep = await plannerApi.payment.prepare({
+        purpose: 'SUBSCRIPTION',
+        amount: paymentAmount,
+        orderName: `${selectedPlanInfo.name} 구독 (${cycleKo})`,
+        productSlug: selectedPlanInfo.name, // 'Basic' | 'Premium'
+        regionGroup: cycleKo,               // '월결제' | '연결제'
+      });
+      try {
+        await requestPayment(widgetsRef.current, {
+          orderId: prep.data.orderId,
+          orderName: prep.data.orderName,
+          successUrl: `${window.location.origin}/planner/payment-success`,
+          failUrl: `${window.location.origin}/planner/payment-fail`,
+        });
+      } catch (e) {
+        // 사용자가 결제창을 닫음 등 — prepare 흔적 정리 (best-effort)
+        plannerApi.payment.abandon(prep.data.orderId).catch(() => {});
+        throw e;
+      }
+    } catch (e) {
+      setPayError(e instanceof Error ? e.message : '결제를 시작하지 못했습니다.');
+    } finally {
+      setSubmitting(false);
+    }
   };
-  // requestPayment 는 백엔드 prepare(orderId 발급) 연동 후 활성. submitting state 만 노출.
-  void requestPayment;
 
   const cycleLabelShort = cycle === 'yearly' ? '연결제' : '월결제';
 
@@ -177,7 +183,7 @@ export default function PlannerSubscriptionUpgrade() {
           {/* 좌측 — hero(제목/부제/주기 토글) + 플랜 카드 3개 */}
           <div className="fcsubu-main">
             <div className="fcsubu-hero">
-              <h1 className="fcsubu-title">팀에 맞는 플랜을 선택하세요.</h1>
+              <h1 className="fcsubu-title">나에게 맞는 플랜을 선택하세요.</h1>
               <p className="fcsubu-subtitle">
                 언제든지 해지하실 수 있습니다. 연결제는 결제일 기준 1년간 사용 가능합니다.
               </p>

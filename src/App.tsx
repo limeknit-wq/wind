@@ -6,6 +6,7 @@ import { AuthProvider, useAuth } from './contexts/AuthContext';
 import MainLayout from './components/layout/MainLayout';
 import AdminPortalLayout from './components/layout/AdminPortalLayout';
 import PlannerLayout from './components/layout/PlannerLayout';
+import SubscriptionGate from './components/fc/SubscriptionGate';
 import LoginPage from './pages/user/LoginPage';
 import FindAccountPage from './pages/user/FindAccountPage';
 import SignUpPage from './pages/user/SignUpPage';
@@ -66,7 +67,7 @@ function PlannerRoutes() {
         <Route path="/planner/dashboard" element={<PlannerDashboard />} />
         <Route path="/planner/notice" element={<PlannerNotice />} />
         <Route path="/planner/news" element={<PlannerNews />} />
-        <Route path="/planner/claim/premium-compare" element={<PlannerPremiumCompare />} />
+        <Route path="/planner/claim/premium-compare" element={<SubscriptionGate><PlannerPremiumCompare /></SubscriptionGate>} />
         <Route path="/planner/notice/write" element={<PlannerNoticeWrite />} />
         <Route path="/planner/notice/:id" element={<PlannerNoticeDetail />} />
         <Route path="/planner/inquiry" element={<PlannerInquiry />} />
@@ -86,13 +87,13 @@ function PlannerRoutes() {
           <Route path=":id/play" element={<PlannerEduPlayer />} />
         </Route>
         <Route path="/planner/design-request" element={<PlannerDesignRequest />} />
-        <Route path="/planner/claim" element={<PlannerClaim />} />
-        <Route path="/planner/claim/ai-analysis" element={<PlannerInsuranceAnalysis />} />
-        <Route path="/planner/claim/ai-analysis/design" element={<PlannerInsuranceDesign />} />
-        <Route path="/planner/claim/ai-analysis/report" element={<PlannerInsuranceReport />} />
-        <Route path="/planner/claim/request" element={<PlannerClaimRequest />} />
-        <Route path="/planner/claim/insurer-numbers" element={<PlannerClaimInsurerNumbers />} />
-        <Route path="/planner/report" element={<PlannerReport />} />
+        <Route path="/planner/claim" element={<SubscriptionGate><PlannerClaim /></SubscriptionGate>} />
+        <Route path="/planner/claim/ai-analysis" element={<SubscriptionGate><PlannerInsuranceAnalysis /></SubscriptionGate>} />
+        <Route path="/planner/claim/ai-analysis/design" element={<SubscriptionGate><PlannerInsuranceDesign /></SubscriptionGate>} />
+        <Route path="/planner/claim/ai-analysis/report" element={<SubscriptionGate><PlannerInsuranceReport /></SubscriptionGate>} />
+        <Route path="/planner/claim/request" element={<SubscriptionGate><PlannerClaimRequest /></SubscriptionGate>} />
+        <Route path="/planner/claim/insurer-numbers" element={<SubscriptionGate><PlannerClaimInsurerNumbers /></SubscriptionGate>} />
+        <Route path="/planner/report" element={<SubscriptionGate><PlannerReport /></SubscriptionGate>} />
         <Route path="/planner/dev-test" element={<PlannerDevTest />} />
         <Route path="/planner/dev-test/jongwan" element={<PlannerDevTestJongwan />} />
         <Route path="/planner/dev-test/consultation" element={<PlannerDevTestConsultation />} />

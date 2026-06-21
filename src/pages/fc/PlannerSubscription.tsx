@@ -1,51 +1,127 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PlannerTopBar, PlannerPageHeader } from '../../components/fc';
+import { plannerApi } from '../../api/100_planner';
+import { useSubscription } from '../../contexts/SubscriptionContext';
+import type { PlannerPaymentListItem } from '../../types/planner';
 
 const TABS = ['구독 정보', '결제 내역', '부가 설정'] as const;
 type Tab = (typeof TABS)[number];
 
 const STATUS_CHIPS = ['전체', '결제대기', '결제완료', '결제실패'] as const;
 type StatusChip = (typeof STATUS_CHIPS)[number];
-type PaymentStatus = '결제대기' | '결제완료' | '결제실패';
+type PaymentCategory = '결제대기' | '결제완료' | '결제실패';
 
-interface PaymentRow {
-  paidDate: string;          // 결제일
-  periodFrom: string;        // 사용기간 시작
-  periodTo: string;          // 사용기간 종료
-  itemName: string;          // 항목 (예: Pro (월간))
-  method: string;            // 결제수단 (국민카드 ****0886 / 네이버페이)
-  headcount: number;         // 결제인원
-  perPersonAmount: number;   // 인당 금액
-  totalAmount: number;       // 총 결제 금액
-  status: PaymentStatus;
+const PAY_PAGE_SIZE = 8;
+
+/** 백엔드 결제 상태 → 화면 카테고리(대기/완료/실패) 매핑. */
+function payCategory(status: string): PaymentCategory {
+  if (status === 'DONE') return '결제완료';
+  if (status === 'READY' || status === 'IN_PROGRESS' || status === 'WAITING_FOR_DEPOSIT') return '결제대기';
+  return '결제실패'; // CANCELED/PARTIAL_CANCELED/ABORTED/EXPIRED/FAILED
 }
-
-// mock — 백엔드 미구현. 스크린샷 그대로.
-const MOCK_PAYMENTS: PaymentRow[] = [
-  { paidDate: '2026-05-11', periodFrom: '2026-05-11', periodTo: '2027-05-11', itemName: 'Enterprise (연간)', method: '국민카드 ****0886', headcount: 12, perPersonAmount: 120000, totalAmount: 12000000, status: '결제대기' },
-  { paidDate: '2026-05-11', periodFrom: '2025-05-11', periodTo: '2026-05-11', itemName: 'Pro (월간)', method: '국민카드 ****0886', headcount: 5, perPersonAmount: 120000, totalAmount: 12000000, status: '결제완료' },
-  { paidDate: '2026-05-11', periodFrom: '2025-05-11', periodTo: '2025-06-11', itemName: 'Pro (월간)', method: '국민카드 ****0886', headcount: 5, perPersonAmount: 120000, totalAmount: 12000000, status: '결제완료' },
-  { paidDate: '2026-05-11', periodFrom: '2025-04-01', periodTo: '2025-05-01', itemName: 'Pro (월간)', method: '국민카드 ****0886', headcount: 5, perPersonAmount: 120000, totalAmount: 12000000, status: '결제완료' },
-  { paidDate: '2026-05-11', periodFrom: '2025-02-24', periodTo: '2026-03-24', itemName: 'Pro (월간)', method: '국민카드 ****0886', headcount: 5, perPersonAmount: 120000, totalAmount: 12000000, status: '결제완료' },
-  { paidDate: '2026-05-11', periodFrom: '2025-02-24', periodTo: '2026-03-24', itemName: 'Pro (월간)', method: '국민카드 ****0886', headcount: 5, perPersonAmount: 120000, totalAmount: 12000000, status: '결제완료' },
-  { paidDate: '2026-05-11', periodFrom: '2025-02-24', periodTo: '2026-03-24', itemName: 'Pro (월간)', method: '네이버페이', headcount: 5, perPersonAmount: 120000, totalAmount: 12000000, status: '결제실패' },
-  { paidDate: '2026-05-11', periodFrom: '2025-02-24', periodTo: '2026-03-24', itemName: 'Basic (월간)', method: '네이버페이', headcount: 5, perPersonAmount: 120000, totalAmount: 12000000, status: '결제완료' },
-];
 
 const fmtNumber = (n: number) => n.toLocaleString('ko-KR');
 
+// 플랜 정가 (백엔드 SUBSCRIPTION_PRICES 와 일치). [월결제, 연결제]
+const PLAN_PRICES: Record<string, { monthly: number; yearly: number }> = {
+  Basic: { monthly: 49000, yearly: 490000 },
+  Premium: { monthly: 89000, yearly: 890000 },
+};
+
+const PAY_METHOD_LABELS: Record<string, string> = {
+  CARD: '카드',
+  EASY_PAY: '간편결제',
+  TRANSFER: '계좌이체',
+  VIRTUAL_ACCOUNT: '가상계좌',
+  MOBILE_PHONE: '휴대폰',
+  GIFT_CERTIFICATE: '상품권',
+  FOREIGN_EASY_PAY: '해외간편결제',
+  UNKNOWN: '기타',
+};
+
 export default function PlannerSubscription() {
   const navigate = useNavigate();
+  const sub = useSubscription();
   const [activeTab, setActiveTab] = useState<Tab>('구독 정보');
   const [statusChip, setStatusChip] = useState<StatusChip>('전체');
-  const [dateFrom, setDateFrom] = useState('2026-04-29');
-  const [dateTo, setDateTo] = useState('2026-05-22');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
   const [page, setPage] = useState(1);
 
-  const filteredPayments = MOCK_PAYMENTS.filter((p) =>
-    statusChip === '전체' ? true : p.status === statusChip,
-  );
+  // 구독 관리 진입 시 전역 구독 상태 최신화 (결제 직후 SPA 이동으로 stale 일 수 있어 강제 갱신)
+  useEffect(() => {
+    sub.refetch();
+  }, [sub.refetch]);
+
+  // 구독 결제 내역 (결제 상세 카드용) — 완료된 SUBSCRIPTION 결제만
+  const [subPayments, setSubPayments] = useState<PlannerPaymentListItem[]>([]);
+  useEffect(() => {
+    if (!sub.subscribed) { setSubPayments([]); return; }
+    let aborted = false;
+    (async () => {
+      try {
+        const res = await plannerApi.payment.getList({ purpose: 'SUBSCRIPTION', status: 'DONE', size: 100 });
+        const list = (res.data as unknown as { content?: PlannerPaymentListItem[] })?.content ?? [];
+        if (!aborted) setSubPayments(list);
+      } catch {
+        if (!aborted) setSubPayments([]);
+      }
+    })();
+    return () => { aborted = true; };
+  }, [sub.subscribed]);
+
+  // 현재 플랜 정가 (월/연)
+  const planPrice = sub.plan ? PLAN_PRICES[sub.plan] : undefined;
+  const isYearly = sub.billingCycle === '연결제';
+  const currentAmount = planPrice ? (isYearly ? planPrice.yearly : planPrice.monthly) : null;
+
+  // 결제 상세 — 최근 결제 + 누적 합계
+  const paymentSummary = useMemo(() => {
+    if (subPayments.length === 0) return null;
+    const sorted = [...subPayments].sort((a, b) =>
+      (b.approvedAt ?? b.requestedAt).localeCompare(a.approvedAt ?? a.requestedAt));
+    const latest = sorted[0];
+    const total = subPayments.reduce((s, p) => s + (p.approvedAmount ?? 0), 0);
+    return { latest, total, count: subPayments.length };
+  }, [subPayments]);
+
+  // 결제 내역 탭 — 구독 관련 결제만 (purpose=SUBSCRIPTION)
+  const [allPayments, setAllPayments] = useState<PlannerPaymentListItem[]>([]);
+  const [payLoading, setPayLoading] = useState(true);
+  useEffect(() => {
+    let aborted = false;
+    (async () => {
+      setPayLoading(true);
+      try {
+        const res = await plannerApi.payment.getList({ purpose: 'SUBSCRIPTION', size: 200 });
+        const list = (res.data as unknown as { content?: PlannerPaymentListItem[] })?.content ?? [];
+        if (!aborted) setAllPayments(list);
+      } catch {
+        if (!aborted) setAllPayments([]);
+      } finally {
+        if (!aborted) setPayLoading(false);
+      }
+    })();
+    return () => { aborted = true; };
+  }, []);
+
+  const payDate = (p: PlannerPaymentListItem) => (p.approvedAt ?? p.requestedAt ?? '').slice(0, 10);
+
+  const filteredPayments = useMemo(() => {
+    return allPayments.filter((p) => {
+      if (statusChip !== '전체' && payCategory(p.status) !== statusChip) return false;
+      const d = payDate(p);
+      if (dateFrom && d && d < dateFrom) return false;
+      if (dateTo && d && d > dateTo) return false;
+      return true;
+    });
+  }, [allPayments, statusChip, dateFrom, dateTo]);
+
+  const totalPayPages = Math.max(1, Math.ceil(filteredPayments.length / PAY_PAGE_SIZE));
+  const safePage = Math.min(page, totalPayPages);
+  const pagePayments = filteredPayments.slice((safePage - 1) * PAY_PAGE_SIZE, safePage * PAY_PAGE_SIZE);
+  const payPageNumbers = Array.from({ length: totalPayPages }, (_, i) => i + 1);
 
   return (
     <div className="fcsub-page">
@@ -85,7 +161,7 @@ export default function PlannerSubscription() {
                     <button
                       key={c}
                       type="button"
-                      className={`fcsub-pay-chip${statusChip === c ? ' is-active' : ''}`}
+                      className={`fcst-pay-chip${statusChip === c ? ' fcst-pay-chip--active' : ''}`}
                       onClick={() => { setStatusChip(c); setPage(1); }}
                     >
                       {c}
@@ -94,14 +170,10 @@ export default function PlannerSubscription() {
                 </div>
                 <div className="fcsub-pay-filter-right">
                   <div className="fcsub-pay-date">
-                    <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
+                    <input type="date" value={dateFrom} onChange={(e) => { setDateFrom(e.target.value); setPage(1); }} />
                     <span className="fcsub-pay-date-sep">~</span>
-                    <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
+                    <input type="date" value={dateTo} onChange={(e) => { setDateTo(e.target.value); setPage(1); }} />
                   </div>
-                  <button type="button" className="fcsub-pay-csv">
-                    <span className="fcsub-pay-csv-icon" aria-hidden />
-                    다운로드(CSV)
-                  </button>
                 </div>
               </div>
 
@@ -110,135 +182,154 @@ export default function PlannerSubscription() {
                 <table className="fcsub-pay-table">
                   <thead>
                     <tr>
-                      <th><span className="fcsub-pay-th-sort">결제일<span className="fcsub-pay-sort-icon" /></span></th>
-                      <th><span className="fcsub-pay-th-sort">사용기간<span className="fcsub-pay-sort-icon" /></span></th>
+                      <th>결제일</th>
                       <th>항목</th>
-                      <th>결제인원</th>
-                      <th>인당 금액</th>
-                      <th>총 결제 금액 (원)</th>
+                      <th>결제 수단</th>
+                      <th>결제 금액 (원)</th>
                       <th>상태</th>
-                      <th>상세정보</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {filteredPayments.map((row, i) => (
-                      <tr key={i}>
-                        <td>{row.paidDate}</td>
-                        <td>{row.periodFrom} ~ {row.periodTo}</td>
-                        <td>
-                          <div className="fcsub-pay-item-name">{row.itemName}</div>
-                          <div className="fcsub-pay-item-method">{row.method}</div>
-                        </td>
-                        <td>{row.headcount}</td>
-                        <td>{fmtNumber(row.perPersonAmount)}</td>
-                        <td>{fmtNumber(row.totalAmount)}</td>
-                        <td>
-                          <span className={`fcsub-pay-status fcsub-pay-status--${
-                            row.status === '결제완료' ? 'done' : row.status === '결제실패' ? 'fail' : 'pending'
-                          }`}>
-                            {row.status}
-                          </span>
-                        </td>
-                        <td>
-                          <div className="fcsub-pay-actions">
-                            <button type="button" className="fcsub-pay-action-btn">영수증</button>
-                            <button type="button" className="fcsub-pay-action-btn">세금계산서</button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
+                    {payLoading ? (
+                      <tr><td colSpan={5} className="fcsub-pay-empty">결제 내역을 불러오는 중…</td></tr>
+                    ) : pagePayments.length === 0 ? (
+                      <tr><td colSpan={5} className="fcsub-pay-empty">결제 내역이 없습니다.</td></tr>
+                    ) : (
+                      pagePayments.map((row) => {
+                        const cat = payCategory(row.status);
+                        const amount = row.approvedAmount ?? row.requestedAmount;
+                        return (
+                          <tr key={row.id}>
+                            <td>{payDate(row) || '-'}</td>
+                            <td>
+                              <div className="fcsub-pay-item-name">{row.orderName}</div>
+                            </td>
+                            <td>{row.method ? (PAY_METHOD_LABELS[row.method] ?? row.method) : '-'}</td>
+                            <td>{fmtNumber(amount ?? 0)}</td>
+                            <td>
+                              <span className={`fcsub-pay-status fcsub-pay-status--${
+                                cat === '결제완료' ? 'done' : cat === '결제실패' ? 'fail' : 'pending'
+                              }`}>
+                                {cat}
+                              </span>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
                   </tbody>
                 </table>
               </div>
 
               {/* 페이지네이션 */}
-              <div className="fcsub-pay-pager">
-                <button type="button" className="fcsub-pay-pager-btn" onClick={() => setPage((p) => Math.max(1, p - 1))} aria-label="이전">‹</button>
-                {[1, 2, 3].map((n) => (
-                  <button
-                    key={n}
-                    type="button"
-                    className={`fcsub-pay-pager-num${page === n ? ' is-active' : ''}`}
-                    onClick={() => setPage(n)}
-                  >
-                    {n}
-                  </button>
-                ))}
-                <span className="fcsub-pay-pager-ellipsis">...</span>
-                <button
-                  type="button"
-                  className={`fcsub-pay-pager-num${page === 5 ? ' is-active' : ''}`}
-                  onClick={() => setPage(5)}
-                >
-                  5
-                </button>
-                <button type="button" className="fcsub-pay-pager-btn" onClick={() => setPage((p) => Math.min(5, p + 1))} aria-label="다음">›</button>
-              </div>
+              {totalPayPages > 1 && (
+                <div className="fcsub-pay-pager">
+                  <button type="button" className="fcsub-pay-pager-btn" onClick={() => setPage((p) => Math.max(1, p - 1))} aria-label="이전">‹</button>
+                  {payPageNumbers.map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      className={`fcsub-pay-pager-num${safePage === n ? ' is-active' : ''}`}
+                      onClick={() => setPage(n)}
+                    >
+                      {n}
+                    </button>
+                  ))}
+                  <button type="button" className="fcsub-pay-pager-btn" onClick={() => setPage((p) => Math.min(totalPayPages, p + 1))} aria-label="다음">›</button>
+                </div>
+              )}
             </div>
           )}
 
           {activeTab === '구독 정보' && (
-            <div className="fcsub-grid">
-              {/* 구독 정보 카드 */}
-              <div className="fcsub-card">
-                <h3 className="fcsub-card-title">구독 정보</h3>
-                <div className="fcsub-plan-row">
-                  <span className="fcsub-plan-name">ROOT Pro 연간 구독</span>
-                  <span className="fcsub-plan-badge">이용중</span>
-                </div>
-                <div className="fcsub-info-list">
-                  <div className="fcsub-info-row">
-                    <span className="fcsub-info-label">라이선스</span>
-                    <span className="fcsub-info-value">영업팀 전용 · 5인 라이선스</span>
-                  </div>
-                  <div className="fcsub-info-row">
-                    <span className="fcsub-info-label">월 결제 금액</span>
-                    <span className="fcsub-info-value">89,000원/월</span>
-                  </div>
-                  <div className="fcsub-info-row">
-                    <span className="fcsub-info-label">연 결제 금액</span>
-                    <span className="fcsub-info-value">1,068,000원/년</span>
-                  </div>
-                </div>
-                <div className="fcsub-actions">
-                  <button
-                    type="button"
-                    className="fcsub-btn fcsub-btn--primary"
-                    onClick={() => navigate('/planner/subscription/upgrade')}
-                  >
-                    플랜 업그레이드
-                  </button>
-                  <button type="button" className="fcsub-btn fcsub-btn--outline">팀원 관리</button>
-                </div>
+            sub.loading ? (
+              <div className="fcsub-empty">구독 정보를 불러오는 중…</div>
+            ) : !sub.subscribed ? (
+              /* 미구독 — 빈 상태 */
+              <div className="fcsub-empty-state">
+                <h3 className="fcsub-empty-title">이용 중인 구독이 없습니다</h3>
+                <p className="fcsub-empty-desc">
+                  설계 요청 · 보험 청구 · 실적 리포트는 구독 후 이용할 수 있습니다.<br />
+                  나에게 맞는 플랜을 선택해 보세요.
+                </p>
+                <button
+                  type="button"
+                  className="fcsub-btn fcsub-btn--primary"
+                  onClick={() => navigate('/planner/subscription/upgrade')}
+                >
+                  플랜 보러가기
+                </button>
               </div>
+            ) : (
+              <div className="fcsub-grid">
+                {/* 구독 정보 카드 */}
+                <div className="fcsub-card">
+                  <h3 className="fcsub-card-title">구독 정보</h3>
+                  <div className="fcsub-plan-row">
+                    <span className="fcsub-plan-name">{sub.plan} 구독</span>
+                    <span className="fcsub-plan-badge">이용중</span>
+                  </div>
+                  <div className="fcsub-info-list">
+                    <div className="fcsub-info-row">
+                      <span className="fcsub-info-label">결제 주기</span>
+                      <span className="fcsub-info-value">{sub.billingCycle ?? '-'}</span>
+                    </div>
+                    <div className="fcsub-info-row">
+                      <span className="fcsub-info-label">결제 금액</span>
+                      <span className="fcsub-info-value">
+                        {currentAmount != null
+                          ? `${fmtNumber(currentAmount)}원/${isYearly ? '년' : '월'}`
+                          : '-'}
+                      </span>
+                    </div>
+                    <div className="fcsub-info-row">
+                      <span className="fcsub-info-label">구독 시작일</span>
+                      <span className="fcsub-info-value">{sub.startedAt ?? '-'}</span>
+                    </div>
+                    <div className="fcsub-info-row">
+                      <span className="fcsub-info-label">이용 만료일</span>
+                      <span className="fcsub-info-value">{sub.expiresAt ?? '-'}</span>
+                    </div>
+                  </div>
+                  <div className="fcsub-actions">
+                    <button
+                      type="button"
+                      className="fcsub-btn fcsub-btn--primary"
+                      onClick={() => navigate('/planner/subscription/upgrade')}
+                    >
+                      플랜 업그레이드
+                    </button>
+                  </div>
+                </div>
 
-              {/* 결제 상세 정보 카드 */}
-              <div className="fcsub-card">
-                <h3 className="fcsub-card-title">결제 상세 정보</h3>
-                <div className="fcsub-info-list">
-                  <div className="fcsub-info-row">
-                    <span className="fcsub-info-label">결제 수단</span>
-                    <span className="fcsub-info-value">국민카드 ****0886</span>
+                {/* 결제 상세 정보 카드 */}
+                <div className="fcsub-card">
+                  <h3 className="fcsub-card-title">결제 상세 정보</h3>
+                  <div className="fcsub-info-list">
+                    <div className="fcsub-info-row">
+                      <span className="fcsub-info-label">결제 수단</span>
+                      <span className="fcsub-info-value">
+                        {paymentSummary?.latest.method
+                          ? (PAY_METHOD_LABELS[paymentSummary.latest.method] ?? paymentSummary.latest.method)
+                          : '-'}
+                      </span>
+                    </div>
+                    <div className="fcsub-info-row">
+                      <span className="fcsub-info-label">최근 결제일</span>
+                      <span className="fcsub-info-value">{paymentSummary?.latest.approvedAt ?? '-'}</span>
+                    </div>
+                    <div className="fcsub-info-row">
+                      <span className="fcsub-info-label">누적 결제 금액</span>
+                      <span className="fcsub-info-value">
+                        {paymentSummary
+                          ? `${fmtNumber(paymentSummary.total)}원 (${paymentSummary.count}회 결제)`
+                          : '-'}
+                      </span>
+                    </div>
                   </div>
-                  <div className="fcsub-info-row">
-                    <span className="fcsub-info-label">결제 주기</span>
-                    <span className="fcsub-info-value">매월 11일 (자동 결제)</span>
-                  </div>
-                  <div className="fcsub-info-row">
-                    <span className="fcsub-info-label">누적 결제 금액</span>
-                    <span className="fcsub-info-value">534,000원 (6회 결제)</span>
-                  </div>
-                  <div className="fcsub-info-row">
-                    <span className="fcsub-info-label">잔여 결제 금액</span>
-                    <span className="fcsub-info-value">534,000원 (6회 예정)</span>
-                  </div>
-                </div>
-                <div className="fcsub-actions">
-                  <button type="button" className="fcsub-btn fcsub-btn--outline">결제 수단 변경</button>
-                  <button type="button" className="fcsub-btn fcsub-btn--outline">구독 해지</button>
                 </div>
               </div>
-            </div>
+            )
           )}
         </div>
       </div>
