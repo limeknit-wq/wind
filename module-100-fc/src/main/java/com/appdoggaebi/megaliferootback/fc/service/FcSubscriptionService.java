@@ -33,8 +33,8 @@ public class FcSubscriptionService {
 
     /** 플랜 정가 (변조 방지·정산 단일 소스). [월결제, 연결제] */
     private static final Map<String, long[]> PLAN_PRICES = Map.of(
-            "Basic", new long[]{49000L, 490000L},
-            "Premium", new long[]{89000L, 890000L}
+            "Basic", new long[]{10000L, 100000L},
+            "Premium", new long[]{40000L, 400000L}
     );
 
     private final FcSubscriptionQdslRepository repository;

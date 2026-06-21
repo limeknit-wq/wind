@@ -92,8 +92,11 @@ public class FcCustomerVoiceAsyncProcessor {
 
             // 첫 분석에서만 transcript → 접촉이력 자동 1줄 (재분석은 추천 스크립트만 갱신)
             if (firstAnalysis && parsed.transcript() != null && !parsed.transcript().isBlank()) {
+                // 상담 녹음(파일명 "상담녹음_...") 은 방문, 그 외 업로드 음성은 전화로 등록
+                String fileName = voice.getFileName();
+                String contactType = fileName != null && fileName.startsWith("상담녹음") ? "방문" : "전화";
                 FcCustomerContact auto = FcCustomerContact.create(
-                        customer.getId(), "전화", parsed.transcript().trim(),
+                        customer.getId(), contactType, parsed.transcript().trim(),
                         LocalDateTime.now(), null, null, null, null,
                         voice.getAuthorEmployeeCode());
                 contactRepository.save(auto);
