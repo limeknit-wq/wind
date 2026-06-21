@@ -13,7 +13,7 @@ import { formatPhoneNumber } from '../../utils/phone';
 
 /* ── Types ── */
 type SettingsTab = '프로필 관리' | '결제 및 자산 관리' | '앱 환경 설정';
-type PaymentFilter = '전체' | '충전' | 'DB 스토어' | '교육/특강';
+type PaymentFilter = '전체' | '충전' | 'DB 스토어' | '교육/특강' | '구독';
 type ThemeMode = 'dark' | 'light';
 type FontSize = 'small' | 'medium' | 'large';
 
@@ -55,7 +55,7 @@ const BIRTH_MINUTES = Array.from({ length: 60 }, (_, i) => `${String(i).padStart
 const BIRTH_CITIES = ['서울', '부산', '인천', '대구', '대전', '광주', '울산', '세종', '수원', '청주', '전주', '제주', '춘천', '강릉', '포항', '창원'];
 
 const SETTINGS_TABS: SettingsTab[] = ['프로필 관리', '결제 및 자산 관리', '앱 환경 설정'];
-const PAYMENT_FILTERS: PaymentFilter[] = ['전체', '충전', 'DB 스토어', '교육/특강'];
+const PAYMENT_FILTERS: PaymentFilter[] = ['전체', '충전', 'DB 스토어', '교육/특강', '구독'];
 const PAYMENT_PAGE_SIZE = 10;
 
 /** UI 필터 → 백엔드 purpose enum. '전체'는 undefined(필터 없음). */
@@ -64,6 +64,7 @@ function filterToPurpose(f: PaymentFilter): PlannerPaymentPurpose | undefined {
     case '충전': return 'POINT_CHARGE';
     case 'DB 스토어': return 'DB_PURCHASE';
     case '교육/특강': return 'EDU_PURCHASE';
+    case '구독': return 'SUBSCRIPTION';
     default: return undefined;
   }
 }
@@ -74,6 +75,7 @@ function purposeKor(p: PlannerPaymentListItem['purpose']): string {
     case 'POINT_CHARGE': return '충전';
     case 'DB_PURCHASE': return 'DB 스토어';
     case 'EDU_PURCHASE': return '교육/특강';
+    case 'SUBSCRIPTION': return '구독';
     default: return '-';
   }
 }
@@ -84,6 +86,7 @@ function purposeIcon(p: PlannerPaymentListItem['purpose']): string {
     case 'POINT_CHARGE': return '/settings/icon-charge.png';
     case 'DB_PURCHASE': return '/settings/icon-chageum.png';
     case 'EDU_PURCHASE': return '/settings/icon-edu.png';
+    case 'SUBSCRIPTION': return '/settings/icon-subscription.svg';
     default: return '/settings/icon-megacare.png';
   }
 }
@@ -113,10 +116,16 @@ function formatPaymentDate(raw: string | null): string {
 }
 
 /**
- * 결제 목록 표시용 주문명 — 끝의 "(포인트 X P 사용)" 같은 부가 정보는 숨김.
- * 상세 정보는 row 클릭 시 결제 상세 팝업에서 노출(향후 작업).
+ * 결제 목록 표시용 주문명.
+ * - 구독("Basic 구독 (월결제)") → 결제주기를 앞으로: "월결제 Basic 구독"
+ * - 그 외: 끝의 "(포인트 X P 사용)" 같은 부가 정보는 숨김
  */
 function displayOrderName(raw: string): string {
+  const cycle = raw.match(/\((월결제|연결제)\)\s*$/);
+  if (cycle) {
+    const base = raw.replace(/\s*\((월결제|연결제)\)\s*$/, '').trim();
+    return `${cycle[1]} ${base}`;
+  }
   return raw.replace(/\s*\([^()]*\)\s*$/, '').trim() || raw;
 }
 

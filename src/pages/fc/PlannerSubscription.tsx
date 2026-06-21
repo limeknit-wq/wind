@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { PlannerTopBar, PlannerPageHeader } from '../../components/fc';
+import { PlannerTopBar, PlannerPageHeader, PaymentDetailModal } from '../../components/fc';
 import { plannerApi } from '../../api/100_planner';
 import { useSubscription } from '../../contexts/SubscriptionContext';
 import type { PlannerPaymentListItem } from '../../types/planner';
@@ -22,6 +22,17 @@ function payCategory(status: string): PaymentCategory {
 }
 
 const fmtNumber = (n: number) => n.toLocaleString('ko-KR');
+
+/** yyyy-MM-dd 만료일까지 남은 일수 (로컬 날짜 기준, 음수면 만료). */
+function daysUntil(dateStr: string | null): number | null {
+  if (!dateStr) return null;
+  const [y, m, d] = dateStr.split('-').map(Number);
+  if (!y || !m || !d) return null;
+  const exp = new Date(y, m - 1, d);
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((exp.getTime() - today.getTime()) / 86400000);
+}
 
 // 플랜 정가 (백엔드 SUBSCRIPTION_PRICES 와 일치). [월결제, 연결제]
 const PLAN_PRICES: Record<string, { monthly: number; yearly: number }> = {
@@ -45,9 +56,8 @@ export default function PlannerSubscription() {
   const sub = useSubscription();
   const [activeTab, setActiveTab] = useState<Tab>('구독 정보');
   const [statusChip, setStatusChip] = useState<StatusChip>('전체');
-  const [dateFrom, setDateFrom] = useState('');
-  const [dateTo, setDateTo] = useState('');
   const [page, setPage] = useState(1);
+  const [detailOrderId, setDetailOrderId] = useState<string | null>(null);
 
   // 구독 관리 진입 시 전역 구독 상태 최신화 (결제 직후 SPA 이동으로 stale 일 수 있어 강제 갱신)
   useEffect(() => {
@@ -109,14 +119,9 @@ export default function PlannerSubscription() {
   const payDate = (p: PlannerPaymentListItem) => (p.approvedAt ?? p.requestedAt ?? '').slice(0, 10);
 
   const filteredPayments = useMemo(() => {
-    return allPayments.filter((p) => {
-      if (statusChip !== '전체' && payCategory(p.status) !== statusChip) return false;
-      const d = payDate(p);
-      if (dateFrom && d && d < dateFrom) return false;
-      if (dateTo && d && d > dateTo) return false;
-      return true;
-    });
-  }, [allPayments, statusChip, dateFrom, dateTo]);
+    return allPayments.filter((p) =>
+      statusChip === '전체' || payCategory(p.status) === statusChip);
+  }, [allPayments, statusChip]);
 
   const totalPayPages = Math.max(1, Math.ceil(filteredPayments.length / PAY_PAGE_SIZE));
   const safePage = Math.min(page, totalPayPages);
@@ -168,13 +173,6 @@ export default function PlannerSubscription() {
                     </button>
                   ))}
                 </div>
-                <div className="fcsub-pay-filter-right">
-                  <div className="fcsub-pay-date">
-                    <input type="date" value={dateFrom} onChange={(e) => { setDateFrom(e.target.value); setPage(1); }} />
-                    <span className="fcsub-pay-date-sep">~</span>
-                    <input type="date" value={dateTo} onChange={(e) => { setDateTo(e.target.value); setPage(1); }} />
-                  </div>
-                </div>
               </div>
 
               {/* 테이블 */}
@@ -199,7 +197,11 @@ export default function PlannerSubscription() {
                         const cat = payCategory(row.status);
                         const amount = row.approvedAmount ?? row.requestedAmount;
                         return (
-                          <tr key={row.id}>
+                          <tr
+                            key={row.id}
+                            className="fcsub-pay-row--clickable"
+                            onClick={() => setDetailOrderId(row.orderId)}
+                          >
                             <td>{payDate(row) || '-'}</td>
                             <td>
                               <div className="fcsub-pay-item-name">{row.orderName}</div>
@@ -271,15 +273,17 @@ export default function PlannerSubscription() {
                   </div>
                   <div className="fcsub-info-list">
                     <div className="fcsub-info-row">
-                      <span className="fcsub-info-label">결제 주기</span>
-                      <span className="fcsub-info-value">{sub.billingCycle ?? '-'}</span>
+                      <span className="fcsub-info-label">결제 플랜</span>
+                      <span className="fcsub-info-value">
+                        {sub.billingCycle && sub.plan
+                          ? `${sub.billingCycle} ${sub.plan}`
+                          : (sub.plan ?? sub.billingCycle ?? '-')}
+                      </span>
                     </div>
                     <div className="fcsub-info-row">
                       <span className="fcsub-info-label">결제 금액</span>
                       <span className="fcsub-info-value">
-                        {currentAmount != null
-                          ? `${fmtNumber(currentAmount)}원/${isYearly ? '년' : '월'}`
-                          : '-'}
+                        {currentAmount != null ? `${fmtNumber(currentAmount)}원` : '-'}
                       </span>
                     </div>
                     <div className="fcsub-info-row">
@@ -288,18 +292,32 @@ export default function PlannerSubscription() {
                     </div>
                     <div className="fcsub-info-row">
                       <span className="fcsub-info-label">이용 만료일</span>
-                      <span className="fcsub-info-value">{sub.expiresAt ?? '-'}</span>
+                      <span className="fcsub-info-value">
+                        {sub.expiresAt ?? '-'}
+                        {(() => {
+                          const left = daysUntil(sub.expiresAt);
+                          if (left == null) return null;
+                          const label = left <= 0 ? '오늘 만료' : `${left}일 남음`;
+                          return (
+                            <span className={`fcsub-dday${left <= 10 ? ' fcsub-dday--soon' : ''}`}>
+                              ({label})
+                            </span>
+                          );
+                        })()}
+                      </span>
                     </div>
                   </div>
-                  <div className="fcsub-actions">
-                    <button
-                      type="button"
-                      className="fcsub-btn fcsub-btn--primary"
-                      onClick={() => navigate('/planner/subscription/upgrade')}
-                    >
-                      플랜 업그레이드
-                    </button>
-                  </div>
+                  {sub.plan !== 'Premium' && (
+                    <div className="fcsub-actions">
+                      <button
+                        type="button"
+                        className="fcsub-btn fcsub-btn--primary"
+                        onClick={() => navigate('/planner/subscription/upgrade')}
+                      >
+                        플랜 업그레이드
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 {/* 결제 상세 정보 카드 */}
@@ -333,6 +351,12 @@ export default function PlannerSubscription() {
           )}
         </div>
       </div>
+
+      <PaymentDetailModal
+        orderId={detailOrderId}
+        open={!!detailOrderId}
+        onClose={() => setDetailOrderId(null)}
+      />
     </div>
   );
 }

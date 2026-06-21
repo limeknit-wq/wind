@@ -90,13 +90,29 @@ export default function PlannerSubscriptionUpgrade() {
     [selectedPlan]
   );
 
-  // 결제 금액 — 월: 1개월 단가, 연: 10개월치 일시불 (2개월 무료)
-  const paymentAmount = useMemo(() => {
+  // 정가 — 월: 1개월 단가, 연: 10개월치 일시불 (2개월 무료)
+  const totalAmount = useMemo(() => {
     if (!selectedPlanInfo) return 0;
     return cycle === 'yearly'
       ? selectedPlanInfo.monthlyPrice * 10
       : selectedPlanInfo.monthlyPrice;
   }, [selectedPlanInfo, cycle]);
+
+  // 포인트 결제 (다른 결제와 동일 패턴: 부분/전액)
+  const [pointBalance, setPointBalance] = useState(0);
+  const [pointsToUse, setPointsToUse] = useState(0);
+  useEffect(() => {
+    plannerApi.points.getBalance()
+      .then((res) => setPointBalance((res.data as unknown as { balance?: number })?.balance ?? 0))
+      .catch(() => setPointBalance(0));
+  }, []);
+  const maxUsablePoints = useMemo(() => Math.min(pointBalance, totalAmount), [pointBalance, totalAmount]);
+  useEffect(() => {
+    if (pointsToUse > maxUsablePoints) setPointsToUse(maxUsablePoints);
+  }, [maxUsablePoints, pointsToUse]);
+  // 토스로 결제할 현금분 (포인트 차감 후)
+  const paymentAmount = useMemo(() => Math.max(0, totalAmount - pointsToUse), [totalAmount, pointsToUse]);
+  const isPointOnly = paymentAmount === 0 && pointsToUse > 0;
 
   const usage = useMemo(() => calcUsageRange(cycle), [cycle]);
 
@@ -133,16 +149,40 @@ export default function PlannerSubscriptionUpgrade() {
   const handlePay = async () => {
     setPayError(null);
     if (!selectedPlanInfo) { setPayError('플랜을 선택해주세요.'); return; }
-    if (!widgetsRef.current) { setPayError('결제 위젯이 아직 준비되지 않았습니다.'); return; }
-    if (paymentAmount < 100) { setPayError('결제 금액이 100원 미만입니다.'); return; }
     const cycleKo = cycle === 'yearly' ? '연결제' : '월결제';
+    const baseName = `${cycleKo} ${selectedPlanInfo.name} 구독`; // 표시: "월결제 Basic 구독"
+
+    // 100% 포인트 결제 — 토스 우회
+    if (isPointOnly) {
+      setSubmitting(true);
+      try {
+        const res = await plannerApi.payment.payPointOnly({
+          purpose: 'SUBSCRIPTION',
+          totalPoints: pointsToUse,
+          orderName: `${baseName} (포인트 ${pointsToUse.toLocaleString()}P 전액 사용)`.slice(0, 100),
+          productSlug: selectedPlanInfo.name,
+          regionGroup: cycleKo,
+        });
+        navigate(`/planner/payment-complete?orderId=${encodeURIComponent(res.data.orderId)}`);
+      } catch (e) {
+        setPayError(e instanceof Error ? e.message : '결제 요청 실패');
+        setSubmitting(false);
+      }
+      return;
+    }
+
+    if (!widgetsRef.current) { setPayError('결제 위젯이 아직 준비되지 않았습니다.'); return; }
+    if (paymentAmount < 100) { setPayError('결제 금액이 100원 미만입니다. 포인트 사용 금액을 줄여주세요.'); return; }
     setSubmitting(true);
     try {
       // prepare — plan 은 productSlug, 결제주기는 regionGroup 에 실어 보냄 (백엔드 SUBSCRIPTION 규약)
       const prep = await plannerApi.payment.prepare({
         purpose: 'SUBSCRIPTION',
         amount: paymentAmount,
-        orderName: `${selectedPlanInfo.name} 구독 (${cycleKo})`,
+        orderName: pointsToUse > 0
+          ? `${baseName} (포인트 ${pointsToUse.toLocaleString()}P 사용)`.slice(0, 100)
+          : baseName,
+        pointsToUse: pointsToUse > 0 ? pointsToUse : undefined,
         productSlug: selectedPlanInfo.name, // 'Basic' | 'Premium'
         regionGroup: cycleKo,               // '월결제' | '연결제'
       });
@@ -293,10 +333,55 @@ export default function PlannerSubscriptionUpgrade() {
                       <span>사용 기간</span>
                       <strong>{usage.start} ~ {usage.end}</strong>
                     </div>
+                    <div className="fcsubu-side-row">
+                      <span>정가</span>
+                      <strong>{fmtKRW(totalAmount)} 원</strong>
+                    </div>
                   </div>
+
+                  {/* 포인트 사용 — DB스토어/교육 결제와 동일 UI (fcdd-point-*) */}
+                  <div className="fcdd-field fcsubu-side-pointfield">
+                    <label className="fcdd-field-label">
+                      포인트 사용
+                      <span className="fcdd-point-balance">(보유 {fmtKRW(pointBalance)}P)</span>
+                    </label>
+                    <div className="fcdd-point-input-row">
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        className="fcdd-point-input"
+                        placeholder="0"
+                        value={pointsToUse ? pointsToUse.toLocaleString() : ''}
+                        onChange={(e) => {
+                          const v = parseInt(e.target.value.replace(/[^0-9]/g, ''), 10);
+                          const next = Number.isFinite(v) ? v : 0;
+                          setPointsToUse(Math.min(next, maxUsablePoints));
+                        }}
+                        disabled={maxUsablePoints === 0}
+                      />
+                      <span className="fcdd-point-unit">P</span>
+                      <button
+                        type="button"
+                        className="fcdd-point-max-btn"
+                        onClick={() => setPointsToUse(maxUsablePoints)}
+                        disabled={maxUsablePoints === 0}
+                      >
+                        전액 사용
+                      </button>
+                    </div>
+                  </div>
+
                   <div className="fcsubu-side-total">
-                    <span>총 결제 금액</span>
-                    <strong>{fmtKRW(paymentAmount)} 원</strong>
+                    {pointsToUse > 0 && (
+                      <div className="fcsubu-side-total-sub">
+                        <span>포인트 사용</span>
+                        <span>− {fmtKRW(pointsToUse)} P</span>
+                      </div>
+                    )}
+                    <div className="fcsubu-side-total-main">
+                      <span>최종 결제 금액</span>
+                      <strong>{fmtKRW(paymentAmount)} 원</strong>
+                    </div>
                   </div>
                 </>
               ) : (
@@ -305,11 +390,14 @@ export default function PlannerSubscriptionUpgrade() {
                 </div>
               )}
 
-              <div className="fcsubu-side-payment">
+              <div className="fcsubu-side-payment" style={{ display: isPointOnly ? 'none' : undefined }}>
                 <h4 className="fcsubu-side-payment-title">결제 방법</h4>
                 <div id="fcsubu-payment-method" />
                 <div id="fcsubu-agreement" />
               </div>
+              {isPointOnly && (
+                <p className="fcsubu-side-point-only-note">100% 포인트 결제 — 토스 결제창을 거치지 않습니다.</p>
+              )}
 
               {payError && <p className="fcsubu-side-error">{payError}</p>}
 
@@ -317,13 +405,15 @@ export default function PlannerSubscriptionUpgrade() {
                 type="button"
                 className="fcsubu-side-pay-btn"
                 onClick={handlePay}
-                disabled={!selectedPlanInfo || submitting || !widgetReady}
+                disabled={!selectedPlanInfo || submitting || (!isPointOnly && !widgetReady)}
               >
                 {submitting
                   ? '결제 진행 중...'
-                  : selectedPlanInfo
-                    ? `${fmtKRW(paymentAmount)}원 결제하기`
-                    : '플랜 선택 필요'}
+                  : !selectedPlanInfo
+                    ? '플랜 선택 필요'
+                    : isPointOnly
+                      ? `${pointsToUse.toLocaleString()}P 사용 결제`
+                      : `${fmtKRW(paymentAmount)}원 결제하기`}
               </button>
               <p className="fcsubu-side-note">
                 토스페이먼츠 자동결제 심사 완료 전까지는 1회성 결제로 진행됩니다.

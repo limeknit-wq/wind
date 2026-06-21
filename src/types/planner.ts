@@ -298,7 +298,7 @@ export interface PlannerPaymentCartPointOnlyRequest {
  * 잔액 ≥ totalPoints 일 때만 가능. DB_PURCHASE/EDU_PURCHASE 만 허용.
  */
 export interface PlannerPaymentPointOnlyRequest {
-  purpose: 'DB_PURCHASE' | 'EDU_PURCHASE';
+  purpose: 'DB_PURCHASE' | 'EDU_PURCHASE' | 'SUBSCRIPTION';
   totalPoints: number;          // 사용할 포인트 (전액)
   orderName: string;            // ≤100자
   productSlug?: string;         // DB_PURCHASE 필수

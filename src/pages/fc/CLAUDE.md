@@ -18,7 +18,7 @@ FC 영역은 **프로토타입 → 실 API 연동 진행 중** 단계입니다. 
 - 일정 관리 — `PlannerSchedule` / `plannerApi.schedule`
 - DB 스토어 (공용 풀 연동) — `PlannerDbStore` / `PlannerCart` / `plannerApi.dbstore` + `plannerApi.cart`
 - 결제·포인트 (토스 위젯 v2) — `PlannerPointCharge` / `PlannerPayment*` / `plannerApi.payment` + `plannerApi.points`
-- **유료 구독 + 기능 게이팅** — `PlannerSubscription`(구독 관리: 구독정보·결제내역 탭, 실데이터) / `PlannerSubscriptionUpgrade`(Basic·Premium 2플랜, 토스 결제) / `plannerApi.subscription.me`
+- **유료 구독 + 기능 게이팅** — `PlannerSubscription`(구독 관리: 구독정보·결제내역 탭, 실데이터, 만료 D-day, Premium이면 업그레이드 버튼 숨김, 행클릭 PaymentDetailModal) / `PlannerSubscriptionUpgrade`(Basic·Premium 2플랜, 토스 + **포인트 결제** `fcdd-point-*` 재사용) / `plannerApi.subscription.me`
   - **잠금**: `contexts/SubscriptionContext`(전역 구독상태, `PlannerLayout` Provider) + `components/fc/SubscriptionGate`(미구독 라우트→업그레이드 리다이렉트) + 사이드바 자물쇠. 게이트 경로 = `/planner/claim*` + `/planner/report` (설계요청·보험청구·실적리포트)
   - **★ 결제 직후 레이스**: payment-success 가 confirm(활성화)보다 먼저 구독상태 캐시 → `PlannerPaymentComplete`·`PlannerSubscription` 에서 `refetch()` 로 갱신 (새로고침으로도 해소)
   - 전체 흐름/백엔드: 메모리 `reference_fc_subscription.md`

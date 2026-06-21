@@ -18932,21 +18932,21 @@ input.has-value {
   font-size: 13px;
 }
 .fcsub-pay-table thead {
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(22, 131, 255, 0.05);
 }
 [data-theme="light"] .fcsub-pay-table thead {
-  background: #F5F7FA;
+  background: rgba(22, 131, 255, 0.05);
 }
 .fcsub-pay-table th {
-  padding: 12px 14px;
+  padding: 14px;
   text-align: left;
   font-weight: 500;
-  font-size: 12px;
-  color: var(--text-muted);
-  border-bottom: 1px solid var(--border-primary);
+  font-size: 13px;
+  color: #b4b7be;
+  border-bottom: 1px solid #2c2d33;
   white-space: nowrap;
 }
-[data-theme="light"] .fcsub-pay-table th { color: #696969; border-bottom-color: #E3E3E3; }
+[data-theme="light"] .fcsub-pay-table th { color: #696969; border-bottom-color: #DBDBDE; }
 .fcsub-pay-th-sort { display: inline-flex; align-items: center; gap: 4px; }
 .fcsub-pay-sort-icon {
   display: inline-block;
@@ -18960,6 +18960,7 @@ input.has-value {
 .fcsub-pay-table td {
   padding: 14px;
   border-bottom: 1px solid var(--border-primary);
+  font-size: 14px;
   color: var(--text-primary);
   vertical-align: middle;
 }
@@ -18971,6 +18972,10 @@ input.has-value {
   color: var(--text-muted);
   font-size: 14px;
 }
+.fcsub-pay-row--clickable { cursor: pointer; transition: background 0.12s; }
+.fcsub-pay-row--clickable:hover td { background: var(--bg-hover); }
+.fcsub-dday { margin-left: 6px; font-weight: 600; color: var(--text-muted); }
+.fcsub-dday--soon { color: var(--rec-red); }
 
 .fcsub-pay-item-name { font-size: 13px; font-weight: 500; color: var(--text-primary); }
 [data-theme="light"] .fcsub-pay-item-name { color: #1C1C1C; }
@@ -19201,12 +19206,35 @@ input.has-value {
 }
 .fcsubu-side-total {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
+  flex-direction: column;
+  gap: 6px;
   padding-top: 12px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   font-size: 14px;
   color: var(--text-secondary);
+}
+.fcsubu-side-total-sub {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--accent);
+}
+.fcsubu-side-total-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.fcsubu-side-total-main strong { font-size: 18px; color: var(--text-primary); }
+
+/* 포인트 사용 — DB스토어/교육 결제와 동일 UI(fcdd-point-*) 재사용. 사이드 패널 간격만 보정 */
+.fcsubu-side-pointfield {
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.fcsubu-side-point-only-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--accent);
 }
 [data-theme="light"] .fcsubu-side-total { border-top-color: #E3E3E3; }
 .fcsubu-side-total strong {
