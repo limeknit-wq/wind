@@ -152,6 +152,23 @@ public class FcCustomerVoiceService {
         return toItem(voice);
     }
 
+    /** 원본 음성 파일 다운로드용 presigned URL (attachment). ownership 검증 포함. */
+    @Transactional(readOnly = true)
+    public String downloadUrl(Long customerId, Long voiceId, String managerCode) {
+        requireOwnedCustomer(customerId, managerCode);
+        FcCustomerVoice voice = voiceRepository.findById(voiceId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "음성 파일을 찾을 수 없습니다"));
+        if (!voice.getCustomerId().equals(customerId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "음성 파일을 찾을 수 없습니다");
+        }
+        if (voice.getFilePath() == null || voice.getFilePath().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "음성 파일이 없습니다");
+        }
+        String fileName = voice.getFileName() == null || voice.getFileName().isBlank()
+                ? "voice" : voice.getFileName();
+        return s3Service.presignedGetUrl(voice.getFilePath(), fileName);
+    }
+
     private boolean isStale(FcCustomerVoice v) {
         return v.getAnalysisStartedAt() != null
                 && v.getAnalysisStartedAt().isBefore(LocalDateTime.now().minusSeconds(STALE_PROCESSING_SECONDS));

@@ -77,6 +77,17 @@ public class FcCustomerVoiceController {
         return ResponseEntity.ok(FcApiResponse.ok(item));
     }
 
+    /** 원본 음성 파일 다운로드용 presigned URL (attachment). */
+    @GetMapping("/{voiceId}/download")
+    public ResponseEntity<?> download(
+            @CurrentFcUser FcUserContext fcUser,
+            @PathVariable Long customerId,
+            @PathVariable Long voiceId
+    ) {
+        String url = voiceService.downloadUrl(customerId, voiceId, fcUser.getNoEmp());
+        return ResponseEntity.ok(FcApiResponse.ok(Map.of("url", url)));
+    }
+
     @DeleteMapping("/{voiceId}")
     public ResponseEntity<?> delete(
             @CurrentFcUser FcUserContext fcUser,
