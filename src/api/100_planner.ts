@@ -826,5 +826,26 @@ export const plannerApi = {
         startedAt: string | null;
         expiresAt: string | null;
       }>('/v1/fc/subscription/me'),
+
+    /** 플랜/주기 전환 미리보기. changeType: NEW/RENEWAL/PRORATE/CYCLE_UP/DOWNGRADE. */
+    changePreview: (plan: string, cycle: string) =>
+      apiClient.get<{
+        changeType: 'NEW' | 'RENEWAL' | 'PRORATE' | 'CYCLE_UP' | 'DOWNGRADE';
+        payable: boolean;
+        hasActive: boolean;
+        currentPlan: string | null;
+        currentCycle: string | null;
+        currentExpiresAt: string | null;
+        targetPlan: string;
+        targetCycle: string;
+        amount: number;
+        newExpiresAt: string | null;
+        credit: number;
+        fullPrice: number;
+        currentPrice: number;
+        remainingDays: number;
+        totalDays: number;
+        note: string | null;
+      }>('/v1/fc/subscription/change-preview', { params: { plan, cycle } }),
   },
 };

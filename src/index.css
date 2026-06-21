@@ -19231,6 +19231,79 @@ input.has-value {
   padding-top: 12px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
+.fcsubu-cycle-btn:disabled { opacity: 0.55; cursor: default; }
+.fcsubu-card-cta:disabled { opacity: 0.55; cursor: default; filter: grayscale(0.3); }
+.fcsubu-upgrade-hint {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.fcsubu-upgrade-hint strong { color: var(--text-secondary); }
+.fcsubu-upgrade-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--accent);
+}
+.fcsubu-formula {
+  display: block;
+  margin-top: 6px;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  background: var(--accent-subtle);
+  border-radius: 6px;
+}
+.fcsubu-downgrade-note {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  background: var(--bg-hover);
+  border-radius: 8px;
+}
+
+/* 구독 · 결제 · 취소 규정 */
+.fcsubu-terms {
+  margin-top: 28px;
+  padding: 22px 24px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-secondary);
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.fcsubu-terms-title {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.fcsubu-terms-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fcsubu-terms-list li {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+.fcsubu-terms-list li strong { color: var(--text-primary); font-weight: 600; }
+.fcsubu-terms-eg {
+  display: block;
+  margin-top: 4px;
+  padding-left: 10px;
+  border-left: 2px solid var(--border-primary);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
 .fcsubu-side-point-only-note {
   margin: 8px 0 0;
   font-size: 12px;

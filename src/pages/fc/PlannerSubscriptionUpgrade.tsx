@@ -3,8 +3,27 @@ import { useNavigate } from 'react-router-dom';
 import type { TossPaymentsWidgets } from '@tosspayments/tosspayments-sdk';
 import { PlannerTopBar } from '../../components/fc';
 import { useAuth } from '../../contexts/AuthContext';
+import { useSubscription } from '../../contexts/SubscriptionContext';
 import { plannerApi } from '../../api/100_planner';
 import { mountPaymentWidgets, requestPayment, ANONYMOUS } from '../../utils/tossPaymentsWidget';
+
+type ChangeType = 'NEW' | 'RENEWAL' | 'PRORATE' | 'CYCLE_UP' | 'DOWNGRADE';
+interface ChangePreview {
+  changeType: ChangeType;
+  payable: boolean;
+  hasActive: boolean;
+  currentPlan: string | null;
+  currentCycle: string | null;
+  currentExpiresAt: string | null;
+  amount: number;
+  newExpiresAt: string | null;
+  credit: number;
+  fullPrice: number;
+  currentPrice: number;
+  remainingDays: number;
+  totalDays: number;
+  note: string | null;
+}
 
 type BillingCycle = 'monthly' | 'yearly';
 type PlanKey = 'basic' | 'premium';
@@ -77,6 +96,7 @@ function calcUsageRange(cycle: BillingCycle): { start: string; end: string } {
 export default function PlannerSubscriptionUpgrade() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const sub = useSubscription();
   const [cycle, setCycle] = useState<BillingCycle>('yearly');
   const [selectedPlan, setSelectedPlan] = useState<PlanKey | null>(null);
   const [widgetReady, setWidgetReady] = useState(false);
@@ -90,13 +110,28 @@ export default function PlannerSubscriptionUpgrade() {
     [selectedPlan]
   );
 
-  // 정가 — 월: 1개월 단가, 연: 10개월치 일시불 (2개월 무료)
+  // 플랜/주기 전환 미리보기 — 선택한 plan+cycle 기준 (신규/갱신/차액/주기변경/다운그레이드)
+  const cycleKo = cycle === 'yearly' ? '연결제' : '월결제';
+  const [change, setChange] = useState<ChangePreview | null>(null);
+  useEffect(() => {
+    if (!selectedPlanInfo) { setChange(null); return; }
+    let aborted = false;
+    plannerApi.subscription.changePreview(selectedPlanInfo.name, cycleKo)
+      .then((res) => { if (!aborted) setChange(res.data as unknown as ChangePreview); })
+      .catch(() => { if (!aborted) setChange(null); });
+    return () => { aborted = true; };
+  }, [selectedPlanInfo, cycleKo]);
+
+  const isDowngrade = change?.changeType === 'DOWNGRADE';
+
+  // 결제 금액 — 백엔드 전환 정산액 우선, 로딩 전엔 로컬 정가
   const totalAmount = useMemo(() => {
+    if (change && change.payable) return change.amount;
     if (!selectedPlanInfo) return 0;
     return cycle === 'yearly'
       ? selectedPlanInfo.monthlyPrice * 10
       : selectedPlanInfo.monthlyPrice;
-  }, [selectedPlanInfo, cycle]);
+  }, [change, selectedPlanInfo, cycle]);
 
   // 포인트 결제 (다른 결제와 동일 패턴: 부분/전액)
   const [pointBalance, setPointBalance] = useState(0);
@@ -149,8 +184,12 @@ export default function PlannerSubscriptionUpgrade() {
   const handlePay = async () => {
     setPayError(null);
     if (!selectedPlanInfo) { setPayError('플랜을 선택해주세요.'); return; }
-    const cycleKo = cycle === 'yearly' ? '연결제' : '월결제';
-    const baseName = `${cycleKo} ${selectedPlanInfo.name} 구독`; // 표시: "월결제 Basic 구독"
+    if (isDowngrade) { setPayError(change?.note ?? '지금은 변경할 수 없는 전환입니다.'); return; }
+    // 전환 종류별 주문명. 차액=업그레이드, 주기변경=전환, 그 외=구독
+    const baseName =
+      change?.changeType === 'PRORATE' ? `${selectedPlanInfo.name} 업그레이드`
+      : change?.changeType === 'CYCLE_UP' ? `${cycleKo} ${selectedPlanInfo.name} 전환`
+      : `${cycleKo} ${selectedPlanInfo.name} 구독`;
 
     // 100% 포인트 결제 — 토스 우회
     if (isPointOnly) {
@@ -205,7 +244,6 @@ export default function PlannerSubscriptionUpgrade() {
     }
   };
 
-  const cycleLabelShort = cycle === 'yearly' ? '연결제' : '월결제';
 
   return (
     <div className="fcsubu-page">
@@ -286,13 +324,20 @@ export default function PlannerSubscriptionUpgrade() {
                     )}
                   </div>
 
-                  <button
-                    type="button"
-                    className={`fcsubu-card-cta fcsubu-card-cta--primary${isSelected ? ' is-selected' : ''}`}
-                    onClick={() => setSelectedPlan(p.key)}
-                  >
-                    {isSelected ? '선택됨' : '플랜 시작하기'}
-                  </button>
+                  {(() => {
+                    const isCurrent = sub.subscribed && sub.plan === p.name && sub.billingCycle === cycleKo;
+                    const isUpgradeTarget = sub.subscribed && sub.plan === 'Basic' && p.name === 'Premium';
+                    return (
+                      <button
+                        type="button"
+                        className={`fcsubu-card-cta fcsubu-card-cta--primary${isSelected ? ' is-selected' : ''}`}
+                        onClick={() => { if (!isCurrent) setSelectedPlan(p.key); }}
+                        disabled={isCurrent}
+                      >
+                        {isCurrent ? '현재 이용 중' : isSelected ? '선택됨' : isUpgradeTarget ? '업그레이드' : '선택하기'}
+                      </button>
+                    );
+                  })()}
 
                   <div className="fcsubu-card-divider" />
 
@@ -311,6 +356,43 @@ export default function PlannerSubscriptionUpgrade() {
               );
             })}
             </div>
+
+            {/* 구독 · 결제 · 취소 규정 */}
+            <div className="fcsubu-terms">
+              <div className="fcsubu-terms-group">
+                <h4 className="fcsubu-terms-title">구독 · 결제 안내</h4>
+                <ul className="fcsubu-terms-list">
+                  <li>결제 즉시 이용이 시작되며, 월결제는 결제일로부터 1개월, 연결제는 1년간 이용할 수 있습니다.</li>
+                  <li>현재 자동 갱신은 제공되지 않습니다. 이용 기간 만료 시 구독이 해제되며, 계속 이용하려면 다시 결제해 주세요.</li>
+                  <li>보유 포인트로 결제 금액의 일부 또는 전액을 사용할 수 있습니다.</li>
+                </ul>
+              </div>
+              <div className="fcsubu-terms-group">
+                <h4 className="fcsubu-terms-title">플랜 변경</h4>
+                <ul className="fcsubu-terms-list">
+                  <li>
+                    <strong>업그레이드</strong>(Basic → Premium, 같은 결제주기): 남은 기간에 대한 차액만 결제하며 만료일은 그대로 유지됩니다.
+                    <span className="fcsubu-terms-eg">예) 월 Basic(49,000원) 이용 중 30일 중 15일 남은 시점에 Premium(89,000원) 전환 → 차액 = (89,000 − 49,000) × 15/30 = <strong>20,000원</strong>만 결제, 만료일 그대로.</span>
+                  </li>
+                  <li>
+                    <strong>결제주기 변경</strong>(월 → 연): 현재 구독의 잔여 가치를 크레딧으로 차감하고 결제일부터 새 1년으로 전환됩니다.
+                    <span className="fcsubu-terms-eg">예) 월 Basic(49,000원) 30일 중 15일 남은 시점에 연 Basic(490,000원) 전환 → 잔여 크레딧 = 49,000 × 15/30 = 24,500원, 결제 = 490,000 − 24,500 = <strong>465,500원</strong>, 결제일부터 1년.</span>
+                  </li>
+                  <li>
+                    <strong>다운그레이드</strong>(Premium → Basic, 연 → 월): 즉시 변경되지 않으며, 현재 구독 만료 후 원하는 플랜으로 다시 구독하실 수 있습니다.
+                    <span className="fcsubu-terms-eg">예) 연 Premium 이용 중 Basic 으로 낮추려면 → 지금 결제 없이, 현재 구독 만료일에 Basic 으로 다시 구독.</span>
+                  </li>
+                </ul>
+              </div>
+              <div className="fcsubu-terms-group">
+                <h4 className="fcsubu-terms-title">취소 · 환불</h4>
+                <ul className="fcsubu-terms-list">
+                  <li>구독 결제는 결제 완료 즉시 기능 이용이 시작되어 결제 취소 및 환불이 불가합니다.</li>
+                  <li>단순 변심에 의한 환불은 어려우니, 결제 전 플랜과 결제주기를 확인해 주세요.</li>
+                  <li>결제 · 이용 관련 문의는 1:1 문의를 이용해 주세요.</li>
+                </ul>
+              </div>
+            </div>
           </div>
 
           {/* 우측 — 결제 패널 (sticky) */}
@@ -323,22 +405,83 @@ export default function PlannerSubscriptionUpgrade() {
                   <div className="fcsubu-side-rows">
                     <div className="fcsubu-side-row">
                       <span>플랜</span>
-                      <strong>{selectedPlanInfo.name}</strong>
+                      <strong>
+                        {change?.changeType === 'PRORATE'
+                          ? `${change.currentPlan} → ${selectedPlanInfo.name}`
+                          : selectedPlanInfo.name}
+                      </strong>
                     </div>
                     <div className="fcsubu-side-row">
                       <span>결제 주기</span>
-                      <strong>{cycleLabelShort}</strong>
+                      <strong>{cycleKo}</strong>
                     </div>
-                    <div className="fcsubu-side-row">
-                      <span>사용 기간</span>
-                      <strong>{usage.start} ~ {usage.end}</strong>
-                    </div>
-                    <div className="fcsubu-side-row">
-                      <span>정가</span>
-                      <strong>{fmtKRW(totalAmount)} 원</strong>
-                    </div>
+                    {change?.changeType === 'PRORATE' ? (
+                      <>
+                        <div className="fcsubu-side-row">
+                          <span>만료일</span>
+                          <strong>{change.newExpiresAt} 유지</strong>
+                        </div>
+                        <div className="fcsubu-side-row">
+                          <span>업그레이드 차액</span>
+                          <strong>{fmtKRW(totalAmount)} 원</strong>
+                        </div>
+                      </>
+                    ) : change?.changeType === 'CYCLE_UP' ? (
+                      <>
+                        <div className="fcsubu-side-row">
+                          <span>새 만료일</span>
+                          <strong>{change.newExpiresAt}</strong>
+                        </div>
+                        <div className="fcsubu-side-row">
+                          <span>정가</span>
+                          <strong>{fmtKRW(change.fullPrice)} 원</strong>
+                        </div>
+                        <div className="fcsubu-side-row">
+                          <span>잔여 크레딧</span>
+                          <strong>− {fmtKRW(change.credit)} 원</strong>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="fcsubu-side-row">
+                          <span>{change?.changeType === 'RENEWAL' ? '연장 후 만료일' : '사용 기간'}</span>
+                          <strong>
+                            {change?.changeType === 'RENEWAL' && change.newExpiresAt
+                              ? change.newExpiresAt
+                              : `${usage.start} ~ ${usage.end}`}
+                          </strong>
+                        </div>
+                        <div className="fcsubu-side-row">
+                          <span>정가</span>
+                          <strong>{fmtKRW(totalAmount)} 원</strong>
+                        </div>
+                      </>
+                    )}
                   </div>
+                  {change?.changeType === 'PRORATE' && (
+                    <p className="fcsubu-upgrade-note">
+                      남은 기간만큼 차액만 결제합니다(만료일 유지).
+                      <span className="fcsubu-formula">
+                        차액 = ({fmtKRW(change.fullPrice)} − {fmtKRW(change.currentPrice)}) × {change.remainingDays}/{change.totalDays} = {fmtKRW(change.amount)}원
+                      </span>
+                    </p>
+                  )}
+                  {change?.changeType === 'CYCLE_UP' && (
+                    <p className="fcsubu-upgrade-note">
+                      현재 구독의 잔여 가치를 차감하고 오늘부터 새 1년으로 전환됩니다.
+                      <span className="fcsubu-formula">
+                        잔여 크레딧 = {fmtKRW(change.currentPrice)} × {change.remainingDays}/{change.totalDays} = {fmtKRW(change.credit)}원
+                      </span>
+                      <span className="fcsubu-formula">
+                        결제 = {fmtKRW(change.fullPrice)} − {fmtKRW(change.credit)} = {fmtKRW(change.amount)}원
+                      </span>
+                    </p>
+                  )}
+                  {isDowngrade && (
+                    <p className="fcsubu-downgrade-note">{change?.note}</p>
+                  )}
 
+                  {!isDowngrade && <>
                   {/* 포인트 사용 — DB스토어/교육 결제와 동일 UI (fcdd-point-*) */}
                   <div className="fcdd-field fcsubu-side-pointfield">
                     <label className="fcdd-field-label">
@@ -383,6 +526,7 @@ export default function PlannerSubscriptionUpgrade() {
                       <strong>{fmtKRW(paymentAmount)} 원</strong>
                     </div>
                   </div>
+                  </>}
                 </>
               ) : (
                 <div className="fcsubu-side-empty">
@@ -390,12 +534,12 @@ export default function PlannerSubscriptionUpgrade() {
                 </div>
               )}
 
-              <div className="fcsubu-side-payment" style={{ display: isPointOnly ? 'none' : undefined }}>
+              <div className="fcsubu-side-payment" style={{ display: (isPointOnly || isDowngrade) ? 'none' : undefined }}>
                 <h4 className="fcsubu-side-payment-title">결제 방법</h4>
                 <div id="fcsubu-payment-method" />
                 <div id="fcsubu-agreement" />
               </div>
-              {isPointOnly && (
+              {isPointOnly && !isDowngrade && (
                 <p className="fcsubu-side-point-only-note">100% 포인트 결제 — 토스 결제창을 거치지 않습니다.</p>
               )}
 
@@ -405,15 +549,17 @@ export default function PlannerSubscriptionUpgrade() {
                 type="button"
                 className="fcsubu-side-pay-btn"
                 onClick={handlePay}
-                disabled={!selectedPlanInfo || submitting || (!isPointOnly && !widgetReady)}
+                disabled={!selectedPlanInfo || submitting || isDowngrade || (!isPointOnly && !widgetReady)}
               >
                 {submitting
                   ? '결제 진행 중...'
                   : !selectedPlanInfo
                     ? '플랜 선택 필요'
-                    : isPointOnly
-                      ? `${pointsToUse.toLocaleString()}P 사용 결제`
-                      : `${fmtKRW(paymentAmount)}원 결제하기`}
+                    : isDowngrade
+                      ? '만료 후 변경 가능'
+                      : isPointOnly
+                        ? `${pointsToUse.toLocaleString()}P 사용 결제`
+                        : `${fmtKRW(paymentAmount)}원 결제하기`}
               </button>
               <p className="fcsubu-side-note">
                 토스페이먼츠 자동결제 심사 완료 전까지는 1회성 결제로 진행됩니다.
