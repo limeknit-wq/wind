@@ -48,27 +48,26 @@ const PLANS: Plan[] = [
     key: 'basic',
     name: 'Basic',
     description: '시작하는 1인 FC를 위한 기본 기능',
-    monthlyPrice: 49000,
-    yearlyPricePerMonth: 49000,
+    monthlyPrice: 10000,
+    yearlyPricePerMonth: 10000,
     features: [
-      { icon: 'group', label: '고객 관리' },
-      { icon: 'calendar_month', label: '일정 관리' },
-      { icon: 'description', label: '기본 보고서' },
-      { icon: 'database', label: 'DB 스토어 제한적 사용 (월 100건)' },
+      { icon: 'lock_open', label: '설계 요청 · 보험 청구 · 실적 리포트 이용' },
+      { icon: 'description', label: 'AI 보험 분석 일반 보고서 월 20건' },
+      { icon: 'receipt_long', label: '보험 청구 월 20건' },
     ],
   },
   {
     key: 'premium',
     name: 'Premium',
     description: '활발하게 활동하는 FC를 위한 확장 패키지',
-    monthlyPrice: 89000,
-    yearlyPricePerMonth: 89000,
+    monthlyPrice: 40000,
+    yearlyPricePerMonth: 40000,
     featuresPrefix: 'Basic의 모든 기능 +',
     features: [
-      { icon: 'database', label: 'DB 스토어 무제한' },
-      { icon: 'trending_up', label: '실적 리포트' },
-      { icon: 'menu_book', label: '교육/특강 액세스' },
-      { icon: 'work', label: '보험히어로 연동' },
+      { icon: 'description', label: 'AI 보험 분석 일반 보고서 무제한' },
+      { icon: 'workspace_premium', label: 'AI 고급 보고서 무제한' },
+      { icon: 'receipt_long', label: '보험 청구 무제한' },
+      { icon: 'all_inclusive', label: '모든 기능 무제한 이용' },
     ],
     badge: '가장 인기',
     highlight: true,
@@ -159,7 +158,7 @@ export default function PlannerSubscriptionUpgrade() {
       try {
         const widgets = await mountPaymentWidgets({
           customerKey,
-          amount: paymentAmount > 0 ? paymentAmount : 49000,
+          amount: paymentAmount > 0 ? paymentAmount : 10000,
           paymentMethodSelector: '#fcsubu-payment-method',
           agreementSelector: '#fcsubu-agreement',
         });
@@ -372,11 +371,11 @@ export default function PlannerSubscriptionUpgrade() {
                 <ul className="fcsubu-terms-list">
                   <li>
                     <strong>업그레이드</strong>(Basic → Premium, 같은 결제주기): 남은 기간에 대한 차액만 결제하며 만료일은 그대로 유지됩니다.
-                    <span className="fcsubu-terms-eg">예) 월 Basic(49,000원) 이용 중 30일 중 15일 남은 시점에 Premium(89,000원) 전환 → 차액 = (89,000 − 49,000) × 15/30 = <strong>20,000원</strong>만 결제, 만료일 그대로.</span>
+                    <span className="fcsubu-terms-eg">예) 월 Basic(10,000원) 이용 중 30일 중 15일 남은 시점에 Premium(40,000원) 전환 → 차액 = (40,000 − 10,000) × 15/30 = <strong>15,000원</strong>만 결제, 만료일 그대로.</span>
                   </li>
                   <li>
                     <strong>결제주기 변경</strong>(월 → 연): 현재 구독의 잔여 가치를 크레딧으로 차감하고 결제일부터 새 1년으로 전환됩니다.
-                    <span className="fcsubu-terms-eg">예) 월 Basic(49,000원) 30일 중 15일 남은 시점에 연 Basic(490,000원) 전환 → 잔여 크레딧 = 49,000 × 15/30 = 24,500원, 결제 = 490,000 − 24,500 = <strong>465,500원</strong>, 결제일부터 1년.</span>
+                    <span className="fcsubu-terms-eg">예) 월 Basic(10,000원) 30일 중 15일 남은 시점에 연 Basic(100,000원) 전환 → 잔여 크레딧 = 10,000 × 15/30 = 5,000원, 결제 = 100,000 − 5,000 = <strong>95,000원</strong>, 결제일부터 1년.</span>
                   </li>
                   <li>
                     <strong>다운그레이드</strong>(Premium → Basic, 연 → 월): 즉시 변경되지 않으며, 현재 구독 만료 후 원하는 플랜으로 다시 구독하실 수 있습니다.

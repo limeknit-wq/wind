@@ -5,7 +5,7 @@ import { plannerApi } from '../../api/100_planner';
 import { useSubscription } from '../../contexts/SubscriptionContext';
 import type { PlannerPaymentListItem } from '../../types/planner';
 
-const TABS = ['구독 정보', '결제 내역', '부가 설정'] as const;
+const TABS = ['구독 정보', '결제 내역'] as const;
 type Tab = (typeof TABS)[number];
 
 const STATUS_CHIPS = ['전체', '결제대기', '결제완료', '결제실패'] as const;
@@ -34,10 +34,21 @@ function daysUntil(dateStr: string | null): number | null {
   return Math.round((exp.getTime() - today.getTime()) / 86400000);
 }
 
+/** 이용 마지막 날 = 만료일 전날 (yyyy-MM-dd). */
+function lastUsableDay(dateStr: string | null): string {
+  if (!dateStr) return '-';
+  const [y, m, d] = dateStr.split('-').map(Number);
+  if (!y || !m || !d) return '-';
+  const dt = new Date(y, m - 1, d);
+  dt.setDate(dt.getDate() - 1);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
+}
+
 // 플랜 정가 (백엔드 SUBSCRIPTION_PRICES 와 일치). [월결제, 연결제]
 const PLAN_PRICES: Record<string, { monthly: number; yearly: number }> = {
-  Basic: { monthly: 49000, yearly: 490000 },
-  Premium: { monthly: 89000, yearly: 890000 },
+  Basic: { monthly: 10000, yearly: 100000 },
+  Premium: { monthly: 40000, yearly: 400000 },
 };
 
 const PAY_METHOD_LABELS: Record<string, string> = {
@@ -140,6 +151,11 @@ export default function PlannerSubscription() {
         <PlannerPageHeader
           title="구독 관리"
           subtitle="현재 이용 중인 구독 상품과 결제 정보를 확인하고 관리할 수 있습니다."
+          rightAction={
+            <button className="fcc-register-btn" onClick={() => navigate('/planner/subscription/upgrade')}>
+              플랜 살펴보기
+            </button>
+          }
         />
 
         {/* 탭 — 고객관리와 동일한 fcdd-tabs 스타일 (라이트/다크 분기는 fcdd-tab 공통 룰) */}
@@ -287,13 +303,9 @@ export default function PlannerSubscription() {
                       </span>
                     </div>
                     <div className="fcsub-info-row">
-                      <span className="fcsub-info-label">구독 시작일</span>
-                      <span className="fcsub-info-value">{sub.startedAt ?? '-'}</span>
-                    </div>
-                    <div className="fcsub-info-row">
-                      <span className="fcsub-info-label">이용 만료일</span>
+                      <span className="fcsub-info-label">이용 기간</span>
                       <span className="fcsub-info-value">
-                        {sub.expiresAt ?? '-'}
+                        {sub.startedAt ?? '-'} ~ {lastUsableDay(sub.expiresAt)}
                         {(() => {
                           const left = daysUntil(sub.expiresAt);
                           if (left == null) return null;

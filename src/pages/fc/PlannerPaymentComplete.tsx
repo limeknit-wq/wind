@@ -146,7 +146,8 @@ export default function PlannerPaymentComplete() {
     : payment?.purpose === 'EDU_PURCHASE'
     ? [
         { label: '교육/특강', onClick: () => navigate('/planner/education') },
-        { label: payment.orderName || '강의' },
+        { label: '전체 강의', onClick: () => navigate('/planner/education') },
+        { label: '강의 상세' },
         { label: lastLabel },
       ]
     : payment?.purpose === 'SUBSCRIPTION'
