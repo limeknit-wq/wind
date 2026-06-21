@@ -762,7 +762,6 @@ export default function PlannerTodaySales() {
           {DGROUPS.map((g) => {
             const items = discover[g.key];
             const shown = items.slice(0, 3);
-            const more = items.length - shown.length;
             return (
               <section className="fts-card" key={g.key}>
                 <div className="fts-card-h">
@@ -778,9 +777,6 @@ export default function PlannerTodaySales() {
                   {discLoading ? <ConsultEmpty label="불러오는 중…" />
                     : shown.length ? shown.map((c) => <DiscoverRealRow key={c.id} c={c} navigate={navigate} toast={toast} aiLoading={aiLoadingIds.has(c.id)} />)
                       : <ConsultEmpty label="해당 고객이 없습니다." />}
-                  {more > 0 && (
-                    <button className="fts-seemore" onClick={() => openSection('discover')}>＋ {more}명 더보기 →</button>
-                  )}
                 </div>
               </section>
             );
@@ -791,7 +787,6 @@ export default function PlannerTodaySales() {
             {schedLoading ? <ConsultEmpty label="불러오는 중…" />
               : today.length ? today.slice(0, 3).map((c, i) => <ConsultRow key={i} c={c} navigate={navigate} toast={toast} />)
                 : <ConsultEmpty label="오늘 예정된 고객 상담이 없습니다." />}
-            {today.length > 3 && <button className="fts-seemore" onClick={() => openSection('today')}>＋ {today.length - 3}건 더보기 →</button>}
           </Card>
 
           {/* 오늘 준비할 상담 = 내일 일정 (실데이터) */}
@@ -799,7 +794,6 @@ export default function PlannerTodaySales() {
             {schedLoading ? <ConsultEmpty label="불러오는 중…" />
               : prep.length ? prep.slice(0, 3).map((c, i) => <ConsultRow key={i} c={c} navigate={navigate} toast={toast} />)
                 : <ConsultEmpty label="내일 예정된 고객 상담이 없습니다." />}
-            {prep.length > 3 && <button className="fts-seemore" onClick={() => openSection('prep')}>＋ {prep.length - 3}건 더보기 →</button>}
           </Card>
 
           {/* 오늘 계약 진행건 */}
@@ -812,7 +806,6 @@ export default function PlannerTodaySales() {
             {eduLoading ? <ConsultEmpty label="불러오는 중…" />
               : edu.length ? edu.slice(0, 2).map((e, i) => <EduRealRow key={e.id} e={e} i={i} navigate={navigate} />)
                 : <ConsultEmpty label="등록된 강의가 없습니다." />}
-            {edu.length > 2 && <button className="fts-seemore" onClick={() => openSection('edu')}>＋ {edu.length - 2}건 더보기 →</button>}
           </Card>
 
           {/* 오늘 클로징할 고객 (mock — 다음 Gemini 단계: 리커넥트 점수·멘트) */}
@@ -820,7 +813,6 @@ export default function PlannerTodaySales() {
             {discLoading ? <ConsultEmpty label="불러오는 중…" />
               : discover.exist.length ? discover.exist.slice(0, 2).map((c) => <ClosingRow key={c.id} c={c} navigate={navigate} toast={toast} aiLoading={aiLoadingIds.has(c.id)} />)
                 : <ConsultEmpty label="진행 중인 고객이 없습니다." />}
-            {discover.exist.length > 2 && <button className="fts-seemore" onClick={() => openSection('close')}>＋ {discover.exist.length - 2}명 더보기 →</button>}
           </Card>
 
           {/* 오늘 사후관리할 고객 = 계약 고객 (실데이터) */}
@@ -828,7 +820,6 @@ export default function PlannerTodaySales() {
             {careLoading ? <ConsultEmpty label="불러오는 중…" />
               : care.length ? care.slice(0, 3).map((c) => <DiscoverRealRow key={c.id} c={c} navigate={navigate} toast={toast} />)
                 : <ConsultEmpty label="관리할 계약 고객이 없습니다." />}
-            {care.length > 3 && <button className="fts-seemore" onClick={() => openSection('care')}>＋ {care.length - 3}명 더보기 →</button>}
           </Card>
 
           {/* 오늘 확인할 고지질문 = 오늘 상담 고객 (실데이터) */}
@@ -836,7 +827,6 @@ export default function PlannerTodaySales() {
             {schedLoading ? <ConsultEmpty label="불러오는 중…" />
               : today.length ? today.slice(0, 3).map((c, i) => <NoticeRow key={i} c={c} i={i} openNotice={openNotice} />)
                 : <ConsultEmpty label="오늘 예정된 고객 상담이 없습니다." />}
-            {today.length > 3 && <button className="fts-seemore" onClick={() => openSection('notice')}>＋ {today.length - 3}건 더보기 →</button>}
           </Card>
         </div>
       </div>
