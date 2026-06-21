@@ -268,9 +268,7 @@ import TestMenu from '../../pages/user/9_hq-work/1_system/1_TestMenu';
 import OvFlatRateRule from '../../pages/user/9_hq-work/1_system/2_OvFlatRateRule';
 
 // ── 10. 약관조회 ──
-import InsuranceQAPage from '../../pages/user/10_rag/2_insurance-qa-page/0_InsuranceQAPage';
-import InsuranceQACoveragePage from '../../pages/user/10_rag/2_insurance-qa-page/1_InsuranceQACoveragePage';
-import InsuranceQARecommendPage from '../../pages/user/10_rag/2_insurance-qa-page/2_InsuranceQARecommendPage';
+import RootAIPage from '../../pages/user/10_rag/1_root-ai-page/0_RootAIPage';
 
 // ── 11. 관리자 ──
 // 대시보드
@@ -532,10 +530,8 @@ export const routeMap: Record<string, ComponentType> = {
   '/hq-work/system/test-menu': TestMenu,
   '/hq-work/system/ov-flat-rate': OvFlatRateRule,
 
-  // ── 10. 약관조회 ──
-  '/rag/insurance-qa/recommend': InsuranceQARecommendPage,
-  '/rag/insurance-qa/coverage': InsuranceQACoveragePage,
-  '/rag/insurance-qa/single': InsuranceQAPage,
+  // ── 10. 루트 AI ──
+  '/rag/root-ai': RootAIPage,
 
   // ── 11. 관리자 ──
   '/admin/dashboard': AdminDashboard,

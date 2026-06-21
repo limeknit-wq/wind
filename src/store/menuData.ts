@@ -677,12 +677,10 @@ export const sideMenuData: Record<string, MenuItem[]> = {
 
   rag: [
     {
-      id: 'insurance-qa',
+      id: 'root-ai-group',
       label: '약관조회',
       children: [
-        { id: 'insurance-qa-recommend', label: '비교추천', path: '/rag/insurance-qa/recommend' },
-        { id: 'insurance-qa-coverage', label: '보장분석', path: '/rag/insurance-qa/coverage' },
-        { id: 'insurance-qa-single', label: '단건조회', path: '/rag/insurance-qa/single' },
+        { id: 'root-ai', label: '루트 AI', path: '/rag/root-ai' },
       ],
     },
   ],
@@ -1038,9 +1036,7 @@ export const portalMenu: Record<string, PortalMenuItem[]> = {
   ],
   rag: [
     { label: '약관조회', children: [
-      { label: '비교추천', path: '/rag/insurance-qa/recommend' },
-      { label: '보장분석', path: '/rag/insurance-qa/coverage' },
-      { label: '단건조회', path: '/rag/insurance-qa/single' },
+      { label: '루트 AI', path: '/rag/root-ai' },
     ]},
   ],
 };
