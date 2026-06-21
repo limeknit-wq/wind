@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { rootAskStream, type RootAskMeta } from '../../../../api/rag';
+import { rootAskStream, type RootAskMeta, type RootAskPlan } from '../../../../api/rag';
 
 interface Timing { meta?: number; first?: number; done?: number }
 
@@ -109,7 +109,8 @@ const mdComponents: Components = {
 export default function RootAIPage() {
   const [question, setQuestion] = useState('');
   const [loading, setLoading] = useState(false);
-  const [meta, setMeta] = useState<RootAskMeta | null>(null);   // 검색 결과(도구·출처) — 먼저 도착
+  const [plan, setPlan] = useState<RootAskPlan | null>(null);   // 검색 계획 — 검색 전 먼저 도착(모홈식)
+  const [meta, setMeta] = useState<RootAskMeta | null>(null);   // 검색 결과(도구·출처) — 그다음
   const [answer, setAnswer] = useState('');                     // 스트리밍으로 누적되는 답변
   const [error, setError] = useState<string | null>(null);
   const [timing, setTiming] = useState<Timing | null>(null);    // 개발용 단계별 소요시간(ms)
@@ -123,6 +124,7 @@ export default function RootAIPage() {
     abortRef.current = ctrl;
     setLoading(true);
     setError(null);
+    setPlan(null);
     setMeta(null);
     setAnswer('');
     const t0 = performance.now();
@@ -139,6 +141,7 @@ export default function RootAIPage() {
     await rootAskStream(
       q,
       {
+        onPlan: (p) => setPlan(p),   // 검색 전 계획 즉시 표시(모홈식)
         onMeta: (m) => { setMeta(m); setTiming((t) => ({ ...t, meta: performance.now() - t0 })); },
         onDelta: (txt) => {
           if (!firstSeen) { firstSeen = true; setTiming((t) => ({ ...t, first: performance.now() - t0 })); }
@@ -200,12 +203,31 @@ export default function RootAIPage() {
 
       {loading && !answer && (
         <div style={{ color: 'var(--text-muted)', fontSize: 13 }}>
-          {meta ? '답변을 생성하고 있습니다…' : '영업자료를 검색하고 있습니다…'}
+          {!plan ? '🧭 질문을 분석하고 있습니다…' : !meta ? '🔍 영업자료를 검색하고 있습니다…' : '✍️ 답변을 생성하고 있습니다…'}
         </div>
       )}
 
-      {(meta || answer) && (
+      {(plan || meta || answer) && (
         <div style={{ flex: 1, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 10 }}>
+          {/* 모홈식 검색 계획 — 검색 전에 먼저 표시 */}
+          {plan && (
+            <div style={{ fontSize: 12, background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 8, padding: '8px 12px', lineHeight: 1.7 }}>
+              <span style={{ fontWeight: 700, color: '#475569' }}>🔍 검색 계획</span>{'  '}
+              {plan.coverage && <span style={{ background: '#fef3c7', color: '#92400e', padding: '1px 7px', borderRadius: 8, marginRight: 6 }}>{plan.coverage}</span>}
+              {plan.intent && <span style={{ color: '#64748b' }}>· {plan.intent}</span>}
+              {plan.exclude && plan.exclude.length > 0 && <span style={{ color: '#dc2626', marginLeft: 6 }}>🚫 {plan.exclude.join(', ')}</span>}
+              <div style={{ marginTop: 4, color: '#334155' }}>
+                <span style={{ color: '#94a3b8' }}>검색어</span> {plan.kb_query}
+                {plan.kb_query2 && <span style={{ color: '#94a3b8' }}> ＋ {plan.kb_query2}</span>}
+              </div>
+              <div style={{ marginTop: 2, display: 'flex', gap: 5, flexWrap: 'wrap' }}>
+                {plan.tools.map((t) => (
+                  <span key={t} style={{ background: '#eef2ff', color: '#3730a3', padding: '1px 7px', borderRadius: 8, fontSize: 11 }}>{t}</span>
+                ))}
+              </div>
+            </div>
+          )}
+
           {meta && (
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', fontSize: 11 }}>
               {meta.tools.map((t) => (

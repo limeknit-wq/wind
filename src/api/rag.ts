@@ -64,9 +64,20 @@ export interface RootAskMeta {
   clause_count?: number;
 }
 
+/** 검색 '계획'(rewriteQuery 직후, 검색 전) — 모홈식으로 먼저 보여주는 단계. */
+export interface RootAskPlan {
+  intent?: string;
+  coverage?: string | null;
+  tools: string[];
+  kb_query?: string;
+  kb_query2?: string | null;
+  exclude?: string[];
+}
+
 export interface StreamHandlers {
-  onMeta?: (m: RootAskMeta) => void;   // 검색 끝나자마자 도구·출처
-  onDelta?: (text: string) => void;    // 답변 토큰 조각
+  onPlan?: (p: RootAskPlan) => void;   // ① 검색 전: 의도·검색어·도구
+  onMeta?: (m: RootAskMeta) => void;   // ② 검색 후: 도구·출처
+  onDelta?: (text: string) => void;    // ③ 답변 토큰 조각
   onDone?: () => void;
   onError?: (msg: string) => void;
 }
@@ -111,7 +122,8 @@ export async function rootAskStream(
       if (!line.startsWith('data:')) continue;
       try {
         const ev = JSON.parse(line.slice(5).trim());
-        if (ev.type === 'meta') handlers.onMeta?.(ev as RootAskMeta);
+        if (ev.type === 'plan') handlers.onPlan?.(ev as RootAskPlan);
+        else if (ev.type === 'meta') handlers.onMeta?.(ev as RootAskMeta);
         else if (ev.type === 'delta') handlers.onDelta?.(ev.text as string);
         else if (ev.type === 'done') handlers.onDone?.();
         else if (ev.type === 'error') handlers.onError?.(ev.message as string);
