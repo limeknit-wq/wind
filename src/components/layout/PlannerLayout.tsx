@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router-dom';
 import PlannerSidebar from './PlannerSidebar';
 import PlannerChatbotFab from '../fc/PlannerChatbotFab';
+import RecordingBar from '../fc/RecordingBar';
 import { PlannerCartProvider } from '../../contexts/PlannerCartContext';
 
 export default function PlannerLayout() {
@@ -11,6 +12,7 @@ export default function PlannerLayout() {
         <main className="planner-main">
           <Outlet />
         </main>
+        <RecordingBar />
         <PlannerChatbotFab />
       </div>
     </PlannerCartProvider>

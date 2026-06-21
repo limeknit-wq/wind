@@ -14,6 +14,7 @@ FC 영역은 **프로토타입 → 실 API 연동 진행 중** 단계입니다. 
 - 공지사항 — `PlannerNotice*` / `plannerApi.notice`
 - 1:1 문의 — `PlannerInquiry*` / `plannerApi.inquiry`
 - 고객 관리 — `PlannerCustomers` / `PlannerCustomerDetail` / `plannerApi.customer` (접촉이력·즐겨찾기·엑셀·AI 추천·음성 분석 포함). 음성 분석은 **Gemini Pro + 5 카테고리 코칭**(목소리 톤/대화 내용/분위기·라포/스토리 연결/추천 멘트) 으로 표시되며, AI 코칭 라인 우측 **PDF 다운로드** 버튼(`components/fc/AiCoachingPdf` — react-pdf + NanumGothic) 제공
+- 상담 실시간 녹음 — "DB 기획서 다운로드" 좌측 녹음 버튼 → 전역 싱글톤 `src/store/recordingStore.ts` (React 트리 바깥, **페이지 이동해도 녹음 유지**) + `PlannerLayout` 상주 `RecordingBar`. 종료 시 MP3 인코딩 → 음성탭 업로드+분석 자동. **★ lamejs 48kHz 무음 함정** → AudioContext 16kHz 생성 + 리샘플 폴백 (`recordingStore` 주석 참고). 음성 목록 휴지통 좌측 원본 다운로드 버튼(`plannerApi.customer.voice.downloadUrl`). 의존성 `@breezystack/lamejs`
 - 일정 관리 — `PlannerSchedule` / `plannerApi.schedule`
 - DB 스토어 (공용 풀 연동) — `PlannerDbStore` / `PlannerCart` / `plannerApi.dbstore` + `plannerApi.cart`
 - 결제·포인트 (토스 위젯 v2) — `PlannerPointCharge` / `PlannerPayment*` / `plannerApi.payment` + `plannerApi.points`

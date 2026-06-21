@@ -509,6 +509,10 @@ export const plannerApi = {
           { skipLoading: true } as any
         ),
 
+      /** 원본 음성 파일 다운로드용 presigned URL (attachment). */
+      downloadUrl: (customerId: number, voiceId: number) =>
+        apiClient.get<{ url: string }>(`/v1/fc/customers/${customerId}/voices/${voiceId}/download`),
+
       /** 음성 삭제 (S3 + DB soft delete). */
       remove: (customerId: number, voiceId: number) =>
         apiClient.delete<null>(`/v1/fc/customers/${customerId}/voices/${voiceId}`),

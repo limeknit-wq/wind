@@ -41,6 +41,13 @@
   --accent-light: #FFEAE0;
   --accent-subtle: rgba(255,112,51, 0.08);
 
+  /* 상담 녹음 (record) */
+  --rec-red: #e5484d;
+  --rec-red-hover: #d13a3f;
+  --rec-bar-bg: #1a1e2e;
+  --rec-bar-text: #ffffff;
+  --rec-bar-border: rgba(255,255,255,0.12);
+
   /* Glow / Premium effects */
   --glow-accent: rgba(255,112,51, 0.15);
   --glow-accent-strong: rgba(255,112,51, 0.3);
@@ -7135,7 +7142,7 @@ input.has-value {
 
 .fcdd-wrap {
   display: grid;
-  grid-template-columns: 1fr 540px;
+  grid-template-columns: 1fr 520px;
   gap: 36px;
   padding: 28px 32px 96px;
   align-items: start;
@@ -10283,6 +10290,22 @@ input.has-value {
 }
 .fcid-voice-file-remove:hover { background: rgba(0, 0, 0, 0.05); }
 .fcid-voice-file-remove img { display: block; }
+.fcid-voice-file-download {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  border-radius: 6px;
+  transition: background 0.15s, color 0.15s;
+}
+.fcid-voice-file-download:hover { background: rgba(0, 0, 0, 0.05); color: var(--accent); }
 .fcid-voice-script {
   flex: 1;
   min-height: 160px;
@@ -18991,8 +19014,9 @@ input.has-value {
 }
 .fcsubu-content { padding: 40px 36px 60px; }
 
-/* Hero */
-.fcsubu-hero { text-align: center; max-width: 760px; margin: 0 auto 40px; }
+/* Hero — 좌측 main 컬럼 안에서 좌측 정렬 */
+.fcsubu-hero { text-align: left; margin: 0 0 28px; }
+.fcsubu-main { display: flex; flex-direction: column; min-width: 0; }
 .fcsubu-title {
   font-size: 26px;
   font-weight: 700;
@@ -19056,15 +19080,133 @@ input.has-value {
 }
 
 /* 플랜 카드 그리드 */
+/* Layout — 좌측 카드 grid + 우측 결제 패널 sticky.
+   교육특강/DB/카트/포인트충전 결제 패널과 동일한 520px 폭. */
+.fcsubu-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 520px;
+  gap: 36px;
+  max-width: 1480px;
+  margin: 0 auto;
+  align-items: start;
+}
+@media (max-width: 1280px) {
+  .fcsubu-layout { grid-template-columns: 1fr; }
+}
+
 .fcsubu-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-  max-width: 1240px;
-  margin: 0 auto;
+  gap: 20px;
 }
-@media (max-width: 1100px) {
+@media (max-width: 1180px) {
   .fcsubu-grid { grid-template-columns: 1fr; }
+}
+
+/* Right side payment panel */
+.fcsubu-side {
+  position: sticky;
+  top: 24px;
+}
+.fcsubu-side-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 20px 22px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+[data-theme="light"] .fcsubu-side-card {
+  background: #FFFFFF;
+  border-color: #E3E3E3;
+}
+.fcsubu-side-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.fcsubu-side-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.fcsubu-side-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.fcsubu-side-row strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.fcsubu-side-empty {
+  font-size: 13px;
+  color: var(--text-muted);
+  padding: 12px 0;
+  text-align: center;
+}
+.fcsubu-side-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+[data-theme="light"] .fcsubu-side-total { border-top-color: #E3E3E3; }
+.fcsubu-side-total strong {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.fcsubu-side-payment {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+[data-theme="light"] .fcsubu-side-payment { border-top-color: #E3E3E3; }
+.fcsubu-side-payment-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.fcsubu-side-error {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-danger, #e57373);
+  white-space: pre-line;
+}
+.fcsubu-side-pay-btn {
+  height: 48px;
+  border-radius: 8px;
+  border: none;
+  background: linear-gradient(95.65deg, #438DFD 4.55%, #7B4EFF 44.66%, #91BDFF 99.35%);
+  color: #FFFFFF;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.15s;
+}
+.fcsubu-side-pay-btn:hover:not(:disabled) { filter: brightness(1.08); }
+.fcsubu-side-pay-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  filter: grayscale(0.2);
+}
+.fcsubu-side-note {
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: center;
 }
 
 .fcsubu-card {
@@ -19080,8 +19222,14 @@ input.has-value {
   background: #FFFFFF;
   border-color: #E3E3E3;
 }
-.fcsubu-card.is-highlight {
-  border: 2px solid #FF7033;
+/* highlight 데이터(badge 표시용) 만 유지 — 외곽 강조는 선택된 카드에서만 */
+.fcsubu-card.is-selected {
+  border: 2px solid #7B4EFF;
+  box-shadow: 0 0 0 4px rgba(123, 78, 255, 0.15);
+}
+.fcsubu-card-cta.is-selected {
+  background: linear-gradient(95.65deg, #438DFD 4.55%, #7B4EFF 44.66%, #91BDFF 99.35%);
+  color: #FFFFFF;
 }
 
 .fcsubu-card-badge {
@@ -19115,9 +19263,9 @@ input.has-value {
 
 .fcsubu-card-price {
   display: flex;
-  align-items: baseline;
-  gap: 10px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
   margin-bottom: 20px;
 }
 .fcsubu-card-price-amount {
@@ -19777,6 +19925,149 @@ input.has-value {
   font-weight: 500;
   color: #b2b5bd;
 }
+.fcid-back-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.fcid-rec-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--rec-red);
+  background: transparent;
+  border: 1.5px solid var(--rec-red);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, transform 0.05s;
+}
+.fcid-rec-btn:hover { background: var(--rec-red); color: #ffffff; }
+.fcid-rec-btn:hover svg { color: #ffffff; }
+.fcid-rec-btn:active { transform: translateY(1px); }
+.fcid-rec-btn svg { color: var(--rec-red); }
+.fcid-rec-btn--live,
+.fcid-rec-btn--live:hover {
+  background: var(--rec-red);
+  color: #ffffff;
+  cursor: default;
+}
+.fcid-rec-btn--live svg { color: #ffffff; }
+.fcid-rec-btn:disabled { opacity: 0.85; }
+
+/* ── 전역 상담 녹음 바 (PlannerLayout 상주) ── */
+.fc-recbar {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: calc(100vw - 32px);
+  padding: 10px 16px;
+  background: var(--rec-bar-bg);
+  color: var(--rec-bar-text);
+  border: 1px solid var(--rec-bar-border);
+  border-radius: 999px;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.28);
+  font-size: 13px;
+}
+.fc-recbar-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--rec-red);
+  flex-shrink: 0;
+}
+.fc-recbar-dot--live { animation: fc-recbar-pulse 1.2s ease-in-out infinite; }
+.fc-recbar-dot--err { background: var(--rec-red); }
+@keyframes fc-recbar-pulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(229,72,77,0.55); }
+  50% { opacity: 0.65; box-shadow: 0 0 0 6px rgba(229,72,77,0); }
+}
+.fc-recbar-time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+}
+.fc-recbar-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.fc-recbar-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 42vw;
+}
+.fc-recbar-paused {
+  margin-left: 4px;
+  padding: 1px 7px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--rec-bar-bg);
+  background: #ffd27a;
+  border-radius: 999px;
+}
+.fc-recbar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.fc-recbar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--rec-bar-text);
+  background: rgba(255,255,255,0.12);
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.05s;
+}
+.fc-recbar-btn:hover { background: rgba(255,255,255,0.22); }
+.fc-recbar-btn:active { transform: translateY(1px); }
+.fc-recbar-btn--stop { background: var(--rec-red); }
+.fc-recbar-btn--stop:hover { background: var(--rec-red-hover); }
+.fc-recbar-btn--go { background: var(--accent); }
+.fc-recbar-btn--go:hover { background: var(--accent-hover); }
+.fc-recbar-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  color: var(--rec-bar-text);
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  opacity: 0.8;
+  transition: background 0.15s, opacity 0.15s;
+}
+.fc-recbar-icon-btn:hover { background: rgba(255,255,255,0.14); opacity: 1; }
+.fc-recbar-check { display: inline-flex; color: #ffd27a; flex-shrink: 0; }
+.fc-recbar-spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  flex-shrink: 0;
+  animation: fc-recbar-spin 0.7s linear infinite;
+}
+@keyframes fc-recbar-spin { to { transform: rotate(360deg); } }
 
 /* (구) 1:1 문의 상세 카드 클래스는 .fcid-card 에서 .fcnd-card 로 통합됨
    — .fcid-card 는 PlannerInsuranceReport 의 카드 스타일로 재사용 중 */
@@ -19954,7 +20245,7 @@ input.has-value {
 }
 .fced-layout {
   display: grid;
-  grid-template-columns: 1fr 540px;
+  grid-template-columns: 1fr 520px;
   gap: 36px;
   padding: 28px 32px 96px;
   align-items: start;
@@ -20934,7 +21225,7 @@ input.has-value {
   align-items: flex-start;
 }
 .fccart-left { flex: 1; min-width: 0; }
-.fccart-right { width: 540px; flex-shrink: 0; }
+.fccart-right { width: 520px; flex-shrink: 0; }
 
 /* Section */
 .fccart-section {
@@ -21400,7 +21691,7 @@ input.has-value {
   align-items: flex-start;
 }
 .fcpc-left { flex: 1; min-width: 0; }
-.fcpc-right { width: 540px; flex-shrink: 0; }
+.fcpc-right { width: 520px; flex-shrink: 0; }
 
 /* Options card */
 .fcpc-options-card {
