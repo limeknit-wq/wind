@@ -126,7 +126,7 @@ fc/
 - **유료 구독 + 기능 게이팅** (`FcSubscription*` + `@RequiresSubscription` + `FcSubscriptionInterceptor`, 2026-06-21): Basic/Premium 구독이 있어야 설계요청·보험청구·실적리포트 사용 가능.
   - `FC_구독` 테이블 + `FcSubscriptionService.isActive(noEmp)`(게이트 단일 진실 소스) + `GET /api/v1/fc/subscription/me`
   - **enforcement**: `@RequiresSubscription`(클래스/메서드) + 인터셉터 → 미구독 **402 + `X-Subscription-Required` 헤더**. 12개 컨트롤러(CODEF 5종+Saju+AdvancedReport+Survey / FaxClaim+ClaimReview+InsurerNumber+Popbill) 부착. **공유 엔드포인트(goals=대시보드 공유, reports=고객상세 공유)엔 부착 금지** — 실적리포트는 전용 엔드포인트 없어 프론트 가드로만 차단
-  - **결제 활성화**: `FcPaymentPurpose.SUBSCRIPTION` (plan→productSlug, 결제주기→regionGroup 운반) + prepare 금액 변조검증(`SUBSCRIPTION_PRICES`) + confirm 후처리 `subscriptionService.activate()`. 기존 토스 인프라 재사용
+  - **결제 활성화**: `FcPaymentPurpose.SUBSCRIPTION` (plan→productSlug, 결제주기→regionGroup 운반) + prepare 금액 변조검증(`SUBSCRIPTION_PRICES`, 현금+포인트=정가) + confirm 후처리 `subscriptionService.activate()`. 기존 토스 인프라 재사용. **포인트 결제(부분/100% payPointOnly) 지원** — applyPostPaid 에서 포인트 차감 후 activate (차감을 activate 앞에 둘 것)
   - 프론트 잠금/레이스 주의/구독 관리 화면 등 자세히: 메모리 `reference_fc_subscription.md`
 - **공통 인프라**:
   - `security/` — `@CurrentFcUser` 파라미터 어노테이션 + `FcUserContext`(noEmp, authority, isAdmin) + Resolver

@@ -122,9 +122,9 @@ public class FcPaymentService {
         // 포인트 사용 검증 — PURCHASE 계열에서만 허용, 잔액 확인
         Long pointsToUse = req.pointsToUse();
         if (pointsToUse != null && pointsToUse > 0) {
-            if (!req.purpose().isPurchase()) {
+            if (!req.purpose().isPurchase() && req.purpose() != FcPaymentPurpose.SUBSCRIPTION) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                        "포인트 사용은 상품 구매 결제에서만 가능합니다 (purpose=" + req.purpose() + ")");
+                        "포인트 사용은 상품 구매/구독 결제에서만 가능합니다 (purpose=" + req.purpose() + ")");
             }
             long balance = pointService.getBalance(employeeCode).balance();
             if (balance < pointsToUse) {
@@ -154,9 +154,13 @@ public class FcPaymentService {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "결제주기가 올바르지 않습니다 (cycle=" + regionGroup + ")");
             }
             long expected = yearly ? prices[1] : prices[0];
-            if (req.amount() == null || req.amount() != expected) {
+            // 현금(amount) + 포인트(pointsToUse) 합이 정가와 일치해야 함 (부분 포인트 결제 지원)
+            long cashPart = req.amount() == null ? 0 : req.amount();
+            long pointPart = pointsToUse == null ? 0 : pointsToUse;
+            if (cashPart + pointPart != expected) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                        "구독 금액이 정가와 다릅니다 (plan=" + productSlug + ", cycle=" + regionGroup + ", 정가=" + expected + ", 요청=" + req.amount() + ")");
+                        "구독 금액이 정가와 다릅니다 (plan=" + productSlug + ", cycle=" + regionGroup
+                                + ", 정가=" + expected + ", 현금=" + cashPart + ", 포인트=" + pointPart + ")");
             }
         } else if (req.purpose() == FcPaymentPurpose.EDU_PURCHASE) {
             reservedItemsJson = buildEduReservationJson(employeeCode, req.educationProductId());
@@ -305,6 +309,12 @@ public class FcPaymentService {
             return;
         }
         if (p.getPurpose() == FcPaymentPurpose.SUBSCRIPTION) {
+            // 포인트 사용분 차감 (부분/전액 포인트 결제). 토스 승인 후이므로 잔액 부족 시 롤백.
+            Long pts = p.getPointsToUse();
+            if (pts != null && pts > 0) {
+                pointService.use(p.getEmployeeCode(), pts, p.getId(),
+                        "구독 결제 포인트 사용 (" + p.getOrderId() + ")");
+            }
             // 구독 활성화 — plan=productSlug, 결제주기=regionGroup (prepare 시 검증된 값)
             subscriptionService.activate(
                     p.getEmployeeCode(), p.getProductSlug(), p.getRegionGroup(), p.getOrderId());
@@ -726,7 +736,22 @@ public class FcPaymentService {
         Integer quantity = req.quantity();
         String reservedItemsJson = null;
         String companyName = null;
-        if (req.purpose() == FcPaymentPurpose.EDU_PURCHASE) {
+        if (req.purpose() == FcPaymentPurpose.SUBSCRIPTION) {
+            // 100% 포인트 구독 — plan/cycle 검증 + totalPoints == 정가
+            long[] prices = productSlug == null ? null : SUBSCRIPTION_PRICES.get(productSlug);
+            if (prices == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "구독 플랜이 올바르지 않습니다 (plan=" + productSlug + ")");
+            }
+            boolean yearly = "연결제".equals(req.regionGroup());
+            if (!yearly && !"월결제".equals(req.regionGroup())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "결제주기가 올바르지 않습니다 (cycle=" + req.regionGroup() + ")");
+            }
+            long expected = yearly ? prices[1] : prices[0];
+            if (req.totalPoints() != expected) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "구독 금액이 정가와 다릅니다 (정가=" + expected + ", 포인트=" + req.totalPoints() + ")");
+            }
+        } else if (req.purpose() == FcPaymentPurpose.EDU_PURCHASE) {
             reservedItemsJson = buildEduReservationJson(employeeCode, req.educationProductId());
         } else if (req.purpose() == FcPaymentPurpose.DB_PURCHASE) {
             if (productSlug == null || productSlug.isBlank()) {
