@@ -12,6 +12,7 @@ import FindAccountPage from './pages/user/FindAccountPage';
 import SignUpPage from './pages/user/SignUpPage';
 import RoleSelectPage from './pages/user/RoleSelectPage';
 import PlannerDashboard from './pages/fc/PlannerDashboard';
+import PlannerTodaySales from './pages/fc/PlannerTodaySales';
 import PlannerDbStore from './pages/fc/PlannerDbStore';
 import PlannerDbProductDetail, { PRODUCT_DETAILS } from './pages/fc/PlannerDbProductDetail';
 import PlannerPlaceholder from './pages/fc/PlannerPlaceholder';
@@ -65,6 +66,7 @@ function PlannerRoutes() {
     <Routes>
       <Route element={<PlannerLayout />}>
         <Route path="/planner/dashboard" element={<PlannerDashboard />} />
+        <Route path="/planner/today-sales" element={<PlannerTodaySales />} />
         <Route path="/planner/notice" element={<PlannerNotice />} />
         <Route path="/planner/news" element={<PlannerNews />} />
         <Route path="/planner/claim/premium-compare" element={<SubscriptionGate><PlannerPremiumCompare /></SubscriptionGate>} />

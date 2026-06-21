@@ -21,6 +21,7 @@ interface MenuItem {
 
 const menuItems: MenuItem[] = [
   { icon: '/sidebar/dashboard.svg', label: '홈', path: '/planner/dashboard' },
+  { icon: '/sidebar/sales.svg', label: '오늘의 세일즈', path: '/planner/today-sales' },
   {
     icon: '/sidebar/notice.svg',
     label: '주요 소식 & 공지사항',

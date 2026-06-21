@@ -11,6 +11,7 @@
 FC 영역은 **프로토타입 → 실 API 연동 진행 중** 단계입니다. 도메인별 연동 현황:
 
 **실 API 연동 완료** (`plannerApi.*`, 백엔드 `module-100-fc`):
+- **오늘의 세일즈** — `PlannerTodaySales` (사이드바 홈 바로 아래, `/planner/today-sales`, 아이콘 `public/sidebar/sales.svg`). 2027 분급제 MDRT 성장 청사진 멀티카드 대시보드. **백엔드 변경 0건 — 기존 엔드포인트 재사용**. CSS 는 `fts-` prefix + `--fts-*` 로컬 토큰(다크/라이트). 카드별 데이터 소스: 오늘/내일 상담=`schedule.getByDate`(고객 미팅), 발굴(신규=대기·리드=진행·포기=취소)=`customer.getList`+`recommendAi`(Gemini 추천문구), 교육=`education.list`, 사후관리=`customer.getList(계약)`, 클로징=진행 고객 재사용+골든타임+AI멘트, 고지질문=오늘 상담 고객+표준 질문지(진료데이터 미저장이라 위험강조 보류), MDRT STEP1·2=`goal`+`statusCounts`+이번달 신규/미팅 집계. **계약 진행건만 하드코딩(mock)** — 청약/심사/증권 상태 소스 미존재로 보류(`todaySalesData.ts` DEAL). 5종 모달(섹션 전체/MDRT 청사진 5탭/표준 고지질문). 자세히: 메모리 `reference_fc_today_sales.md`
 - 공지사항 — `PlannerNotice*` / `plannerApi.notice`
 - 1:1 문의 — `PlannerInquiry*` / `plannerApi.inquiry`
 - 고객 관리 — `PlannerCustomers` / `PlannerCustomerDetail` / `plannerApi.customer` (접촉이력·즐겨찾기·엑셀·AI 추천·음성 분석 포함). 음성 분석은 **Gemini Pro + 5 카테고리 코칭**(목소리 톤/대화 내용/분위기·라포/스토리 연결/추천 멘트) 으로 표시되며, AI 코칭 라인 우측 **PDF 다운로드** 버튼(`components/fc/AiCoachingPdf` — react-pdf + NanumGothic) 제공
