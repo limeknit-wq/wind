@@ -1,4 +1,5 @@
 package com.appdoggaebi.megaliferootback.fc.controller;
+import com.appdoggaebi.megaliferootback.fc.security.RequiresSubscription;
 
 import com.appdoggaebi.megaliferootback.fc.common.FcApiResponse;
 import com.appdoggaebi.megaliferootback.fc.domain.dto.AdvancedReportContext;
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
  *   응답: {@link AdvancedReportResult} status='READY' 또는 'PENDING' 또는 'FAILED'
  *   PENDING 응답 받으면 프론트가 3초 간격 폴링.
  */
+@RequiresSubscription
 @RestController
 @RequestMapping("/api/v1/fc/ai")
 @RequiredArgsConstructor

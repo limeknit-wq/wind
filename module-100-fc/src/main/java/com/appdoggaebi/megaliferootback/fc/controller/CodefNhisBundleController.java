@@ -1,4 +1,5 @@
 package com.appdoggaebi.megaliferootback.fc.controller;
+import com.appdoggaebi.megaliferootback.fc.security.RequiresSubscription;
 
 import com.appdoggaebi.megaliferootback.fc.security.CurrentEmployeeCode;
 import com.appdoggaebi.megaliferootback.fc.domain.dto.NhisBundleAuthInput;
@@ -19,6 +20,7 @@ import java.util.Map;
  * 컨트롤러는 한 사이클 전체를 한 번에 처리하는 단일 endpoint 만 노출.
  * (옛 start/resume 분리 endpoint 는 가이드와 맞지 않아 제거)
  */
+@RequiresSubscription
 @RestController
 @RequestMapping("/api/v1/fc/codef/nhis-bundle")
 public class CodefNhisBundleController {

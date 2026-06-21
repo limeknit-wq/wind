@@ -1,4 +1,5 @@
 package com.appdoggaebi.megaliferootback.fc.controller;
+import com.appdoggaebi.megaliferootback.fc.security.RequiresSubscription;
 
 import com.appdoggaebi.megaliferootback.fc.security.CurrentEmployeeCode;
 import com.appdoggaebi.megaliferootback.fc.domain.dto.HealthAgeAuthInput;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Map;
 
+@RequiresSubscription
 @RestController
 @RequestMapping("/api/v1/fc/codef/health-age")
 public class CodefHealthAgeController {

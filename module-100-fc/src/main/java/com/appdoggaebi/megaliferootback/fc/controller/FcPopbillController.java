@@ -1,4 +1,5 @@
 package com.appdoggaebi.megaliferootback.fc.controller;
+import com.appdoggaebi.megaliferootback.fc.security.RequiresSubscription;
 
 import com.appdoggaebi.megaliferootback.fc.common.FcApiResponse;
 import com.appdoggaebi.megaliferootback.fc.domain.entity.FcFaxSenderNumber;
@@ -29,6 +30,7 @@ import java.util.Map;
  * GET    /api/v1/fc/popbill/sender-management-url       팝빌 발신번호 관리 페이지 팝업 URL
  * </pre>
  */
+@RequiresSubscription
 @RestController
 @RequestMapping("/api/v1/fc/popbill")
 @RequiredArgsConstructor

@@ -1,4 +1,5 @@
 package com.appdoggaebi.megaliferootback.fc.controller;
+import com.appdoggaebi.megaliferootback.fc.security.RequiresSubscription;
 
 import com.appdoggaebi.megaliferootback.fc.common.FcApiResponse;
 import com.appdoggaebi.megaliferootback.fc.security.CurrentFcUser;
@@ -36,6 +37,7 @@ import java.util.Map;
  * GET    /api/v1/fc/fax-claims/{id}    상세
  * DELETE /api/v1/fc/fax-claims/{id}    소프트 삭제
  */
+@RequiresSubscription
 @RestController
 @RequestMapping("/api/v1/fc/fax-claims")
 @RequiredArgsConstructor

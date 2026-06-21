@@ -81,6 +81,13 @@ public class FcPaymentService {
     private final EmployeeCompanyResolver companyResolver;
     private final FcCartQdslRepository cartRepository;
     private final FcEducationPurchaseQdslRepository educationPurchaseRepository;
+    private final FcSubscriptionService subscriptionService;
+
+    /** 구독 플랜 정가 (변조 방지 — prepare 시 검증). [월결제, 연결제] (연결제 = 월 x10). */
+    private static final java.util.Map<String, long[]> SUBSCRIPTION_PRICES = java.util.Map.of(
+            "Basic", new long[]{49000L, 490000L},
+            "Premium", new long[]{89000L, 890000L}
+    );
     // JSR-310: LocalDate/LocalDateTime 직렬화 위해 시간 모듈 등록 (예약 데이터의 birthDate 등)
     private final ObjectMapper mapper = new ObjectMapper().findAndRegisterModules();
 
@@ -130,12 +137,28 @@ public class FcPaymentService {
 
         // DB_PURCHASE — 상품슬러그 + 수량 필수 + 풀 예약
         // EDU_PURCHASE — educationProductId 필수 + 중복구매 검증 + 메타 스냅샷
+        // SUBSCRIPTION — plan(productSlug) + 결제주기(regionGroup) + 금액 검증
         String productSlug = req.productSlug();
         Integer quantity = req.quantity();
         String regionGroup = req.regionGroup();
         String reservedItemsJson = null;
         String companyName = null;
-        if (req.purpose() == FcPaymentPurpose.EDU_PURCHASE) {
+        if (req.purpose() == FcPaymentPurpose.SUBSCRIPTION) {
+            // 구독 — plan + 결제주기 검증 + 금액 변조 방지 (plan→productSlug, cycle→regionGroup 운반)
+            long[] prices = productSlug == null ? null : SUBSCRIPTION_PRICES.get(productSlug);
+            if (prices == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "구독 플랜이 올바르지 않습니다 (plan=" + productSlug + ")");
+            }
+            boolean yearly = "연결제".equals(regionGroup);
+            if (!yearly && !"월결제".equals(regionGroup)) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "결제주기가 올바르지 않습니다 (cycle=" + regionGroup + ")");
+            }
+            long expected = yearly ? prices[1] : prices[0];
+            if (req.amount() == null || req.amount() != expected) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "구독 금액이 정가와 다릅니다 (plan=" + productSlug + ", cycle=" + regionGroup + ", 정가=" + expected + ", 요청=" + req.amount() + ")");
+            }
+        } else if (req.purpose() == FcPaymentPurpose.EDU_PURCHASE) {
             reservedItemsJson = buildEduReservationJson(employeeCode, req.educationProductId());
         } else if (req.purpose() == FcPaymentPurpose.DB_PURCHASE) {
             if (productSlug == null || productSlug.isBlank()) {
@@ -279,6 +302,12 @@ public class FcPaymentService {
         if (p.getPurpose() == FcPaymentPurpose.POINT_CHARGE) {
             pointService.charge(p.getEmployeeCode(), p.getApprovedAmount(), p.getId(),
                     "포인트 충전 (" + p.getOrderId() + ")");
+            return;
+        }
+        if (p.getPurpose() == FcPaymentPurpose.SUBSCRIPTION) {
+            // 구독 활성화 — plan=productSlug, 결제주기=regionGroup (prepare 시 검증된 값)
+            subscriptionService.activate(
+                    p.getEmployeeCode(), p.getProductSlug(), p.getRegionGroup(), p.getOrderId());
             return;
         }
         if (p.getPurpose() != null && p.getPurpose().isPurchase()) {

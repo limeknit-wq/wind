@@ -1,4 +1,5 @@
 package com.appdoggaebi.megaliferootback.fc.controller;
+import com.appdoggaebi.megaliferootback.fc.security.RequiresSubscription;
 
 import com.appdoggaebi.megaliferootback.fc.common.FcApiResponse;
 import com.appdoggaebi.megaliferootback.fc.domain.dto.FcSurveySendRequest;
@@ -33,6 +34,7 @@ import java.util.Map;
  * <p>GET    /api/v1/fc/surveys/{id}                          상세 (응답 포함)
  * <p>DELETE /api/v1/fc/surveys/{id}                          소프트 삭제
  */
+@RequiresSubscription
 @RestController
 @RequestMapping("/api/v1/fc/surveys")
 @RequiredArgsConstructor

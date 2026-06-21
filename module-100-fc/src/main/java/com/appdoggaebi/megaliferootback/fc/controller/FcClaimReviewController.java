@@ -1,4 +1,5 @@
 package com.appdoggaebi.megaliferootback.fc.controller;
+import com.appdoggaebi.megaliferootback.fc.security.RequiresSubscription;
 
 import com.appdoggaebi.megaliferootback.fc.common.FcApiResponse;
 import com.appdoggaebi.megaliferootback.fc.security.CurrentFcUser;
@@ -24,6 +25,7 @@ import java.util.List;
  *
  * 파일은 휘발성 (분석 직후 폐기). 분석 결과 JSON 만 DB 영구 저장.
  */
+@RequiresSubscription
 @RestController
 @RequestMapping("/api/v1/fc/claim-reviews")
 @RequiredArgsConstructor

@@ -1,4 +1,5 @@
 package com.appdoggaebi.megaliferootback.fc.controller;
+import com.appdoggaebi.megaliferootback.fc.security.RequiresSubscription;
 
 import com.appdoggaebi.megaliferootback.fc.common.FcApiResponse;
 import com.appdoggaebi.megaliferootback.fc.domain.dto.FcInsurerNumberWriteRequest;
@@ -31,6 +32,7 @@ import java.util.Map;
  * PUT    /api/v1/fc/insurer-numbers/{id} body: 동일
  * DELETE /api/v1/fc/insurer-numbers/{id}
  */
+@RequiresSubscription
 @RestController
 @RequestMapping("/api/v1/fc/insurer-numbers")
 @RequiredArgsConstructor
