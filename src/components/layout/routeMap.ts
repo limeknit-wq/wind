@@ -269,6 +269,7 @@ import OvFlatRateRule from '../../pages/user/9_hq-work/1_system/2_OvFlatRateRule
 
 // ── 10. 약관조회 ──
 import RootAIPage from '../../pages/user/10_rag/1_root-ai-page/0_RootAIPage';
+import OpenSearchPage from '../../pages/user/10_rag/2_opensearch-page/0_OpenSearchPage';
 
 // ── 11. 관리자 ──
 // 대시보드
@@ -532,6 +533,7 @@ export const routeMap: Record<string, ComponentType> = {
 
   // ── 10. 루트 AI ──
   '/rag/root-ai': RootAIPage,
+  '/rag/opensearch': OpenSearchPage,
 
   // ── 11. 관리자 ──
   '/admin/dashboard': AdminDashboard,

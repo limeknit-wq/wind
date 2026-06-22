@@ -15,6 +15,94 @@ export interface RootAskSource {
   score: number;
   doc_type?: string;
   company?: string;
+  url?: string | null;          // 소식지: 완성된 원문 PDF URL(#page=N)
+  page_number?: number | null;
+  coverage?: string;            // cover-info: 보장종류 — 상품설명서 KNN 질의어
+  id?: string | null;           // OpenSearch 문서 _id — 행 클릭 시 원본 데이터 조회용
+}
+
+/** 출처 행 클릭 시 그 OpenSearch 문서의 전체 필드(embedding 제외)를 가져온다. */
+export async function fetchSourceDoc(index: string, id: string): Promise<Record<string, unknown>> {
+  const p = new URLSearchParams({ index, id });
+  const r = await fetch(`${RAG_BASE}/api/root/doc?${p.toString()}`);
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  const data = await r.json();
+  return (data?.source ?? {}) as Record<string, unknown>;
+}
+
+/**
+ * 답변 본문의 출처 표기 `[회사 — …]` 를 클릭 가능한 링크로 변환한다.
+ * URL은 LLM이 만들지 않고(불안정), 프론트가 `/api/root/pdf?company=&q=` 로 만든다 →
+ * 클릭 시 백엔드가 그때 KNN 으로 상품설명서(공시) PDF를 찾아 302 리다이렉트한다.
+ * 이미 링크인 `[..](..)` 는 건드리지 않는다.
+ */
+export function linkifyCitations(md: string): string {
+  if (!md) return md;
+  return md.replace(/\[([^\]\n]{2,90})\](?!\()/g, (_full, inner: string) => {
+    const parts = inner.split(/—|–/);
+    let company = '';
+    let q = inner;
+    if (parts.length >= 2) { company = parts[0].trim(); q = parts.slice(1).join(' ').trim(); }
+    const p = new URLSearchParams();
+    if (company) p.set('company', company);
+    p.set('q', q || inner);
+    return `[${inner}](${RAG_BASE}/api/root/pdf?${p.toString()})`;
+  });
+}
+
+// ===== OpenSearch 점검 페이지 =====
+
+export interface OsIndex { index: string; count: number; size?: string }
+export interface OsDoc { id: string; score?: number | null; source: Record<string, unknown> }
+export interface OsDocList { total: number; hits: OsDoc[]; error?: string }
+
+/** 데이터 인덱스 목록(+문서수). */
+export async function fetchIndices(): Promise<OsIndex[]> {
+  const r = await fetch(`${RAG_BASE}/api/root/indices`);
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return (await r.json()) as OsIndex[];
+}
+
+/** 인덱스 내 문서 목록(검색·필터·페이지네이션, embedding·본문 제외 경량). */
+export async function fetchDocs(
+  index: string, q = '', frm = 0, size = 20, filters: Record<string, string> = {},
+): Promise<OsDocList> {
+  const p = new URLSearchParams({ index, q, frm: String(frm), size: String(size) });
+  const active = Object.fromEntries(Object.entries(filters).filter(([, v]) => v !== ''));
+  if (Object.keys(active).length) p.set('filters', JSON.stringify(active));
+  const r = await fetch(`${RAG_BASE}/api/root/docs?${p.toString()}`);
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return (await r.json()) as OsDocList;
+}
+
+export interface OsFacet { field: string; filter_field: string; type: 'id' | 'keyword' | 'number' | 'text'; values?: (string | number)[] }
+
+/** 해당 인덱스의 필터 가능한 필드 + (키워드면) 값 목록. */
+export async function fetchFacets(index: string): Promise<OsFacet[]> {
+  const r = await fetch(`${RAG_BASE}/api/root/facets?index=${encodeURIComponent(index)}`);
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  const data = await r.json();
+  return (data?.fields ?? []) as OsFacet[];
+}
+
+const RAG_BASE = import.meta.env.VITE_RAG_BASE_URL || 'http://localhost:8000';
+
+/**
+ * 출처 → 원문 PDF '다운로드 버튼'의 링크.
+ * - 소식지: 이미 완성된 url 을 그대로 연다.
+ * - 상품요약서(공시): 클릭 시 /api/root/pdf 가 company+보장종류를 KNN 매칭해 PDF로 302 리다이렉트.
+ * 링크를 만들 수 없으면 null(버튼 숨김).
+ */
+export function sourcePdfHref(s: RootAskSource): string | null {
+  if (s.url) return s.url;
+  const q = s.coverage || s.location || '';
+  if (s.company || q) {
+    const p = new URLSearchParams();
+    if (s.company) p.set('company', s.company);
+    if (q) p.set('q', q);
+    return `${RAG_BASE}/api/root/pdf?${p.toString()}`;
+  }
+  return null;
 }
 
 /** rewriteQuery 구조화 분석(개발 디버그용). */

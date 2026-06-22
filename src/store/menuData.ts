@@ -681,6 +681,7 @@ export const sideMenuData: Record<string, MenuItem[]> = {
       label: '약관조회',
       children: [
         { id: 'root-ai', label: '루트 AI', path: '/rag/root-ai' },
+        { id: 'opensearch', label: 'OpenSearch 점검', path: '/rag/opensearch' },
       ],
     },
   ],
@@ -1037,6 +1038,7 @@ export const portalMenu: Record<string, PortalMenuItem[]> = {
   rag: [
     { label: '약관조회', children: [
       { label: '루트 AI', path: '/rag/root-ai' },
+      { label: 'OpenSearch 점검', path: '/rag/opensearch' },
     ]},
   ],
 };

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { rootAskStream, type RootAskMeta, type RootAskPlan } from '../../../../api/rag';
+import { rootAskStream, linkifyCitations, fetchSourceDoc, type RootAskMeta, type RootAskPlan, type RootAskSource } from '../../../../api/rag';
 
 interface Timing { meta?: number; first?: number; done?: number }
 
@@ -10,6 +10,22 @@ const ms = (v?: number) => (v == null ? '–' : `${(v / 1000).toFixed(2)}s`);
 /** 개발용 디버그 패널 — 분석값·검색어·검색분포·타이밍·출처점수를 상세 표시(개발모드 전용). */
 function DevPanel({ meta, timing }: { meta: RootAskMeta | null; timing: Timing | null }) {
   const a = meta?.analysis;
+  // 출처 행 클릭 → OpenSearch 원본 문서(embedding 제외) 다이얼로그
+  const [doc, setDoc] = useState<{ title: string; data: Record<string, unknown> } | null>(null);
+  const [docLoading, setDocLoading] = useState(false);
+  const openDoc = async (s: RootAskSource) => {
+    if (!s.id) return;
+    setDocLoading(true);
+    setDoc({ title: `[${s.index}] ${s.location}`, data: {} });
+    try {
+      const d = await fetchSourceDoc(s.index, s.id);
+      setDoc({ title: `[${s.index}] ${s.location}`, data: d });
+    } catch (e) {
+      setDoc({ title: '조회 실패', data: { error: e instanceof Error ? e.message : String(e) } });
+    } finally {
+      setDocLoading(false);
+    }
+  };
   const box: React.CSSProperties = { background: '#0f172a', color: '#cbd5e1', borderRadius: 8, padding: 12, fontSize: 11.5, lineHeight: 1.6, fontFamily: 'ui-monospace, Menlo, monospace' };
   const k: React.CSSProperties = { color: '#7dd3fc' };
   const tag = (t: string, on: boolean) => (
@@ -60,12 +76,17 @@ function DevPanel({ meta, timing }: { meta: RootAskMeta | null; timing: Timing |
               </tr></thead>
               <tbody>
                 {meta.sources.map((s, i) => (
-                  <tr key={i} style={{ borderTop: '1px solid #1e293b' }}>
+                  <tr
+                    key={i}
+                    onClick={() => openDoc(s)}
+                    title={s.id ? '클릭: OpenSearch 원본 데이터 보기' : ''}
+                    style={{ borderTop: '1px solid #1e293b', cursor: s.id ? 'pointer' : 'default' }}
+                  >
                     <td style={{ padding: '2px 4px' }}>{i + 1}</td>
                     <td style={{ padding: '2px 4px', textAlign: 'right', color: '#fde68a' }}>{s.score}</td>
                     <td style={{ padding: '2px 4px' }}>{s.index}</td>
                     <td style={{ padding: '2px 4px', color: '#a5b4fc' }}>{s.doc_type || '-'}</td>
-                    <td style={{ padding: '2px 4px' }}>{s.location}</td>
+                    <td style={{ padding: '2px 4px', textDecoration: s.id ? 'underline dotted' : 'none' }}>{s.location}</td>
                   </tr>
                 ))}
               </tbody>
@@ -73,6 +94,48 @@ function DevPanel({ meta, timing }: { meta: RootAskMeta | null; timing: Timing |
           </div>
         )}
       </div>
+
+      {/* 출처 원본 데이터 다이얼로그 (embedding 제외) */}
+      {doc && (
+        <div
+          onClick={() => setDoc(null)}
+          style={{
+            position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.55)', zIndex: 1000,
+            display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20,
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              background: '#0f172a', color: '#e2e8f0', borderRadius: 10, width: 'min(820px, 96vw)',
+              maxHeight: '86vh', display: 'flex', flexDirection: 'column', border: '1px solid #334155',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', borderBottom: '1px solid #1e293b' }}>
+              <span style={{ fontSize: 12.5, fontWeight: 700, color: '#7dd3fc', wordBreak: 'break-all' }}>{doc.title}</span>
+              <button onClick={() => setDoc(null)} style={{ background: 'none', border: 'none', color: '#94a3b8', fontSize: 18, cursor: 'pointer', lineHeight: 1 }}>×</button>
+            </div>
+            <div style={{ overflow: 'auto', padding: 14 }}>
+              {docLoading ? (
+                <div style={{ fontSize: 12, color: '#94a3b8' }}>불러오는 중…</div>
+              ) : (
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12, fontFamily: 'ui-monospace, Menlo, monospace' }}>
+                  <tbody>
+                    {Object.entries(doc.data).map(([key, val]) => (
+                      <tr key={key} style={{ borderTop: '1px solid #1e293b', verticalAlign: 'top' }}>
+                        <td style={{ padding: '5px 8px', color: '#7dd3fc', fontWeight: 700, whiteSpace: 'nowrap' }}>{key}</td>
+                        <td style={{ padding: '5px 8px', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+                          {typeof val === 'object' ? JSON.stringify(val, null, 2) : String(val)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </details>
   );
 }
@@ -247,7 +310,7 @@ export default function RootAIPage() {
               }}
             >
               <ReactMarkdown remarkPlugins={[remarkGfm]} components={mdComponents}>
-                {answer}
+                {linkifyCitations(answer)}
               </ReactMarkdown>
               {loading && <span style={{ opacity: 0.5 }}>▍</span>}
             </div>
