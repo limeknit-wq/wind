@@ -78,7 +78,7 @@ public class CommissionAccumulationQdslRepository {
         String dateTo = performanceMonth + "31";
         List<Tuple> rows = queryFactory
                 .select(commissionAccumulation.employeeCode,
-                        commissionAccumulation.amount.sum())
+                        commissionAccumulation.amount.sumAggregate())
                 .from(commissionAccumulation)
                 .where(commissionAccumulation.accumulationDate.between(dateFrom, dateTo))
                 .groupBy(commissionAccumulation.employeeCode)

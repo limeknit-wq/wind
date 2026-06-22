@@ -49,6 +49,17 @@ subprojects {
         testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     }
 
+    // QueryDSL 7.4(openfeign) 를 직접 사용하는 모듈만 공통 선언 (모듈별 중복 제거)
+    // 레거시 모듈은 자기 build.gradle 의 5.0 apt 사용(런타임은 위 allprojects 치환으로 7.4).
+    if (name in ['module-3-contract', 'module-4-stats', 'module-5-commission']) {
+        dependencies {
+            implementation 'io.github.openfeign.querydsl:querydsl-jpa:7.4.0'
+            annotationProcessor 'io.github.openfeign.querydsl:querydsl-apt:7.4.0:jpa'
+            annotationProcessor 'jakarta.annotation:jakarta.annotation-api'
+            annotationProcessor 'jakarta.persistence:jakarta.persistence-api'
+        }
+    }
+
     test {
         useJUnitPlatform()
     }

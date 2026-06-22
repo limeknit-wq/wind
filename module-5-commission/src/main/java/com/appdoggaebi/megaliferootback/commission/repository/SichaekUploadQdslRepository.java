@@ -67,13 +67,13 @@ public class SichaekUploadQdslRepository {
         selections[0] = e.closing;
         selections[1] = e.collectionEmployeeCode;
         selections[2] = e.closing.count();                           // 건수
-        selections[3] = e.premium.sum().coalesce(0);                 // 보험료
-        selections[4] = e.convertedPremium.sum().coalesce(0);        // 환산보험료
-        selections[5] = e.paidCommission.sum().coalesce(0L);         // 지급수수료
-        selections[6] = e.businessUnitCodeCommission.sum().coalesce(0L); // 사업단장수수료
-        selections[7] = e.branchManagerCommission.sum().coalesce(0L); // 지사장수수료
-        selections[8] = e.subBranchCodeCommission.sum().coalesce(0L); // 지점장수수료
-        selections[9] = e.teamCommission.sum().coalesce(0L);         // 팀장수수료
+        selections[3] = e.premium.sumAggregate().coalesce(0);                 // 보험료
+        selections[4] = e.convertedPremium.sumAggregate().coalesce(0);        // 환산보험료
+        selections[5] = e.paidCommission.sumAggregate().coalesce(0L);         // 지급수수료
+        selections[6] = e.businessUnitCodeCommission.sumAggregate().coalesce(0L); // 사업단장수수료
+        selections[7] = e.branchManagerCommission.sumAggregate().coalesce(0L); // 지사장수수료
+        selections[8] = e.subBranchCodeCommission.sumAggregate().coalesce(0L); // 지점장수수료
+        selections[9] = e.teamCommission.sumAggregate().coalesce(0L);         // 팀장수수료
 
         boolean needJavaFilter = employeeCodes != null && employeeCodes.size() > 2000;
 

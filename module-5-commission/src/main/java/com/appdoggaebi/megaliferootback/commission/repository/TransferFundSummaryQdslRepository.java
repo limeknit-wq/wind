@@ -233,7 +233,7 @@ public class TransferFundSummaryQdslRepository {
                 .and(checkSubBranchCode(subBranchCode));
 
         Long result = queryFactory
-                .select(sum.sum())
+                .select(sum.sumAggregate())
                 .from(payPolicyNumberCommission)
                 .where(where)
                 .fetchOne();
@@ -258,23 +258,23 @@ public class TransferFundSummaryQdslRepository {
         var r2Pay = new com.querydsl.core.types.dsl.CaseBuilder()
                 .when(q.contributionReflectionYn.eq("Y").and(q.taxBaseYn.eq("Y")))
                 .then(q.paymentAmount.coalesce(0L))
-                .otherwise(0L).sum();
+                .otherwise(0L).sumAggregate();
         var r2Ded = new com.querydsl.core.types.dsl.CaseBuilder()
                 .when(q.contributionReflectionYn.eq("Y").and(q.taxBaseYn.eq("Y")))
                 .then(q.deductionAmount.coalesce(0L))
-                .otherwise(0L).sum();
+                .otherwise(0L).sumAggregate();
 
         // ③ 분담금 미반영: 분담금반영여부 NOT IN ('Y') AND 과표여부='Y' (SP 정합)
         var r3Pay = new com.querydsl.core.types.dsl.CaseBuilder()
                 .when(q.contributionReflectionYn.ne("Y")
                         .and(q.taxBaseYn.eq("Y")))
                 .then(q.paymentAmount.coalesce(0L))
-                .otherwise(0L).sum();
+                .otherwise(0L).sumAggregate();
         var r3Ded = new com.querydsl.core.types.dsl.CaseBuilder()
                 .when(q.contributionReflectionYn.ne("Y")
                         .and(q.taxBaseYn.eq("Y")))
                 .then(q.deductionAmount.coalesce(0L))
-                .otherwise(0L).sum();
+                .otherwise(0L).sumAggregate();
 
         // ⑥ (기)공제세액 대상 지급액합계: 기지급공제여부='Y' AND 과표여부='Y' AND 원천세공제여부='Y' (SP 정합)
         var r6Sum = new com.querydsl.core.types.dsl.CaseBuilder()
@@ -282,23 +282,23 @@ public class TransferFundSummaryQdslRepository {
                         .and(q.taxBaseYn.eq("Y"))
                         .and(q.withholdingTaxDeductionYn.eq("Y")))
                 .then(q.paymentAmount.coalesce(0L))
-                .otherwise(0L).sum();
+                .otherwise(0L).sumAggregate();
 
         // ⑧ (기)지급정산금: 기지급공제여부='Y' AND 과표여부='Y' (SP 정합)
         var r8 = new com.querydsl.core.types.dsl.CaseBuilder()
                 .when(q.previousPaymentDeductionYn.eq("Y").and(q.taxBaseYn.eq("Y")))
                 .then(q.paymentAmount.coalesce(0L))
-                .otherwise(0L).sum();
+                .otherwise(0L).sumAggregate();
 
         // ⑩ 세후공제액: 과표여부 NOT IN ('Y') (SP 정합 — 과표여부가 'N', NULL, 빈값 모두 포함)
         var r10Pay = new com.querydsl.core.types.dsl.CaseBuilder()
                 .when(q.taxBaseYn.ne("Y"))
                 .then(q.paymentAmount.coalesce(0L))
-                .otherwise(0L).sum();
+                .otherwise(0L).sumAggregate();
         var r10Ded = new com.querydsl.core.types.dsl.CaseBuilder()
                 .when(q.taxBaseYn.ne("Y"))
                 .then(q.deductionAmount.coalesce(0L))
-                .otherwise(0L).sum();
+                .otherwise(0L).sumAggregate();
 
         BooleanBuilder where = new BooleanBuilder()
                 .and(q.performanceMonth.eq(performanceMonth))
@@ -331,10 +331,10 @@ public class TransferFundSummaryQdslRepository {
 
         var withholdingSum = new com.querydsl.core.types.dsl.CaseBuilder()
                 .when(q.withholdingTaxDeductionYn.eq("Y")).then(q.paymentAmount.coalesce(0L))
-                .otherwise(0L).sum();
+                .otherwise(0L).sumAggregate();
         var prevPaymentSum = new com.querydsl.core.types.dsl.CaseBuilder()
                 .when(q.previousPaymentDeductionYn.eq("Y")).then(q.paymentAmount.coalesce(0L))
-                .otherwise(0L).sum();
+                .otherwise(0L).sumAggregate();
 
         List<Tuple> rows = queryFactory
                 .select(q.collectionEmployee, withholdingSum, prevPaymentSum)
@@ -751,7 +751,7 @@ public class TransferFundSummaryQdslRepository {
         String dateFrom = performanceMonth + "01";
         String dateTo = performanceMonth + "31";
         List<Tuple> rows = queryFactory
-                .select(unrecoveredMaster.employeeCode, unrecoveredMaster.refundAmount.coalesce(0L).sum())
+                .select(unrecoveredMaster.employeeCode, unrecoveredMaster.refundAmount.coalesce(0L).sumAggregate())
                 .from(unrecoveredMaster)
                 .where(unrecoveredMaster.unrecoveredDate.between(dateFrom, dateTo))
                 .groupBy(unrecoveredMaster.employeeCode)

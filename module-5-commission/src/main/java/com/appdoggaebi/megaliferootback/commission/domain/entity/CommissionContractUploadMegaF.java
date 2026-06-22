@@ -1,7 +1,14 @@
 package com.appdoggaebi.megaliferootback.commission.domain.entity;
 
-import jakarta.persistence.*;
-import lombok.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.IdClass;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.AccessLevel;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
@@ -105,12 +112,9 @@ public class CommissionContractUploadMegaF {
     @Column(name = "지급타입", length = 10)
     private String payment;
 
-    @Data
-    @NoArgsConstructor
-    @AllArgsConstructor
-    public static class Id implements Serializable {
-        private String colUnnamed;
-        private String registrar;
-        private LocalDateTime systemDate;
-    }
+    public record Id(
+            String colUnnamed,
+            String registrar,
+            LocalDateTime systemDate
+    ) implements Serializable {}
 }
