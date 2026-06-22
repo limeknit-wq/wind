@@ -128,7 +128,7 @@ export interface PlannerNoticeDetail {
 
 // ── 결제 (토스페이먼츠 위젯 v2 + Core API v1) ──
 
-export type PlannerPaymentPurpose = 'POINT_CHARGE' | 'DB_PURCHASE' | 'EDU_PURCHASE';
+export type PlannerPaymentPurpose = 'POINT_CHARGE' | 'DB_PURCHASE' | 'EDU_PURCHASE' | 'SUBSCRIPTION';
 export type PlannerPaymentMethod =
   | 'CARD' | 'VIRTUAL_ACCOUNT' | 'TRANSFER' | 'EASY_PAY' | 'MOBILE_PHONE' | 'GIFT_CERTIFICATE' | 'FOREIGN_EASY_PAY' | 'UNKNOWN';
 export type PlannerPaymentStatus =
@@ -298,7 +298,7 @@ export interface PlannerPaymentCartPointOnlyRequest {
  * 잔액 ≥ totalPoints 일 때만 가능. DB_PURCHASE/EDU_PURCHASE 만 허용.
  */
 export interface PlannerPaymentPointOnlyRequest {
-  purpose: 'DB_PURCHASE' | 'EDU_PURCHASE';
+  purpose: 'DB_PURCHASE' | 'EDU_PURCHASE' | 'SUBSCRIPTION';
   totalPoints: number;          // 사용할 포인트 (전액)
   orderName: string;            // ≤100자
   productSlug?: string;         // DB_PURCHASE 필수

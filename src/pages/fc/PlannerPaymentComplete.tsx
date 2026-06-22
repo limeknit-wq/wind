@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { plannerApi } from '../../api/100_planner';
 import { useAuth } from '../../contexts/AuthContext';
 import { usePlannerCart } from '../../contexts/PlannerCartContext';
+import { useSubscription } from '../../contexts/SubscriptionContext';
 import type { PlannerPaymentDetail, PlannerProfile } from '../../types';
 import { PlannerTopBar } from '../../components/fc';
 import { formatPhoneNumber } from '../../utils/phone';
@@ -76,6 +77,7 @@ export default function PlannerPaymentComplete() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const cartCtx = usePlannerCart();
+  const { refetch: refetchSubscription } = useSubscription();
   const [params] = useSearchParams();
   const orderId = params.get('orderId');
   const isTest = params.get('test') === '1';
@@ -97,6 +99,14 @@ export default function PlannerPaymentComplete() {
     if (!isTest) void cartCtx?.refresh();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // 구독 결제 완료 → 전역 구독 상태 재조회 (사이드바 잠금 해제 + 구독 정보 반영).
+  // payment-success 페이지에서 confirm(활성화) 직전에 구독 상태를 캐시했을 수 있어 여기서 갱신.
+  useEffect(() => {
+    if (payment?.purpose === 'SUBSCRIPTION' && payment?.status === 'DONE') {
+      refetchSubscription();
+    }
+  }, [payment?.purpose, payment?.status, refetchSubscription]);
 
   useEffect(() => {
     if (isTest) {
@@ -136,7 +146,14 @@ export default function PlannerPaymentComplete() {
     : payment?.purpose === 'EDU_PURCHASE'
     ? [
         { label: '교육/특강', onClick: () => navigate('/planner/education') },
-        { label: payment.orderName || '강의' },
+        { label: '전체 강의', onClick: () => navigate('/planner/education') },
+        { label: '강의 상세' },
+        { label: lastLabel },
+      ]
+    : payment?.purpose === 'SUBSCRIPTION'
+    ? [
+        { label: '구독 관리', onClick: () => navigate('/planner/subscription') },
+        { label: '플랜 업그레이드', onClick: () => navigate('/planner/subscription/upgrade') },
         { label: lastLabel },
       ]
     : [
@@ -181,6 +198,7 @@ export default function PlannerPaymentComplete() {
 
   const isVirtual = payment.status === 'WAITING_FOR_DEPOSIT' && payment.virtualAccount;
   const isDbPurchase = payment.purpose === 'DB_PURCHASE';
+  const isSubscription = payment.purpose === 'SUBSCRIPTION';
   const methodLabel = METHOD_LABELS[payment.method ?? ''] || payment.method || '';
   const paidAmount = payment.approvedAmount ?? payment.requestedAmount;
 
@@ -202,7 +220,9 @@ export default function PlannerPaymentComplete() {
                 ? '입금 대기 중입니다.'
                 : isDbPurchase && payment.quantity
                   ? `구매한 ${payment.quantity}건이 내 고객 목록에 추가되었습니다.`
-                  : '결제가 정상적으로 완료되었습니다.'}
+                  : isSubscription
+                    ? '구독이 시작되었습니다.'
+                    : '결제가 정상적으로 완료되었습니다.'}
             </h2>
 
             <div className="fcpay-complete-divider" />
@@ -237,17 +257,30 @@ export default function PlannerPaymentComplete() {
             <div className="fcpay-actions-divider" />
 
             <div className="fcpay-action-btns">
-              <button className="fcpay-btn fcpay-btn--ghost" onClick={() => navigate('/planner/settings', { state: { tab: '결제 및 자산 관리' } })}>
-                구매 내역 보기
-              </button>
-              {isDbPurchase ? (
-                <button className="fcpay-btn fcpay-btn--primary" onClick={() => navigate('/planner/customers')}>
-                  고객 목록 보기
-                </button>
+              {isSubscription ? (
+                <>
+                  <button className="fcpay-btn fcpay-btn--ghost" onClick={() => navigate('/planner/dashboard')}>
+                    홈으로
+                  </button>
+                  <button className="fcpay-btn fcpay-btn--primary" onClick={() => navigate('/planner/subscription')}>
+                    구독 정보 보기
+                  </button>
+                </>
               ) : (
-                <button className="fcpay-btn fcpay-btn--primary" onClick={() => navigate('/planner/db-store')}>
-                  DB 스토어 가기
-                </button>
+                <>
+                  <button className="fcpay-btn fcpay-btn--ghost" onClick={() => navigate('/planner/settings', { state: { tab: '결제 및 자산 관리' } })}>
+                    구매 내역 보기
+                  </button>
+                  {isDbPurchase ? (
+                    <button className="fcpay-btn fcpay-btn--primary" onClick={() => navigate('/planner/customers')}>
+                      고객 목록 보기
+                    </button>
+                  ) : (
+                    <button className="fcpay-btn fcpay-btn--primary" onClick={() => navigate('/planner/db-store')}>
+                      DB 스토어 가기
+                    </button>
+                  )}
+                </>
               )}
             </div>
           </div>

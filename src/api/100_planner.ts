@@ -509,6 +509,10 @@ export const plannerApi = {
           { skipLoading: true } as any
         ),
 
+      /** 원본 음성 파일 다운로드용 presigned URL (attachment). */
+      downloadUrl: (customerId: number, voiceId: number) =>
+        apiClient.get<{ url: string }>(`/v1/fc/customers/${customerId}/voices/${voiceId}/download`),
+
       /** 음성 삭제 (S3 + DB soft delete). */
       remove: (customerId: number, voiceId: number) =>
         apiClient.delete<null>(`/v1/fc/customers/${customerId}/voices/${voiceId}`),
@@ -809,5 +813,39 @@ export const plannerApi = {
       lookup: (body: { name: string; uno: string }) =>
         apiClient.post<KniaCleanAgentInfo>('/v1/fc/lab/eclean/lookup', body),
     },
+  },
+
+  subscription: {
+    /** 현재 구독 상태. subscribed=true 면 설계요청/보험청구/실적리포트 사용 가능. */
+    me: () =>
+      apiClient.get<{
+        subscribed: boolean;
+        plan: string | null;
+        billingCycle: string | null;
+        status: string | null;
+        startedAt: string | null;
+        expiresAt: string | null;
+      }>('/v1/fc/subscription/me'),
+
+    /** 플랜/주기 전환 미리보기. changeType: NEW/RENEWAL/PRORATE/CYCLE_UP/DOWNGRADE. */
+    changePreview: (plan: string, cycle: string) =>
+      apiClient.get<{
+        changeType: 'NEW' | 'RENEWAL' | 'PRORATE' | 'CYCLE_UP' | 'DOWNGRADE';
+        payable: boolean;
+        hasActive: boolean;
+        currentPlan: string | null;
+        currentCycle: string | null;
+        currentExpiresAt: string | null;
+        targetPlan: string;
+        targetCycle: string;
+        amount: number;
+        newExpiresAt: string | null;
+        credit: number;
+        fullPrice: number;
+        currentPrice: number;
+        remainingDays: number;
+        totalDays: number;
+        note: string | null;
+      }>('/v1/fc/subscription/change-preview', { params: { plan, cycle } }),
   },
 };

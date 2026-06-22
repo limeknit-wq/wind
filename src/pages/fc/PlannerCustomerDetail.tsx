@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   DownloadIcon,
+  MicIcon,
   PersonIcon,
   TrashIcon,
 } from '../../components/shared/icons';
+import { recordingStore, useRecording } from '../../store/recordingStore';
 import { PlannerTopBar, FcSelect, CustomerFormModal } from '../../components/fc';
 import { AiCoachingPdfDocument } from '../../components/fc/AiCoachingPdf';
 import { pdf } from '@react-pdf/renderer';
@@ -117,7 +119,12 @@ function parseAiCoaching(raw: string): Partial<Record<AiCoachingKey, string>> {
 export default function PlannerCustomerDetail() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
+  const [searchParams] = useSearchParams();
   const customerId = Number(id);
+  const rec = useRecording();
+  const recordingThisCustomer =
+    rec.target?.customerId === customerId &&
+    (rec.status === 'recording' || rec.status === 'paused' || rec.status === 'finalizing');
 
   const [customer, setCustomer] = useState<PlannerCustomerDetailDto | null>(null);
   const [customerLoading, setCustomerLoading] = useState(true);
@@ -279,6 +286,29 @@ export default function PlannerCustomerDetail() {
     if (timelineTab === 'voice') void fetchVoiceList();
   }, [timelineTab, fetchVoiceList]);
 
+  // 녹음 종료 후 "음성 분석 보기"(?tab=voice) 로 진입하면 음성탭 자동 오픈
+  useEffect(() => {
+    if (searchParams.get('tab') === 'voice') {
+      setActiveTab('consult');
+      setTimelineTab('voice');
+    }
+  }, [searchParams]);
+
+  // 상담 녹음 시작 — 전역 store 로 위임 (페이지 이동해도 녹음 유지)
+  const handleStartRecording = async () => {
+    if (!customer) return;
+    if (recordingStore.isBusy()) {
+      if (rec.target?.customerId === customerId) return; // 이미 이 고객 녹음 중
+      alert(`${rec.target?.customerName ?? '다른 고객'} 님 상담이 녹음 중입니다. 먼저 종료해 주세요.`);
+      return;
+    }
+    try {
+      await recordingStore.start({ customerId, customerName: customer.name });
+    } catch (err) {
+      alert(err instanceof Error ? err.message : '녹음을 시작할 수 없습니다.');
+    }
+  };
+
   const probeAudioDuration = (file: File): Promise<number | undefined> =>
     new Promise((resolve) => {
       const url = URL.createObjectURL(file);
@@ -335,6 +365,17 @@ export default function PlannerCustomerDetail() {
       await fetchVoiceList();
     } catch (err) {
       alert('삭제 실패: ' + (err instanceof Error ? err.message : '알 수 없는 오류'));
+    }
+  };
+
+  const downloadVoice = async (voiceId: number) => {
+    try {
+      const res = await plannerApi.customer.voice.downloadUrl(customerId, voiceId);
+      const url = (res.data as unknown as { url: string } | null)?.url;
+      if (url) window.open(url, '_blank');
+      else alert('다운로드 URL 발급에 실패했습니다.');
+    } catch (err) {
+      alert('다운로드 실패: ' + (err instanceof Error ? err.message : '알 수 없는 오류'));
     }
   };
 
@@ -628,14 +669,26 @@ export default function PlannerCustomerDetail() {
             <span className="fcid-back-icon"><ArrowLeftIcon /></span>
             <span className="fcid-back-text">뒤로 가기</span>
           </div>
-          <a
-            className="fcid-plan-doc-btn"
-            href="/dbstore/db-planning-document.pdf"
-            download="재무설계DB_META광고_기획서.pdf"
-          >
-            <DownloadIcon size={14} />
-            <span>DB 기획서 다운로드</span>
-          </a>
+          <div className="fcid-back-row-actions">
+            <button
+              type="button"
+              className={`fcid-rec-btn${recordingThisCustomer ? ' fcid-rec-btn--live' : ''}`}
+              onClick={() => void handleStartRecording()}
+              disabled={recordingThisCustomer}
+              title="고객 상담 내용을 노트북 마이크로 녹음합니다 (녹음 중 페이지 이동 가능)"
+            >
+              <MicIcon size={14} />
+              <span>{recordingThisCustomer ? '상담 녹음 중…' : '상담 녹음'}</span>
+            </button>
+            <a
+              className="fcid-plan-doc-btn"
+              href="/dbstore/db-planning-document.pdf"
+              download="재무설계DB_META광고_기획서.pdf"
+            >
+              <DownloadIcon size={14} />
+              <span>DB 기획서 다운로드</span>
+            </a>
+          </div>
         </div>
 
         <div className="fcc-modal-body">
@@ -1071,6 +1124,18 @@ export default function PlannerCustomerDetail() {
                                     {f.analyzedAt ? ` • 분석 ${f.analyzedAt}` : ''}
                                   </div>
                                 </div>
+                                <button
+                                  type="button"
+                                  className="fcid-voice-file-download"
+                                  aria-label="원본 다운로드"
+                                  title="원본 음성 파일 다운로드"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    void downloadVoice(f.id);
+                                  }}
+                                >
+                                  <DownloadIcon size={18} />
+                                </button>
                                 <button
                                   type="button"
                                   className="fcid-voice-file-remove"

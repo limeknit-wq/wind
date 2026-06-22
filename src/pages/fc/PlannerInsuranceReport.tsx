@@ -370,7 +370,9 @@ export default function PlannerInsuranceReport() {
           customerName: state.customer.name!,
           customerPhone: stripPhoneNumber(state.customer.phone!),
           customerId: state.customer.customerId ?? null,
-          reportType: 'AI보험분석',
+          reportType: state?.analysisLevel === 'advanced'
+            ? 'AI · 빅데이터 기반 복합융질 퍼스널 멘토링 보고서'
+            : 'AI · 빅데이터 기반 복합융질 보장분석 보고서',
         });
         // eslint-disable-next-line no-console
         console.log('[report-archive] 자동 저장 완료');

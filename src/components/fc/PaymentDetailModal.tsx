@@ -15,6 +15,7 @@ const PURPOSE_KOR: Record<string, string> = {
   POINT_CHARGE: '포인트 충전',
   DB_PURCHASE: 'DB 스토어',
   EDU_PURCHASE: '교육·특강',
+  SUBSCRIPTION: '구독',
 };
 
 const METHOD_KOR: Record<string, string> = {

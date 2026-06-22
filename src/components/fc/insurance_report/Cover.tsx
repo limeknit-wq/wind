@@ -229,7 +229,7 @@ export default function Cover({ meta, isAdvanced = false }: { meta: ReportMeta; 
       </Text>
 
       <Text style={styles.footer}>
-        AI · 빅데이터 기반 복합융질 {isAdvanced ? '퍼스널 멘토링 보고서' : '보장분석'}
+        AI · 빅데이터 기반 복합융질 {isAdvanced ? '퍼스널 멘토링 보고서' : '보장분석 보고서'}
       </Text>
     </Page>
   );

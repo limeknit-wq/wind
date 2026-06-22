@@ -373,7 +373,7 @@ export default function PlannerInsuranceDesign() {
 
       <div className="fcid-content">
         <PlannerPageHeader
-          title={isAdvanced ? 'AI · 빅데이터 기반 복합융질 퍼스널 멘토링 보고서' : 'AI 보험분석 보고서 출력'}
+          title={isAdvanced ? 'AI · 빅데이터 기반 복합융질 퍼스널 멘토링 보고서' : 'AI · 빅데이터 기반 복합융질 보장분석 보고서'}
           subtitle="고객 정보와 건강 데이터를 연결하세요."
         />
 
@@ -690,6 +690,11 @@ export default function PlannerInsuranceDesign() {
             onClick={() => {
               if (!healthData) {
                 showAlert('건강검진 데이터를 먼저 가져와주세요. (국민건강공단 본인인증 → 인증 완료 후)');
+                return;
+              }
+              // 고급 분석은 사전 설문지 응답이 적용돼 있어야 미리보기 가능
+              if (isAdvanced && !appliedSurvey) {
+                showAlert('AI 멘토링 사전 설문지 응답을 먼저 불러와 주세요. (사전 설문지 → 응답 불러오기)');
                 return;
               }
               // 통신사 upsert — 본인 담당 고객 매칭 1건일 때 갱신. 결과 무관 진행 (fire-and-forget).

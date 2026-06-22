@@ -11,12 +11,19 @@
 FC 영역은 **프로토타입 → 실 API 연동 진행 중** 단계입니다. 도메인별 연동 현황:
 
 **실 API 연동 완료** (`plannerApi.*`, 백엔드 `module-100-fc`):
+- **오늘의 세일즈** — `PlannerTodaySales` (사이드바 홈 바로 아래, `/planner/today-sales`, 아이콘 `public/sidebar/sales.svg`). 2027 분급제 MDRT 성장 청사진 멀티카드 대시보드. **백엔드 변경 0건 — 기존 엔드포인트 재사용**. CSS 는 `fts-` prefix + `--fts-*` 로컬 토큰(다크/라이트). 카드별 데이터 소스: 오늘/내일 상담=`schedule.getByDate`(고객 미팅), 발굴(신규=대기·리드=진행·포기=취소)=`customer.getList`+`recommendAi`(Gemini 추천문구), 교육=`education.list`, 사후관리=`customer.getList(계약)`, 클로징=진행 고객 재사용+골든타임+AI멘트, 고지질문=오늘 상담 고객+표준 질문지(진료데이터 미저장이라 위험강조 보류), MDRT STEP1·2=`goal`+`statusCounts`+이번달 신규/미팅 집계. **계약 진행건만 하드코딩(mock)** — 청약/심사/증권 상태 소스 미존재로 보류(`todaySalesData.ts` DEAL). 5종 모달(섹션 전체/MDRT 청사진 5탭/표준 고지질문). 자세히: 메모리 `reference_fc_today_sales.md`
 - 공지사항 — `PlannerNotice*` / `plannerApi.notice`
 - 1:1 문의 — `PlannerInquiry*` / `plannerApi.inquiry`
 - 고객 관리 — `PlannerCustomers` / `PlannerCustomerDetail` / `plannerApi.customer` (접촉이력·즐겨찾기·엑셀·AI 추천·음성 분석 포함). 음성 분석은 **Gemini Pro + 5 카테고리 코칭**(목소리 톤/대화 내용/분위기·라포/스토리 연결/추천 멘트) 으로 표시되며, AI 코칭 라인 우측 **PDF 다운로드** 버튼(`components/fc/AiCoachingPdf` — react-pdf + NanumGothic) 제공
+- 상담 실시간 녹음 — "DB 기획서 다운로드" 좌측 녹음 버튼 → 전역 싱글톤 `src/store/recordingStore.ts` (React 트리 바깥, **페이지 이동해도 녹음 유지**) + `PlannerLayout` 상주 `RecordingBar`. 종료 시 MP3 인코딩 → 음성탭 업로드+분석 자동. **★ lamejs 48kHz 무음 함정** → AudioContext 16kHz 생성 + 리샘플 폴백 (`recordingStore` 주석 참고). 음성 목록 휴지통 좌측 원본 다운로드 버튼(`plannerApi.customer.voice.downloadUrl`). 의존성 `@breezystack/lamejs`
 - 일정 관리 — `PlannerSchedule` / `plannerApi.schedule`
 - DB 스토어 (공용 풀 연동) — `PlannerDbStore` / `PlannerCart` / `plannerApi.dbstore` + `plannerApi.cart`
 - 결제·포인트 (토스 위젯 v2) — `PlannerPointCharge` / `PlannerPayment*` / `plannerApi.payment` + `plannerApi.points`
+- **유료 구독 + 기능 게이팅** — `PlannerSubscription`(구독 관리: 구독정보·결제내역 탭, 실데이터, 만료 D-day, Premium이면 업그레이드 버튼 숨김, 행클릭 PaymentDetailModal) / `PlannerSubscriptionUpgrade`(Basic·Premium 2플랜, 토스 + **포인트 결제** `fcdd-point-*` 재사용) / `plannerApi.subscription.me`
+  - **플랜/주기 전환**: `changePreview(plan,cycle)` 로 전환 종류 판정 — PRORATE(차액·만료유지)/CYCLE_UP(크레딧 차감+새1년)/RENEWAL/DOWNGRADE(만료후 재구독, 결제 비활성). 패널에 정산 **수식 표시**(`fcsubu-formula`), 카드 하단 구독·취소 규정(`fcsubu-terms`). 백엔드 매트릭스: 메모리 `reference_fc_subscription.md`
+  - **잠금**: `contexts/SubscriptionContext`(전역 구독상태, `PlannerLayout` Provider) + `components/fc/SubscriptionGate`(미구독 라우트→업그레이드 리다이렉트) + 사이드바 자물쇠. 게이트 경로 = `/planner/claim*` + `/planner/report` (설계요청·보험청구·실적리포트)
+  - **★ 결제 직후 레이스**: payment-success 가 confirm(활성화)보다 먼저 구독상태 캐시 → `PlannerPaymentComplete`·`PlannerSubscription` 에서 `refetch()` 로 갱신 (새로고침으로도 해소)
+  - 전체 흐름/백엔드: 메모리 `reference_fc_subscription.md`
 - **교육/특강** — `PlannerEducation` / `PlannerEduDetail` / `PlannerEduPlayer` / `PlannerEducationMyClassroom` / `plannerApi.education`
   - 카탈로그/상세/결제 + Mux Player + 진도 monotonic 누적(maxReached) + 시간 가중 진도율 + 이어보기(lastPositionSeconds) + 90% 자동 완료
   - Player tick PATCH 10초 간격 + 강 전환/페이지 hide flush
