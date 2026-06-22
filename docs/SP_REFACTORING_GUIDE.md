@@ -240,7 +240,7 @@ SP 직접 호출 시 응답의 한글 컬럼명을 영어 camelCase로 변환할
 import pymssql
 conn = pymssql.connect(
     server='beta-mssql-web.c74aeios2tah.ap-northeast-2.rds.amazonaws.com',
-    port=1433, user='admin', password='11111111', database='mega2014'
+    port=1433, user='admin', password='zhRlfl1!', database='mega2014'
 )
 c = conn.cursor()
 

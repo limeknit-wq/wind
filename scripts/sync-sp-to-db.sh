@@ -14,7 +14,7 @@ set -euo pipefail
 DB_SERVER="beta-mssql-web.c74aeios2tah.ap-northeast-2.rds.amazonaws.com,1433"
 DB_NAME="mega2014"
 DB_USER="admin"
-DB_PASS="11111111"
+DB_PASS="zhRlfl1!"
 
 # ── 경로 ──
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"

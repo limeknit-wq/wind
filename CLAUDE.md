@@ -589,7 +589,7 @@ orgStore.ts 트리 빌드 수정
 - **transaction wrapper** = `fsp_callService(svcID, url, inDs, outDs, args, callback, async)` — XPlatform `transaction()`의 프로젝트 래퍼. svcID/url 거의 빈 값 (서버가 form context로 자동 결정).
 - **xadl args는 한국어** (`"점포코드="+...`), 백엔드는 camelCase (`storeCode`) → `translation_table.csv` 활용.
 - **메뉴 → xfdl 매핑**은 DB `SY_MENU_MST.URL` 컬럼 (709행).
-- **베타 RDS**: `beta-mssql-web.c74aeios2tah.ap-northeast-2.rds.amazonaws.com:1433` / db=`mega2014` / admin/11111111. 실값은 `app/secrets-app.yml`(gitignored)에 관리.
+- **베타 RDS**: `beta-mssql-web.c74aeios2tah.ap-northeast-2.rds.amazonaws.com:1433` / db=`mega2014` / admin/zhRlfl1!. 실값은 `app/secrets-app.yml`(gitignored)에 관리.
 - **자동화 한계**: Service 메서드 본문 / 저장 프로시저 동작은 xadl로 못 얻음 → fiddler+DB 그대로 필요.
 
 ### 환경
