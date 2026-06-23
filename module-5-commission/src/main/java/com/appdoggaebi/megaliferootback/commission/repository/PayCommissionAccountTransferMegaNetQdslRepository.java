@@ -7,8 +7,9 @@ import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 
-import java.util.*;
-
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 import static com.appdoggaebi.megaliferootback.commission.domain.entity.QPayCommissionAccountTransferMegaNet.payCommissionAccountTransferMegaNet;
 
 @Repository

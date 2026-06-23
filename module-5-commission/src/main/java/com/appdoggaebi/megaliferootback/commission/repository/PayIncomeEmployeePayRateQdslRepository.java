@@ -1,6 +1,11 @@
 package com.appdoggaebi.megaliferootback.commission.repository;
 
-import com.appdoggaebi.megaliferootback.commission.domain.entity.*;
+import com.appdoggaebi.megaliferootback.commission.domain.entity.PayIncomeEmployeePayRate;
+import com.appdoggaebi.megaliferootback.commission.domain.entity.QAutoGrade;
+import com.appdoggaebi.megaliferootback.commission.domain.entity.QCommissionDG;
+import com.appdoggaebi.megaliferootback.commission.domain.entity.QGeneralGrade;
+import com.appdoggaebi.megaliferootback.commission.domain.entity.QMaintenanceGrade;
+import com.appdoggaebi.megaliferootback.commission.domain.entity.QReserveGrade;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import lombok.extern.slf4j.Slf4j;
@@ -8,7 +13,11 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * 사원지급율등록(A) Repository

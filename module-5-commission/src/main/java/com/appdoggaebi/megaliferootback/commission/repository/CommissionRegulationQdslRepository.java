@@ -1,6 +1,8 @@
 package com.appdoggaebi.megaliferootback.commission.repository;
 
-import com.appdoggaebi.megaliferootback.commission.domain.entity.*;
+import com.appdoggaebi.megaliferootback.commission.domain.entity.Fav5OvPAYRATE;
+import com.appdoggaebi.megaliferootback.commission.domain.entity.MaintenanceCommissionRule2;
+import com.appdoggaebi.megaliferootback.commission.domain.entity.PayMaintenanceRegulationStdEmployee;
 import com.querydsl.core.BooleanBuilder;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
@@ -8,8 +10,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-import java.util.*;
-
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import static com.appdoggaebi.megaliferootback.commission.domain.entity.QCommissionConversionRule.commissionConversionRule;
 import static com.appdoggaebi.megaliferootback.commission.domain.entity.QPerformanceCommissionRule.performanceCommissionRule;
 import static com.appdoggaebi.megaliferootback.commission.domain.entity.QMaintenanceCommissionRule2.maintenanceCommissionRule2;

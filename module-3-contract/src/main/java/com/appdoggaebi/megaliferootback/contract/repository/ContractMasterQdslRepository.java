@@ -11,8 +11,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
-
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import static com.appdoggaebi.megaliferootback.contract.domain.entity.QCollectionNumberManagement.collectionNumberManagement;
 import static com.appdoggaebi.megaliferootback.contract.domain.entity.QCollectionNumberManagement2.collectionNumberManagement2;
 import static com.appdoggaebi.megaliferootback.contract.domain.entity.QContractMaster.contractMaster;

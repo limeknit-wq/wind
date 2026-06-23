@@ -6,8 +6,7 @@ import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 
-import java.util.*;
-
+import java.util.List;
 import static com.appdoggaebi.megaliferootback.contract.domain.entity.QContractDOTUploadStatus2.contractDOTUploadStatus2;
 
 @Repository
