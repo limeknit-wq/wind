@@ -60,6 +60,10 @@ export default function PlannerCustomerSurvey() {
   const [credit4uAuth, setCredit4uAuth] = useState(false);
   const [privacy, setPrivacy] = useState(false);
 
+  // 크레딧포유 자격증명 (선택) — ② 동의 시에만 입력란 노출. 입력하면 보고서 출력 시 설계사 폼에 자동 채움.
+  const [credit4uIdInput, setCredit4uIdInput] = useState('');
+  const [credit4uPwInput, setCredit4uPwInput] = useState('');
+
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
@@ -149,6 +153,12 @@ export default function PlannerCustomerSurvey() {
     if (!meta) return;
     setSubmitting(true);
     setSubmitError(null);
+    // 크레딧포유 ID/비번 둘 다 입력됐을 때만 전송 (서버가 AES 암호화). 하나라도 비면 생략.
+    const credId = credit4uIdInput.trim();
+    const credPw = credit4uPwInput;
+    const credentials = (credId && credPw)
+      ? { credit4uId: credId, credit4uPassword: credPw }
+      : undefined;
     apiClient.post(`/v1/public/surveys/${token}`, {
       customer: {
         name: meta.customerName,
@@ -168,6 +178,7 @@ export default function PlannerCustomerSurvey() {
         q10_recentMind: q10,
       },
       consents: { mydataAuth, credit4uAuth, privacy },
+      credentials,
     })
       .then(() => setSubmitted(true))
       .catch((e: any) => {
@@ -408,6 +419,38 @@ export default function PlannerCustomerSurvey() {
             </em>
           </span>
         </label>
+
+        {/* ② 동의 시에만 크레딧포유 ID/비번 입력란 노출 (선택). 미입력 시 담당 설계사가 직접 받음. */}
+        {credit4uAuth && (
+          <div className="fcs-form-grid">
+            <p className="fcs-q-note">
+              아래에 크레딧포유 ID·비밀번호를 입력해 주시면 담당 설계사가 더 빠르게 보험계약을 조회할 수 있어요.
+              입력은 선택이며, 비밀번호는 안전하게 암호화되어 저장됩니다.
+            </p>
+            <div className="fcs-field">
+              <label className="fcs-label">크레딧포유 ID</label>
+              <input
+                type="text"
+                className="fcs-input"
+                value={credit4uIdInput}
+                onChange={(e) => setCredit4uIdInput(e.target.value)}
+                autoComplete="off"
+                placeholder="크레딧포유 로그인 ID (선택)"
+              />
+            </div>
+            <div className="fcs-field">
+              <label className="fcs-label">크레딧포유 비밀번호</label>
+              <input
+                type="password"
+                className="fcs-input"
+                value={credit4uPwInput}
+                onChange={(e) => setCredit4uPwInput(e.target.value)}
+                autoComplete="new-password"
+                placeholder="크레딧포유 로그인 비밀번호 (선택)"
+              />
+            </div>
+          </div>
+        )}
 
         <label className="fcs-consent fcs-consent--required">
           <input type="checkbox" checked={privacy} onChange={(e) => setPrivacy(e.target.checked)} />

@@ -928,6 +928,11 @@ export interface PlannerSurveyResponseEnvelope {
     credit4uAuth: boolean;
     privacy: boolean;
   };
+  /** 선택 — 고객이 설문에서 직접 입력한 크레딧포유 자격증명. 불러오기 시 서버가 복호화한 평문. 미입력 시 생략. */
+  credentials?: {
+    credit4uId?: string | null;
+    credit4uPassword?: string | null;
+  };
   submittedAt?: string;
 }
 

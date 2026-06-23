@@ -873,7 +873,14 @@ export default function PlannerInsuranceDesign() {
         prefillPhone={phone}
         prefillBirth={birth}
         appliedId={appliedSurvey?.id ?? null}
-        onApply={(detail) => setAppliedSurvey(detail)}
+        onApply={(detail) => {
+          setAppliedSurvey(detail);
+          // 설문에 크레딧포유 ID/비번이 있으면 폼에 채움 — 단, 현재 값이 비었을 때만.
+          // 고객 픽 시 getDetail 이 서버 저장값을 먼저 채우므로, 서버 데이터가 항상 우선한다.
+          const cred = detail.response?.credentials;
+          if (cred?.credit4uId) setCreditId((prev) => prev || cred.credit4uId || '');
+          if (cred?.credit4uPassword) setCreditPassword((prev) => prev || cred.credit4uPassword || '');
+        }}
       />
 
       {/* 고객 검색 모달 — 영업궁합 변경 모달과 동일 컴포넌트 재사용 */}
