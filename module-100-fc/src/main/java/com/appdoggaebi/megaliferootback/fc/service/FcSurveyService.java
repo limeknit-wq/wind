@@ -49,6 +49,7 @@ public class FcSurveyService {
     private final FcBizmsgProperties bizmsgProps;
     private final NcpAlimTalkClient alimTalkClient;
     private final ObjectMapper objectMapper;
+    private final com.appdoggaebi.megaliferootback.fc.common.AesEncoder aesEncoder;
 
     // ========================================================================
     // FC 인증 — 발송 / 이력 조회 / 상세 / 삭제 / 불러오기
@@ -178,6 +179,21 @@ public class FcSurveyService {
         consents.put("credit4uAuth", req.getConsents().isCredit4uAuth());
         consents.put("privacy", req.getConsents().isPrivacy());
         envelope.put("consents", consents);
+
+        // 크레딧포유 자격증명(선택) — ID/비번 둘 다 있을 때만 AES 암호화하여 저장.
+        // 불러오기(getOwnedDetail) 시 복호화하여 평문으로 내려줌. 우선순위(서버 저장값 우선)는 프론트에서 처리.
+        FcSurveySubmitRequest.Credentials cred = req.getCredentials();
+        if (cred != null) {
+            String credId = trim(cred.getCredit4uId());
+            String credPw = cred.getCredit4uPassword();
+            if (credId != null && !credId.isBlank() && credPw != null && !credPw.isBlank()) {
+                Map<String, Object> credMap = new LinkedHashMap<>();
+                credMap.put("credit4uId", aesEncoder.encrypt(credId));
+                credMap.put("credit4uPassword", aesEncoder.encrypt(credPw));
+                envelope.put("credentials", credMap);
+            }
+        }
+
         envelope.put("submittedAt", LocalDateTime.now().toString());
 
         try {
@@ -212,9 +228,30 @@ public class FcSurveyService {
     private Map<String, Object> parseResponseJson(String json) {
         if (json == null || json.isBlank()) return null;
         try {
-            return objectMapper.readValue(json, new TypeReference<Map<String, Object>>() {});
+            Map<String, Object> parsed = objectMapper.readValue(json, new TypeReference<Map<String, Object>>() {});
+            decryptCredentials(parsed);
+            return parsed;
         } catch (Exception e) {
             log.warn("[FC-Survey] 응답 JSON 파싱 실패: {}", e.toString());
+            return null;
+        }
+    }
+
+    /** envelope.credentials 의 AES 암호문을 평문으로 복호화 (불러오기 시 프론트가 폼에 채울 수 있도록). */
+    @SuppressWarnings("unchecked")
+    private void decryptCredentials(Map<String, Object> envelope) {
+        if (envelope == null || !(envelope.get("credentials") instanceof Map)) return;
+        Map<String, Object> cred = (Map<String, Object>) envelope.get("credentials");
+        cred.computeIfPresent("credit4uId", (k, v) -> safeDecrypt(String.valueOf(v)));
+        cred.computeIfPresent("credit4uPassword", (k, v) -> safeDecrypt(String.valueOf(v)));
+    }
+
+    private String safeDecrypt(String enc) {
+        if (enc == null || enc.isBlank()) return null;
+        try {
+            return aesEncoder.decrypt(enc);
+        } catch (Exception e) {
+            log.warn("[FC-Survey] credentials 복호화 실패 — null 반환: {}", e.getMessage());
             return null;
         }
     }

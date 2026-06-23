@@ -20,7 +20,8 @@ import java.util.Map;
  *     "q8_interests":    { "options": [...] },
  *     "q10_recentMind":  { "options": [...], "custom": "..." }
  *   },
- *   "consents": { "mydataAuth": false, "credit4uAuth": false, "privacy": true }
+ *   "consents": { "mydataAuth": false, "credit4uAuth": false, "privacy": true },
+ *   "credentials": { "credit4uId": "...", "credit4uPassword": "..." }  // 선택
  * }
  * </pre>
  */
@@ -29,6 +30,8 @@ public class FcSurveySubmitRequest {
     private Map<String, Object> customer;
     private Map<String, Object> answers;
     private Consents consents;
+    /** 선택 — 고객이 직접 입력한 크레딧포유 자격증명. 서버가 AES 암호화 후 응답JSON에 저장. */
+    private Credentials credentials;
 
     public Map<String, Object> getCustomer() { return customer; }
     public void setCustomer(Map<String, Object> customer) { this.customer = customer; }
@@ -38,6 +41,21 @@ public class FcSurveySubmitRequest {
 
     public Consents getConsents() { return consents; }
     public void setConsents(Consents consents) { this.consents = consents; }
+
+    public Credentials getCredentials() { return credentials; }
+    public void setCredentials(Credentials credentials) { this.credentials = credentials; }
+
+    /** 크레딧포유 자격증명 — 둘 다 입력됐을 때만 의미 있음. 평문 수신 → 서버에서 즉시 AES 암호화. */
+    public static class Credentials {
+        private String credit4uId;
+        private String credit4uPassword;
+
+        public String getCredit4uId() { return credit4uId; }
+        public void setCredit4uId(String credit4uId) { this.credit4uId = credit4uId; }
+
+        public String getCredit4uPassword() { return credit4uPassword; }
+        public void setCredit4uPassword(String credit4uPassword) { this.credit4uPassword = credit4uPassword; }
+    }
 
     public static class Consents {
         private boolean mydataAuth;
