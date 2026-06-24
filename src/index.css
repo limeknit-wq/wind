@@ -2846,8 +2846,8 @@ input.has-value {
 }
 .signup-btn-primary:hover { background: #E55F25; }
 .signup-btn-primary:disabled {
-  background: rgba(255, 112, 51, 0.5);
-  color: #FFFFFF;
+  background: rgba(142, 142, 142, 0.18);
+  color: #B0B0B0;
   cursor: not-allowed;
 }
 .signup-btn-secondary {
@@ -2978,6 +2978,372 @@ input.has-value {
 [data-theme="light"] .auth-desc {
   color: #696969;
 }
+
+/* 공유 컴포넌트(주소검색 모달 등)가 쓰는 디자인 토큰을, 인증 페이지에선 signup 중립 팔레트로 스코프 재정의.
+   → 앱 공통 슬레이트 팔레트(#f4f6f9/#d0d5e0/#94a3b8…)가 var(--*) 로 흘러들어 signup 화면에서 튀는 문제 해결.
+   인라인 var(--*) 도 가장 가까운 .auth-page 정의를 따르므로 컴포넌트 수정 없이 자동 적용됨. */
+.auth-page {
+  --bg-secondary: #FFFFFF;
+  --bg-input: #FFFFFF;
+  --border-primary: #E3E3E3;
+  --border-input: #E3E3E3;
+  --text-primary: #1C1C1C;
+  --text-secondary: #696969;
+  --text-muted: #989898;
+}
+[data-theme="dark"] .auth-page {
+  --bg-secondary: rgba(255, 255, 255, 0.04);
+  --bg-input: rgba(255, 255, 255, 0.06);
+  --border-primary: rgba(255, 255, 255, 0.08);
+  --border-input: rgba(255, 255, 255, 0.12);
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255, 255, 255, 0.7);
+  --text-muted: rgba(255, 255, 255, 0.55);
+}
+
+/* === SignUp — 생년월일/위촉/전자서명 (FC 서약·약정) ===================== */
+.signup-desc--tight { margin-bottom: 14px; }
+
+/* 생년월일 date input: 달력 아이콘 숨김 + 빈 상태일 때 연/월/일 placeholder 색을 hint 색으로 */
+.signup-birth::-webkit-calendar-picker-indicator { display: none; -webkit-appearance: none; }
+.signup-birth--empty::-webkit-datetime-edit { color: #989898; } /* 비밀번호 placeholder(#989898)와 동일 */
+
+/* ⚠️ 인증 페이지 팔레트 고정 (앱 공통 var(--*) 토큰 사용 금지 — 주변 signup 과 어긋남)
+   라이트: 카드 #FFFFFF / 테두리 #E3E3E3 / 제목 #1C1C1C / muted #989898 / 본문 #696969 / 액센트 #FF7033 / 완료 #22C584
+   다크 오버라이드는 이 블록 하단에 모아둠. */
+
+/* 전자서명 단계 식별정보 카드 */
+.signup-ident {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+  border-radius: 12px;
+}
+.signup-ident-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+}
+.signup-ident-row > span { color: #989898; }
+.signup-ident-row > strong { color: #1C1C1C; font-weight: 600; }
+
+/* 서약/약정 문서 섹션 (구버전 — 현재 미사용이나 팔레트 유지) */
+.signup-doc {
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+  border-radius: 12px;
+}
+.signup-doc-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.signup-doc-title { font-size: 15px; font-weight: 700; color: #1C1C1C; }
+
+/* 안전조치 6항목 체크 */
+.signup-safety { display: flex; flex-direction: column; gap: 6px; }
+.signup-safety-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 0;
+  cursor: pointer;
+}
+.signup-safety-text { display: flex; flex-direction: column; gap: 2px; }
+.signup-safety-text > strong { font-size: 13px; font-weight: 700; color: #1C1C1C; }
+.signup-safety-text > span { font-size: 12px; line-height: 1.5; color: #696969; }
+
+.signup-doc-agree {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #E3E3E3;
+}
+
+/* Step 5 문서별 동의 행 */
+.signup-agree-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+.signup-agree-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 16px;
+  text-align: left;
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.signup-agree-row:hover { border-color: #FF7033; }
+.signup-agree-row.done { border-color: #22C584; }
+.signup-agree-row-icon { font-size: 24px; color: #989898; flex-shrink: 0; }
+.signup-agree-row.done .signup-agree-row-icon { color: #22C584; }
+.signup-agree-row-text { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+.signup-agree-row-text > strong { font-size: 15px; font-weight: 600; color: #1C1C1C; }
+.signup-agree-row-status { font-size: 12px; color: #989898; }
+.signup-agree-row.done .signup-agree-row-status { color: #22C584; }
+.signup-agree-row-arrow { font-size: 20px; color: #989898; flex-shrink: 0; }
+
+/* 서약·약정 동의·서명 모달 */
+.signup-agree-modal { max-width: 600px; }
+.signup-agree-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 18px;
+}
+/* 구조화 전문 렌더링 */
+.signup-doc-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #E3E3E3;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #989898;
+}
+.signup-doc-h {
+  margin: 6px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1C1C1C;
+}
+.signup-doc-p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.75;
+  color: #696969;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.signup-doc-note { margin: 0; font-size: 12px; color: #989898; }
+.signup-doc-ol {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #696969;
+}
+.signup-doc-ol > li::marker { color: #989898; }
+.signup-doc-ol strong { color: #1C1C1C; font-weight: 700; }
+.signup-doc-art { display: flex; flex-direction: column; gap: 3px; }
+.signup-doc-art-no { font-size: 13px; font-weight: 700; color: #1C1C1C; }
+.signup-checkbox-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+  border-radius: 10px;
+}
+.signup-checkbox-all {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid #E3E3E3;
+  font-size: 14px;
+  font-weight: 700;
+  color: #1C1C1C;
+  cursor: pointer;
+}
+.signup-ident--sign { margin-bottom: 0; }
+.signup-sig-box { display: flex; flex-direction: column; gap: 8px; }
+.signup-sig-label { font-size: 13px; font-weight: 700; color: #1C1C1C; }
+.signup-sig-hint { margin: 0; font-size: 12px; color: #989898; }
+.signup-sig-done { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.signup-sig-preview {
+  width: 100%;
+  height: 170px;
+  object-fit: contain;
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+  border-radius: 10px;
+}
+.signup-agree-foot {
+  flex-shrink: 0;
+  padding: 14px 18px;
+  border-top: 1px solid #E3E3E3;
+}
+.signup-agree-foot .signup-btn-primary { width: 100%; }
+
+/* 손글씨 서명 패드 */
+.sigpad { display: flex; flex-direction: column; gap: 10px; }
+.sigpad-canvas-wrap {
+  position: relative;
+  width: 100%;
+  background: #FFFFFF;
+  border: 1px dashed #D5D5D5;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.sigpad-canvas { display: block; width: 100%; touch-action: none; cursor: crosshair; }
+.sigpad-placeholder {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 14px;
+  color: #989898;
+  pointer-events: none;
+}
+.sigpad-clear {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+  color: #989898;
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.sigpad-clear:hover { color: #1C1C1C; }
+.sigpad-clear .material-symbols-rounded { font-size: 18px; }
+
+/* 약관 전문 보기 모달 */
+.signup-doc-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.5);
+}
+.signup-doc-modal {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 560px;
+  max-height: 80vh;
+  background: #FFFFFF;
+  border: 1px solid #E3E3E3;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.signup-doc-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px;
+  border-bottom: 1px solid #E3E3E3;
+}
+.signup-doc-modal-title { font-size: 16px; font-weight: 700; color: #1C1C1C; }
+.signup-doc-modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  color: #989898;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.signup-doc-modal-close:hover { background: #F5F5F5; color: #1C1C1C; }
+.signup-doc-modal-body {
+  margin: 0;
+  padding: 18px;
+  overflow: auto;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: #696969;
+}
+
+/* 약관 전문 구조화 (장/조/항) */
+.signup-doc-modal-body .signup-doc-p { margin: 0 0 8px; }
+.signup-terms-ch {
+  margin: 18px 0 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #E3E3E3;
+  font-size: 15px;
+  font-weight: 800;
+  color: #1C1C1C;
+}
+.signup-terms-ch:first-child { margin-top: 0; }
+.signup-terms-art {
+  margin: 12px 0 4px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #1C1C1C;
+}
+.signup-terms-sub { padding-left: 12px; }
+
+/* === SignUp FC 서약/약정 — 다크모드 오버라이드 (기존 signup 다크 패턴과 동일) === */
+[data-theme="dark"] .signup-ident,
+[data-theme="dark"] .signup-doc,
+[data-theme="dark"] .signup-agree-row,
+[data-theme="dark"] .signup-checkbox-box,
+[data-theme="dark"] .signup-doc-modal,
+[data-theme="dark"] .sigpad-canvas-wrap,
+[data-theme="dark"] .sigpad-clear,
+[data-theme="dark"] .signup-sig-preview {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+[data-theme="dark"] .signup-doc-modal-overlay { background: rgba(0, 0, 0, 0.6); }
+[data-theme="dark"] .signup-agree-row:hover { border-color: #FF7033; }
+[data-theme="dark"] .signup-ident-row > strong,
+[data-theme="dark"] .signup-doc-title,
+[data-theme="dark"] .signup-safety-text > strong,
+[data-theme="dark"] .signup-agree-row-text > strong,
+[data-theme="dark"] .signup-doc-h,
+[data-theme="dark"] .signup-doc-ol strong,
+[data-theme="dark"] .signup-doc-art-no,
+[data-theme="dark"] .signup-checkbox-all,
+[data-theme="dark"] .signup-sig-label,
+[data-theme="dark"] .signup-doc-modal-title { color: #ffffff; }
+[data-theme="dark"] .signup-ident-row > span,
+[data-theme="dark"] .signup-doc-meta,
+[data-theme="dark"] .signup-doc-note,
+[data-theme="dark"] .signup-agree-row-icon,
+[data-theme="dark"] .signup-agree-row-status,
+[data-theme="dark"] .signup-agree-row-arrow,
+[data-theme="dark"] .signup-sig-hint,
+[data-theme="dark"] .sigpad-placeholder,
+[data-theme="dark"] .sigpad-clear { color: rgba(255, 255, 255, 0.55); }
+[data-theme="dark"] .signup-doc-p,
+[data-theme="dark"] .signup-doc-ol,
+[data-theme="dark"] .signup-safety-text > span,
+[data-theme="dark"] .signup-doc-modal-body { color: rgba(255, 255, 255, 0.7); }
+[data-theme="dark"] .signup-doc-meta,
+[data-theme="dark"] .signup-checkbox-all,
+[data-theme="dark"] .signup-doc-agree { border-color: rgba(255, 255, 255, 0.08); }
+[data-theme="dark"] .signup-doc-modal-head { border-bottom-color: rgba(255, 255, 255, 0.08); }
+[data-theme="dark"] .signup-agree-foot { border-top-color: rgba(255, 255, 255, 0.08); }
+[data-theme="dark"] .signup-doc-modal-close:hover { background: rgba(255, 255, 255, 0.08); color: #ffffff; }
+[data-theme="dark"] .signup-terms-ch,
+[data-theme="dark"] .signup-terms-art { color: #ffffff; }
+[data-theme="dark"] .signup-terms-ch { border-bottom-color: rgba(255, 255, 255, 0.08); }
+[data-theme="dark"] .signup-agree-row.done,
+[data-theme="dark"] .signup-agree-row.done .signup-agree-row-icon,
+[data-theme="dark"] .signup-agree-row.done .signup-agree-row-status { color: #22C584; border-color: #22C584; }
 
 /* === FindAccount Page (fa-*) ========================================= */
 .fa-page {
@@ -34026,6 +34392,8 @@ input.has-value {
 }
 @media (max-width: 600px) { .fcs-form-grid { grid-template-columns: 1fr; } }
 .fcs-field { display: flex; flex-direction: column; gap: 6px; }
+.fcs-cred-fields { display: flex; flex-direction: column; gap: 14px; }
+.fcs-cred-link { color: #1F7A3F; font-weight: 600; text-decoration: underline; word-break: break-all; }
 .fcs-label { font-size: 12px; color: #888; }
 .fcs-label--required::before { content: '*'; color: #E5302C; margin-right: 4px; }
 .fcs-input {

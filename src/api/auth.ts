@@ -49,7 +49,11 @@ export const authApi = {
   resetPassword: (idUser: string, newPassword: string) =>
     authClient.post<{ result: boolean; message: string }>('/v1/auth/reset-password', { idUser, newPassword }),
 
-  /** 회원가입 */
+  /**
+   * 회원가입 (FC 전용).
+   * 신규 필드(birthDate/recruitCode/약관·서약·서명)는 모두 문자열로 전송한다.
+   * 복합 값(안전조치 체크)은 JSON 문자열로 직렬화해 보낸다.
+   */
   signUp: (data: {
     name: string;
     idUser: string;
@@ -60,6 +64,25 @@ export const authApi = {
     zipcode: string;
     mainAddress: string;
     detailAddress?: string;
+    /** 생년월일 YYYYMMDD */
+    birthDate?: string;
+    /** 위촉코드 */
+    recruitCode?: string;
+    /** 약관 버전 (예: v2.0) */
+    termsVersion?: string;
+    /** 약관 동의 'Y'/'N' */
+    agreeService?: string;
+    agreePrivacy?: string;
+    agreeMarketing?: string;
+    /** FC 서약/약정 동의 'Y'/'N' */
+    agreePledge?: string;
+    agreeMarketingInfo?: string;
+    /** 안전조치 6항목 체크 결과 JSON (예: {"admin":true,...}) */
+    safetyChecks?: string;
+    /** 개인정보보호 서약서 전자서명 (base64 PNG dataURL) */
+    signaturePledge?: string;
+    /** 마케팅 동의 정보 이용·제공 약정서 전자서명 (base64 PNG dataURL) */
+    signatureMarketing?: string;
   }) =>
     authClient.post<{ result: boolean; message: string; noEmp?: string }>('/v1/auth/sign-up', data),
 
