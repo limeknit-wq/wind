@@ -71,10 +71,8 @@ export default function SignatureCanvas({ onChange, height = 170, initialDataUrl
     if (!drawing.current || !last.current) return;
     const ctx = canvasRef.current?.getContext('2d');
     if (!ctx) return;
-    const ink = getComputedStyle(document.documentElement)
-      .getPropertyValue('--text-primary')
-      .trim() || '#222';
-    ctx.strokeStyle = ink;
+    // 서명은 흰 배경(인쇄/PDF)에 올라가므로 테마와 무관하게 항상 진한 잉크 고정
+    ctx.strokeStyle = '#1C1C1C';
     const p = pos(e);
     ctx.beginPath();
     ctx.moveTo(last.current.x, last.current.y);

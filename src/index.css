@@ -3301,12 +3301,13 @@ input.has-value {
 [data-theme="dark"] .signup-agree-row,
 [data-theme="dark"] .signup-checkbox-box,
 [data-theme="dark"] .signup-doc-modal,
-[data-theme="dark"] .sigpad-canvas-wrap,
 [data-theme="dark"] .sigpad-clear,
 [data-theme="dark"] .signup-sig-preview {
   background: rgba(255, 255, 255, 0.04);
   border-color: rgba(255, 255, 255, 0.08);
 }
+/* 서명패드는 테마 무관 항상 흰 배경(서명=검정-on-흰색, PDF와 일치) */
+.sigpad-canvas-wrap { background: #FFFFFF; border-color: #D5D5D5; }
 [data-theme="dark"] .signup-doc-modal-overlay { background: rgba(0, 0, 0, 0.6); }
 [data-theme="dark"] .signup-agree-row:hover { border-color: #FF7033; }
 [data-theme="dark"] .signup-ident-row > strong,
@@ -3326,7 +3327,6 @@ input.has-value {
 [data-theme="dark"] .signup-agree-row-status,
 [data-theme="dark"] .signup-agree-row-arrow,
 [data-theme="dark"] .signup-sig-hint,
-[data-theme="dark"] .sigpad-placeholder,
 [data-theme="dark"] .sigpad-clear { color: rgba(255, 255, 255, 0.55); }
 [data-theme="dark"] .signup-doc-p,
 [data-theme="dark"] .signup-doc-ol,

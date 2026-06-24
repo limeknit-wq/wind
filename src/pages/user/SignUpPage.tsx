@@ -3,7 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { useThemeContext } from '../../contexts/ThemeContext';
 import { authApi } from '../../api/auth';
 import AddressSearchModal from '../../components/fc/maps/AddressSearchModal';
+import { pdf } from '@react-pdf/renderer';
 import SignatureCanvas from '../../components/shared/SignatureCanvas';
+import SignupSignedDocPdf from '../../components/shared/SignupSignedDocPdf';
 import {
   CONSENT_ITEMS,
   SAFETY_CHECK_ITEMS,
@@ -11,6 +13,16 @@ import {
   PLEDGE_DOC,
   MARKETING_DOC,
 } from '../../constants/signupTerms';
+
+/** Blob → base64 dataURL */
+function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(reader.result as string);
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
 
 type PasswordStrength = 'weak' | 'medium' | 'strong';
 
@@ -149,6 +161,31 @@ export default function SignUpPage() {
   const submitSignUp = async () => {
     try {
       setSubmitting(true);
+
+      // 서약서/약정서 완성본 PDF 생성(전문+식별+체크+서명). 실패해도 가입은 진행(베스트에포트)
+      let signaturePledgePdf: string | undefined;
+      let signatureMarketingPdf: string | undefined;
+      try {
+        const ident = (dateLabel: string) => ({
+          name, birthDate: birthDate.replace(/\D/g, ''), recruitCode: recruitCode.trim(),
+          phone: phone.replace(/\D/g, ''), date: todayStr, dateLabel,
+        });
+        if (pledgeSig) {
+          const blob = await pdf(
+            <SignupSignedDocPdf docType="pledge" identity={ident(PLEDGE_DOC.dateLabel)} safety={safety} signature={pledgeSig} />,
+          ).toBlob();
+          signaturePledgePdf = await blobToBase64(blob);
+        }
+        if (marketingSig) {
+          const blob = await pdf(
+            <SignupSignedDocPdf docType="marketing" identity={ident(MARKETING_DOC.dateLabel)} signature={marketingSig} />,
+          ).toBlob();
+          signatureMarketingPdf = await blobToBase64(blob);
+        }
+      } catch (e) {
+        console.warn('[signup] 서명 PDF 생성 실패 — PDF 없이 진행', e);
+      }
+
       const res = await authApi.signUp({
         name,
         idUser: userId,
@@ -170,6 +207,8 @@ export default function SignUpPage() {
         safetyChecks: JSON.stringify(safety),
         signaturePledge: pledgeSig || undefined,
         signatureMarketing: marketingSig || undefined,
+        signaturePledgePdf,
+        signatureMarketingPdf,
       });
       if (!res.data.result) {
         setError(res.data.message || '회원가입에 실패했습니다.');

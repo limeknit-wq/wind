@@ -83,6 +83,10 @@ export const authApi = {
     signaturePledge?: string;
     /** 마케팅 동의 정보 이용·제공 약정서 전자서명 (base64 PNG dataURL) */
     signatureMarketing?: string;
+    /** 개인정보보호 서약서 완성본 PDF (base64 dataURL) — 전문+식별+체크+서명 */
+    signaturePledgePdf?: string;
+    /** 마케팅 약정서 완성본 PDF (base64 dataURL) */
+    signatureMarketingPdf?: string;
   }) =>
     authClient.post<{ result: boolean; message: string; noEmp?: string }>('/v1/auth/sign-up', data),
 
