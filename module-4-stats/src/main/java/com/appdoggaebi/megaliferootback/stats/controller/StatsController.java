@@ -2,6 +2,9 @@ package com.appdoggaebi.megaliferootback.stats.controller;
 
 import com.appdoggaebi.megaliferootback.contract.domain.dto.Dto0_ContractMaster;
 import com.appdoggaebi.megaliferootback.contract.domain.response.ResponseContractMasterPage;
+import com.appdoggaebi.megaliferootback.stats.controller.dto.StatsPerformanceSummaryRowMapper;
+import com.appdoggaebi.megaliferootback.stats.controller.dto.StatsPerformanceSummaryRowResponse;
+import com.appdoggaebi.megaliferootback.stats.controller.docs.StatsApi;
 import com.appdoggaebi.megaliferootback.stats.service.StatsService;
 import com.appdoggaebi.megaliferootback.system.domain.entity.SyClosingEmployeeMaster;
 import com.appdoggaebi.megaliferootback.system.service.ClosingDataCacheService;
@@ -27,7 +30,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/stats")
 @Slf4j
-public class StatsController {
+public class StatsController implements StatsApi {
 
     private final StatsService statsService;
     private final ClosingDataCacheService closingDataCacheService;
@@ -35,6 +38,7 @@ public class StatsController {
     // ── 0: 영업일보(인별,조직) → 0_closing-hq/0_DailyReport, 1_closing-bu/0_DailyReport ──
 
     // 영업일보 계약 조회 → 4_stats/0_closing-hq/0_DailyReport, 1_closing-bu/0_DailyReport
+    @Override
     @GetMapping("/daily-report/contracts")
     public List<Dto0_ContractMaster> getDailyReportContracts(@RequestParam(required = false) String storeCode, @RequestParam(required = false) String contractDateFrom, @RequestParam(required = false) String contractDateTo, @RequestParam(required = false) String contractType, @RequestParam(required = false) String insurerType, @RequestParam(required = false) String insurerCode, @RequestParam(required = false) String paymentMethod, @RequestParam(required = false) String employeeCode, @RequestParam(required = false) String dataSource) {
 
@@ -60,6 +64,7 @@ public class StatsController {
     // ── 1: 보험사별 실적순위 → 0_closing-hq/1_InsuranceRank, 1_closing-bu/1_InsuranceRank ──
 
     // 보험사별 실적순위 → 4_stats/0_closing-hq/1_InsuranceRank, 1_closing-bu/1_InsuranceRank
+    @Override
     @GetMapping("/insurance-ranking/contracts")
     public List<Dto0_ContractMaster> getInsuranceRankingContracts(@RequestParam(required = false) String storeCode, @RequestParam(required = false) String performanceMonth, @RequestParam(required = false) String dataSource) {
 
@@ -101,8 +106,9 @@ public class StatsController {
     // ── 2: 업적총괄 → 0_closing-hq/2_PerformanceSummary, 1_closing-bu/2_PerformanceSummary ──
 
     // 업적총괄 (서버 집계) → 4_stats/0_closing-hq/2_PerformanceSummary, 1_closing-bu/2_PerformanceSummary
+    @Override
     @GetMapping("/performance-summary")
-    public List<Map<String, Object>> getPerformanceSummary(@RequestParam(required = false) String storeCode, @RequestParam(required = false) String contractDateFrom, @RequestParam(required = false) String contractDateTo, @RequestParam(required = false) String insurerCode, @RequestParam(required = false) String insurerType, @RequestParam(required = false) String orgLevel, @RequestParam(required = false) String contractStatus, @RequestParam(required = false) String employmentType, @RequestParam(required = false) String productType, @RequestParam(required = false) String paymentMethod, @RequestParam(required = false) String employeeCode, @RequestParam(required = false) String employeeName, @RequestParam(required = false) String includeSubOrg, @RequestParam(required = false) String dataSource) {
+    public List<StatsPerformanceSummaryRowResponse> getPerformanceSummary(@RequestParam(required = false) String storeCode, @RequestParam(required = false) String contractDateFrom, @RequestParam(required = false) String contractDateTo, @RequestParam(required = false) String insurerCode, @RequestParam(required = false) String insurerType, @RequestParam(required = false) String orgLevel, @RequestParam(required = false) String contractStatus, @RequestParam(required = false) String employmentType, @RequestParam(required = false) String productType, @RequestParam(required = false) String paymentMethod, @RequestParam(required = false) String employeeCode, @RequestParam(required = false) String employeeName, @RequestParam(required = false) String includeSubOrg, @RequestParam(required = false) String dataSource) {
 
         String resolvedInsurerCode = insurerCode;
         if ((resolvedInsurerCode == null || resolvedInsurerCode.isEmpty()) && insurerType != null) {
@@ -139,12 +145,15 @@ public class StatsController {
         }
 
         String level = (orgLevel != null && !orgLevel.isEmpty()) ? orgLevel : "사업단";
-        return aggregatePerformanceSummary(contracts, orgEmployees, level, isBonsa);
+        return aggregatePerformanceSummary(contracts, orgEmployees, level, isBonsa).stream()
+                .map(StatsPerformanceSummaryRowMapper::fromLegacyRow)
+                .toList();
     }
 
     // ── 3: 보험사별현황 → 0_closing-hq/3_InsuranceStatus, 1_closing-bu/3_InsuranceStatus ──
 
     // 보험사별현황 계약 조회 → 4_stats/0_closing-hq/3_InsuranceStatus, 1_closing-bu/3_InsuranceStatus
+    @Override
     @GetMapping("/insurance-status/contracts")
     public List<Dto0_ContractMaster> getInsuranceStatusContracts(@RequestParam(required = false) String storeCode, @RequestParam(required = false) String contractDateFrom, @RequestParam(required = false) String contractDateTo, @RequestParam(required = false) String insurerCode, @RequestParam(required = false) String insurerType, @RequestParam(required = false) String contractStatus, @RequestParam(required = false) String paymentMethod, @RequestParam(required = false) String productType, @RequestParam(required = false) String employeeCode, @RequestParam(required = false) String employmentType, @RequestParam(required = false) String dataSource) {
 
@@ -188,6 +197,7 @@ public class StatsController {
     // ── 4: 월별업적현황 → 0_closing-hq/4_MonthlyPerformance, 1_closing-bu/4_MonthlyPerformance ──
 
     // 월별업적현황 계약 조회 → 4_stats/0_closing-hq/4_MonthlyPerformance, 1_closing-bu/4_MonthlyPerformance
+    @Override
     @GetMapping("/monthly-performance/contracts")
     public List<Dto0_ContractMaster> getMonthlyPerformanceContracts(@RequestParam(required = false) String storeCode, @RequestParam(required = false) String contractDateFrom, @RequestParam(required = false) String contractDateTo, @RequestParam(required = false) String insurerCode, @RequestParam(required = false) String insurerType, @RequestParam(required = false) String contractStatus, @RequestParam(required = false) String paymentMethod, @RequestParam(required = false) String productType, @RequestParam(required = false) String employeeCode, @RequestParam(required = false) String employmentType, @RequestParam(required = false) String dataSource) {
 
@@ -229,6 +239,7 @@ public class StatsController {
     // ── 5: 부서별업적순위 → 0_closing-hq/5_DeptRank, 1_closing-bu/5_DeptRank ──
 
     // 부서별업적순위 계약 조회 → 4_stats/0_closing-hq/5_DeptRank, 1_closing-bu/5_DeptRank
+    @Override
     @GetMapping("/dept-ranking/contracts")
     public List<Dto0_ContractMaster> getDeptRankingContracts(@RequestParam(required = false) String storeCode, @RequestParam(required = false) String contractDateFrom, @RequestParam(required = false) String contractDateTo, @RequestParam(required = false) String insurerCode, @RequestParam(required = false) String insurerType, @RequestParam(required = false) String contractStatus, @RequestParam(required = false) String paymentMethod, @RequestParam(required = false) String productType, @RequestParam(required = false) String dataSource) {
 
