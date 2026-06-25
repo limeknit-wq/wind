@@ -268,6 +268,86 @@ public class SajuService {
     }
 
     /**
+     * 편의 기능 단독 사주풀이 (단순화) — 종합분석 + 5운(건강/금전/가족/커리어/연애·결혼)만.
+     * 점성술·수비학·명리학을 종합한 풀이. Gemini Pro 단일 호출. 실패 시 null.
+     */
+    public SajuResult computeSimple(SajuPromptContext context) {
+        if (context == null || context.getCustomer() == null) return null;
+        SajuPromptContext.Customer c = context.getCustomer();
+        String birth = c.getBirthDate() == null ? "" : c.getBirthDate().trim().replace("-", "").replace(".", "");
+        if (birth.length() != 8 || !birth.matches("\\d{8}")) return null;
+
+        GeminiClient.Result raw;
+        try {
+            raw = geminiClient.generatePro(buildSimplePrompt(c));
+        } catch (Exception e) {
+            log.warn("[saju-simple] Gemini 호출 실패: {}", e.getMessage());
+            return null;
+        }
+        if (raw == null) return null;
+
+        try {
+            JsonNode root = mapper.readTree(raw.text);
+            SajuResult result = new SajuResult();
+            result.setOverall(textOf(root, "overall"));
+            JsonNode fNode = root.get("fortunes");
+            if (fNode != null && fNode.isObject()) {
+                SajuResult.Fortunes f = new SajuResult.Fortunes();
+                f.setHealth(textOf(fNode, "health"));
+                f.setWealth(textOf(fNode, "wealth"));
+                f.setFamily(textOf(fNode, "family"));
+                f.setCareer(textOf(fNode, "career"));
+                f.setLove(textOf(fNode, "love"));
+                result.setFortunes(f);
+            }
+            result.setGeneratedAt(Instant.now().toString());
+            result.setModelUsed(raw.modelUsed);
+            return result;
+        } catch (Exception e) {
+            log.warn("[saju-simple] 응답 JSON 파싱 실패: {}", e.getMessage());
+            return null;
+        }
+    }
+
+    private static String buildSimplePrompt(SajuPromptContext.Customer c) {
+        String name = (c.getName() == null || c.getName().isBlank()) ? "고객" : c.getName();
+        String gender = c.getGender() == null ? "미상" : c.getGender();
+        String birth = c.getBirthDate();
+        String cal = c.getCalendarType() == null ? "양력" : c.getCalendarType();
+        String hour = c.getBirthHour() == null ? "미상"
+                : c.getBirthHour() + "시" + (c.getBirthMinute() == null ? "" : " " + c.getBirthMinute() + "분");
+        return """
+                당신은 점성술(astrology), 수비학(numerology), 명리학(사주·四柱)에 모두 정통한 운세 상담가입니다.
+                아래 사람의 정보를 바탕으로 세 가지 학문(점성술·수비학·명리학)을 종합하여 사주풀이를 작성하세요.
+
+                [대상]
+                - 이름: %s
+                - 성별: %s
+                - 생년월일: %s (%s)
+                - 태어난 시각: %s
+
+                [작성 지침]
+                - 한국어. 따뜻하고 구체적인 어조로.
+                - overall(종합분석): 점성술(별자리)·수비학(생명수)·명리학(일간·오행) 관점을 각각 짚어가며 종합한 총평. 8~12문장(두세 단락 분량)으로 충실하게.
+                - fortunes 각 항목: 4~6문장씩, 구체적인 시기·상황·조언을 담아 충실하게.
+                - 각 풀이에 근거가 된 관점(예: 별자리/생명수/일간·오행)을 자연스럽게 녹여 설명.
+                - 공포 조장·단정적 위협 금지. 의료·법률상 확정 진단 금지.
+
+                반드시 아래 JSON 형식 하나만 출력 (그 외 텍스트·마크다운·코드블록 금지):
+                {
+                  "overall": "종합분석",
+                  "fortunes": {
+                    "health": "건강운",
+                    "wealth": "금전운",
+                    "family": "가족운",
+                    "career": "커리어운",
+                    "love": "연애/결혼운"
+                  }
+                }
+                """.formatted(name, gender, birth, cal, hour);
+    }
+
+    /**
      * 4기둥 산출 — birthDate 가 yyyyMMdd 8자리. 누락/형식오류 시 null.
      * 세운 년도는 현재 시스템 시간 기준 년도 (입춘 전이면 전년).
      */

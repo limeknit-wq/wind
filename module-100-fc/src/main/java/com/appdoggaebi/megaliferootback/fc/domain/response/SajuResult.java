@@ -122,6 +122,7 @@ public class SajuResult {
         private String wealth;   // 금전 운
         private String family;   // 가족 운
         private String career;   // 커리어 운
+        private String love;     // 연애/결혼 운
 
         public String getHealth() { return health; }
         public void setHealth(String health) { this.health = health; }
@@ -131,6 +132,8 @@ public class SajuResult {
         public void setFamily(String family) { this.family = family; }
         public String getCareer() { return career; }
         public void setCareer(String career) { this.career = career; }
+        public String getLove() { return love; }
+        public void setLove(String love) { this.love = love; }
     }
 
     /** 월별 주의 시기 1행 — 월(YYYY.MM) / 기운(예: 火 旺) / 주의 포인트 */
