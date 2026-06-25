@@ -1,5 +1,7 @@
 package com.appdoggaebi.megaliferootback.commission.service;
 
+import com.appdoggaebi.megaliferootback.commission.controller.dto.CommissionApiResponse;
+import com.appdoggaebi.megaliferootback.commission.controller.dto.CommissionPaymentListRowResponse;
 import com.appdoggaebi.megaliferootback.commission.domain.dto.Dto1_CommissionDetailEmployee;
 import com.appdoggaebi.megaliferootback.commission.domain.dto.Dto1_PayPaymentByItem;
 import com.appdoggaebi.megaliferootback.commission.domain.dto.Dto1_PayPaymentByPolicy;
@@ -779,13 +781,12 @@ public class CommissionPaymentService {
      * 2. 수금조직 모드: 수금사원코드 기준 조직필터
      * 3. 예외/전체: Pay_수수료_예외처리2 UNION
      */
-    public Map<String, Object> searchCommissionList(
+    public CommissionApiResponse<CommissionPaymentListRowResponse> searchCommissionList(
             String performanceMonth, String effectiveHq,
             String insuranceTypeCode, String insuranceCompanyCode,
             String policyNumber, String employeeCode,
             String commissionName, String managementMode) {
 
-        Map<String, Object> response = new LinkedHashMap<>();
         boolean isCollection = "collection".equals(managementMode);
 
         // SP 로직: 수수료 테이블의 조직코드 컬럼으로 직접 WHERE
@@ -850,12 +851,14 @@ public class CommissionPaymentService {
             rows = mergeBySpGroupBy(rows);
 
             log.info("[수수료건별리스트] {}ms, {}건", System.currentTimeMillis() - t0, rows.size());
-            response.put("result", true); response.put("message", "조회 성공"); response.put("content", rows); response.put("totalElements", rows.size());
+            List<CommissionPaymentListRowResponse> content = rows.stream()
+                    .map(CommissionPaymentListRowResponse::fromLegacyRow)
+                    .toList();
+            return CommissionApiResponse.success("조회 성공", content);
         } catch (Exception e) {
             log.error("[수수료건별리스트] error", e);
-            response.put("result", false); response.put("message", e.getMessage()); response.put("content", List.of()); response.put("totalElements", 0);
+            return CommissionApiResponse.errorWithTotal(e.getMessage());
         }
-        return response;
     }
 
     private Map<String, Object> buildRow(Tuple t,

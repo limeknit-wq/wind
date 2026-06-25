@@ -1,5 +1,10 @@
 package com.appdoggaebi.megaliferootback.commission.service;
 
+import com.appdoggaebi.megaliferootback.commission.controller.dto.CommissionApiResponse;
+import com.appdoggaebi.megaliferootback.commission.controller.dto.CommissionIncomeConversionRuleResponse;
+import com.appdoggaebi.megaliferootback.commission.controller.dto.CommissionIncomePerformanceRuleResponse;
+import com.appdoggaebi.megaliferootback.commission.controller.dto.CommissionIncomeRefundRuleResponse;
+import com.appdoggaebi.megaliferootback.commission.controller.dto.CommissionRefundStandardRowResponse;
 import com.appdoggaebi.megaliferootback.commission.domain.entity.CommissionContractUpload;
 import com.appdoggaebi.megaliferootback.commission.domain.entity.PayMaintenanceRegulation;
 import com.appdoggaebi.megaliferootback.commission.repository.CommissionContractUploadQdslRepository;
@@ -283,26 +288,53 @@ public class CommissionRegulationService {
 
     // ── 2. 수수료규정(수입기준) — 환산 ──
 
-    public Map<String, Object> searchConversionRegulation(
+    public CommissionApiResponse<CommissionIncomeConversionRuleResponse> searchConversionRegulation(
             String headquartersCode, String branchCode, String subBranchCode, String insuranceCompanyCode) {
-        return wrapResponse("환산규정", () ->
-                commissionRegulationRepository.searchConversion(headquartersCode, branchCode, subBranchCode, insuranceCompanyCode));
+        try {
+            List<CommissionIncomeConversionRuleResponse> content = commissionRegulationRepository
+                    .searchConversion(headquartersCode, branchCode, subBranchCode, insuranceCompanyCode)
+                    .stream()
+                    .map(CommissionIncomeConversionRuleResponse::fromLegacyRow)
+                    .toList();
+            return CommissionApiResponse.success("조회 성공", content);
+        } catch (Exception e) {
+            log.error("환산규정 조회 실패", e);
+            return CommissionApiResponse.error(e.getMessage());
+        }
     }
 
     // ── 2. 수수료규정(수입기준) — 환수 ──
 
-    public Map<String, Object> searchRefundRegulation(
+    public CommissionApiResponse<CommissionIncomeRefundRuleResponse> searchRefundRegulation(
             String headquartersCode, String branchCode, String subBranchCode, String insuranceCompanyCode) {
-        return wrapResponse("환수규정", () ->
-                commissionRegulationRepository.searchRefund(headquartersCode, branchCode, subBranchCode, insuranceCompanyCode));
+        try {
+            List<CommissionIncomeRefundRuleResponse> content = commissionRegulationRepository
+                    .searchRefund(headquartersCode, branchCode, subBranchCode, insuranceCompanyCode)
+                    .stream()
+                    .map(CommissionIncomeRefundRuleResponse::fromLegacyRow)
+                    .toList();
+            return CommissionApiResponse.success("조회 성공", content);
+        } catch (Exception e) {
+            log.error("환수규정 조회 실패", e);
+            return CommissionApiResponse.error(e.getMessage());
+        }
     }
 
     // ── 2. 수수료규정(수입기준) — 성과 ──
 
-    public Map<String, Object> searchPerformanceRegulation(
+    public CommissionApiResponse<CommissionIncomePerformanceRuleResponse> searchPerformanceRegulation(
             String headquartersCode, String branchCode, String subBranchCode) {
-        return wrapResponse("성과규정", () ->
-                commissionRegulationRepository.searchPerformance(headquartersCode, branchCode, subBranchCode));
+        try {
+            List<CommissionIncomePerformanceRuleResponse> content = commissionRegulationRepository
+                    .searchPerformance(headquartersCode, branchCode, subBranchCode)
+                    .stream()
+                    .map(CommissionIncomePerformanceRuleResponse::fromLegacyRow)
+                    .toList();
+            return CommissionApiResponse.success("조회 성공", content);
+        } catch (Exception e) {
+            log.error("성과규정 조회 실패", e);
+            return CommissionApiResponse.error(e.getMessage());
+        }
     }
 
     // ── 5. 수수료규정(표준) — 유지수수료규정2 ──
@@ -324,10 +356,19 @@ public class CommissionRegulationService {
 
     // ── 8. 환수규정등록(표준) ──
 
-    public Map<String, Object> searchRefundStandardRegulation(
+    public CommissionApiResponse<CommissionRefundStandardRowResponse> searchRefundStandardRegulation(
             String headquartersCode, String branchCode, String subBranchCode, String insuranceCompanyCode) {
-        return wrapResponse("환수규정(표준)", () ->
-                commissionRegulationRepository.searchRefundStandard(headquartersCode, branchCode, subBranchCode, insuranceCompanyCode));
+        try {
+            List<CommissionRefundStandardRowResponse> content = commissionRegulationRepository
+                    .searchRefundStandard(headquartersCode, branchCode, subBranchCode, insuranceCompanyCode)
+                    .stream()
+                    .map(CommissionRefundStandardRowResponse::fromLegacyRow)
+                    .toList();
+            return CommissionApiResponse.success("조회 성공", content);
+        } catch (Exception e) {
+            log.error("환수규정(표준) 조회 실패", e);
+            return CommissionApiResponse.error(e.getMessage());
+        }
     }
 
     // ── 6. 사원지급율등록(표준) ──

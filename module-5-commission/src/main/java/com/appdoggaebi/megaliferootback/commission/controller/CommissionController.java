@@ -1,6 +1,12 @@
 package com.appdoggaebi.megaliferootback.commission.controller;
 
 import com.appdoggaebi.megaliferootback.common.domain.response.GenericPageResponse;
+import com.appdoggaebi.megaliferootback.commission.controller.dto.CommissionApiResponse;
+import com.appdoggaebi.megaliferootback.commission.controller.dto.CommissionIncomeConversionRuleResponse;
+import com.appdoggaebi.megaliferootback.commission.controller.dto.CommissionIncomePerformanceRuleResponse;
+import com.appdoggaebi.megaliferootback.commission.controller.dto.CommissionIncomeRefundRuleResponse;
+import com.appdoggaebi.megaliferootback.commission.controller.dto.CommissionPaymentListRowResponse;
+import com.appdoggaebi.megaliferootback.commission.controller.dto.CommissionRefundStandardRowResponse;
 import com.appdoggaebi.megaliferootback.commission.domain.entity.PayCommissionException2;
 import com.appdoggaebi.megaliferootback.commission.domain.entity.PayPolicyNumberCommission;
 import com.appdoggaebi.megaliferootback.commission.domain.response.ResponseCommissionAccumulationPage;
@@ -392,7 +398,7 @@ public class CommissionController {
     // 수수료건별리스트(표준) → 1_payment/4_ListStd
     // 수수료건별리스트(수금) → 1_payment/5_ListCollection
     @GetMapping("/payment/list")
-    public Map<String, Object> getCommissionList(
+    public CommissionApiResponse<CommissionPaymentListRowResponse> getCommissionList(
             @RequestParam String performanceMonth,
             @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String headquartersCode,
@@ -891,7 +897,7 @@ public class CommissionController {
 
     // 수수료규정(수입기준) 환산탭
     @GetMapping("/regulation/income/conversion")
-    public Map<String, Object> getConversionRegulation(
+    public CommissionApiResponse<CommissionIncomeConversionRuleResponse> getConversionRegulation(
             @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String branchCode,
             @RequestParam(required = false) String subBranchCode,
@@ -901,7 +907,7 @@ public class CommissionController {
 
     // 수수료규정(수입기준) 환수탭
     @GetMapping("/regulation/income/refund")
-    public Map<String, Object> getRefundRegulation(
+    public CommissionApiResponse<CommissionIncomeRefundRuleResponse> getRefundRegulation(
             @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String branchCode,
             @RequestParam(required = false) String subBranchCode,
@@ -911,7 +917,7 @@ public class CommissionController {
 
     // 수수료규정(수입기준) 성과탭
     @GetMapping("/regulation/income/performance")
-    public Map<String, Object> getPerformanceRegulation(
+    public CommissionApiResponse<CommissionIncomePerformanceRuleResponse> getPerformanceRegulation(
             @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String branchCode,
             @RequestParam(required = false) String subBranchCode) {
@@ -951,7 +957,7 @@ public class CommissionController {
 
     // 환수규정등록(표준)
     @GetMapping("/regulation/refund-std")
-    public Map<String, Object> getRefundStandardRegulation(
+    public CommissionApiResponse<CommissionRefundStandardRowResponse> getRefundStandardRegulation(
             @RequestParam(required = false) String storeCode,
             @RequestParam(required = false) String branchCode,
             @RequestParam(required = false) String subBranchCode,
