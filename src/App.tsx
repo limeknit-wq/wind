@@ -16,6 +16,9 @@ import PlannerTodaySales from './pages/fc/PlannerTodaySales';
 import PlannerDbStore from './pages/fc/PlannerDbStore';
 import PlannerDbProductDetail, { PRODUCT_DETAILS } from './pages/fc/PlannerDbProductDetail';
 import PlannerPlaceholder from './pages/fc/PlannerPlaceholder';
+import PlannerConvenienceInsurerSites from './pages/fc/PlannerConvenienceInsurerSites';
+import PlannerConvenienceCalculators from './pages/fc/PlannerConvenienceCalculators';
+import PlannerConvenienceSaju from './pages/fc/PlannerConvenienceSaju';
 import PlannerSchedule from './pages/fc/PlannerSchedule';
 import PlannerClaim from './pages/fc/PlannerClaim';
 import PlannerClaimInsurerNumbers from './pages/fc/PlannerClaimInsurerNumbers';
@@ -95,6 +98,13 @@ function PlannerRoutes() {
         <Route path="/planner/claim/ai-analysis/report" element={<SubscriptionGate><PlannerInsuranceReport /></SubscriptionGate>} />
         <Route path="/planner/claim/request" element={<SubscriptionGate><PlannerClaimRequest /></SubscriptionGate>} />
         <Route path="/planner/claim/insurer-numbers" element={<SubscriptionGate><PlannerClaimInsurerNumbers /></SubscriptionGate>} />
+        {/* 편의 기능 (UI 플레이스홀더 — 기능 미구현) */}
+        <Route path="/planner/convenience" element={<Navigate to="/planner/convenience/saju" replace />} />
+        <Route path="/planner/convenience/saju" element={<PlannerConvenienceSaju />} />
+        <Route path="/planner/convenience/treatment-claim" element={<PlannerPlaceholder title="진료내역 청구분석" />} />
+        <Route path="/planner/convenience/root-talk" element={<PlannerPlaceholder title="ROOT Talk" />} />
+        <Route path="/planner/convenience/calculators" element={<PlannerConvenienceCalculators />} />
+        <Route path="/planner/convenience/insurer-sites" element={<PlannerConvenienceInsurerSites />} />
         <Route path="/planner/report" element={<SubscriptionGate><PlannerReport /></SubscriptionGate>} />
         <Route path="/planner/dev-test" element={<PlannerDevTest />} />
         <Route path="/planner/dev-test/jongwan" element={<PlannerDevTestJongwan />} />

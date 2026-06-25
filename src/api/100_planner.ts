@@ -1,4 +1,5 @@
 import apiClient from './client';
+import type { SajuResult } from '../types/insurance_report';
 import type {
   PageResponse,
   PlannerNoticeListItem,
@@ -97,6 +98,26 @@ function buildContactFormData(metadata: PlannerCustomerContactWriteRequest, file
  * 인증: client.ts의 요청 인터셉터가 Authorization 헤더 자동 부착.
  * 응답: client.ts 인터셉터가 { result, message, content } 래퍼를 자동 언래핑.
  */
+/** 편의 기능 단독 사주풀이 입력 (건강 컨텍스트는 비움) */
+export interface SajuPublicContext {
+  customer: {
+    name?: string;
+    gender?: string;          // "남" | "여"
+    birthDate?: string;       // YYYYMMDD
+    calendarType?: string;    // "양력" | "음력"
+    birthHour?: number | null;
+    birthMinute?: number | null;
+  };
+  metrics: string[];
+  smokingDesc: string;
+  ownDiseases: string[];
+  familyHistory: string[];
+  topDiseases: string[];
+  topCancers: string[];
+  topGaps: string[];
+  bioAgeDesc: string;
+}
+
 export const plannerApi = {
   // ── 공지사항 (R 전용, Phase 1) ──
   notice: {
@@ -847,5 +868,11 @@ export const plannerApi = {
         totalDays: number;
         note: string | null;
       }>('/v1/fc/subscription/change-preview', { params: { plan, cycle } }),
+  },
+
+  // 편의 기능 — 사주풀이 (무료)
+  saju: {
+    compute: (ctx: SajuPublicContext) =>
+      apiClient.post<SajuResult | null>('/v1/fc/ai/saju-public', ctx),
   },
 };

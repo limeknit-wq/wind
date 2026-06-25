@@ -63,6 +63,18 @@ const menuItems: MenuItem[] = [
       { label: '보험사 번호', key: 'insurer-numbers', path: '/planner/claim/insurer-numbers' },
     ],
   },
+  {
+    icon: '/sidebar/tools.svg',
+    label: '편의 기능',
+    path: '/planner/convenience',
+    subItems: [
+      { label: '사주풀이', key: 'saju', path: '/planner/convenience/saju' },
+      { label: '진료내역 청구분석', key: 'treatment-claim', path: '/planner/convenience/treatment-claim' },
+      { label: 'ROOT Talk', key: 'root-talk', path: '/planner/convenience/root-talk' },
+      { label: '계산기 모음', key: 'calculators', path: '/planner/convenience/calculators' },
+      { label: '보험사 사이트', key: 'insurer-sites', path: '/planner/convenience/insurer-sites' },
+    ],
+  },
   { icon: '/sidebar/report.svg', label: '실적 리포트', path: '/planner/report' },
   {
     icon: '/sidebar/ex.svg',

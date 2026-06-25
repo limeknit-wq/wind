@@ -193,6 +193,7 @@ export interface SajuFortunes {
   wealth: string;   // 금전 운 2~3문장
   family: string;   // 가족 운 2~3문장
   career: string;   // 커리어 운 2~3문장
+  love?: string;    // 연애/결혼 운 (편의기능 단독 사주풀이)
 }
 
 export interface SajuMonthlyAlert {
