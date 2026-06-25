@@ -32,17 +32,6 @@ const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
 const AV = (i: number) => `fts-av${i % 5}`;
 const pc = (cur: number, tgt: number) => Math.min(100, Math.round((cur / tgt) * 100));
 
-// <b> 등 강조 HTML 이 섞인 짧은 문구 렌더용
-function Html({ html, className }: { html: string; className?: string }) {
-  return <span className={className} dangerouslySetInnerHTML={{ __html: html }} />;
-}
-
-function Why({ text }: { text: string }) {
-  return (
-    <div className="fts-why">🤖 <Html html={`<b>추천이유</b> · ${text}`} /></div>
-  );
-}
-
 /* ───────── 발굴 고객 (실데이터: 고객 진행상태별) ───────── */
 type DiscoverKey = 'new' | 'exist' | 'giveup';
 interface DiscoverReal {
@@ -71,26 +60,23 @@ function daysAgo(dt: string | null): string {
 }
 function DiscoverRealRow({ c, navigate, toast, aiLoading = false }: { c: DiscoverReal; navigate: NavigateFunction; toast: (m: string) => void; aiLoading?: boolean }) {
   return (
-    <div className="fts-row fts-row--col">
-      <div className="fts-row-head">
-        <div className={`fts-avatar ${AV(c.id)}`}>{c.name[0]}</div>
-        <div className="fts-grow">
-          <div className="fts-nm">
-            <button className="fts-name-link" onClick={() => navigate(`/planner/customers/${c.id}`)}>{c.name}</button>
-            <span className={`fts-tag fts-t-${STATUS_TONE[c.status]}`}>{c.status}</span>
-            {c.dbTypeLabel && <span className="fts-tag fts-t-gy">{c.dbTypeLabel}</span>}
-          </div>
-          <div className="fts-meta">📍 {c.region || '지역 미입력'} · 📞 {c.phone || '-'} · 🕑 {daysAgo(c.recentContactAt)}</div>
-        </div>
+    <div className="fts-drow">
+      <div className="fts-drow-top">
+        <button className="fts-name-link" onClick={() => navigate(`/planner/customers/${c.id}`)}>{c.name}</button>
+        <span className={`fts-tag fts-t-${STATUS_TONE[c.status]}`}>{c.status}</span>
+        {c.dbTypeLabel && <span className="fts-tag fts-t-gy">{c.dbTypeLabel}</span>}
       </div>
+      <div className="fts-drow-meta">📍 {c.region || '지역 미입력'} · 📞 {c.phone || '-'} · 🕑 {daysAgo(c.recentContactAt)}</div>
       {c.todayAction
-        ? <div className="fts-quote">💡 <b>AI 추천</b>{c.recommendedContact && c.recommendedContact !== '-' ? ` (${c.recommendedContact})` : ''} · {c.todayAction}</div>
-        : aiLoading ? <div className="fts-ai-pending">🤖 AI 추천 분석 중…</div> : null}
-      <div className="fts-btn-row">
-        <button className="fts-btn fts-sm fts-btn-kakao" onClick={() => toast(`💬 ${c.name}님께 카카오톡 발송`)}>💬 카톡</button>
-        <button className="fts-btn fts-sm fts-btn-sms" onClick={() => toast(`✉️ ${c.name}님께 문자 발송`)}>✉️ 문자</button>
-        <button className="fts-btn fts-sm fts-btn-ghost" onClick={() => toast(`📞 ${c.phone} 연결`)}>📞 전화</button>
-        <button className="fts-btn fts-sm fts-btn-ghost" onClick={() => navigate(`/planner/customers/${c.id}`)}>상세</button>
+        ? <div className="fts-drow-ai">💡 <b>AI 추천</b>{c.recommendedContact && c.recommendedContact !== '-' ? ` (${c.recommendedContact})` : ''} · {c.todayAction}</div>
+        : aiLoading ? <div className="fts-drow-ai fts-muted">🤖 AI 추천 분석 중…</div> : null}
+      <div className="fts-drow-foot">
+        <div className="fts-drow-icons">
+          <button className="fts-ib" title="전화" onClick={() => toast(`📞 ${c.phone} 연결`)}>📞</button>
+          <button className="fts-ib" title="문자" onClick={() => toast(`✉️ ${c.name}님께 문자 발송`)}>✉️</button>
+          <button className="fts-ib" title="카톡" onClick={() => toast(`💬 ${c.name}님께 카카오톡 발송`)}>💬</button>
+        </div>
+        <button className="fts-detail-link" onClick={() => navigate(`/planner/customers/${c.id}`)}>상세정보 →</button>
       </div>
     </div>
   );
@@ -154,16 +140,14 @@ function TimePill({ tm }: { tm: string }) {
 // 실데이터(일정) 기반 상담 행 — 상세보기는 실제 고객 상세로 이동
 function ConsultRow({ c, navigate, toast }: { c: ScheduleConsult; navigate: NavigateFunction; toast: (m: string) => void }) {
   return (
-    <div className="fts-row fts-row--col">
-      <div className="fts-row-head">
-        {c.time ? <TimePill tm={c.time} /> : <div className="fts-timepill fts-timepill--allday">종일</div>}
-        <div className="fts-grow">
-          <div className="fts-nm">{c.customerName} <span className="fts-tag fts-t-bl">{c.type}</span></div>
-          <div className="fts-meta">{c.memo}</div>
-        </div>
-        <button className={`fts-btn fts-sm ${c.customerId ? 'fts-btn-pri' : 'fts-btn-ghost'}`}
-          onClick={() => c.customerId ? navigate(`/planner/customers/${c.customerId}`) : toast('연결된 고객이 없습니다')}>상세보기</button>
+    <div className="fts-crow">
+      {c.time ? <TimePill tm={c.time} /> : <div className="fts-timepill fts-timepill--allday">종일</div>}
+      <div className="fts-grow">
+        <div className="fts-drow-top"><b className="fts-deal-nm">{c.customerName}</b><span className="fts-tag fts-t-bl">{c.type}</span></div>
+        <div className="fts-drow-meta">{c.memo}</div>
       </div>
+      <button className={`fts-btn fts-sm ${c.customerId ? 'fts-btn-pri' : 'fts-btn-ghost'}`}
+        onClick={() => c.customerId ? navigate(`/planner/customers/${c.customerId}`) : toast('연결된 고객이 없습니다')}>상세보기</button>
     </div>
   );
 }
@@ -172,99 +156,25 @@ function ConsultEmpty({ label }: { label: string }) {
   return <div className="fts-empty">{label}</div>;
 }
 
-function NoticeRow({ c, i, openNotice }: { c: ScheduleConsult; i: number; openNotice: (name: string) => void }) {
+function DealRow({ d, toast }: { d: DealItem; i: number; toast: (m: string) => void }) {
   return (
-    <div className="fts-row fts-row--col">
-      <div className="fts-row-head">
-        <div className={`fts-avatar ${AV(i)}`}>{c.customerName[0]}</div>
-        <div className="fts-grow">
-          <div className="fts-nm">{c.customerName} <span className="fts-tag fts-t-gy">{c.type}</span></div>
-          <div className="fts-meta">{c.time ? `⏰ ${c.time} · ` : ''}{c.memo}</div>
+    <div className="fts-deal">
+      <div className="fts-deal-top">
+        <div className="fts-deal-head">
+          <span className={`fts-tag fts-t-${d.tone}`}>{d.st}</span>
+          <b className="fts-deal-nm">{d.nm}</b>
         </div>
-        <button className="fts-btn fts-sm fts-btn-pri" onClick={() => openNotice(c.customerName)}>질문지 보기</button>
+        <div className="fts-deal-act">
+          <span className="fts-deal-pct">{d.pct}%</span>
+          <button className="fts-btn fts-sm fts-btn-pri" onClick={() => toast(`📂 ${d.nm} 계약건 열기`)}>처리</button>
+        </div>
       </div>
+      <div className="fts-drow-meta">{d.memo}</div>
+      <div className="fts-deal-why">⭐ <b>추천이유</b> · {d.why}</div>
     </div>
   );
 }
 
-/* ───────── 클로징 (진행 고객 재사용 + 골든타임 + AI 멘트) ───────── */
-// 마지막 연락 경과로 골든타임 분류
-function goldenTime(dt: string | null): { label: string; tone: ToneKey } {
-  if (!dt) return { label: '재접촉 필요', tone: 'am' };
-  const d = new Date(dt.replace(' ', 'T'));
-  if (isNaN(d.getTime())) return { label: '재접촉 필요', tone: 'am' };
-  const diff = Math.floor((Date.now() - d.getTime()) / 86400000);
-  if (diff <= 1) return { label: '지금', tone: 'rd' };
-  if (diff <= 3) return { label: '오늘 중', tone: 'or' };
-  if (diff <= 7) return { label: '이번 주', tone: 'gr' };
-  return { label: '재접촉 필요', tone: 'am' };
-}
-function ClosingRow({ c, navigate, toast, aiLoading = false }: { c: DiscoverReal; navigate: NavigateFunction; toast: (m: string) => void; aiLoading?: boolean }) {
-  const g = goldenTime(c.recentContactAt);
-  const copyMent = () => {
-    if (!c.todayAction) { toast('복사할 멘트가 없습니다'); return; }
-    navigator.clipboard?.writeText(c.todayAction).catch(() => { /* clipboard 권한 없음 */ });
-    toast('📋 멘트 복사됨');
-  };
-  return (
-    <div className="fts-row fts-row--col">
-      <div className="fts-row-head">
-        <div className={`fts-avatar ${AV(c.id)}`}>{c.name[0]}</div>
-        <div className="fts-grow">
-          <div className="fts-nm">
-            <button className="fts-name-link" onClick={() => navigate(`/planner/customers/${c.id}`)}>{c.name}</button>
-            <span className={`fts-tag fts-t-${g.tone}`}>{g.label}</span>
-          </div>
-          <div className="fts-meta">🕑 {daysAgo(c.recentContactAt)}{c.recommendedContact && c.recommendedContact !== '-' ? ` · 추천 연락 ${c.recommendedContact}` : ''}</div>
-        </div>
-      </div>
-      {c.todayAction ? <div className="fts-quote">🗣 {c.todayAction}</div> : aiLoading ? <div className="fts-ai-pending">🤖 AI 멘트 분석 중…</div> : null}
-      <div className="fts-btn-row">
-        <button className="fts-btn fts-sm fts-btn-blue" onClick={() => toast(`📞 ${c.name}님 전화 연결`)}>📞 전화</button>
-        <button className="fts-btn fts-sm fts-btn-sms" onClick={() => toast(`✉️ ${c.name}님께 문자 발송`)}>✉️ 문자</button>
-        <button className="fts-btn fts-sm fts-btn-kakao" onClick={() => toast(`💬 ${c.name}님께 카카오톡 발송`)}>💬 카톡</button>
-        <button className="fts-btn fts-sm fts-btn-ghost" onClick={copyMent}>멘트 복사</button>
-      </div>
-    </div>
-  );
-}
-
-function DealRow({ d, i, toast }: { d: DealItem; i: number; toast: (m: string) => void }) {
-  return (
-    <div className="fts-row fts-row--col">
-      <div className="fts-row-head">
-        <div className={`fts-avatar ${AV(i)}`}>{d.nm[0]}</div>
-        <div className="fts-grow">
-          <div className="fts-nm">{d.nm} <span className={`fts-tag fts-t-${d.tone}`}>{d.st}</span></div>
-          <div className="fts-meta">{d.memo}</div>
-        </div>
-        <button className="fts-btn fts-sm fts-btn-ghost" onClick={() => toast(`📂 ${d.nm} 계약건 열기`)}>처리</button>
-      </div>
-      <div className="fts-bar"><i style={{ width: `${d.pct}%` }} /></div>
-      <Why text={d.why} />
-    </div>
-  );
-}
-
-
-/* ════════════════════════ 카드 셸 ════════════════════════ */
-function Card({ id, count, onMore, children, autobar }:
-  { id: SectionId; count?: number; onMore: () => void; children: React.ReactNode; autobar?: React.ReactNode }) {
-  const m = SECTION_META[id];
-  return (
-    <section className="fts-card">
-      <div className="fts-card-h">
-        <div className={`fts-ico fts-c-${m.tone}`}>{m.ic}</div>
-        <div className="fts-card-ht">
-          <div className="fts-card-tt">{m.ti}</div>
-          <div className="fts-card-sub">{m.sub}{count != null ? ` · ${count}건` : ''}</div>
-        </div>
-        <button className="fts-more" onClick={onMore}>더보기 ›</button>
-      </div>
-      <div className="fts-card-b">{autobar}{children}</div>
-    </section>
-  );
-}
 
 /* ════════════════════════ MDRT 청사진 카드 ════════════════════════ */
 interface MdrtMetrics {
@@ -275,105 +185,52 @@ interface MdrtMetrics {
   goalAmount: number | null;    // 월 실적 목표 (goal)
   loading: boolean;
 }
-function ShortcutCard({ metrics, openShortcut, toast }: { metrics: MdrtMetrics; openShortcut: (tab: string) => void; toast: (m: string) => void }) {
+/* 상단 요약 — 이번 달 영업 흐름 / 이번 달 목표 / 보완 가이드 + 청사진 배너 (Figma 리디자인) */
+function SalesSummary({ metrics, openShortcut, navigate }: { metrics: MdrtMetrics; openShortcut: (tab: string) => void; navigate: NavigateFunction }) {
   const N = (v: number | null) => (metrics.loading ? '…' : v == null ? '—' : v.toLocaleString());
   const month = new Date().getMonth() + 1;
+  const goal = (v: number | null, suffix: string, prefix = '') =>
+    metrics.loading ? '…' : v == null ? '미설정' : `${prefix}${v.toLocaleString()}${suffix}`;
   return (
-    <section className="fts-sc-card">
-      <div className="fts-sc-top">
-        <div className="fts-sc-ic">🧭</div>
-        <div className="fts-sc-ht">
-          <div className="fts-sc-title">목표를 향한 지름길</div>
-          <div className="fts-sc-sub"><b>지금 내 위치</b> · <b>목표와의 격차</b> · <b>메우는 가이드</b> · <b>계약고객 관리</b>를 한 장으로 — 2027 분급제에도 지금 수입과 안정을 지키는 길</div>
-        </div>
-        <span className="fts-sc-badge">현재 → 격차 → 가이드 → 관리</span>
-      </div>
-
-      <div className="fts-sc-lead">
-        2027년 <span className="fts-pp">분급제로 전환되면서 수입 구조가 바뀝니다.</span> 이 지표는 그 변화 속에서 <b>내가 목표를 어떻게 달성해야 하는지</b>를 — 지금 내 위치, 목표와의 격차, 무엇을 더 하면 되는지까지 숫자로 알려줍니다.
-      </div>
-
-      <div className="fts-sc-row3">
-        {/* STEP 1 — 실데이터 (이번 달 내 활동) */}
-        <div className="fts-sc-block">
-          <div className="fts-sc-bt"><span className="fts-step-n">STEP 1</span> 📍 지금 내 위치 <small>· {month}월 실데이터</small></div>
-          <div className="fts-sc-nowlist">
-            <div className="fts-sc-kpi">
-              <small>활성 고객자산</small>
-              <b>{N(metrics.active)}<span className="fts-of"> 명</span></b>
-              <i className="fts-pct">진행 중 + 계약 고객</i>
-            </div>
-            <div className="fts-sc-kpi">
-              <small>{month}월 신규 DB</small>
-              <b>{N(metrics.newThisMonth)}<span className="fts-of"> 명</span></b>
-              <i className="fts-pct">이번 달 신규 등록</i>
-            </div>
-            <div className="fts-sc-kpi">
-              <small>{month}월 고객 미팅</small>
-              <b>{N(metrics.meetings)}<span className="fts-of"> 건</span></b>
-              <i className="fts-pct">일정 · 고객 미팅</i>
-            </div>
+    <div className="fts-sum">
+      <div className="fts-sum-cards">
+        {/* 이번 달 영업 흐름 (실데이터) */}
+        <section className="fts-sum-card">
+          <div className="fts-sum-tt"><span className="fts-sum-ic">📍</span>이번 달 영업 흐름</div>
+          <div className="fts-sum-rows">
+            <div className="fts-sum-row"><span>활성 고객자산</span><b>{N(metrics.active)} 명</b></div>
+            <div className="fts-sum-row"><span>{month}월 신규 DB</span><b>{N(metrics.newThisMonth)} 건</b></div>
+            <div className="fts-sum-row"><span>{month}월 고객 미팅</span><b>{N(metrics.meetings)} 건</b></div>
           </div>
-        </div>
-        {/* STEP 2 — 실데이터 (이번 달 목표) */}
-        <div className="fts-sc-block">
-          <div className="fts-sc-bt"><span className="fts-step-n">STEP 2</span> 🎯 이번 달 목표 <small>· 실적 리포트 기준</small></div>
-          {metrics.loading
-            ? <div className="fts-empty">불러오는 중…</div>
-            : metrics.goalContracts != null ? (
-              <div className="fts-sc-goalbox">
-                <div className="fts-goal-row"><span>월 계약 목표</span><b>{metrics.goalContracts.toLocaleString()}건</b></div>
-                {metrics.goalAmount != null && <div className="fts-goal-row"><span>월 실적 목표</span><b>{metrics.goalAmount.toLocaleString()}원</b></div>}
-                <div className="fts-goal-note">이번 달 계약 달성 집계는 계약일 기록이 준비되면 연결됩니다.</div>
-              </div>
-            ) : (
-              <div className="fts-empty">이번 달 목표가 설정되지 않았습니다.<br />실적 리포트에서 목표를 설정하세요.</div>
-            )}
-        </div>
-        {/* STEP 3 */}
-        <div className="fts-sc-block">
-          <div className="fts-sc-bt"><span className="fts-step-n">STEP 3</span> 🧭 메우는 가이드 <small>· 부족 6건</small></div>
-          <div className="fts-sc-fill">
-            <div className="fts-fill-head">월 2건 → 8건, <b>부족분 6건</b>을 네 갈래로 채웁니다</div>
-            <div className="fts-fill-pills">
-              {SHORTCUT.fill.map((x, k) => (
-                <button className="fts-pl" key={k} title={x.how} onClick={() => toast(`↗ ${x.src} 채우기 — ${x.how}`)}>
-                  {x.src} <b>+{x.add}건</b> <span className="fts-go">↗</span>
-                </button>
-              ))}
-            </div>
-            <div className="fts-fill-today"><span className="fts-guide-l">오늘 당장</span><br />신규 DB 5 · 기존 3 · 리커넥팅 2 연락 + 상담 준비 1</div>
+        </section>
+        {/* 이번 달 목표 (실데이터) */}
+        <section className="fts-sum-card">
+          <div className="fts-sum-tt"><span className="fts-sum-ic">🎯</span>이번 달 목표</div>
+          <div className="fts-sum-rows">
+            <div className="fts-sum-row"><span>월 계약 목표 건수</span><b>{goal(metrics.goalContracts, ' 건')}</b></div>
+            <div className="fts-sum-row"><span>월 실적 목표 금액</span><b>{goal(metrics.goalAmount, '', '￦')}</b></div>
           </div>
-        </div>
-        {/* STEP 4 */}
-        <div className="fts-sc-block">
-          <div className="fts-sc-bt"><span className="fts-step-n">STEP 4</span> 🤝 내 계약고객 관리 <small>· 유지가 곧 수입</small></div>
-          <div className="fts-sc-clients">
-            {SHORTCUT.clients.map((c, k) => (
-              <div className="fts-cl-row" key={k}>
-                <div className="fts-cl-info"><span className="fts-cl-nm">{c.nm}</span><span className="fts-cl-st">{c.st}</span></div>
-                <div className="fts-cl-acts">
-                  <button className="fts-cl-b fts-msg" onClick={() => toast(`💬 ${c.nm}님께 안부 문자 발송`)}>💬 안부</button>
-                  <button className="fts-cl-b fts-call" onClick={() => toast(`📞 ${c.nm}님 전화 연결`)}>📞 전화</button>
-                </div>
-              </div>
+          <button className="fts-sum-link" onClick={() => navigate('/planner/report')}>실적 리포트 확인 →</button>
+        </section>
+        {/* 보완 가이드 (정적 모델) */}
+        <section className="fts-sum-card">
+          <div className="fts-sum-tt"><span className="fts-sum-ic">✅</span>보완 가이드<span className="fts-sum-pill">월 2건 → 월 8건 기준</span></div>
+          <div className="fts-sum-rows">
+            {SHORTCUT.fill.map((x, k) => (
+              <div className="fts-sum-row" key={k}><span>{x.src}</span><b className="fts-accent">+ {x.add}건</b></div>
             ))}
           </div>
-          <div className="fts-cl-foot">계약이 <b>유지</b>돼야 위 수입이 실현됩니다. 안부 한 번이 유지율을 지킵니다.</div>
-        </div>
+        </section>
       </div>
-
-      <div className="fts-sc-foot">
-        <div className="fts-note">🛡️ 위 회복은 <b>계약이 유지될 때</b> 이야기입니다. 그래서 <b>내 계약고객을 매달 챙겨야(안부·점검)</b> 유지율이 지켜지고, 월 1,200만(현재 수입)이 <b>4년 분급(2027.1 적용) 기준 약 4년차</b>에 회복됩니다.</div>
-        <div className="fts-sc-acts">
-          <button className="fts-sc-cta" onClick={() => openShortcut('gap')}>
-            <span className="fts-sc-cta-ic">📊</span>
-            <span className="fts-sc-cta-tx">2027년 1월<br /><b>MDRT의 기준</b></span>
-            <span className="fts-sc-cta-arrow">›</span>
-          </button>
-        </div>
-      </div>
-    </section>
+      {/* 청사진 배너 → 목표 달성 가이드 모달 */}
+      <button className="fts-sum-banner" onClick={() => openShortcut('gap')}>
+        <span className="fts-sum-banner-tx">📈 2027 분급제에도 지금 수입과 안정을 지키는 길</span>
+        <span className="fts-sum-banner-acts">
+          <span className="fts-sum-banner-go">가이드 보기 →</span>
+          <span className="fts-sum-banner-go fts-sum-banner-go--muted">2027년 1월 MDRT 기준 →</span>
+        </span>
+      </button>
+    </div>
   );
 }
 
@@ -407,24 +264,31 @@ function ModalShell({ icon, tone, title, sub, tabs, activeTab, onTab, children, 
 }
 
 /* 전체 N건 (섹션 세부) */
-function SectionModal({ id, discover, today, prep, edu, care, aiLoadingIds, navigate, openNotice, toast, onClose }:
+function SectionModal({ id, discover, today, prep, edu, care, aiLoadingIds, navigate, toast, onClose }:
   { id: SectionId; discover: Record<DiscoverKey, DiscoverReal[]>; today: ScheduleConsult[]; prep: ScheduleConsult[];
     edu: EduReal[]; care: DiscoverReal[]; aiLoadingIds: Set<number>; navigate: NavigateFunction;
-    openNotice: (k: string) => void; toast: (m: string) => void; onClose: () => void }) {
+    toast: (m: string) => void; onClose: () => void }) {
+  const [discTab, setDiscTab] = useState('new');
   const m = SECTION_META[id];
   let body: React.ReactNode = null;
   let count = m.count;
   if (id === 'discover') {
     count = DGROUPS.reduce((a, g) => a + discover[g.key].length, 0);
-    body = DGROUPS.map((g) => (
-      <div key={g.key} className="fts-disc-group">
-        <div className="fts-grp-h"><span className={`fts-tag fts-t-${g.tone}`}>{g.ic} {g.label}</span><i>{discover[g.key].length}명</i></div>
-        {g.key === 'giveup' && <AutoBar toast={toast} />}
-        {discover[g.key].length
-          ? discover[g.key].map((c) => <DiscoverRealRow key={c.id} c={c} navigate={navigate} toast={toast} aiLoading={aiLoadingIds.has(c.id)} />)
-          : <ConsultEmpty label="해당 그룹 고객이 없습니다." />}
-      </div>
-    ));
+    const dmap: Record<string, DiscoverReal[]> = { new: discover.new, exist: discover.exist, giveup: discover.giveup };
+    const cur = discTab === 'close' ? [] : (dmap[discTab] ?? []);
+    body = (
+      <>
+        <div className="fts-disc-tabs fts-modal-disctabs">
+          {([['new', '신규 DB', discover.new.length], ['exist', '진행 중', discover.exist.length], ['close', '클로징 예정', 0], ['giveup', '취소·리커넥팅', discover.giveup.length]] as const).map(([k, label, n]) => (
+            <button key={k} className={discTab === k ? 'on' : ''} onClick={() => setDiscTab(k)}>{label}<span className="fts-panel-badge">{n}</span></button>
+          ))}
+        </div>
+        {discTab === 'giveup' && <AutoBar toast={toast} />}
+        {discTab === 'close' ? <ConsultEmpty label="클로징 예정 고객 데이터가 준비되면 표시됩니다." />
+          : cur.length ? cur.map((c) => <DiscoverRealRow key={c.id} c={c} navigate={navigate} toast={toast} aiLoading={aiLoadingIds.has(c.id)} />)
+            : <ConsultEmpty label="해당 고객이 없습니다." />}
+      </>
+    );
   } else if (id === 'today') {
     count = today.length;
     body = today.length ? today.map((c, i) => <ConsultRow key={i} c={c} navigate={navigate} toast={toast} />)
@@ -439,21 +303,10 @@ function SectionModal({ id, discover, today, prep, edu, care, aiLoadingIds, navi
     count = edu.length;
     body = edu.length ? edu.map((e, i) => <EduRealRow key={e.id} e={e} i={i} navigate={navigate} />)
       : <ConsultEmpty label="등록된 강의가 없습니다." />;
-  } else if (id === 'close') {
-    count = discover.exist.length;
-    body = discover.exist.length
-      ? discover.exist.map((c) => <ClosingRow key={c.id} c={c} navigate={navigate} toast={toast} aiLoading={aiLoadingIds.has(c.id)} />)
-      : <ConsultEmpty label="진행 중인 고객이 없습니다." />;
-  }
-  else if (id === 'care') {
+  } else if (id === 'care') {
     count = care.length;
     body = care.length ? care.map((c) => <DiscoverRealRow key={c.id} c={c} navigate={navigate} toast={toast} />)
       : <ConsultEmpty label="관리할 계약 고객이 없습니다." />;
-  }
-  else if (id === 'notice') {
-    count = today.length;
-    body = today.length ? today.map((c, i) => <NoticeRow key={i} c={c} i={i} openNotice={openNotice} />)
-      : <ConsultEmpty label="오늘 예정된 고객 상담이 없습니다." />;
   }
 
   return (
@@ -472,15 +325,15 @@ function ShortcutModal({ initialTab, toast, onClose }: { initialTab: string; toa
   const [tab, setTab] = useState(initialTab === 'today' ? 'today' : initialTab === 'gap' ? 'gap' : 'plan');
   const tabs = [
     { id: 'gap', label: '내 위치·격차' }, { id: 'plan', label: '월간 행동 청사진' },
-    { id: 'cash', label: '분급제 현금흐름' }, { id: 'asset', label: '고객자산 모델' }, { id: 'today', label: '오늘의 행동' },
+    { id: 'cash', label: '분급제 현금 흐름' }, { id: 'asset', label: '고객자산 모델' }, { id: 'today', label: '오늘의 행동' },
   ];
   return (
-    <ModalShell icon="🧭" tone="or" title="목표를 향한 지름길 · 현재 → 격차 → 가이드"
-      sub={`지금 수입(월 ${SHORTCUT.income})과 안정을 지키는 행동 지도 · ROOT MDRT 성장 청사진`}
+    <ModalShell icon="🎯" tone="or" title="목표 달성 가이드"
+      sub="수입과 안정을 지키는 ROOT MDRT 성장 청사진"
       tabs={tabs} activeTab={tab} onTab={setTab} onClose={onClose}
       footer={<>
         <button className="fts-btn fts-btn-ghost" onClick={onClose}>닫기</button>
-        <button className="fts-btn fts-btn-pri" onClick={() => toast('🔗 내 성장 청사진 관리 페이지로 이동')}>내 청사진 열기</button>
+        <button className="fts-btn fts-btn-pri" onClick={() => toast('🔗 내 성장 청사진 관리 페이지로 이동')}>내 청사진 보기</button>
       </>}>
       {tab === 'gap' && (
         <div className="fts-pane">
@@ -552,55 +405,89 @@ function ShortcutModal({ initialTab, toast, onClose }: { initialTab: string; toa
   );
 }
 
-/* 고지질문지 */
-function NoticeModal({ name, toast, onClose }: { name: string; toast: (m: string) => void; onClose: () => void }) {
+/* 유지 고객 관리 — 컴팩트 행 (오른쪽 패널) */
+function CareRow({ c, navigate, toast }: { c: DiscoverReal; navigate: NavigateFunction; toast: (m: string) => void }) {
   return (
-    <ModalShell icon="📝" tone="rd" title={`${name} · 고지의무 사전점검 질문지`} sub="표준 고지 질문지 · 상담 전 점검"
-      onClose={onClose}
-      footer={<>
-        <button className="fts-btn fts-btn-ghost" onClick={() => toast('🖨 질문지 인쇄')}>인쇄</button>
-        <button className="fts-btn fts-btn-pri" onClick={() => toast('✅ 고지 점검 결과 저장')}>점검 완료</button>
-      </>}>
-      <div className="fts-pane">
-        <div className="fts-note fts-blue">ℹ️ 고객의 <b>진료·투약 내역이 연동되면</b> 위험 항목이 자동으로 강조됩니다. (현재는 표준 질문지)</div>
-
-        <div className="fts-sec-title">A. 최근 3개월 이내 진료·투약</div>
-        <div className="fts-q">
-          <div className="fts-qh"><span className="fts-num">1</span> 최근 3개월 내 정기적으로 복용 중인 약(소화성궤양용제 등)이 있습니까?</div>
-          <ul><li>복용 사유(위염/위궤양/역류성식도염/단순 속쓰림)</li><li>내시경 검사 여부 및 결과</li><li>현재 증상 지속/완치 여부</li></ul>
-        </div>
-        <div className="fts-q">
-          <div className="fts-qh"><span className="fts-num">2</span> 최근 3개월 내 호흡기(감기·기관지) 진료를 받으셨습니까?</div>
-          <ul><li>단순 감기 vs 만성 기관지 질환 구분</li><li>흉부 X-ray 등 추가검사 여부</li></ul>
-        </div>
-
-        <div className="fts-sec-title">B. 최근 1년 이내 추가검사·재검사</div>
-        <div className="fts-q">
-          <div className="fts-qh"><span className="fts-num">3</span> 건강검진에서 ‘재검·추적관찰’ 소견을 받으셨습니까?</div>
-          <ul><li>위내시경·복부초음파 소견</li><li>공복혈당·간수치 이상 여부</li></ul>
-        </div>
-
-        <div className="fts-sec-title">C. 최근 5년 이내 입원·수술·진단</div>
-        <div className="fts-q">
-          <div className="fts-qh"><span className="fts-num">4</span> 입원 또는 수술(외래수술 포함) 이력이 있습니까?</div>
-          <ul><li>질병명·시기·의료기관</li><li>입원 일수 / 수술명</li></ul>
-        </div>
-        <div className="fts-q">
-          <div className="fts-qh"><span className="fts-num">5</span> 7대 질병(암·심장·뇌혈관·고혈압·당뇨 등) 진단·투약 이력이 있습니까?</div>
-          <ul><li>진단 시기·약물 복용 지속 여부</li></ul>
-        </div>
-
-        <div className="fts-sec-title">D. 생활·직업 위험</div>
-        <div className="fts-q">
-          <div className="fts-qh"><span className="fts-num">6</span> 흡연·음주 습관 및 위험 취미(운전 외)가 있습니까?</div>
-          <ul><li>흡연량/음주 빈도</li><li>이륜차·고위험 레저 여부</li></ul>
-        </div>
-        <div className="fts-q">
-          <div className="fts-qh"><span className="fts-num">7</span> 직업상 위험요인(생산현장·중장비)이 있습니까?</div>
-          <ul><li>직무 변경 예정 여부</li></ul>
-        </div>
+    <div className="fts-crow">
+      <div className={`fts-avatar ${AV(c.id)}`}>{c.name[0]}</div>
+      <div className="fts-grow">
+        <button className="fts-name-link" onClick={() => navigate(`/planner/customers/${c.id}`)}>{c.name}</button>
+        <div className="fts-meta">🕑 {daysAgo(c.recentContactAt)}{c.region ? ` · ${c.region}` : ''}</div>
       </div>
-    </ModalShell>
+      <div className="fts-crow-acts">
+        <button className="fts-ib" title="전화" onClick={() => toast(`📞 ${c.name}님 전화 연결`)}>📞</button>
+        <button className="fts-ib" title="문자" onClick={() => toast(`✉️ ${c.name}님께 문자 발송`)}>✉️</button>
+        <button className="fts-ib" title="카톡" onClick={() => toast(`💬 ${c.name}님께 카카오톡 발송`)}>💬</button>
+      </div>
+    </div>
+  );
+}
+
+/* ════════════════════════ Figma 패널 (2패널 리디자인) ════════════════════════ */
+function Panel({ title, badge, onMore, tabs, activeTab, onTab, children }:
+  { title?: string; badge?: number; onMore?: () => void;
+    tabs?: { id: string; label: string; badge?: number }[]; activeTab?: string; onTab?: (id: string) => void;
+    children: React.ReactNode }) {
+  return (
+    <section className="fts-panel">
+      <div className="fts-panel-h">
+        {tabs ? (
+          <div className="fts-panel-tabs">
+            {tabs.map((t) => (
+              <button key={t.id} className={activeTab === t.id ? 'on' : ''} onClick={() => onTab?.(t.id)}>
+                {t.label}{t.badge != null && <span className="fts-panel-badge">{t.badge}</span>}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className="fts-panel-tt">{title}{badge != null && <span className="fts-panel-badge">{badge}</span>}</div>
+        )}
+        {onMore && <button className="fts-panel-more" onClick={onMore}>더보기 ›</button>}
+      </div>
+      <div className="fts-panel-b">{children}</div>
+    </section>
+  );
+}
+
+/* 오늘 확인할 고지질문 — 공지(정적, UI) */
+const NOTICE_STATIC = [
+  { ic: '📢', ti: '보험료 인상 안내', desc: '7월 적용 · 주요 3개 상품 평균 2.3% 인상 예정' },
+  { ic: '✅', ti: '부담보 특별 협의 요청', desc: '김태리 고객 심사 관련 추가 서류 요청 접수' },
+];
+
+/* 오늘 발굴할 고객 — 진행중/클로징/취소 탭 (실데이터) */
+function DiscoverTabs({ discover, aiLoadingIds, discLoading, navigate, toast }:
+  { discover: Record<DiscoverKey, DiscoverReal[]>; aiLoadingIds: Set<number>; discLoading: boolean; navigate: NavigateFunction; toast: (m: string) => void }) {
+  const [tab, setTab] = useState<'exist' | 'close' | 'giveup'>('exist');
+  const list = tab === 'giveup' ? discover.giveup : tab === 'exist' ? discover.exist : [];
+  return (
+    <div className="fts-disc-sub">
+      <div className="fts-disc-tabs">
+        {([['exist', '진행 중', discover.exist.length], ['close', '클로징 예정', null], ['giveup', '취소·리커넥팅', discover.giveup.length]] as const).map(([id, label, n]) => (
+          <button key={id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{label}{n != null && <span className="fts-panel-badge">{n}</span>}</button>
+        ))}
+      </div>
+      {tab === 'giveup' && <AutoBar toast={toast} />}
+      {discLoading ? <ConsultEmpty label="불러오는 중…" />
+        : tab === 'close' ? <ConsultEmpty label="클로징 예정 고객 데이터가 준비되면 표시됩니다." />
+          : list.length ? list.slice(0, 3).map((c) => <DiscoverRealRow key={c.id} c={c} navigate={navigate} toast={toast} aiLoading={aiLoadingIds.has(c.id)} />)
+            : <ConsultEmpty label="해당 고객이 없습니다." />}
+    </div>
+  );
+}
+
+/* 오늘 진행할 상담 / 준비할 상담 (실데이터, 탭) */
+function ConsultTabsCard({ today, prep, schedLoading, navigate, toast }:
+  { today: ScheduleConsult[]; prep: ScheduleConsult[]; schedLoading: boolean; navigate: NavigateFunction; toast: (m: string) => void }) {
+  const [tab, setTab] = useState<'today' | 'prep'>('today');
+  const list = tab === 'today' ? today : prep;
+  return (
+    <Panel tabs={[{ id: 'today', label: '오늘 진행할 상담', badge: today.length }, { id: 'prep', label: '준비할 상담', badge: prep.length }]}
+      activeTab={tab} onTab={(id) => setTab(id as 'today' | 'prep')}>
+      {schedLoading ? <ConsultEmpty label="불러오는 중…" />
+        : list.length ? list.map((c, i) => <ConsultRow key={i} c={c} navigate={navigate} toast={toast} />)
+          : <ConsultEmpty label={tab === 'today' ? '예정된 고객 상담이 없습니다.' : '준비할 상담이 없습니다.'} />}
+    </Panel>
   );
 }
 
@@ -608,7 +495,6 @@ function NoticeModal({ name, toast, onClose }: { name: string; toast: (m: string
 type ModalState =
   | { type: 'section'; id: SectionId }
   | { type: 'shortcut'; tab: string }
-  | { type: 'notice'; name: string }
   | null;
 
 export default function PlannerTodaySales() {
@@ -736,7 +622,6 @@ export default function PlannerTodaySales() {
 
   const openSection = (id: SectionId) => setModal({ type: 'section', id });
   const openShortcut = (tab: string) => setModal({ type: 'shortcut', tab });
-  const openNotice = (name: string) => setModal({ type: 'notice', name });
   const closeModal = () => setModal(null);
 
   return (
@@ -753,90 +638,66 @@ export default function PlannerTodaySales() {
           subtitle="2027 분급제 MDRT 성장 청사진 · 오늘의 발굴·상담·클로징·관리를 한 화면에서."
         />
 
-        {/* MDRT 청사진 */}
-        <ShortcutCard metrics={mdrt} openShortcut={openShortcut} toast={toast} />
+        <div className="fts-2col">
+          {/* ───── 왼쪽 패널 ───── */}
+          <div className="fts-col fts-col-left">
+            {/* 상단 요약 + 청사진 배너 */}
+            <SalesSummary metrics={mdrt} openShortcut={openShortcut} navigate={navigate} />
 
-        {/* 멀티 카드 그리드 */}
-        <div className="fts-grid">
-          {/* 발굴 3그룹 (실데이터: 진행상태별 고객) */}
-          {DGROUPS.map((g) => {
-            const items = discover[g.key];
-            const shown = items.slice(0, 3);
-            return (
-              <section className="fts-card" key={g.key}>
-                <div className="fts-card-h">
-                  <div className={`fts-ico fts-c-${g.tone}`}>{g.ic}</div>
-                  <div className="fts-card-ht">
-                    <div className="fts-card-tt">{g.label}</div>
-                    <div className="fts-card-sub">{g.sub} · {items.length}명</div>
+            {/* 오늘 발굴할 고객 (신규 DB + 진행중/클로징/취소 탭) */}
+            <Panel title="오늘 발굴할 고객" onMore={() => openSection('discover')}>
+              <div className="fts-disc-sub">
+                <div className="fts-disc-sub-h">신규 DB<span className="fts-panel-badge">{discover.new.length}</span></div>
+                {discLoading ? <ConsultEmpty label="불러오는 중…" />
+                  : discover.new.length ? discover.new.slice(0, 2).map((c) => <DiscoverRealRow key={c.id} c={c} navigate={navigate} toast={toast} aiLoading={aiLoadingIds.has(c.id)} />)
+                    : <ConsultEmpty label="신규 DB 고객이 없습니다." />}
+              </div>
+              <DiscoverTabs discover={discover} aiLoadingIds={aiLoadingIds} discLoading={discLoading} navigate={navigate} toast={toast} />
+            </Panel>
+
+            {/* 하단: 고지질문 | 교육 */}
+            <div className="fts-left-bottom">
+              <Panel title="오늘 확인할 고지질문">
+                {NOTICE_STATIC.map((n, i) => (
+                  <div className="fts-notice-item" key={i}>
+                    <span className="fts-notice-ic">{n.ic}</span>
+                    <div className="fts-grow"><div className="fts-notice-ti">{n.ti}</div><div className="fts-notice-desc">{n.desc}</div></div>
                   </div>
-                  <button className="fts-more" onClick={() => openSection('discover')}>더보기 ›</button>
-                </div>
-                <div className="fts-card-b">
-                  {g.key === 'giveup' && <AutoBar toast={toast} />}
-                  {discLoading ? <ConsultEmpty label="불러오는 중…" />
-                    : shown.length ? shown.map((c) => <DiscoverRealRow key={c.id} c={c} navigate={navigate} toast={toast} aiLoading={aiLoadingIds.has(c.id)} />)
-                      : <ConsultEmpty label="해당 고객이 없습니다." />}
-                </div>
-              </section>
-            );
-          })}
+                ))}
+              </Panel>
+              <Panel title="오늘 들어야 할 교육" onMore={() => openSection('edu')}>
+                {eduLoading ? <ConsultEmpty label="불러오는 중…" />
+                  : edu.length ? edu.slice(0, 3).map((e, i) => <EduRealRow key={e.id} e={e} i={i} navigate={navigate} />)
+                    : <ConsultEmpty label="등록된 강의가 없습니다." />}
+              </Panel>
+            </div>
+          </div>
 
-          {/* 오늘 진행할 상담 (일정 실데이터) */}
-          <Card id="today" count={today.length} onMore={() => openSection('today')}>
-            {schedLoading ? <ConsultEmpty label="불러오는 중…" />
-              : today.length ? today.slice(0, 3).map((c, i) => <ConsultRow key={i} c={c} navigate={navigate} toast={toast} />)
-                : <ConsultEmpty label="오늘 예정된 고객 상담이 없습니다." />}
-          </Card>
+          {/* ───── 오른쪽 패널 ───── */}
+          <div className="fts-col fts-col-right">
+            {/* 유지 고객 관리 (계약 고객 실데이터) */}
+            <Panel title="유지 고객 관리">
+              {careLoading ? <ConsultEmpty label="불러오는 중…" />
+                : care.length ? care.slice(0, 5).map((c) => <CareRow key={c.id} c={c} navigate={navigate} toast={toast} />)
+                  : <ConsultEmpty label="관리할 계약 고객이 없습니다." />}
+            </Panel>
 
-          {/* 오늘 준비할 상담 = 내일 일정 (실데이터) */}
-          <Card id="prep" count={prep.length} onMore={() => openSection('prep')}>
-            {schedLoading ? <ConsultEmpty label="불러오는 중…" />
-              : prep.length ? prep.slice(0, 3).map((c, i) => <ConsultRow key={i} c={c} navigate={navigate} toast={toast} />)
-                : <ConsultEmpty label="내일 예정된 고객 상담이 없습니다." />}
-          </Card>
+            {/* 오늘 계약 진행건 (UI) */}
+            <Panel title="오늘 계약 진행건" badge={DEAL.length} onMore={() => openSection('deal')}>
+              {DEAL.map((d, i) => <DealRow key={i} d={d} i={i} toast={toast} />)}
+            </Panel>
 
-          {/* 오늘 계약 진행건 */}
-          <Card id="deal" count={DEAL.length} onMore={() => openSection('deal')}>
-            {DEAL.map((d, i) => <DealRow key={i} d={d} i={i} toast={toast} />)}
-          </Card>
-
-          {/* 오늘 들어야 할 교육 (강의 카탈로그 실데이터) */}
-          <Card id="edu" count={edu.length} onMore={() => openSection('edu')}>
-            {eduLoading ? <ConsultEmpty label="불러오는 중…" />
-              : edu.length ? edu.slice(0, 2).map((e, i) => <EduRealRow key={e.id} e={e} i={i} navigate={navigate} />)
-                : <ConsultEmpty label="등록된 강의가 없습니다." />}
-          </Card>
-
-          {/* 오늘 클로징할 고객 (mock — 다음 Gemini 단계: 리커넥트 점수·멘트) */}
-          <Card id="close" count={discover.exist.length} onMore={() => openSection('close')}>
-            {discLoading ? <ConsultEmpty label="불러오는 중…" />
-              : discover.exist.length ? discover.exist.slice(0, 2).map((c) => <ClosingRow key={c.id} c={c} navigate={navigate} toast={toast} aiLoading={aiLoadingIds.has(c.id)} />)
-                : <ConsultEmpty label="진행 중인 고객이 없습니다." />}
-          </Card>
-
-          {/* 오늘 사후관리할 고객 = 계약 고객 (실데이터) */}
-          <Card id="care" count={care.length} onMore={() => openSection('care')}>
-            {careLoading ? <ConsultEmpty label="불러오는 중…" />
-              : care.length ? care.slice(0, 3).map((c) => <DiscoverRealRow key={c.id} c={c} navigate={navigate} toast={toast} />)
-                : <ConsultEmpty label="관리할 계약 고객이 없습니다." />}
-          </Card>
-
-          {/* 오늘 확인할 고지질문 = 오늘 상담 고객 (실데이터) */}
-          <Card id="notice" count={today.length} onMore={() => openSection('notice')}>
-            {schedLoading ? <ConsultEmpty label="불러오는 중…" />
-              : today.length ? today.slice(0, 3).map((c, i) => <NoticeRow key={i} c={c} i={i} openNotice={openNotice} />)
-                : <ConsultEmpty label="오늘 예정된 고객 상담이 없습니다." />}
-          </Card>
+            {/* 오늘 진행할 / 준비할 상담 (일정 실데이터, 탭) */}
+            <ConsultTabsCard today={today} prep={prep} schedLoading={schedLoading} navigate={navigate} toast={toast} />
+          </div>
         </div>
       </div>
 
       {/* 모달 */}
       {modal?.type === 'section' && (
-        <SectionModal id={modal.id} discover={discover} today={today} prep={prep} edu={edu} care={care} aiLoadingIds={aiLoadingIds} navigate={navigate} openNotice={openNotice} toast={toast} onClose={closeModal} />
+        <SectionModal id={modal.id} discover={discover} today={today} prep={prep} edu={edu} care={care} aiLoadingIds={aiLoadingIds} navigate={navigate} toast={toast} onClose={closeModal} />
       )}
       {modal?.type === 'shortcut' && <ShortcutModal initialTab={modal.tab} toast={toast} onClose={closeModal} />}
-      {modal?.type === 'notice' && <NoticeModal name={modal.name} toast={toast} onClose={closeModal} />}
 
       {/* 토스트 */}
       {toastMsg && <div className="fts-toast">{toastMsg}</div>}
