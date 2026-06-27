@@ -221,4 +221,37 @@ export const accountingApi = {
     branchCode?: string;
     subBranchCode?: string;
   }) => apiClient.get('/v1/accounting/salary/pay', { params }),
+
+  // ── Corp Card endpoints (/api/v1/accounting/corp-card) ──
+
+  /** 법인카드 목록 조회 */
+  getCorpCards: (params?: {
+    storeCode?: string;
+    cardCompany?: string;
+    cardStatus?: string;
+    holderName?: string;
+    cardNumber?: string;
+  }) => apiClient.get('/v1/accounting/corp-card/cards', { params }),
+
+  /** 법인카드 사용내역 조회 */
+  getCorpCardUsages: (params?: {
+    storeCode?: string;
+    startDate?: string;
+    endDate?: string;
+    cardNumber?: string;
+    holderName?: string;
+    approvalStatus?: string;
+    merchantName?: string;
+  }) => apiClient.get('/v1/accounting/corp-card/usages', { params }),
+
+  /** 지출/공제 내역 조회 */
+  getExpenses: (params?: {
+    storeCode?: string;
+    startDate?: string;
+    endDate?: string;
+    expenseType?: string;
+    accountSubject?: string;
+    deductionType?: string;
+    employeeCode?: string;
+  }) => apiClient.get('/v1/accounting/corp-card/expenses', { params }),
 };

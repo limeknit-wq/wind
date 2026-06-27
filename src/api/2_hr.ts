@@ -444,6 +444,19 @@ export const hrApi = {
     employeeName?: string;
   }) => apiClient.get('/v1/hr/generic/guarantee-history', { params }),
 
+  /** 이행보증 가입신청·증액대상자 조회 (tabIndex 0=가입신청, 1=증액대상자) */
+  getPerformanceGuarantees: (params?: {
+    storeCode?: string;
+    tabIndex?: string;
+    startDate?: string;
+    endDate?: string;
+    status?: string;
+    guaranteeType?: string;
+    employmentType?: string;
+    baseMonth?: string;
+    employeeName?: string;
+  }) => apiClient.get('/v1/hr/generic/performance-guarantees', { params }),
+
   /** 법원서류관리 조회 */
   getCourtDocs: (params?: {
     storeCode?: string;
@@ -521,4 +534,16 @@ export const hrApi = {
   /** 설계사 자가설문 삭제 */
   deleteEmployeeSurvey: (id: number) =>
     apiClient.delete(`/v1/hr/employee-surveys/${id}`),
+
+  // ── 우수인증설계사 endpoints (/api/v1/hr/certified-agents) ──
+
+  /** 우수인증설계사 목록 조회 (등록/현황) */
+  getCertifiedAgents: (params?: {
+    storeCode?: string;
+    certificationYear?: string;
+    certificationGrade?: string;
+    certificationStatus?: string;
+    employeeCode?: string;
+    employeeName?: string;
+  }) => apiClient.get('/v1/hr/certified-agents', { params }),
 };

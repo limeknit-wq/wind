@@ -1,0 +1,48 @@
+/* 공용 RBAC UI — 색상은 전부 CSS 변수(다크모드 대응) */
+.rbac-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.rbac-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.rbac-switch-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.rbac-switch-seg {
+  display: inline-flex;
+  border: 1px solid var(--border-primary);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.rbac-switch-btn {
+  height: 30px;
+  padding: 0 14px;
+  font-size: 13px;
+  background: transparent;
+  color: var(--text-secondary);
+  border: none;
+  border-right: 1px solid var(--border-primary);
+  cursor: pointer;
+}
+.rbac-switch-btn:last-child {
+  border-right: none;
+}
+.rbac-switch-btn.active {
+  background: var(--accent);
+  color: var(--text-on-accent);
+}
+.rbac-denied {
+  padding: 28px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 13px;
+  border: 1px dashed var(--border-primary);
+  border-radius: 8px;
+}

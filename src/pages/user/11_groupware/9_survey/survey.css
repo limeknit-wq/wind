@@ -1,0 +1,56 @@
+/* 사내 설문 참여 — 색상은 모두 index.css의 CSS 변수만 사용 */
+
+.survey-q-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.survey-q {
+  border: 1px solid var(--border-primary);
+  border-radius: 6px;
+  background: var(--bg-secondary);
+  padding: 14px 16px;
+}
+
+.survey-q-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.survey-q-no {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.survey-q-req {
+  color: var(--color-danger);
+}
+
+.survey-q-body {
+  padding-left: 4px;
+}
+
+.survey-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.survey-scale {
+  display: flex;
+  gap: 16px;
+}
+
+.survey-empty {
+  padding: 24px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+}

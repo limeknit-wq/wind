@@ -510,4 +510,48 @@ export const commissionApi = {
     performanceMonth: string;
     employeeCode: string;
   }) => apiClient.get('/v1/commission/sichaek/org-summary/detail', { params }),
+
+  // ── Sichaek (시책) 건별 endpoints (/api/v1/commission/sichaek) ──
+
+  /** 시책 수입 건별 조회 */
+  getSichaekIncome: (params?: {
+    storeCode?: string;
+    performanceMonth?: string;
+    performanceMonthTo?: string;
+    insuranceCompanyCode?: string;
+    sichaekType?: string;
+    employeeCode?: string;
+    policyNumber?: string;
+  }) => apiClient.get('/v1/commission/sichaek/income', { params }),
+
+  /** 시책 지급 건별 조회 */
+  getSichaekPayment: (params?: {
+    storeCode?: string;
+    paymentMonth?: string;
+    paymentMonthTo?: string;
+    insuranceCompanyCode?: string;
+    sichaekType?: string;
+    employeeCode?: string;
+    policyNumber?: string;
+    paymentStatus?: string;
+  }) => apiClient.get('/v1/commission/sichaek/payment', { params }),
+
+  /** 물품시책 관리 조회 */
+  getGoodsSichaek: (params?: {
+    storeCode?: string;
+    startDate?: string;
+    endDate?: string;
+    goodsType?: string;
+    deliveryStatus?: string;
+    employeeCode?: string;
+    employeeName?: string;
+  }) => apiClient.get('/v1/commission/sichaek/goods', { params }),
+
+  /** 1200% 한도 검증 대상 계약 조회 (증권별 월납보험료·수수료 항목 포함) */
+  getRule1200Contracts: (params?: {
+    storeCode?: string;
+    startMonth?: string;
+    endMonth?: string;
+    insuranceCompanyCode?: string;
+  }) => apiClient.get('/v1/commission/rule-1200', { params }),
 };

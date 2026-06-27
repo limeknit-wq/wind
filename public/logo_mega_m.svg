@@ -1,0 +1,11 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="megaM" x1="24" y1="6" x2="24" y2="40" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#16357E"/>
+      <stop offset="1" stop-color="#2E86D8"/>
+    </linearGradient>
+  </defs>
+  <text x="24" y="34" text-anchor="middle" font-family="'Pretendard','Malgun Gothic','맑은 고딕',sans-serif"
+        font-size="32" font-weight="800" font-style="italic" fill="url(#megaM)">M</text>
+  <path d="M8 37.5 Q24 45 40 35" stroke="#2E86D8" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+</svg>

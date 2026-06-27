@@ -1,0 +1,46 @@
+/* 지출결의서 지출 항목 편집기 — 색상은 모두 index.css의 CSS 변수만 사용 */
+
+.exp-items {
+  margin-top: 16px;
+}
+
+.exp-item-head,
+.exp-item-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.exp-item-head {
+  padding: 6px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-primary);
+}
+
+.exp-item-row {
+  padding: 4px 8px;
+}
+
+.exp-col-name { width: 248px; }
+.exp-col-amount { width: 148px; }
+.exp-col-note { width: 248px; }
+.exp-col-del { width: 40px; display: flex; justify-content: center; }
+
+.exp-total {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 8px;
+  margin-top: 4px;
+  border-top: 2px solid var(--border-primary);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.exp-total strong {
+  font-size: 15px;
+  color: var(--accent);
+}

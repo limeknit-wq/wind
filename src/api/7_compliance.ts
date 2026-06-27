@@ -15,7 +15,106 @@ import type {
   RmsResult,
 } from '../types';
 
+/* ──────────────────────────────────────────────────────────────
+ * 광고심의 / 불법광고 / 블랙리스트 (작업자 E 전용 — 인라인 타입)
+ * 경로: /v1/compliance/ad-review/...
+ * ────────────────────────────────────────────────────────────── */
+
+/** 광고물 심의 신청/현황 */
+export interface AdReview {
+  id: number;
+  applyNo: string;        // 심의신청번호
+  adTitle: string;        // 광고물명
+  adType: string;         // 광고유형 (인쇄/온라인/SNS/영상/현수막)
+  channel: string;        // 게재매체
+  applicantName: string;  // 신청자
+  storeName: string;      // 소속
+  applyDate: string;      // 신청일
+  reviewStatus: string;   // 심의상태 (접수/심의중/승인/조건부승인/반려)
+  reviewDate: string;     // 심의완료일
+  reviewer: string;       // 심의자
+  validUntil: string;     // 광고유효기한
+  opinion: string;        // 심의의견
+}
+
+/** 불법광고 적발/조치 */
+export interface IllegalAd {
+  id: number;
+  detectDate: string;     // 적발일
+  adTitle: string;        // 광고물명
+  channel: string;        // 적발매체/경로
+  violationType: string;  // 위반유형
+  agentName: string;      // 관련설계사
+  storeName: string;      // 소속
+  severity: string;       // 위반등급 (경미/중대/심각)
+  actionStatus: string;   // 조치상태 (미조치/조치중/완료)
+  actionType: string;     // 조치내용 (삭제요청/경고/제재의뢰/고발)
+  actionDate: string;     // 조치일
+  remarks: string;        // 비고
+}
+
+/** 블랙리스트 */
+export interface Blacklist {
+  id: number;
+  targetType: string;     // 대상구분 (설계사/대행업체/계약자)
+  targetName: string;     // 대상명
+  targetCode: string;     // 대상코드/사업자번호
+  reasonCategory: string; // 사유분류
+  reason: string;         // 등록사유
+  registeredBy: string;   // 등록자
+  registeredDate: string; // 등록일
+  expireDate: string;     // 해제예정일
+  status: string;         // 상태 (등록/해제)
+  remarks: string;        // 비고
+}
+
 export const complianceApi = {
+  // ── Ad Review endpoints (/api/v1/compliance/ad-review) ──
+
+  /** 광고물 심의 목록 조회 (심의현황) */
+  getAdReviews: (params?: {
+    storeCode?: string;
+    adType?: string;
+    channel?: string;
+    reviewStatus?: string;
+    keyword?: string;
+    startDate?: string;
+    endDate?: string;
+    page?: number;
+    size?: number;
+  }) => apiClient.get<AdReview[]>('/v1/compliance/ad-review', { params }),
+
+  /** 광고물 심의 신청/저장 */
+  saveAdReview: (data: Partial<AdReview>) =>
+    apiClient.post<AdReview>('/v1/compliance/ad-review', data),
+
+  /** 불법광고 적발/조치 목록 조회 */
+  getIllegalAds: (params?: {
+    storeCode?: string;
+    violationType?: string;
+    actionStatus?: string;
+    severity?: string;
+    keyword?: string;
+    startDate?: string;
+    endDate?: string;
+    page?: number;
+    size?: number;
+  }) => apiClient.get<IllegalAd[]>('/v1/compliance/ad-review/illegal', { params }),
+
+  /** 블랙리스트 목록 조회 */
+  getBlacklist: (params?: {
+    targetType?: string;
+    status?: string;
+    reasonCategory?: string;
+    keyword?: string;
+    page?: number;
+    size?: number;
+  }) => apiClient.get<Blacklist[]>('/v1/compliance/ad-review/blacklist', { params }),
+
+  /** 블랙리스트 등록/저장 */
+  saveBlacklist: (data: Partial<Blacklist>) =>
+    apiClient.post<Blacklist>('/v1/compliance/ad-review/blacklist', data),
+
   // ── Complaint Management endpoints (/api/v1/compliance/complaints) ──
 
   /** 민원 목록 조회 (필터 조건 적용) */
@@ -275,4 +374,16 @@ export const complianceApi = {
   /** 계약다건설계사 조회 */
   getContractMulti: (params?: { storeCode?: string; baseMonth?: string; employeeCode?: string; page?: number; size?: number }) =>
     apiClient.get('/v1/compliance/monitoring/contract-multi', { params }),
+
+  /** 제재조치통계 조회 */
+  getSanctionStats: (params?: { storeCode?: string; startDate?: string; endDate?: string; sanctionCategory?: string }) =>
+    apiClient.get('/v1/compliance/sanction/stats', { params }),
+
+  /** 리스크감시지표 조회 */
+  getRiskMonitoringIndicators: (params?: { storeCode?: string; baseMonth?: string; riskLevel?: string }) =>
+    apiClient.get('/v1/compliance/risk-report/risk-monitoring-indicator', { params }),
+
+  /** 금감원검사기초자료 조회 */
+  getFssInspectionData: (params?: { storeCode?: string; baseMonth?: string; submitStatus?: string; keyword?: string }) =>
+    apiClient.get('/v1/compliance/periodic-report/fss-inspection-data', { params }),
 };

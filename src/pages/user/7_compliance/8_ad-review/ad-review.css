@@ -1,0 +1,23 @@
+/* 광고심의/불법광고/블랙리스트 전용 스타일 — 색상은 var(--*)만 사용 */
+
+/* 심의/조치/블랙리스트 상태 배지 */
+.adr-badge {
+  display: inline-block;
+  min-width: 56px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+  color: #fff;
+}
+.adr-badge--neutral { background: var(--text-muted); }
+.adr-badge--info { background: var(--color-info); }
+.adr-badge--success { background: var(--color-success); }
+.adr-badge--warning { background: var(--color-warning); }
+.adr-badge--danger { background: var(--color-danger); }
+
+/* 신청 폼 우측 안내 영역 폭 보정 */
+.adr-form-note {
+  margin-top: 8px;
+}

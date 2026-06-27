@@ -1,0 +1,77 @@
+/*
+ * 상담지원 서비스 결제센터 전용 스타일
+ * - 색상은 index.css의 CSS 변수(var(--*))만 사용 (하드코딩 금지, 다크모드 대응)
+ * - 결제센터 고유 UI(잔액 카드, 결제링크 행, 고지 박스)만 정의하고
+ *   나머지는 공통 클래스(stat-bar, info-box, card 등)를 재사용한다.
+ */
+
+/* 크레딧 잔액 강조 카드 */
+.pay-balance-card {
+  display: flex;
+  gap: 32px;
+  padding: 18px 24px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-secondary);
+  border-radius: 8px;
+}
+.pay-balance-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pay-balance-label {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.pay-balance-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.pay-balance-value.accent {
+  color: var(--accent);
+}
+
+/* 결제링크 표시 + 복사 행 (input과 버튼 height 동일) */
+.pay-link-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pay-link-row .pay-link-input {
+  flex: 1;
+}
+.pay-link-row .pay-link-input,
+.pay-link-row .btn {
+  height: 32px;
+}
+
+/* 필수 고지 박스 (DB구매 표현 금지·보장 불가·PG 처리 안내) */
+.pay-notice {
+  margin-top: 12px;
+  padding: 12px 16px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-secondary);
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+}
+.pay-notice-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+.pay-notice ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.pay-notice li {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+/* 결제 모델 탭 (toggle 형태) 영역 하단 간격 */
+.pay-model-tabs {
+  margin-bottom: 10px;
+}

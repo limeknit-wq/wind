@@ -1,0 +1,17 @@
+/* 조직도 트리 패널 — 색상은 모두 index.css의 CSS 변수만 사용 */
+
+.orgchart-tree {
+  border: 1px solid var(--border-primary);
+  border-radius: 4px;
+  background: var(--bg-secondary);
+  max-height: calc(100vh - 220px);
+  overflow: auto;
+  padding: 6px 0;
+}
+
+.orgchart-tree-empty {
+  padding: 24px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+}

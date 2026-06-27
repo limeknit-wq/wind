@@ -93,6 +93,7 @@ import FcIncomeList from '../../pages/user/2_hr/6_certificate-mgmt/1_FcIncomeLis
 import SeoulGuarantee from '../../pages/user/2_hr/7_financial-guarantee/0_SeoulGuarantee';
 import GuaranteeHistory from '../../pages/user/2_hr/7_financial-guarantee/1_GuaranteeHistory';
 import CourtDocs from '../../pages/user/2_hr/7_financial-guarantee/2_CourtDocs';
+import PerformanceGuarantee from '../../pages/user/2_hr/7_financial-guarantee/3_PerformanceGuarantee';
 // 직원관리(내근)
 import HqItEquipment from '../../pages/user/2_hr/8_office-staff-mgmt/0_HqItEquipment';
 // 사업단업무지원
@@ -228,6 +229,9 @@ import FieldInspectionStats from '../../pages/user/7_compliance/4_inspection/2_F
 // 5. 제재현황
 import RootSanction from '../../pages/user/7_compliance/5_sanction/0_RootSanction';
 import InstitutionSanction from '../../pages/user/7_compliance/5_sanction/1_InstitutionSanction';
+import SanctionStats from '../../pages/user/7_compliance/5_sanction/2_SanctionStats';
+import RiskMonitoringIndicator from '../../pages/user/7_compliance/6_report/11_RiskMonitoringIndicator';
+import FssInspectionData from '../../pages/user/7_compliance/6_report/12_FssInspectionData';
 // 6. 보고서
 import RealtimeIndicator from '../../pages/user/7_compliance/6_report/0_RealtimeIndicator';
 import InsuranceAgencyStatus from '../../pages/user/7_compliance/6_report/1_InsuranceAgencyStatus';
@@ -271,9 +275,69 @@ import OvFlatRateRule from '../../pages/user/9_hq-work/1_system/2_OvFlatRateRule
 import RootAIPage from '../../pages/user/10_rag/1_root-ai-page/0_RootAIPage';
 import OpenSearchPage from '../../pages/user/10_rag/2_opensearch-page/0_OpenSearchPage';
 
+// ── 그룹웨어 (전자결재 + 알림센터) ──
+import ApprovalCompose from '../../pages/user/11_groupware/0_approval/0_ApprovalCompose';
+import ApprovalBox from '../../pages/user/11_groupware/0_approval/1_ApprovalBox';
+import ApprovalDetail from '../../pages/user/11_groupware/0_approval/2_ApprovalDetail';
+import ApprovalLineRule from '../../pages/user/11_groupware/0_approval/3_ApprovalLineRule';
+import NotificationCenter from '../../pages/user/11_groupware/1_notification/0_NotificationCenter';
+// 그룹웨어 확장 (B)
+import LeaveRequest from '../../pages/user/11_groupware/2_leave/0_LeaveRequest';
+import LeaveApproval from '../../pages/user/11_groupware/2_leave/1_LeaveApproval';
+import Attendance from '../../pages/user/11_groupware/3_attendance/0_Attendance';
+import ExpenseRequest from '../../pages/user/11_groupware/4_expense/0_ExpenseRequest';
+import ExpenseApproval from '../../pages/user/11_groupware/4_expense/1_ExpenseApproval';
+import WorkReport from '../../pages/user/11_groupware/5_report/0_WorkReport';
+import Todo from '../../pages/user/11_groupware/6_todo/0_Todo';
+import Reservation from '../../pages/user/11_groupware/7_reservation/0_Reservation';
+import OrgChart from '../../pages/user/11_groupware/8_orgchart/0_OrgChart';
+import SurveyPage from '../../pages/user/11_groupware/9_survey/0_Survey';
+
+// ── 상담지원 결제센터 (C) ──
+import ProductMaster from '../../pages/user/12_payment/0_products/0_ProductMaster';
+import PaymentRequest from '../../pages/user/12_payment/1_request/0_PaymentRequest';
+import PaymentConfirm from '../../pages/user/12_payment/2_confirm/0_PaymentConfirm';
+import Refund from '../../pages/user/12_payment/3_refund/0_Refund';
+import Credit from '../../pages/user/12_payment/4_credit/0_Credit';
+import PaymentSettlement from '../../pages/user/12_payment/5_settlement/0_Settlement';
+import PaymentStats from '../../pages/user/12_payment/6_stats/0_PaymentStats';
+
+// ── 채권·통지 자동화센터 (D) ──
+import NoticeCompose from '../../pages/user/13_notice/0_compose/0_NoticeCompose';
+import NoticeBox from '../../pages/user/13_notice/1_box/0_NoticeBox';
+import SendMgmt from '../../pages/user/13_notice/2_send/0_SendMgmt';
+import TemplateMgmt from '../../pages/user/13_notice/3_template/0_TemplateMgmt';
+import DocDesign from '../../pages/user/13_notice/4_design/0_DocDesign';
+import Followup from '../../pages/user/13_notice/5_followup/0_Followup';
+
+// ── 준법 광고심의·블랙리스트 (E) ──
+import AdReview from '../../pages/user/7_compliance/8_ad-review/0_AdReview';
+import IllegalAd from '../../pages/user/7_compliance/8_ad-review/1_IllegalAd';
+import Blacklist from '../../pages/user/7_compliance/8_ad-review/2_Blacklist';
+// ── 시스템관리 (E) ──
+import MenuAuth from '../../pages/user/9_hq-work/2_admin-system/0_MenuAuth';
+import FormMgmt from '../../pages/user/9_hq-work/2_admin-system/1_FormMgmt';
+import CodeMgmt from '../../pages/user/9_hq-work/2_admin-system/2_CodeMgmt';
+import ExcelLog from '../../pages/user/9_hq-work/2_admin-system/3_ExcelLog';
+
+// ── 보강 묶음 (F) ──
+import CorpCard from '../../pages/user/6_accounting/7_corp-card/0_CorpCard';
+import CorpCardExpense from '../../pages/user/6_accounting/7_corp-card/1_Expense';
+import SichaekIncome from '../../pages/user/5_commission/6_sichaek/0_SichaekIncome';
+import SichaekPayment from '../../pages/user/5_commission/6_sichaek/1_SichaekPayment';
+import GoodsSichaek from '../../pages/user/5_commission/6_sichaek/2_GoodsSichaek';
+import Rule1200Check from '../../pages/user/5_commission/7_rule1200/0_Rule1200Check';
+import ConfirmationMatch from '../../pages/user/3_contract/2_insurance-compare/1_ConfirmationMatch';
+import ConfirmationStats from '../../pages/user/3_contract/2_insurance-compare/2_ConfirmationStats';
+import CertifiedAgent from '../../pages/user/2_hr/3_employee-mgmt/9_CertifiedAgent';
+import DbDistribution from '../../pages/user/9_hq-work/3_db-distribution/0_DbDistribution';
+import DbStats from '../../pages/user/9_hq-work/3_db-distribution/1_DbStats';
+
 // ── 11. 관리자 ──
 // 대시보드
 import AdminDashboard from '../../pages/admin/0_dashboard/0_Dashboard';
+// 사내 메신저
+import Messenger from '../../pages/admin/1_messenger/0_Messenger';
 // 설계사관리
 import PlannerList from '../../pages/admin/1_planner-mgmt/0_PlannerList';
 import PlannerApproval from '../../pages/admin/1_planner-mgmt/1_PlannerApproval';
@@ -388,6 +452,7 @@ export const routeMap: Record<string, ComponentType> = {
   '/hr/financial-guarantee/seoul-guarantee': SeoulGuarantee,
   '/hr/financial-guarantee/history': GuaranteeHistory,
   '/hr/financial-guarantee/court-docs': CourtDocs,
+  '/hr/financial-guarantee/performance-guarantee': PerformanceGuarantee,
   '/hr/office-staff-mgmt/hq-it-equipment': HqItEquipment,
   '/hr/bu-support/corp-docs-request': CorpDocsRequest,
   '/hr/bu-support/seal-ledger': SealLedger,
@@ -497,6 +562,9 @@ export const routeMap: Record<string, ComponentType> = {
   '/compliance/field-inspection/stats': FieldInspectionStats,
   '/compliance/sanction/root': RootSanction,
   '/compliance/sanction/institution': InstitutionSanction,
+  '/compliance/sanction/stats': SanctionStats,
+  '/compliance/risk-report/risk-monitoring-indicator': RiskMonitoringIndicator,
+  '/compliance/periodic-report/fss-inspection-data': FssInspectionData,
   '/compliance/risk-report/realtime-indicator': RealtimeIndicator,
   '/compliance/periodic-report/insurance-agency-status': InsuranceAgencyStatus,
   '/compliance/periodic-report/branch-commission-status': BranchCommissionStatus,
@@ -535,8 +603,75 @@ export const routeMap: Record<string, ComponentType> = {
   '/rag/root-ai': RootAIPage,
   '/rag/opensearch': OpenSearchPage,
 
+  // ── 그룹웨어 (전자결재 + 알림센터) ──
+  '/groupware/approval/compose': ApprovalCompose,
+  '/groupware/approval/box': ApprovalBox,
+  '/groupware/approval/detail': ApprovalDetail,
+  '/groupware/approval/line-rule': ApprovalLineRule,
+  '/groupware/notification': NotificationCenter,
+  '/groupware/leave': LeaveRequest,
+  '/groupware/leave/approval': LeaveApproval,
+  '/groupware/attendance': Attendance,
+  '/groupware/expense': ExpenseRequest,
+  '/groupware/expense/approval': ExpenseApproval,
+  '/groupware/work-report': WorkReport,
+  '/groupware/todo': Todo,
+  '/groupware/reservation': Reservation,
+  '/groupware/orgchart': OrgChart,
+  '/groupware/survey': SurveyPage,
+
+  // ── 상담지원 결제센터 (C) ──
+  '/payment/products': ProductMaster,
+  '/payment/request': PaymentRequest,
+  '/payment/confirm': PaymentConfirm,
+  '/payment/refund': Refund,
+  '/payment/credit': Credit,
+  '/payment/settlement': PaymentSettlement,
+  '/payment/stats': PaymentStats,
+
+  // ── 채권·통지 자동화센터 (D) ──
+  '/notice/compose': NoticeCompose,
+  '/notice/box': NoticeBox,
+  '/notice/send': SendMgmt,
+  '/notice/template': TemplateMgmt,
+  '/notice/design': DocDesign,
+  '/notice/followup': Followup,
+
+  // ── 준법 광고심의·블랙리스트 (E) ──
+  '/compliance/ad-review/review': AdReview,
+  '/compliance/ad-review/illegal': IllegalAd,
+  '/compliance/ad-review/blacklist': Blacklist,
+
+  // ── 시스템관리 (E) ──
+  '/hq-work/admin-system/menu-auth': MenuAuth,
+  '/hq-work/admin-system/form': FormMgmt,
+  '/hq-work/admin-system/code': CodeMgmt,
+  '/hq-work/admin-system/excel-log': ExcelLog,
+
+  // ── 경리회계 보강 (F) ──
+  '/accounting/corp-card/card': CorpCard,
+  '/accounting/corp-card/expense': CorpCardExpense,
+
+  // ── 수수료 시책 (F) ──
+  '/commission/sichaek/income': SichaekIncome,
+  '/commission/sichaek/payment': SichaekPayment,
+  '/commission/sichaek/goods': GoodsSichaek,
+  '/commission/rule-1200/check': Rule1200Check,
+
+  // ── 계약 확인서 (F) ──
+  '/contract/insurance-compare/match': ConfirmationMatch,
+  '/contract/insurance-compare/stats': ConfirmationStats,
+
+  // ── 인사 우수인증설계사 (F) ──
+  '/hr/employee-mgmt/certified-agent': CertifiedAgent,
+
+  // ── 본사업무 DB영업 (F) ──
+  '/hq-work/db-distribution/distribute': DbDistribution,
+  '/hq-work/db-distribution/stats': DbStats,
+
   // ── 11. 관리자 ──
   '/admin/dashboard': AdminDashboard,
+  '/messenger': Messenger,
   '/admin/planner/list': PlannerList,
   '/admin/planner/approval': PlannerApproval,
   '/admin/db-product/mgmt': ProductMgmt,

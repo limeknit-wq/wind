@@ -16,6 +16,9 @@ export const topMenuItems = [
   { id: 'auto', label: '자동차' },
   { id: 'hq-work', label: '본사업무' },
   { id: 'rag', label: '약관조회' },
+  { id: 'groupware', label: '그룹웨어' },
+  { id: 'payment', label: '상담지원결제' },
+  { id: 'notice', label: '채권·통지' },
 ];
 
 export const sideMenuData: Record<string, MenuItem[]> = {
@@ -252,6 +255,7 @@ export const sideMenuData: Record<string, MenuItem[]> = {
         { id: 'agent-code-employee', label: '사용인코드(사원)', path: '/hr/employee-mgmt/agent-code-employee' },
         { id: 'continuing-edu', label: '보수교육관리', path: '/hr/employee-mgmt/continuing-edu' },
         { id: 'fc-self-survey', label: '설계사 자가설문', path: '/hr/employee-mgmt/fc-self-survey' },
+        { id: 'certified-agent', label: '우수인증설계사관리', path: '/hr/employee-mgmt/certified-agent' },
       ],
     },
     {
@@ -288,6 +292,7 @@ export const sideMenuData: Record<string, MenuItem[]> = {
         { id: 'seoul-guarantee', label: '서울보증보험관리', path: '/hr/financial-guarantee/seoul-guarantee' },
         { id: 'guarantee-history', label: '재정보증이력조회', path: '/hr/financial-guarantee/history' },
         { id: 'court-docs', label: '법원서류관리', path: '/hr/financial-guarantee/court-docs' },
+        { id: 'performance-guarantee', label: '이행보증가입신청·증액대상자', path: '/hr/financial-guarantee/performance-guarantee' },
       ],
     },
     {
@@ -338,6 +343,8 @@ export const sideMenuData: Record<string, MenuItem[]> = {
       label: '보험상품비교',
       children: [
         { id: 'confirmation-print', label: '확인서출력', path: '/contract/insurance-compare/confirmation-print' },
+        { id: 'confirmation-match', label: '확인서 계약매칭', path: '/contract/insurance-compare/match' },
+        { id: 'confirmation-stats', label: '확인서 통계', path: '/contract/insurance-compare/stats' },
       ],
     },
     {
@@ -441,6 +448,22 @@ export const sideMenuData: Record<string, MenuItem[]> = {
         { id: 'sichaek-org', label: '시책명세서(조직)', path: '/commission/sichaek/org' },
       ],
     },
+    {
+      id: 'sichaek-mgmt',
+      label: '시책관리',
+      children: [
+        { id: 'sichaek-income', label: '시책수입(건별)', path: '/commission/sichaek/income' },
+        { id: 'sichaek-payment', label: '시책지급(건별)', path: '/commission/sichaek/payment' },
+        { id: 'sichaek-goods', label: '물품시책관리', path: '/commission/sichaek/goods' },
+      ],
+    },
+    {
+      id: 'rule-1200',
+      label: '1200% 검증',
+      children: [
+        { id: 'rule-1200-check', label: '1200% 한도 검증', path: '/commission/rule-1200/check' },
+      ],
+    },
   ],
 
   accounting: [
@@ -497,6 +520,14 @@ export const sideMenuData: Record<string, MenuItem[]> = {
       label: '4대보험관리',
       children: [
         { id: 'insurance-management', label: '4대보험관리', path: '/accounting/insurance/insurance-management' },
+      ],
+    },
+    {
+      id: 'corp-card',
+      label: '법인카드·지출',
+      children: [
+        { id: 'corp-card-card', label: '법인카드관리', path: '/accounting/corp-card/card' },
+        { id: 'corp-card-expense', label: '지출·공제관리', path: '/accounting/corp-card/expense' },
       ],
     },
   ],
@@ -618,6 +649,15 @@ export const sideMenuData: Record<string, MenuItem[]> = {
         { id: 'rms-org-residual-risk', label: '조직별잔존리스크', path: '/compliance/rms/org-residual-risk' },
       ],
     },
+    {
+      id: 'ad-review',
+      label: '광고·블랙리스트',
+      children: [
+        { id: 'ad-review-review', label: '광고심의필', path: '/compliance/ad-review/review' },
+        { id: 'ad-review-illegal', label: '불법광고관리', path: '/compliance/ad-review/illegal' },
+        { id: 'ad-review-blacklist', label: '블랙리스트관리', path: '/compliance/ad-review/blacklist' },
+      ],
+    },
   ],
 
   auto: [
@@ -673,6 +713,24 @@ export const sideMenuData: Record<string, MenuItem[]> = {
         { id: 'ov-flat-rate', label: 'OV정률규정', path: '/hq-work/system/ov-flat-rate' },
       ],
     },
+    {
+      id: 'admin-system',
+      label: '운영관리(권한·서식·코드)',
+      children: [
+        { id: 'menu-auth', label: '메뉴/권한관리', path: '/hq-work/admin-system/menu-auth' },
+        { id: 'form-mgmt', label: '서식관리', path: '/hq-work/admin-system/form' },
+        { id: 'code-mgmt', label: '공통코드관리', path: '/hq-work/admin-system/code' },
+        { id: 'excel-log', label: '엑셀 업로드/다운로드 이력', path: '/hq-work/admin-system/excel-log' },
+      ],
+    },
+    {
+      id: 'db-sales',
+      label: 'DB영업',
+      children: [
+        { id: 'db-distribution', label: 'DB분배', path: '/hq-work/db-distribution/distribute' },
+        { id: 'db-stats', label: 'DB통계·분배현황', path: '/hq-work/db-distribution/stats' },
+      ],
+    },
   ],
 
   rag: [
@@ -682,6 +740,84 @@ export const sideMenuData: Record<string, MenuItem[]> = {
       children: [
         { id: 'root-ai', label: '루트 AI', path: '/rag/root-ai' },
         { id: 'opensearch', label: 'OpenSearch 점검', path: '/rag/opensearch' },
+      ],
+    },
+  ],
+
+  groupware: [
+    {
+      id: 'gw-approval',
+      label: '전자결재',
+      children: [
+        { id: 'gw-compose', label: '기안작성', path: '/groupware/approval/compose' },
+        { id: 'gw-box', label: '결재함', path: '/groupware/approval/box' },
+        { id: 'gw-line-rule', label: '전결규정', path: '/groupware/approval/line-rule' },
+      ],
+    },
+    {
+      id: 'gw-notification',
+      label: '알림센터',
+      children: [
+        { id: 'gw-notification-center', label: '알림센터', path: '/groupware/notification' },
+      ],
+    },
+    {
+      id: 'gw-work',
+      label: '근무관리',
+      children: [
+        { id: 'gw-leave', label: '휴가·연차', path: '/groupware/leave' },
+        { id: 'gw-leave-approval', label: '휴가·연차 승인', path: '/groupware/leave/approval' },
+        { id: 'gw-attendance', label: '근태관리', path: '/groupware/attendance' },
+      ],
+    },
+    {
+      id: 'gw-approval-linked',
+      label: '결재연계',
+      children: [
+        { id: 'gw-expense', label: '지출결의', path: '/groupware/expense' },
+        { id: 'gw-expense-approval', label: '지출결의 승인', path: '/groupware/expense/approval' },
+        { id: 'gw-work-report', label: '업무보고', path: '/groupware/work-report' },
+      ],
+    },
+    {
+      id: 'gw-tools',
+      label: '업무도구',
+      children: [
+        { id: 'gw-todo', label: '할일관리', path: '/groupware/todo' },
+        { id: 'gw-reservation', label: '회의실·자원예약', path: '/groupware/reservation' },
+        { id: 'gw-orgchart', label: '조직도·주소록', path: '/groupware/orgchart' },
+        { id: 'gw-survey', label: '사내설문', path: '/groupware/survey' },
+      ],
+    },
+  ],
+
+  payment: [
+    {
+      id: 'pay-main',
+      label: '상담지원결제',
+      children: [
+        { id: 'pay-products', label: '상품·이용권관리', path: '/payment/products' },
+        { id: 'pay-request', label: '결제요청', path: '/payment/request' },
+        { id: 'pay-confirm', label: '결제확인함', path: '/payment/confirm' },
+        { id: 'pay-refund', label: '환불요청', path: '/payment/refund' },
+        { id: 'pay-credit', label: '크레딧', path: '/payment/credit' },
+        { id: 'pay-settlement', label: 'PG정산', path: '/payment/settlement' },
+        { id: 'pay-stats', label: '결제통계', path: '/payment/stats' },
+      ],
+    },
+  ],
+
+  notice: [
+    {
+      id: 'noti-main',
+      label: '채권·통지',
+      children: [
+        { id: 'noti-compose', label: '내용증명작성', path: '/notice/compose' },
+        { id: 'noti-box', label: '승인요청현황·결재함', path: '/notice/box' },
+        { id: 'noti-send', label: '발송관리', path: '/notice/send' },
+        { id: 'noti-template', label: '템플릿관리', path: '/notice/template' },
+        { id: 'noti-design', label: '공문 디자인', path: '/notice/design' },
+        { id: 'noti-followup', label: '반송·후속관리', path: '/notice/followup' },
       ],
     },
   ],
@@ -707,7 +843,8 @@ export interface PortalMenuItem {
 }
 
 export const portalSections: Record<string, PortalSection> = {
-  community:   { label: '커뮤니티', icon: '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>' },
+  messenger:   { label: '사내메신저', icon: '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>', badge: 4 },
+  community:   { label: '커뮤니티', icon: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>' },
   hr:          { label: '인사조직', icon: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>', badge: 5 },
   contract:    { label: '계약관리', icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>', badge: 12 },
   stats:       { label: '통계관리', icon: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>' },
@@ -717,9 +854,17 @@ export const portalSections: Record<string, PortalSection> = {
   auto:        { label: '자동차',   icon: '<path d="M5 17H3v-5l2-5h11l3 5v5h-2"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/>' },
   'hq-work':   { label: '본사업무', icon: '<path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-3"/>' },
   rag:         { label: '약관조회', icon: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>' },
+  groupware:   { label: '그룹웨어', icon: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>' },
+  payment:     { label: '상담지원결제', icon: '<rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/>' },
+  notice:      { label: '채권·통지', icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>' },
 };
 
 export const portalMenu: Record<string, PortalMenuItem[]> = {
+  messenger: [
+    { label: '메신저', children: [
+      { label: '사내 메신저', path: '/messenger' },
+    ]},
+  ],
   community: [
     { label: '사업단장', children: [{ label: '사업단장', path: '/community/bu-head/board' }] },
     { label: '수수료', children: [
@@ -805,6 +950,7 @@ export const portalMenu: Record<string, PortalMenuItem[]> = {
       { label: '사용인코드(사원)', path: '/hr/employee-mgmt/agent-code-employee' },
       { label: '보수교육관리', path: '/hr/employee-mgmt/continuing-edu' },
       { label: '설계사 자가설문', path: '/hr/employee-mgmt/fc-self-survey' },
+      { label: '우수인증설계사관리', path: '/hr/employee-mgmt/certified-agent' },
     ]},
     { label: '보험사신청관리', children: [
       { label: '위촉신청(지점)', path: '/hr/insurance-request/appointment-branch' },
@@ -823,6 +969,7 @@ export const portalMenu: Record<string, PortalMenuItem[]> = {
       { label: '서울보증보험관리', path: '/hr/financial-guarantee/seoul-guarantee' },
       { label: '재정보증이력조회', path: '/hr/financial-guarantee/history' },
       { label: '법원서류관리', path: '/hr/financial-guarantee/court-docs' },
+      { label: '이행보증가입신청·증액대상자', path: '/hr/financial-guarantee/performance-guarantee' },
     ]},
     { label: '직원관리(내근)', children: [
       { label: '본사(전산,비품)관리', path: '/hr/office-staff-mgmt/hq-it-equipment' },
@@ -850,7 +997,11 @@ export const portalMenu: Record<string, PortalMenuItem[]> = {
       { label: '계약간편등록(사업단)', path: '/contract/business-unit/simple-register' },
       { label: '쉐어현황', path: '/contract/business-unit/share-status' },
     ]},
-    { label: '보험상품비교', children: [{ label: '확인서출력', path: '/contract/insurance-compare/confirmation-print' }] },
+    { label: '보험상품비교', children: [
+      { label: '확인서출력', path: '/contract/insurance-compare/confirmation-print' },
+      { label: '확인서 계약매칭', path: '/contract/insurance-compare/match' },
+      { label: '확인서 통계', path: '/contract/insurance-compare/stats' },
+    ]},
     { label: '수금이관 관리', children: [{ label: '수금이관 조회', path: '/contract/collection-transfer/inquiry' }] },
   ],
   stats: [
@@ -908,6 +1059,14 @@ export const portalMenu: Record<string, PortalMenuItem[]> = {
       { label: '수당명세서(사업단)_시점별', path: '/commission/allowance/bu-period' },
       { label: '시책명세서(조직)', path: '/commission/sichaek/org' },
     ]},
+    { label: '시책관리', children: [
+      { label: '시책수입(건별)', path: '/commission/sichaek/income' },
+      { label: '시책지급(건별)', path: '/commission/sichaek/payment' },
+      { label: '물품시책관리', path: '/commission/sichaek/goods' },
+    ]},
+    { label: '1200% 검증', children: [
+      { label: '1200% 한도 검증', path: '/commission/rule-1200/check' },
+    ]},
   ],
   accounting: [
     { label: '입출금관리', children: [
@@ -936,6 +1095,10 @@ export const portalMenu: Record<string, PortalMenuItem[]> = {
     ]},
     { label: '4대보험관리', children: [
       { label: '4대보험관리', path: '/accounting/insurance/insurance-management' },
+    ]},
+    { label: '법인카드·지출', children: [
+      { label: '법인카드관리', path: '/accounting/corp-card/card' },
+      { label: '지출·공제관리', path: '/accounting/corp-card/expense' },
     ]},
   ],
   compliance: [
@@ -1009,6 +1172,11 @@ export const portalMenu: Record<string, PortalMenuItem[]> = {
       { label: '사업단별분포(월별)', path: '/compliance/rms/bu-distribution' },
       { label: '조직별잔존리스크', path: '/compliance/rms/org-residual-risk' },
     ]},
+    { label: '광고·블랙리스트', children: [
+      { label: '광고심의필', path: '/compliance/ad-review/review' },
+      { label: '불법광고관리', path: '/compliance/ad-review/illegal' },
+      { label: '블랙리스트관리', path: '/compliance/ad-review/blacklist' },
+    ]},
   ],
   auto: [
     { label: '자동차', children: [
@@ -1034,11 +1202,68 @@ export const portalMenu: Record<string, PortalMenuItem[]> = {
       { label: 'OV정률규정', path: '/hq-work/system/ov-flat-rate' },
       { label: '테스트메뉴', path: '/hq-work/system/test-menu' },
     ]},
+    { label: '운영관리(권한·서식·코드)', children: [
+      { label: '메뉴/권한관리', path: '/hq-work/admin-system/menu-auth' },
+      { label: '서식관리', path: '/hq-work/admin-system/form' },
+      { label: '공통코드관리', path: '/hq-work/admin-system/code' },
+      { label: '엑셀 업로드/다운로드 이력', path: '/hq-work/admin-system/excel-log' },
+    ]},
+    { label: 'DB영업', children: [
+      { label: 'DB분배', path: '/hq-work/db-distribution/distribute' },
+      { label: 'DB통계·분배현황', path: '/hq-work/db-distribution/stats' },
+    ]},
   ],
   rag: [
     { label: '약관조회', children: [
       { label: '루트 AI', path: '/rag/root-ai' },
       { label: 'OpenSearch 점검', path: '/rag/opensearch' },
+    ]},
+  ],
+  groupware: [
+    { label: '전자결재', children: [
+      { label: '기안작성', path: '/groupware/approval/compose' },
+      { label: '결재함', path: '/groupware/approval/box' },
+      { label: '전결규정', path: '/groupware/approval/line-rule' },
+    ]},
+    { label: '알림센터', children: [
+      { label: '알림센터', path: '/groupware/notification' },
+    ]},
+    { label: '근무관리', children: [
+      { label: '휴가·연차', path: '/groupware/leave' },
+      { label: '휴가·연차 승인', path: '/groupware/leave/approval' },
+      { label: '근태관리', path: '/groupware/attendance' },
+    ]},
+    { label: '결재연계', children: [
+      { label: '지출결의', path: '/groupware/expense' },
+      { label: '지출결의 승인', path: '/groupware/expense/approval' },
+      { label: '업무보고', path: '/groupware/work-report' },
+    ]},
+    { label: '업무도구', children: [
+      { label: '할일관리', path: '/groupware/todo' },
+      { label: '회의실·자원예약', path: '/groupware/reservation' },
+      { label: '조직도·주소록', path: '/groupware/orgchart' },
+      { label: '사내설문', path: '/groupware/survey' },
+    ]},
+  ],
+  payment: [
+    { label: '상담지원결제', children: [
+      { label: '상품·이용권관리', path: '/payment/products' },
+      { label: '결제요청', path: '/payment/request' },
+      { label: '결제확인함', path: '/payment/confirm' },
+      { label: '환불요청', path: '/payment/refund' },
+      { label: '크레딧', path: '/payment/credit' },
+      { label: 'PG정산', path: '/payment/settlement' },
+      { label: '결제통계', path: '/payment/stats' },
+    ]},
+  ],
+  notice: [
+    { label: '채권·통지', children: [
+      { label: '내용증명작성', path: '/notice/compose' },
+      { label: '승인요청현황·결재함', path: '/notice/box' },
+      { label: '발송관리', path: '/notice/send' },
+      { label: '템플릿관리', path: '/notice/template' },
+      { label: '공문 디자인', path: '/notice/design' },
+      { label: '반송·후속관리', path: '/notice/followup' },
     ]},
   ],
 };

@@ -3,8 +3,9 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useThemeContext } from '../../contexts/ThemeContext';
 
 const RAIL_ORDER = [
-  'community', 'hr', 'contract', 'stats',
+  'messenger', 'community', 'hr', 'contract', 'stats',
   'commission', 'accounting', 'compliance', 'auto', 'hq-work', 'rag',
+  'groupware', 'payment', 'notice',
 ];
 
 interface Props {
@@ -20,12 +21,14 @@ export default function PortalRail({ activeMenu, onMenuClick, onLogoClick }: Pro
 
   return (
     <nav className="portal-rail">
-      <div className="portal-rail-logo" onClick={onLogoClick}>R</div>
+      <div className="portal-rail-logo" onClick={onLogoClick}>
+        <img src="/logo_mega_m.svg" alt="MEGA" className="portal-rail-logo-img" />
+      </div>
 
       {RAIL_ORDER.map((key) => {
         const sec = portalSections[key];
         if (!sec) return null;
-        const disabled = key === 'community' || key === 'compliance' || key === 'auto';
+        const disabled = key === 'community' || key === 'auto';
         return (
           <button
             key={key}

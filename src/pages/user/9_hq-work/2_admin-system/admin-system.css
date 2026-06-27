@@ -1,0 +1,29 @@
+/* 시스템 관리(메뉴권한/서식/공통코드/엑셀이력) 전용 스타일 — 색상은 var(--*)만 사용 */
+
+/* 상태 배지 */
+.sys-badge {
+  display: inline-block;
+  min-width: 48px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+  color: #fff;
+}
+.sys-badge--neutral { background: var(--text-muted); }
+.sys-badge--success { background: var(--color-success); }
+.sys-badge--warning { background: var(--color-warning); }
+.sys-badge--danger { background: var(--color-danger); }
+
+/* 권한 매트릭스의 체크박스 셀 가운데 정렬 */
+.sys-matrix-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 권한 매트릭스 안내 */
+.sys-note {
+  margin-top: 8px;
+}

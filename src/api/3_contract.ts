@@ -267,4 +267,27 @@ export const contractApi = {
   /** 메가넷 업로드 현황 조회 */
   getUploadStatus: () =>
     apiClient.get<ContractDOTUploadStatus2[]>('/v1/contract/data-upload/status'),
+
+  // ── Insurance Comparison endpoints (/api/v1/contract/insurance-comparison) ──
+
+  /** 상품비교공시 확인서 계약매칭 조회 */
+  getConfirmationMatches: (params?: {
+    storeCode?: string;
+    startDate?: string;
+    endDate?: string;
+    insuranceCompanyCode?: string;
+    matchStatus?: string;
+    contractorName?: string;
+    policyNumber?: string;
+    employeeCode?: string;
+  }) => apiClient.get('/v1/contract/insurance-comparison/match', { params }),
+
+  /** 상품비교공시 확인서 통계 조회 (조직별 집계) */
+  getConfirmationStats: (params?: {
+    storeCode?: string;
+    startDate?: string;
+    endDate?: string;
+    insuranceType?: string;
+    orgCriteria?: string;
+  }) => apiClient.get('/v1/contract/insurance-comparison/stats', { params }),
 };

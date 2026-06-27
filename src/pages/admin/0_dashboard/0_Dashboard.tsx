@@ -100,10 +100,19 @@ export default function Dashboard() {
             </div>
           </div>
         </div>
-        <div className="portal-hero-date">
-          <div className="portal-hero-dt">
-            <div className="portal-hero-d">{today.formatted}</div>
-            <div className="portal-hero-w">{today.weekday}</div>
+        {/* 날씨 카드 (우상단 플로팅) — 표시값은 임시, 추후 날씨 API 연동 */}
+        <div className="portal-hero-weather">
+          <svg className="phw-ico" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="5" />
+            <line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" />
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+            <line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" />
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+          </svg>
+          <div className="phw-body">
+            <div className="phw-temp">28°<small>맑음</small></div>
+            <div className="phw-meta">최고 31° · 최저 24°</div>
+            <div className="phw-meta">서울 · 강남 · {today.formatted} ({today.weekday.replace('요일', '')})</div>
           </div>
         </div>
       </div>

@@ -1,0 +1,71 @@
+/* 할일(To-Do) — 색상은 모두 index.css의 CSS 변수만 사용 */
+
+.todo-add-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.todo-list {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+
+.todo-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border: 1px solid var(--border-primary);
+  border-radius: 4px;
+  background: var(--bg-secondary);
+  margin-bottom: 6px;
+}
+
+.todo-check {
+  display: flex;
+  align-items: center;
+}
+
+.todo-title {
+  flex: 1;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.todo-done .todo-title {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.todo-due {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.todo-pri {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--bg-tertiary, var(--bg-secondary));
+  color: var(--text-secondary);
+  border: 1px solid var(--border-primary);
+}
+
+.todo-pri-high {
+  color: var(--color-warning);
+  border-color: var(--color-warning);
+}
+
+.todo-pri-urgent {
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+}
+
+.todo-empty {
+  padding: 24px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+}
