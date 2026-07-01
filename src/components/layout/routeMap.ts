@@ -336,8 +336,6 @@ import DbStats from '../../pages/user/9_hq-work/3_db-distribution/1_DbStats';
 // ── 11. 관리자 ──
 // 대시보드
 import AdminDashboard from '../../pages/admin/0_dashboard/0_Dashboard';
-// 사내 메신저
-import Messenger from '../../pages/admin/1_messenger/0_Messenger';
 // 설계사관리
 import PlannerList from '../../pages/admin/1_planner-mgmt/0_PlannerList';
 import PlannerApproval from '../../pages/admin/1_planner-mgmt/1_PlannerApproval';
@@ -671,7 +669,6 @@ export const routeMap: Record<string, ComponentType> = {
 
   // ── 11. 관리자 ──
   '/admin/dashboard': AdminDashboard,
-  '/messenger': Messenger,
   '/admin/planner/list': PlannerList,
   '/admin/planner/approval': PlannerApproval,
   '/admin/db-product/mgmt': ProductMgmt,

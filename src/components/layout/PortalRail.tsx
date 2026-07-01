@@ -3,7 +3,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useThemeContext } from '../../contexts/ThemeContext';
 
 const RAIL_ORDER = [
-  'messenger', 'community', 'hr', 'contract', 'stats',
+  'community', 'hr', 'contract', 'stats',
   'commission', 'accounting', 'compliance', 'auto', 'hq-work', 'rag',
   'groupware', 'payment', 'notice',
 ];
@@ -22,7 +22,7 @@ export default function PortalRail({ activeMenu, onMenuClick, onLogoClick }: Pro
   return (
     <nav className="portal-rail">
       <div className="portal-rail-logo" onClick={onLogoClick}>
-        <img src="/logo_mega_m.svg" alt="MEGA" className="portal-rail-logo-img" />
+        <img src="/logo_mega_m.png" alt="MEGA" className="portal-rail-logo-img" />
       </div>
 
       {RAIL_ORDER.map((key) => {
